@@ -981,12 +981,15 @@ rules:
   # it: the event of the clause's first atom). They conclude a bound term's conjuncts, which needs the
   # chainer's sealed-term projection (writing them out per clause size instead, a variable per
   # conjunct, makes its backward search try every rule for every goal — measured at seconds to
-  # minutes per query); a consumer without that capability lists them as pending. A CONTINUATION
+  # minutes per query); a consumer without that capability lists them as pending. The two rules
+  # that carry the matrix event's TENSE onto the clause's event (theme_entailed, theme_precluded)
+  # need more than that — a way to name the event inside the bound term — and name the capability
+  # `clause-event`, which includes the projection. A CONTINUATION
   # of a state (remained closed, stayed in the hall) is marked (Continues e) instead: its state is
   # sealed in its own tense, as a copular or locative clause of its own, and is derived as sealed.
   - id: theme_entailed
     meaning: an entailing event's sealed Theme holds, at the event's tense
-    requires: sealed-term-projection
+    requires: clause-event
     expand: {tenses: [none, past, future], event: "$o", matrix: "$m"}
     premises: ["(Entails $m)", "(Theme $m $c)", "{tense}"]
     computations: [{result: "$o", op: clause-event, args: ["$c"]}]
@@ -1017,7 +1020,7 @@ rules:
       the marker is inside the bundle and nothing is derived.
   - id: theme_precluded
     meaning: a precluding event's sealed Theme does not hold, at the event's tense
-    requires: sealed-term-projection
+    requires: clause-event
     expand: {tenses: [none, past, future], event: "$o", matrix: "$m"}
     premises: ["(Precludes $m)", "(Theme $m $c)", "{tense}"]
     computations: [{result: "$o", op: clause-event, args: ["$c"]}]

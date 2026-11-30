@@ -5,7 +5,7 @@ over the substrate's heads, optional arithmetic steps, a reliability (strength, 
 semantics. ``load`` validates the source, ``lower`` renders one rule for a consumer, ``render``
 writes the consumer's file:
 
-    python -m tmpl.rules                 # validate rules.yaml, write generated/seeded_rules.metta
+    python -m tmpl.rules                 # validate rules.yaml, write the generated rule files
 
 A rule over a SEALED CLAUSE (a complement bound as one term, ``$c``) declares ``expand``:
 ``{tenses: [none, past, future], event: "$o", matrix: "$m"}``. Its patterns use ``{tense}`` for
@@ -14,10 +14,11 @@ clause with that tense carried onto the clause's event (``$c``, or ``(And $c (Pa
 clause's event comes from the computation ``clause-event`` over the term. One source rule
 stands for one lowered rule per tense (``id``, ``id_past``, ``id_future``); ``check`` validates
 the variants. A rule may name a consumer capability it ``requires`` (``sealed-term-projection``:
-concluding the conjuncts of a bound term, and the clause-event computation; ``evidence-tracking``:
-knowing which statements a proof rests on, so that a conclusion two proofs reach from the same
-statements is counted once); lowering for a target that lacks the capability lists the rule as
-pending instead of writing it.
+concluding a term one of its premises binds; ``clause-event``: that, and the clause-event
+computation, which names the event inside the bound term; ``evidence-tracking``: knowing which
+statements a proof rests on, so that a conclusion two proofs reach from the same statements is
+counted once); lowering for a target that lacks the capability lists the rule as pending instead
+of writing it.
 
 A rule over a STATED FACT that a clause may put in the past or the future declares ``tensed``: the premise that is
 such a fact. A state is stated flat in the present and under its tense otherwise — the rope was 3 metres long:
@@ -86,9 +87,47 @@ state that the conclusion is false without the premise. (2) An EQUIVALENCE is ``
 (STV s' c) (STV 0.0 1.0))``, s' = 2s/(1+s) as on our line: that engine has no Equivalence link (it refuses one as a
 fact with free variables), and a two-way conditional whose denied side denies the other is what the link means. (3)
 Some rules are NOT WRITTEN and listed in the file's header instead: a rule that ``requires`` a capability the engine
-lacks (the rules over a sealed clause: loaded there, they stop every derivation of the knowledge base), and a
-CLOSURE — its recursive rules and the rules that read its head — which that engine does not yet run reliably (the
-repros of 2026-11-09); unrolling is our line's workaround, not that engine's. The lexicon facts are the same.
+lacks. The lexicon facts are the same.
+THE RULES OVER A SEALED CLAUSE that only conclude the bound term (``sealed-term-projection``: what looks so is taken
+to be so, a continued state, a counterfactual's antecedent, what one must do one may) ARE written there, and need a
+declaration to be usable: a rule whose conclusion is the variable a premise binds matches every goal, so beside a
+few hundred rules it uses a question's step budget up before anything is derived. That engine's SPECIALIZING
+PREDICATES (its ``set-specializing-predicate``) ground such a rule by the stored facts of the binding premise's head
+when it is loaded; ``specializing`` lists those heads — the head of the premise that binds what the rule concludes
+bare or denied — and the file's header names them. A consumer declares them BEFORE loading, in a logic-config file of
+its own (the engine's ``pln.metta`` followed by one ``!(set-specializing-predicate Head)`` line a head, passed as
+``PeTTaChainer(logic_config=path)``): declared through a call instead they are lost in a query that runs with a
+timeout, whose fresh process replays the config file and the Python-level settings only (``tmpl.answers.chainer``
+does all of it). ``Obligated`` is not among them: its rule concludes ``(Permitted $p)``, a head of its own, and an
+obligation may itself be derived, which a rule ground by the STORED facts would miss. The two rules that carry a
+tense onto the clause's event (``clause-event``) stay unwritten: that engine has no way to name the event inside the
+bound term.
+A ROLE IS NEVER DECLARED. A declaration is per predicate on that engine — EVERY rule premise on a specializing head
+is read from the stored statements alone —, so with ``Theme`` declared no rule would use a Theme that another rule
+derives: measured, two rules of a text no longer chained through an object ("Every glazier sells vases. Whoever
+sells vases owns a kiln." answered nothing about a glazier), and a link no longer carried a Theme that a rule
+derives. The continued-state rule binds its clause through that role, ``(Theme $m $c)``; for that engine it reads
+the role's CLAUSE HEAD instead, ``(ThemeClause $m $c)`` (``target_premises``) — the head that is declared —, and the
+lowering states every clause filler of the role under that head as well, beside its statement (``tmpl.lower``:
+``(: clause__<label> (ThemeClause e <clause>) …)``); the file's header lists the pair (``clause_heads``). Measured
+on 33cca343 with the nine heads declared: the continued state, the appearance default, the counterfactual's
+antecedent and the two-step norm answer as on our line, two rules of a text chain through a Theme, and no other
+answer of the engine tests moves.
+A tenth head is A CLOSURE'S HEAD (``Kin``): a rule of the query stage that reads the closure's relation back as a
+state concludes a class atom whose class is that relation, ``(Member (sk_kin $n $x $y) $n)`` — on that engine the
+class is the predicate, so this conclusion has no head of its own either, and with such a rule loaded unspecialized
+an open kind-of question (which breeds are dogs: ``(Inheritance $b dog)`` beside another atom) exhausts the engine's
+stack. In the query stage a closure's atoms are stored facts — what the closure stage derived —, so the rule is
+ground by them, and a knowledge base with no kinship in it holds no instance of it at all; the kinship answers keep
+their values. IN THE CLOSURE STAGE ITSELF THAT HEAD IS NOT DECLARED: that engine grounds every premise on a
+specializing head by the stored facts, and the stage derives the closure's atoms, so its composing rules would have
+no instance (measured: the kinship questions unanswered). ``tmpl.answers.run_job`` builds the closure stage's
+engine without the heads that stage's own rules conclude.
+A CLOSURE is UNROLLED for that engine as for our line (``unroll``), in a file of its own
+(``generated/closure_rules.pettachainer-master.metta``), forward-chained once over a text's statements before a
+question is asked (``tmpl.reason``): as the source states it — recursive — that engine answers none of the kinship
+questions, backward or forward. The forward run needs a large step budget there since its commit 24236178
+(``tmpl.reason.SATURATION_STEPS``).
 THREE LINK RULES are among the unwritten ones, for want of ``evidence-tracking``: the SECOND argument place of a part,
 of a place and of a measured gap (``coref_whole``, ``coref_place``, ``coref_moreby_second``). A link is read in both
 directions (``coref_sym``), so once the rules for both places of one relation are written, the middle term of a chain
@@ -141,16 +180,25 @@ CATALOG_DIR = os.path.join(TEMPLATES, "catalog")
 GENERATED = os.path.join(TEMPLATES, "generated", "seeded_rules.metta")
 GENERATED_CLOSURE = os.path.join(TEMPLATES, "generated", "closure_rules.metta")
 GENERATED_MASTER = os.path.join(TEMPLATES, "generated", "seeded_rules.pettachainer-master.metta")
+GENERATED_MASTER_CLOSURE = os.path.join(TEMPLATES, "generated", "closure_rules.pettachainer-master.metta")
 
 SEMANTICS = ("deductive", "equivalence")
 CLOSURE_ROLES = ("input", "base", "converse", "compose")
 CLOSURE_KEYS = ("id", "meaning", "head", "depth", "notes")
 OPS = ("+", "-", "*", "/", "clause-event", "!=", ">", "<")   # arithmetic, the event of a sealed clause, and boolean guards (result: true)
 TENSES = {"none": None, "past": "Past", "future": "Future"}
-CAPABILITIES = ("sealed-term-projection", "evidence-tracking")
+CAPABILITIES = ("sealed-term-projection", "clause-event", "evidence-tracking")
 MASTER = "pettachainer-master"                   # upstream PeTTaChainer master (the module doc)
 TARGETS = ("pettachainer", MASTER)
-TARGET_CAPABILITIES = {"pettachainer": {"sealed-term-projection", "evidence-tracking"}, MASTER: set()}  # what each consumer can run; grows with the consumer
+#: what each consumer can run; grows with the consumer. Upstream master concludes a bound term once the binding
+#: premise's head is declared specializing (``specializing``).
+TARGET_CAPABILITIES = {"pettachainer": {"sealed-term-projection", "clause-event", "evidence-tracking"},
+                       MASTER: {"sealed-term-projection"}}
+SPECIALIZING_LINE = ";; specializing-predicates:"       # the line of upstream master's file that lists them (tmpl.lower.specializing)
+CLASSES_LINE = ";; rule-classes:"                       # and the classes its rules state or ask of something (tmpl.lower.predicates)
+CLAUSE_HEADS_LINE = ";; clause-heads:"                  # and the roles whose CLAUSE filler is also stated under a head of its own (tmpl.lower.clause_heads)
+CLAUSE_SUFFIX = "Clause"                                # a role's clause head: Theme → ThemeClause
+CLASS_HEADS = ("Member", "GroupOf")                     # the heads whose second argument is a class
 NEGATIVE_BRANCH = {"pettachainer": "(STV 0.0 0.0)", MASTER: "(STV 0.0 0.001)"}     # a deductive rule's failed-premise branch
 _VAR = re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*")
 TENSED_NOTE = " — 3 variants: as stated, and with the fact and the conclusion in the past, in the future"
@@ -518,7 +566,7 @@ def lower(rule: dict, target: str = "pettachainer") -> str:
             return (f"(: {rule['id']} (BiImplication {rule['premises'][0]} {rule['conclusion']}) "
                     f"(CTV (STV {_num(2 * s / (1 + s))} {_num(c)}) (STV 0.0 1.0)))")
         return f"(: {rule['id']} (Equivalence {rule['premises'][0]} {rule['conclusion']}) (STV {_num(s)} {_num(c)}))"
-    premises = list(rule["premises"])
+    premises = target_premises(rule, target)
     for comp in rule.get("computations") or []:
         result = "true" if comp["result"] is True else comp["result"]
         premises.append(f"(Compute {comp['op']} ({' '.join(str(a) for a in comp['args'])}) -> {result})")
@@ -698,31 +746,162 @@ def closure_of(rule: dict, closures: list[dict]) -> str | None:
     return next((c["id"] for c in closures if _head_atoms(rule["premises"], c["head"])), None)
 
 
-def unwritten(rules: list[dict], closures: list[dict] | None = None, target: str = "pettachainer") -> list[tuple[dict, str]]:
-    """The source rules a target's file leaves out, each with the reason: a capability the consumer lacks, or — for
-    upstream master — a closure, whose recursive rules and readers that engine does not run yet."""
+def substrate_roles(path: str = SUBSTRATE) -> set:
+    """The substrate's role heads (Agent, Theme, …)."""
+    with open(path, encoding="utf-8") as fh:
+        return {h for h, e in json.load(fh)["heads"].items() if e.get("kind") == "role"}
+
+
+def _concluded_variable(rule: dict):
+    """The variable a rule concludes bare or denied — ``$c``, ``(Not $p)`` —, or None."""
+    if rule.get("semantics") == "equivalence":
+        return None
+    concl = T.parse(rule["conclusion"])
+    bare = concl[1] if isinstance(concl, list) and len(concl) == 2 and concl[0] == "Not" else concl
+    return bare if isinstance(bare, str) and bare.startswith("$") else None
+
+
+def target_premises(rule: dict, target: str = "pettachainer", roles: set | None = None) -> list[str]:
+    """A rule's premises as the target writes them. For upstream master a premise on a ROLE that binds the variable
+    the rule concludes bare or denied — ``(Theme $m $c)`` of the continued-state rule — is written under the role's
+    CLAUSE HEAD, ``(ThemeClause $m $c)`` (the module doc); every other premise, and every other target, as stated."""
+    premises = list(rule["premises"])
+    bound = _concluded_variable(rule) if target == MASTER else None
+    if bound is None:
+        return premises
+    roles = substrate_roles() if roles is None else roles
     out = []
-    for r in rules:
-        if not runnable(r, target):
-            out.append((r, f"requires {r['requires']}"))
-        elif target == MASTER and closure_of(r, closures or []):
-            out.append((r, f"the closure {closure_of(r, closures or [])}"))
+    for a in premises:
+        p = T.parse(a)
+        if isinstance(p, list) and p and p[0] in roles and bound in p[1:]:
+            out.append(T.render([p[0] + CLAUSE_SUFFIX] + p[1:]))
+        else:
+            out.append(a)
     return out
 
 
+def clause_heads(rules: list[dict], target: str = MASTER) -> dict:
+    """Role → its clause head, for every role through which a rule the target runs binds the clause it concludes
+    (``target_premises``): the lowering states a CLAUSE filler of such a role under that head as well
+    (``tmpl.lower``). In the order the rules state them; empty for a target that needs none."""
+    out: dict = {}
+    if target != MASTER:
+        return out
+    roles = substrate_roles()
+    for rule in rules:
+        if not runnable(rule, target):
+            continue
+        for v in expand(rule):
+            for stated, written in zip(v["premises"], target_premises(v, target, roles)):
+                if stated != written:
+                    out.setdefault(T.parse(stated)[0], T.parse(written)[0])
+    return out
+
+
+def unwritten(rules: list[dict], closures: list[dict] | None = None, target: str = "pettachainer") -> list[tuple[dict, str]]:
+    """The source rules a target's file leaves out, each with the reason: a capability the consumer lacks."""
+    return [(r, f"requires {r['requires']}") for r in rules if not runnable(r, target)]
+
+
+def specializing(rules: list[dict], target: str = MASTER, closures: list[dict] | None = None) -> list[str]:
+    """The heads a consumer on upstream master declares SPECIALIZING before it loads anything (the module doc). Two
+    kinds of rule have a conclusion with no head of its own there. (1) A rule that concludes a variable bare or denied
+    — ``$c``, ``(Not $p)``: the head of every premise that holds that variable as an argument, as the target writes
+    the premise (a role under its clause head: ``target_premises`` — a role itself is never declared). (2) A rule outside a
+    closure that concludes a class atom whose class is a variable — ``(Member (sk_kin $n $x $y) $n)`` — bound by a
+    premise on a closure's head: that head (in the query stage its atoms are stored facts: what the closure stage
+    derived). In the order the rules state them, each once; an empty list for a target that needs none."""
+    if target != MASTER:
+        return []
+    out: list[str] = []
+    closure_heads = {c["head"] for c in closures or []}
+    for r in rules:
+        if not runnable(r, target):
+            continue
+        for v in expand(r):
+            concl = T.parse(v["conclusion"])
+            bare = concl[1] if isinstance(concl, list) and len(concl) == 2 and concl[0] == "Not" else concl
+            premises = [T.parse(a) for a in target_premises(v, target)]
+            if isinstance(bare, str) and bare.startswith("$"):
+                for p in premises:
+                    if isinstance(p, list) and bare in p[1:] and isinstance(p[0], str) and p[0] not in out:
+                        out.append(p[0])
+                continue
+            if r.get("closure"):
+                continue                                  # a closure's own rules run in the closure stage
+            atoms = concl[1:] if isinstance(concl, list) and concl[:1] == ["And"] else [concl]
+            for a in atoms:
+                if isinstance(a, list) and len(a) == 3 and a[0] in CLASS_HEADS and isinstance(a[2], str) and a[2].startswith("$"):
+                    for p in premises:
+                        if isinstance(p, list) and p[:1] and p[0] in closure_heads and a[2] in p[1:] and p[0] not in out:
+                            out.append(p[0])
+    return out
+
+
+def rule_classes(rules: list[dict], facts: list[dict], closures: list[dict] | None = None, target: str = MASTER) -> list[str]:
+    """The classes the target's rules state or ask of something — on upstream master a class is a predicate, to be
+    declared before anything is loaded like every other one (the module doc), and these are the classes no text need
+    mention: a class written out in a rule (``(Member $x male)``), and every value a class VARIABLE can take where the
+    lexicon gives it — a kinship word's gender (``(KinGender $w $g)`` … ``(Member $x $g)``), the relations a closure
+    builds, the words they are read back as. Found by following each variable to the lexicon column that binds it,
+    through the heads the rules themselves conclude, to a fixed point. A class variable that a TEXT's statement binds
+    (a class carried across a coreference link) adds nothing: the text's own classes are declared with the text."""
+    lexicon: dict = {}
+    for g in facts:
+        for e in g["entries"]:
+            for k, a in enumerate(e):
+                if isinstance(a, str):
+                    lexicon.setdefault((g["head"], k), set()).add(a)
+    variants = [v for r in _for_target(rules, closures or [], target) for v in expand(r)]
+    derived: dict = {}                                    # (head, argument place) -> the symbols a rule can conclude there
+    classes: set = set()
+
+    def values(head, k):
+        return lexicon.get((head, k)) or derived.get((head, k))
+
+    changed = True
+    while changed:
+        changed = False
+        for v in variants:
+            bound: dict = {}
+            premises = [T.parse(a) for a in v["premises"]]
+            for p in premises:
+                if not (isinstance(p, list) and p and isinstance(p[0], str)):
+                    continue
+                for k, a in enumerate(p[1:]):
+                    if isinstance(a, str) and a.startswith("$") and values(p[0], k) is not None:
+                        bound[a] = bound[a] & values(p[0], k) if a in bound else set(values(p[0], k))
+            concl = T.parse(v["conclusion"])
+            atoms = premises + (concl[1:] if isinstance(concl, list) and concl[:1] == ["And"] else [concl])
+            for a in atoms:
+                if not (isinstance(a, list) and a and isinstance(a[0], str)):
+                    continue
+                for k, x in enumerate(a[1:]):
+                    if not isinstance(x, str):
+                        continue
+                    found = bound.get(x) if x.startswith("$") else ({x} if _SYMBOL.fullmatch(x) else None)
+                    if not found:
+                        continue
+                    if a[0] in CLASS_HEADS and k == 1 and not found <= classes:
+                        classes |= found
+                        changed = True
+                    if a is concl or (isinstance(concl, list) and a in concl[1:]):
+                        have = derived.setdefault((a[0], k), set())
+                        if (a[0], k) not in lexicon and not found <= have:
+                            have |= found
+                            changed = True
+    return sorted(classes)
+
+
 def _for_target(rules: list[dict], closures: list[dict], target: str) -> list[dict]:
-    """The source rules a target runs, staged: for our engine line the closures unrolled (``unroll``); for upstream
-    master the rules as the source states them, the unwritten ones left out."""
-    if target == MASTER:
-        skip = {r["id"] for r, _why in unwritten(rules, closures, target)}
-        return [{**r, "stage": "query"} for r in rules if r["id"] not in skip]
+    """The source rules a target runs, staged, the closures unrolled (``unroll``); a rule that requires a capability
+    the target lacks is left out (``unwritten``)."""
     return unroll([r for r in rules if runnable(r, target)], closures)
 
 
 def lowered(rules: list[dict], closures: list[dict] | None = None, target: str = "pettachainer") -> list[dict]:
-    """The rules as the target runs them, each ``{"id", "meaning", "reads", "stage", "text"}`` in source order: for our
-    engine line the closures unrolled (``unroll``), a rule pending a capability left out; for upstream master see
-    ``unwritten``."""
+    """The rules as the target runs them, each ``{"id", "meaning", "reads", "stage", "text"}`` in source order: the
+    closures unrolled (``unroll``), a rule pending a capability left out (``unwritten``)."""
     closures = closures if closures is not None else []
     out = []
     for r in _for_target(rules, closures, target):
@@ -737,6 +916,13 @@ def render_closure(rules: list[dict], target: str = "pettachainer", closures: li
     facts of the seeded rules' file, before a question is asked (``tmpl.reason``)."""
     if closures is None:
         closures = load_closures(rules=rules)
+    if target == MASTER:
+        lines = list(MASTER_CLOSURE_HEADER)
+        for r in lowered(rules, closures, target):
+            if r["stage"] == "closure":
+                reads = f" (reads: {', '.join(r['reads'])})" if r["reads"] else ""
+                lines += [f";; {r['id']}: {r['meaning']}{reads}", r["text"]]
+        return "\n".join(lines) + "\n"
     lines = [
         ";; The CLOSURE stage of the catalog's background rules (rules.yaml `closures`), UNROLLED for our engine line —",
         ";; generated by `python -m tmpl.rules`; never edited by hand. The source states each closure as recursive rules;",
@@ -816,17 +1002,55 @@ MASTER_HEADER = [
     ";; An equivalence is a BiImplication whose denied side denies the other (this engine has no Equivalence link).",
     ";;",
     ";; BEFORE LOADING ANYTHING, declare the predicates positive-only: set_positive_only_predicate(name) for each name",
-    ";; of tmpl.lower.predicates(\"pettachainer-master\") — every head that states something of its arguments; not",
-    ";; Member, not the logical links — and, before each text's statements, for that text's class symbols (the",
-    ";; `predicates` of its lowering): declared after the statements they change nothing. Without them this engine",
+    ";; of tmpl.lower.predicates(\"pettachainer-master\") — every head that states something of its arguments (not",
+    ";; Member, not the logical links) and the classes these rules themselves state, listed below — and, before each",
+    ";; text's statements, for that text's class symbols (the `predicates` of its lowering): declared after the",
+    ";; statements they change nothing. Without them this engine",
     ";; answers a question that nothing derives with a prior of low confidence instead of with nothing, and reads a",
     ";; rule backwards as weak evidence.",
+    ";;",
+    ";; AND DECLARE THE SPECIALIZING PREDICATES listed below, in a logic-config file of your own: this engine's",
+    ";; pettachainer/metta/core/logic_configs/pln.metta followed by one !(set-specializing-predicate Head) line a head,",
+    ";; passed as PeTTaChainer(logic_config=path). The rules over a sealed clause conclude the term a premise binds",
+    ";; (what looks so is taken to be so: (Implication (Look $p) $p)); left unspecialized such a rule matches every",
+    ";; goal and uses a question's step budget up. So does the head of a closure (Kin): a rule that reads its",
+    ";; relation back as a state concludes a class atom whose class is that relation, and unspecialized it makes an",
+    ";; open kind-of question exhaust this engine's stack. Declared through a call instead of the config file, the",
+    ";; heads are lost in a query that runs with a timeout. tmpl.answers.chainer builds an engine this way;",
+    ";; tmpl.lower.specializing reads the list from this file.",
+    ";;",
+    ";; A CLAUSE HEAD (listed below as Role=Head). A declaration is per predicate on this engine: EVERY rule premise",
+    ";; on a specializing head is read from the STORED statements alone. So a role is never declared — no rule would",
+    ";; use a role that another rule derives, and two rules of a text would not chain through an object. The rule that",
+    ";; binds the clause it concludes through a role (the continued state: (Theme $m $c)) reads the role's clause head",
+    ";; here, (ThemeClause $m $c), and tmpl.lower states every CLAUSE filler of that role under that head as well,",
+    ";; directly after its statement and at its truth value: (: clause__<label> (ThemeClause e <clause>) (STV s c)).",
+    ";; A statement that is withdrawn takes its clause__ statement with it.",
+]
+MASTER_CLOSURE_HEADER = [
+    ";; The CLOSURE stage of the catalog's background rules (rules.yaml `closures`), UNROLLED for UPSTREAM PeTTaChainer",
+    ";; master — generated by `python -m tmpl.rules`; never edited by hand. The source states each closure as recursive",
+    ";; rules, which this engine does not answer through, backward or forward; here every closure head carries a depth",
+    ";; (0 for a base conclusion, one more per composition, below the closure's bound) and each converse rule is folded",
+    ";; into the rules it reads from, so no rule's conclusion feeds its own premises. These rules are FORWARD-CHAINED",
+    ";; ONCE over a text's statements, before a question is asked, in an engine of their own: built as the seeded",
+    ";; rules' header says, with the lexicon facts of seeded_rules.pettachainer-master.metta, EXCEPT THAT A HEAD THESE",
+    ";; RULES THEMSELVES CONCLUDE (Kin) IS NOT DECLARED SPECIALIZING IN IT — this stage derives those atoms, and a rule",
+    ";; ground by the stored facts would have no instance. What they derive is loaded beside the statements, and the",
+    ";; question is asked with seeded_rules.pettachainer-master.metta alone (a closure rule beside its own conclusions",
+    ";; would count them twice). tmpl.reason builds that job, with the step budget the forward run needs on this",
+    ";; engine (tmpl.reason.SATURATION_STEPS); tmpl.answers.run_job builds the two engines.",
+    "",
 ]
 
 
 def _render_master(rules: list[dict], facts: list[dict], closures: list[dict]) -> str:
     """Upstream master's file: the header, what is not written and why, the lexicon facts, the rules."""
     lines = list(MASTER_HEADER)
+    lines.append(";;")
+    lines.append(f"{SPECIALIZING_LINE} {' '.join(specializing(rules, MASTER, closures))}")
+    lines.append(f"{CLASSES_LINE} {' '.join(rule_classes(rules, facts, closures, MASTER))}")
+    lines.append(f"{CLAUSE_HEADS_LINE} {' '.join(f'{role}={head}' for role, head in clause_heads(rules, MASTER).items())}")
     left = unwritten(rules, closures, MASTER)
     if left:
         lines.append(";;")
@@ -844,6 +1068,8 @@ def _render_master(rules: list[dict], facts: list[dict], closures: list[dict]) -
         lines.append("")
         lines.append(";; ===== Rules =====")
     for src in _for_target(rules, closures, MASTER):
+        if stage_of(src) != "query":
+            continue                                     # the closure stage has its own file (render_closure)
         reads = f" (reads: {', '.join(src['reads'])})" if src.get("reads") else ""
         lines.append(f";; {src['id']}: {src['meaning']}{reads}{tensed_note(src)}")
         for r in expand(src):
@@ -865,8 +1091,12 @@ def main(argv=None) -> int:
     closure_out = os.path.join(os.path.dirname(args.out), os.path.basename(GENERATED_CLOSURE))
     master = render(rules, MASTER, facts=facts, closures=closures)
     master_out = os.path.join(os.path.dirname(args.out), os.path.basename(GENERATED_MASTER))
-    n_master = len(lowered(rules, closures, MASTER))
-    master_note = f"upstream master: {n_master} lowered, {len(unwritten(rules, closures, MASTER))} not written"
+    master_closure = render_closure(rules, MASTER, closures=closures)
+    master_closure_out = os.path.join(os.path.dirname(args.out), os.path.basename(GENERATED_MASTER_CLOSURE))
+    low_master = lowered(rules, closures, MASTER)
+    master_note = (f"upstream master: {sum(1 for x in low_master if x['stage'] == 'query')} lowered, "
+                   f"{sum(1 for x in low_master if x['stage'] == 'closure')} in the closure stage, "
+                   f"{len(unwritten(rules, closures, MASTER))} not written")
     low = lowered(rules, closures)
     n = sum(1 for r in low if r["stage"] == "query")
     nc = sum(1 for r in low if r["stage"] == "closure")
@@ -877,7 +1107,8 @@ def main(argv=None) -> int:
         current = open(args.out, encoding="utf-8").read() if os.path.exists(args.out) else ""
         current_c = open(closure_out, encoding="utf-8").read() if os.path.exists(closure_out) else ""
         current_m = open(master_out, encoding="utf-8").read() if os.path.exists(master_out) else ""
-        fresh = current == text and current_c == closure and current_m == master
+        current_mc = open(master_closure_out, encoding="utf-8").read() if os.path.exists(master_closure_out) else ""
+        fresh = current == text and current_c == closure and current_m == master and current_mc == master_closure
         print(f"{len(rules)} rules ({n} lowered{note}; {nc} in the closure stage; {master_note}) + {nf} lexicon facts valid · "
               f"generated files {'fresh' if fresh else 'STALE'}")
         return 0 if fresh else 1
@@ -888,9 +1119,11 @@ def main(argv=None) -> int:
         fh.write(closure)
     with open(master_out, "w", encoding="utf-8") as fh:
         fh.write(master)
+    with open(master_closure_out, "w", encoding="utf-8") as fh:
+        fh.write(master_closure)
     print(f"wrote {os.path.relpath(args.out, TEMPLATES)} ({len(rules)} rules, {n} lowered{note}; {nf} lexicon facts), "
-          f"{os.path.relpath(closure_out, TEMPLATES)} ({nc} closure rules) and "
-          f"{os.path.relpath(master_out, TEMPLATES)} ({master_note})")
+          f"{os.path.relpath(closure_out, TEMPLATES)} ({nc} closure rules), "
+          f"{os.path.relpath(master_out, TEMPLATES)} and {os.path.relpath(master_closure_out, TEMPLATES)} ({master_note})")
     if args.out == GENERATED:
         from . import manifest as MF
         print(f"manifest {MF.write()['id']}")

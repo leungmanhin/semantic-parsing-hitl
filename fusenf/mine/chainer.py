@@ -12,6 +12,15 @@ it is the catalog's generated rules file), the job's statements and its extra ru
 reported, never hidden), and every query is asked as written (``(: $prf <pattern> $tv)``). A RESULT is one JSON line
 ``{"id", "results": {query id: [proof lines]}, "refused": [...], "seconds"}``.
 
+THE ENGINE THE BACKGROUND IS FOR. A background that is a JSON object, ``{"target": "pettachainer-master",
+"statements": [...]}``, is for upstream PeTTaChainer master, and each job is then run as that engine's consumer
+protocol says (``templates/README.md``; ``tmpl.answers.chainer``): the engine is told its predicates and its
+specializing heads before anything is loaded, the job's statements and queries — written in the emitter's notation,
+as for our engine line — are put into that engine's spelling at this boundary (``tmpl.reason.lowered``: a narrowed
+class as one symbol with its definitions, a question's "someone else" guard), and the text's class symbols are
+declared after the background and before the statements. A job's extra rules are loaded as they are written. A plain
+list is our engine line, as before; the fingerprints of such jobs are unchanged.
+
 The run is RESUMABLE and a result is kept only for the job it was computed from: every result carries its job's
 FINGERPRINT (``"job"``: the statements, the extra rules, the queries, the steps and the background, hashed), a job
 whose stored result has the fingerprint it has now is not run again, and a stored result whose job has changed (or
@@ -34,8 +43,11 @@ import tempfile
 import time
 
 from . import REPO
+from tmpl import answers as ANS, lower as LOW, reason as RSN  # noqa: E402  (pure Python; templates/ is on the path)
 
+MASTER = LOW.MASTER
 RULES_PATH = os.path.join(REPO, "templates", "generated", "seeded_rules.metta")
+RULES_PATH_MASTER = os.path.join(REPO, "templates", "generated", "seeded_rules.pettachainer-master.metta")
 _TV = re.compile(r"\(STV ([0-9.e-]+) ([0-9.e-]+)\)\)$")
 _ID = re.compile(r'^\{"id": "((?:[^"\\]|\\.)*)"')
 
@@ -49,10 +61,11 @@ def available() -> bool:
     return PeTTaChainer is not None
 
 
-def seeded_rules() -> list[str]:
-    """The catalog's background rules, one s-expression each (comments dropped)."""
+def seeded_rules(target: str = "pettachainer") -> list[str]:
+    """The catalog's background rules as generated for the target, one s-expression each (comments dropped)."""
     out, depth, start = [], 0, None
-    text = "\n".join(ln for ln in open(RULES_PATH, encoding="utf-8").read().splitlines() if not ln.strip().startswith(";"))
+    path = RULES_PATH_MASTER if target == MASTER else RULES_PATH
+    text = "\n".join(ln for ln in open(path, encoding="utf-8").read().splitlines() if not ln.strip().startswith(";"))
     for i, ch in enumerate(text):
         if ch == "(":
             if depth == 0:
@@ -72,20 +85,43 @@ def tv(result) -> tuple[float, float] | None:
 
 
 class Engine:
-    """One chainer space: the seeded rules (unless ``rules=False``), plus facts and candidate rules."""
+    """One chainer space: the seeded rules (unless ``rules=False``), plus facts and candidate rules — for the engine
+    installed here (``target``: found out once unless given). Facts and patterns are given in the emitter's notation;
+    upstream master gets them in its spelling, in an engine built as its protocol says (the module doc)."""
 
-    def __init__(self, facts: list[str] = (), extra: list[str] = (), rules: bool = True):
+    _installed = None
+
+    def __init__(self, facts: list[str] = (), extra: list[str] = (), rules: bool = True, target: str | None = None):
         if PeTTaChainer is None:
             raise RuntimeError("pettachainer is not importable here: run under the chainer's environment")
-        self.h = PeTTaChainer()
+        if target is None:
+            if Engine._installed is None:
+                Engine._installed = ANS.installed_target()
+            target = Engine._installed
+        self.target = target
         self.added = 0
-        for a in (seeded_rules() if rules else []) + list(facts) + list(extra):
+        if target == MASTER:
+            low = RSN.lowered(list(facts), [], MASTER)
+            self.h = ANS.chainer(LOW.predicates(MASTER), LOW.specializing(MASTER))
+            self._load(seeded_rules(MASTER) if rules else [])
+            for name in low["classes"]:                              # the text's classes: after the rules, before its statements
+                self.h.set_positive_only_predicate(name)
+            self._load(low["statements"] + low["definitions"] + list(extra))
+        else:
+            self.h = PeTTaChainer()
+            self._load((seeded_rules() if rules else []) + list(facts) + list(extra))
+
+    def _load(self, atoms):
+        for a in atoms:
             self.h.add_atom(a)
             self.added += 1
 
     def query(self, pattern: str, steps: int = 400):
         """A proof query ``(: $prf <pattern> $tv)``; returns the chainer's answers (a list, possibly empty)."""
-        return self.h.query(f"(: $prf {pattern} $tv)", steps=steps, timeout_sec=0)
+        q = f"(: $prf {pattern} $tv)"
+        if self.target == MASTER:
+            q = LOW.query(ANS.parse(q)[2], MASTER)
+        return self.h.query(q, steps=steps, timeout_sec=0)
 
     def derives(self, pattern: str, steps: int = 400) -> tuple[bool, tuple | None]:
         res = self.query(pattern, steps)
@@ -94,8 +130,18 @@ class Engine:
 
 # ------------------------------------------------------------------------------------------------ batch jobs
 
-def background_fingerprint(background: list[str]) -> str:
-    return hashlib.md5(json.dumps(list(background), ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+def background_target(background) -> str:
+    """The engine a background is for: an object names its target, a plain list is our engine line."""
+    return background.get("target", "pettachainer") if isinstance(background, dict) else "pettachainer"
+
+
+def background_statements(background) -> list[str]:
+    return list(background.get("statements") or []) if isinstance(background, dict) else list(background or [])
+
+
+def background_fingerprint(background) -> str:
+    body = dict(background) if isinstance(background, dict) else list(background)
+    return hashlib.md5(json.dumps(body, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
 def fingerprint(job: dict, background: str, steps: int = 400) -> str:
@@ -106,23 +152,32 @@ def fingerprint(job: dict, background: str, steps: int = 400) -> str:
     return hashlib.md5(json.dumps(body, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
 
 
-def run_job(job: dict, background: list[str], steps: int = 400, background_fp: str | None = None) -> dict:
+def run_job(job: dict, background, steps: int = 400, background_fp: str | None = None) -> dict:
     """One job in a fresh space (see the module doc)."""
     t0 = time.time()
-    h = PeTTaChainer()
     refused = []
-    if background:
-        h.add_atoms_no_check(list(background))
-    for st in list(job.get("statements") or []) + list(job.get("extra") or []):
+    statements, asked = list(job.get("statements") or []), [q["q"] for q in job.get("queries") or []]
+    if background_target(background) == MASTER:
+        low = RSN.lowered(statements, asked, MASTER)
+        statements, asked = low["statements"] + low["definitions"], low["queries"]
+        h = ANS.chainer(LOW.predicates(MASTER), LOW.specializing(MASTER))
+    else:
+        low = None
+        h = PeTTaChainer()
+    if background_statements(background):
+        h.add_atoms_no_check(background_statements(background))
+    for name in (low or {}).get("classes") or []:                 # the text's classes: after the rules, before its statements
+        h.set_positive_only_predicate(name)
+    for st in statements + list(job.get("extra") or []):
         try:
             h.add_atom(st)
         except Exception as exc:                                  # an engine refusal is reported, never hidden
             refused.append({"statement": st, "error": str(exc).splitlines()[0][:200] if str(exc) else type(exc).__name__})
     n = int(job.get("steps") or steps)
     results = {}
-    for q in job.get("queries") or []:
+    for q, text in zip(job.get("queries") or [], asked):
         try:
-            results[q["id"]] = [str(x) for x in h.query(q["q"], steps=n, timeout_sec=0)]
+            results[q["id"]] = [str(x) for x in h.query(text, steps=n, timeout_sec=0)]
         except Exception as exc:
             results[q["id"]] = [f"ERROR {str(exc).splitlines()[0][:200] if str(exc) else type(exc).__name__}"]
     fp = fingerprint(job, background_fingerprint(background) if background_fp is None else background_fp, steps)
@@ -389,7 +444,9 @@ def main(argv=None) -> int:
         ap = argparse.ArgumentParser(prog="python -m fusenf.mine.chainer run")
         ap.add_argument("jobs")
         ap.add_argument("out")
-        ap.add_argument("--background", default=None, help="a JSON list of statements loaded into every space")
+        ap.add_argument("--background", default=None,
+                        help="a JSON list of statements loaded into every space (our engine line), or an object "
+                             '{"target": "pettachainer-master", "statements": [...]} for upstream master')
         ap.add_argument("--workers", type=int, default=4)
         ap.add_argument("--steps", type=int, default=400)
         ap.add_argument("--chunk", type=int, default=25)

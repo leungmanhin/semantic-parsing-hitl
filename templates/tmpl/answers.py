@@ -1,6 +1,6 @@
 """ANSWERS: an engine's proofs for a question's query → the bindings of its asked variables → readable answers.
 
-Pure Python — no catalog, no YAML — so it runs beside the engine as well as here. The engine (PeTTaChainer, our line)
+Pure Python — no catalog, no YAML — so it runs beside the engine as well as here. The engine (PeTTaChainer)
 answers a query ``(: $prf <pattern> $tv)`` with one proof line per derivation, ``(: <proof> <instantiated pattern>
 (STV s c))``. ``bindings`` reads back what each pattern variable was bound to; ``index`` reads a knowledge base's
 statements for what can name a symbol (its Name atoms, its classes, and the coreference links that make several
@@ -14,14 +14,28 @@ a word — the class a relation question asks for (daughter).
     python -m tmpl.answers run JOB.json OUT.json      (inside the engine's environment: the queries asked)
 
 A job is ``{"statements": [...], "rules": [<file or statements>], "queries": [...], "steps": n}``, optionally with
-``saturate`` (the closure stage to forward-chain first: ``tmpl.reason``, a workaround for our engine line); the output
-lists per query the raw proof lines, and what saturation derived. A file of jobs (a list) gives a list of outputs.
+``saturate`` (the closure stage to forward-chain first: ``tmpl.reason``); the output lists per query the raw proof
+lines, and what saturation derived. A file of jobs (a list) gives a list of outputs.
+
+UPSTREAM MASTER'S PROTOCOL. A job for that engine (``tmpl.reason`` builds it) also names what the engine is told before
+it loads anything — ``predicates`` (declared positive-only: ``tmpl.lower.predicates``), ``specializing`` (the heads
+declared specializing, in a logic-config file: ``tmpl.lower.specializing``) — and the text's own class symbols,
+``classes`` (declared after the rules, before the text's statements). ``chainer`` builds such an engine, and
+``run_job`` then loads in that engine's order: the rules, the text's classes, the statements. THE CLOSURE STAGE'S
+ENGINE is built without the heads its own rules conclude (``stage_specializing``): that engine grounds every premise
+on a specializing head by the STORED facts, so a head the stage derives itself (kinship's ``Kin``) would leave the
+rules that compose it without an instance. Such a head is specializing only in the engine that asks the question,
+where what the stage derived is stored. A job without ``predicates`` is loaded as before (our engine line: statements
+first, nothing declared).
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
 
 _TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|[()]|[^\s()]+')
 
@@ -74,7 +88,11 @@ def bindings(pattern, term) -> dict | None:
 
     def walk(p, t):
         if isinstance(p, list):
-            if not isinstance(t, list) or len(p) != len(t):
+            if not isinstance(t, list):
+                return False
+            if len(p) == 3 and p[0] == "Member" and len(t) == 2:
+                return walk(p[1], t[1]) and walk(p[2], t[0])      # upstream master prints a class atom as (class x)
+            if len(p) != len(t):
                 return False
             return all(walk(a, b) for a, b in zip(p, t))
         if isinstance(p, str) and p.startswith("$"):
@@ -228,13 +246,84 @@ def derived_statements(lines: list[str], stored: set) -> list[str]:
     return out
 
 
+def installed_target() -> str | None:
+    """The lowering target (``tmpl.lower``) of the chainer installed here: upstream master refuses a narrowed class
+    under ``Member``, our engine line takes it; None where no chainer runs."""
+    try:
+        from pettachainer import PeTTaChainer              # noqa: PLC0415 — only inside the engine's environment
+        h = PeTTaChainer()
+        h.add_atom("(: probe_fact (Member sk_probe_1 probe) (STV 1.0 0.99))")
+    except Exception:                                      # no chainer, or one that does not run here
+        return None
+    try:
+        h.add_atom("(: probe (Member sk_probe_1 (Narrow report (Mod progress))) (STV 1.0 0.99))")
+    except Exception:
+        return "pettachainer-master"
+    return "pettachainer"
+
+
+def chainer(predicates=(), specializing=()):
+    """A fresh PeTTaChainer as a consumer on upstream master builds one, before anything is loaded: the heads of
+    ``specializing`` declared in a logic-config file of our own — that engine's ``pln.metta`` followed by one
+    ``!(set-specializing-predicate Head)`` line a head; a query with a timeout runs in a fresh process that loads the
+    same file, where a declaration made through a call would be lost — and every name of ``predicates`` declared
+    positive-only. With neither, a plain engine (our engine line). Needs the engine's environment."""
+    import pettachainer                                    # noqa: PLC0415 — only inside the engine's environment
+    if specializing:
+        base = os.path.join(os.path.dirname(pettachainer.__file__), "metta", "core", "logic_configs", "pln.metta")
+        with open(base, encoding="utf-8") as fh:
+            text = fh.read().rstrip("\n") + "\n" + "".join(f"!(set-specializing-predicate {head})\n" for head in specializing)
+        path = os.path.join(tempfile.gettempdir(), f"pln_specializing_{hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]}.metta")
+        if not os.path.exists(path):                        # named by its content: written once, the same for every engine
+            fd, tmp = tempfile.mkstemp(suffix=".metta", dir=tempfile.gettempdir())
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            os.replace(tmp, path)
+        h = pettachainer.PeTTaChainer(logic_config=path)
+    else:
+        h = pettachainer.PeTTaChainer()
+    for name in predicates:
+        h.set_positive_only_predicate(name)
+    return h
+
+
+def concluded_heads(rules: list[str]) -> set:
+    """The heads the rules of a stage conclude (each rule a statement text) — what that stage derives itself: of an
+    implication the atoms of its conclusion, of a two-way rule those of both sides; a denial or a tense is looked
+    through."""
+    def heads(term):
+        if isinstance(term, list) and term[:1] == ["And"]:
+            for part in term[1:]:
+                yield from heads(part)
+        elif isinstance(term, list) and len(term) == 2 and term[0] in ("Not", "Past", "Future"):
+            yield from heads(term[1])
+        elif isinstance(term, list) and term and isinstance(term[0], str) and not term[0].startswith("$"):
+            yield term[0]
+
+    out: set = set()
+    for st in rules:
+        term = parse(st)[2]
+        if isinstance(term, list) and len(term) == 3 and term[0] in ("Implication", "BiImplication", "Equivalence"):
+            for side in ([term[2]] if term[0] == "Implication" else term[1:]):
+                out.update(heads(side))
+    return out
+
+
+def stage_specializing(specializing, rules: list[str]) -> list[str]:
+    """The specializing heads of an engine that FORWARD-CHAINS the rules (the closure stage): the job's heads without
+    the ones those rules conclude (the module doc)."""
+    derived = concluded_heads(rules)
+    return [h for h in specializing or () if h not in derived]
+
+
 def run_job(job: dict) -> dict:
     """Load a job's statements and rules into a fresh PeTTaChainer and ask each query: ``{"results": [[proof lines] per
     query], "refused": [statements the engine refused], "derived": [what saturation added]}``. With ``saturate``
     (``{"facts", "rules", "steps"}``: the closure stage, ``tmpl.reason``) those rules are first forward-chained over the
-    statements in an engine of their own, and what they derive is loaded beside the statements of the asking engine,
-    which holds the job's other rules only. Needs the engine's environment."""
-    from pettachainer import PeTTaChainer                  # noqa: PLC0415 — only inside the engine's environment
+    statements in an engine of their own (built without the specializing heads those rules conclude), and what they
+    derive is loaded beside the statements of the asking engine, which holds the job's other rules only. A job that
+    names ``predicates`` is for upstream master: each engine is
+    built by ``chainer`` and loaded in that engine's order (the module doc). Needs the engine's environment."""
     refused = []
 
     def load(h, items):
@@ -244,17 +333,29 @@ def run_job(job: dict) -> dict:
             except Exception as exc:                        # an engine refusal is reported, never hidden
                 refused.append({"statement": st, "error": str(exc).splitlines()[0][:200]})
 
+    protocol = "predicates" in job
+
+    def build(rules, statements, specializing=None):
+        h = chainer(job.get("predicates") or (), (job.get("specializing") if specializing is None else specializing) or ())
+        if not protocol:
+            load(h, statements + rules)
+            return h
+        load(h, rules)
+        for name in job.get("classes") or []:
+            h.set_positive_only_predicate(name)
+        load(h, statements)
+        return h
+
     statements = list(job.get("statements") or [])
     derived: list[str] = []
     sat = job.get("saturate") or {}
     if sat.get("rules"):
-        h0 = PeTTaChainer()
-        load(h0, statements + _expand(sat.get("facts")) + _expand(sat["rules"]))
+        closure = _expand(sat["rules"])
+        h0 = build(_expand(sat.get("facts")) + closure, statements, stage_specializing(job.get("specializing"), closure))
         lines = h0.forward_chain(h0.all_facts(), steps=int(sat.get("steps") or 2000))
         stored = {render(p[1]) for p in (statement_parts(s) for s in statements) if p}
         derived = derived_statements(list(lines), stored)
-    h = PeTTaChainer()
-    load(h, statements + derived + _expand(job.get("rules")))
+    h = build(_expand(job.get("rules")), statements + derived)
     steps = int(job.get("steps") or 2000)
     results = []
     for q in job.get("queries") or []:

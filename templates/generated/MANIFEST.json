@@ -1,16 +1,16 @@
 {
   "schema": "catalog-manifest/1",
-  "id": "f06b7feb7498",
+  "id": "d97d47d7dee4",
   "parts": {
-    "catalog": "7ec093b98a4c79f1dc741c9bcf43c2d8c82863bb9107a88b3deadfb3ded49984",
-    "prompt": "d79e12b2dac0b98a2dcaa51c8bdbe729259159803f4b410050222b619286933d",
+    "catalog": "f497accf9862f4d2a8388b644f81091cc3d0dabf9e9134c69c8a35e172a93637",
+    "prompt": "e1cf85fda6eb51e2c932d5a37b9c64ed133f3f9b63e3238097b825beeb2a70d5",
     "substrate": "3587eb51b103f96997a6f3cddd83e5a10590e168825798f15502e3353d24c6ff",
     "atom_types": "255b3bafff23c6ef4940c88a99accc47f5da4f3c79a8aa258d5141b39c3fe80a",
-    "rules": "00f2b43e8c39ec29a18fe7219ad4562e874ea6671a83e572d58a78377624d8a4",
-    "seeded_rules": "63e50e2797bd94ee351a0b27bb56f2a90aa7d8a4ad53c107f9b9ed6ec9204f69",
-    "emitter": "47e24d8da12ee80273f17787a908cf54542d1222a7eccfb48ce727d19fd11ef2"
+    "rules": "09c5bc537fd2533032b688abe176ce40bd4f27314f34c49194c8f164b6cdc53b",
+    "seeded_rules": "072d6770c7dcdbd0c3b1d73cba24465e8b778cc0101077de3dced0e51241faab",
+    "emitter": "d05683d50856ec26205c0ca0a3125185cf4f83648de84a8912412e0d10dbcc23"
   },
-  "prompt_body_sha256": "4ec3a11b820922780ba78ec4c419ad60d7cad6baa378389139fb60b7cc8c7f78",
+  "prompt_body_sha256": "be38dae423e02ae4eae56e18be3fc3aa16a23e18fabe0002bd7c8735b7c28d0e",
   "counts": {
     "templates": 64,
     "heads": 183
@@ -97,7 +97,9 @@
     ],
     "seeded_rules": [
       "generated/seeded_rules.metta",
-      "generated/closure_rules.metta"
+      "generated/closure_rules.metta",
+      "generated/seeded_rules.pettachainer-master.metta",
+      "generated/closure_rules.pettachainer-master.metta"
     ],
     "emitter": [
       "tmpl/__init__.py",

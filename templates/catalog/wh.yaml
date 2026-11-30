@@ -6,19 +6,22 @@
 # for a class, a property, a relation or a verb (What is Yusra? How is Yusra related to Lamine?), the
 # wh fills that LEMMA slot as a reference: the answer is a word, not an individual (the one place a
 # lemma slot takes a reference). WHEN asks for the time of an event: the wh names the event, and the
-# program writes the time link (Time e w) as a time instance would. HOW MANY / HOW MUCH / HOW LONG …
+# program writes the time link (Time e w) as a time instance would. WHY asks for the reason of an
+# event: the wh names the event, and the program writes the reason link (Because e w) as a causal
+# connective would — a statement of its own, outside whatever scope the event sits in.
+# HOW MANY / HOW MUCH / HOW LONG …
 # ask for a number the text states: the wh fills a group's count or a measure's magnitude — and the
 # measure's unit too, which the program answers apart, so the answer is an amount (12 euro).
 
 id: wh
 family: referent
 shape: referent
-title: The asked word of a question — who, what, which, whose, where, when, how
+title: The asked word of a question — who, what, which, whose, where, when, why, how
 status: draft
 
 trigger:
   construction: >
-    The word a QUESTION asks with — who, whom, whose, what, which, where, when, how — standing for the
+    The word a QUESTION asks with — who, whom, whose, what, which, where, when, why, how — standing for the
     unknown the question asks about: one instance per asked word, the word recorded, in a TEXT with a
     question instance. It fills the slot the answer would fill in the statement the question asks about: a
     participant (Who fed the stork: the one feeding; What did Odile bake: the thing baked; Whom did Pieter
@@ -34,7 +37,9 @@ trigger:
     its relation, X the subject and Y the object. Who is X's <relative>? (Who is Anouk's son?) asks for the
     bearer of that relation: the stative relation with the noun as its relation, the wh the subject and X
     the object, no witness for the noun. WHEN asks for the time of an event: the wh's `event` names the
-    predication, with no time instance. HOW asking for a manner (How did Pieter feed the stork?) fills the
+    predication, with no time instance. WHY asks for the reason of an event (Why did Femke leave?): the
+    wh's `reason_of` names the predication, with no link instance. HOW asking for a manner (How did Pieter
+    feed the stork?) fills the
     manner template's word. HOW MANY, or HOW with an adjective of measure (how much, how long, how old, how
     tall, how high, how wide, how deep, how far), asks for a NUMBER, with the words in `word` (how many, how
     much …): the wh fills the number slot as its reference. How many N: the group of the noun, its count the
@@ -50,6 +55,7 @@ trigger:
     - "Which / What <N> …?"                        # the wh with the noun as its class
     - "Where did <X> <V>? / Where is <X>?"         # the place of a location or of a locative
     - "When did <X> <V>?"                          # the wh's event: the predication
+    - "Why did <X> <V>?"                           # the wh's reason_of: the predication whose reason is asked
     - "What is <X>? / What is <X> to <Y>? / How is <X> related to <Y>?"   # the wh fills a lemma slot
     - "How many <N> …?"                            # the wh fills the group's count
     - "How much / How long / How old … …?"         # the wh fills a measure's magnitude and unit
@@ -60,14 +66,16 @@ trigger:
     - >-
       a wh-word in an embedded question — Pieter asked who fed the stork: no wh instance (the question template)
     - >-
-      why, how often: no wh instance yet; report the question as unmapped (G12)
+      how often: no wh instance yet; report the question as unmapped (G12)
 
 slots:
   id:    {type: id, required: true, doc: "your label for the asked word (w1, w2 …)"}
-  word:  {type: string, required: true, doc: "the wh-word as written, lowercase (who, whom, whose, what, which, where, when, how; how many, how much, how long, how old … with their second word)"}
+  word:  {type: string, required: true, doc: "the wh-word as written, lowercase (who, whom, whose, what, which, where, when, why, how; how many, how much, how long, how old … with their second word)"}
   class: {type: lemma, class: Class, required: false, doc: "after which or what, the noun's lemma (which badger: badger)"}
   event: {type: filler, class: Event, attaches: true, required: false, only_when: "word == when",
           doc: "with when only: the predication whose time the question asks for"}
+  reason_of: {type: filler, class: Event, required: false, only_when: "word == why",
+          doc: "with why only: the predication whose reason the question asks for (the id of its predication instance, never of a negation or modal over it)"}
 
 mints: {id: Entity, stem: word, asked: true, also: {TimeTerm: event}}   # sk_who_1; the query's answer variable
 
@@ -78,6 +86,8 @@ emits:
     if_filled: class
   - atom: "(Time {event} @id)"
     if_filled: event
+  - atom: "(Because {reason_of} @id)"         # the reason link, as a causal connective writes it: a statement of its own
+    if_filled: reason_of
 
 notes:
   - >-
@@ -113,6 +123,14 @@ examples:
         - {t: motion, id: e1, verb: leave, mover: "@n1", tense: past, span: "did Femke leave"}
         - {t: wh, id: w1, word: when, event: "@e1", span: "When"}
         - {t: question, id: a1, span: "When did Femke leave?"}
+    - category: positive
+      note: why — the wh names the event whose reason is asked
+      text: "Why did Marisol wait?"
+      instances:
+        - {t: named-entity, id: n1, name: "Marisol", span: "Marisol"}
+        - {t: activity, id: e1, verb: wait, actor: "@n1", tense: past, span: "did Marisol wait"}
+        - {t: wh, id: w1, word: why, reason_of: "@e1", span: "Why"}
+        - {t: question, id: a1, span: "Why did Marisol wait?"}
     - category: positive
       note: how many — the wh is the group's count
       text: "How many bobbins did Odile sell?"
@@ -172,6 +190,32 @@ examples:
         - {t: named-entity, id: n1, name: "Lamine"}
         - {t: motion, id: e1, verb: leave, mover: "@n1", tense: past}
         - {t: wh, id: w1, word: when, event: "@e1"}
+        - {t: question, id: a1}
+    - category: positive
+      note: why — the wh names the event whose reason is asked
+      text: "Why did Teodor leave?"
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: motion, id: e1, verb: leave, mover: "@n1", tense: past}
+        - {t: wh, id: w1, word: why, reason_of: "@e1"}
+        - {t: question, id: a1}
+    - category: positive
+      note: why with an object — the event is the predication as a statement would write it
+      text: "Why did Ottoline sell the quilt?"
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: past}
+        - {t: wh, id: w1, word: why, reason_of: "@e1"}
+        - {t: question, id: a1}
+    - category: positive
+      note: why with a negation — the wh names the event, the negation stays over it
+      text: "Why did Lamine not sing?"
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: activity, id: e1, verb: sing, actor: "@n1", tense: past}
+        - {t: negation, id: s1, over: ["@e1"]}
+        - {t: wh, id: w1, word: why, reason_of: "@e1"}
         - {t: question, id: a1}
     - category: positive
       note: what is X to Y — the relation asked, a lemma slot holding the wh

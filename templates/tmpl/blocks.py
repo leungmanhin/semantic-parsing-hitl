@@ -49,6 +49,12 @@ words; decided with the owner 2026-11-09: "full without spans", 71 % of the full
 k+1 extends the context of sentence k, so it is a growing, cacheable prefix. The parser's instructions for it are
 the prompt's section "Earlier sentences as context" (``catalog/_general.yaml``, key ``context``).
 
+THE PARSER'S MODE. ``parse --mode improvise`` sends the improvise instruction with every sentence (``semantic-parse.py``:
+MODES); a stored reply is reused only when it was made in the mode the command runs in, and each sentence's record
+carries ``mode`` — and, in the improvise mode, ``improvised``: the parser's notes on the instances it stretched,
+``[{"id", "t", "note"}]`` with the sentence's local ids (the labels of such an instance's statements start with
+``s<k>_<id>_``). The statements themselves carry no mark.
+
     python -m tmpl.blocks parse --sample SEL.jsonl --out OUT.parsed.jsonl [provider flags]   # walk the blocks in order
     python -m tmpl.blocks records --parsed OUT.parsed.jsonl [--doc DOC]                      # the per-sentence records
 """
@@ -248,6 +254,9 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
                "declarations": [], "records": [], "types": {}, "functions": [], "supersedes": [],
                "unmapped": [u for u in (s.get("unmapped") or []) if isinstance(u, dict)],
                "issues": list(s.get("issues") or []), "findings": []}
+        for key in ("mode", "improvised"):               # how the sentence was parsed, when the caller says (``walk``)
+            if key in s:
+                rec[key] = s[key]
         problems = prefix_problems(s["instances"], k, earlier_ids, catalog)
         if problems:
             rec["status"] = "malformed"
@@ -399,19 +408,27 @@ def _good(rec: dict | None) -> bool:
     return bool(rec) and not rec.get("error") and isinstance(rec.get("response"), dict)
 
 
-def walk(block: list[dict], replies: dict) -> tuple[list[dict], dict | None]:
-    """The block's sentences that have a stored successful reply made under the right context, in order, up to the
-    first that has none: ``([{"k", "text", "instances", "unmapped", "issues", "row"}], the next row to parse or
-    None)``."""
+def mode_of(rec: dict) -> str:
+    """The mode a stored reply was made in; a reply stored before the parser had modes is a default parse."""
+    return rec.get("mode") or "default"
+
+
+def walk(block: list[dict], replies: dict, mode: str | None = None) -> tuple[list[dict], dict | None]:
+    """The block's sentences that have a stored successful reply made under the right context — and, when ``mode``
+    is given, in that mode —, in order, up to the first that has none: ``([{"k", "text", "instances", "unmapped",
+    "issues", "row", "mode"}], the next row to parse or None)``; a sentence parsed in the improvise mode also holds
+    ``improvised``, the parser's notes."""
     prior: list[dict] = []
     for k, row in enumerate(block, start=1):
         context = context_section(prior)
         rec = replies.get(row["id"])
-        if not (_good(rec) and (rec.get("item") or {}).get("context_sha256") == (_sha(context) if context else None)):
+        if not (_good(rec) and (rec.get("item") or {}).get("context_sha256") == (_sha(context) if context else None)
+                and mode in (None, mode_of(rec))):
             return prior, row
         resp = rec["response"]
         prior.append({"k": k, "text": row["text"], "instances": qualify(resp.get("instances") or [], k),
-                      "unmapped": resp.get("unmapped") or [], "issues": resp.get("issues") or [], "row": row})
+                      "unmapped": resp.get("unmapped") or [], "issues": resp.get("issues") or [], "row": row,
+                      "mode": mode_of(rec), **({"improvised": rec.get("improvised") or []} if mode_of(rec) != "default" else {})})
     return prior, None
 
 
@@ -440,6 +457,10 @@ def parse(args) -> int:
     context. Blocks run in parallel (``--workers``), the sentences of one block never do. Exit 3 when the account
     cannot pay (the rest is left for a resume)."""
     sp = S.load_parse_script(args.parse_script)
+    mode = getattr(args, "mode", None) or "default"
+    if mode not in getattr(sp, "MODES", ("default",)):
+        print(f"error: the parse script has no {mode} mode", file=sys.stderr)
+        return 2
     with open(args.sample, encoding="utf-8") as fh:
         rows = [json.loads(l) for l in fh if l.strip()]
     blocks = blocks_of(rows)
@@ -451,8 +472,9 @@ def parse(args) -> int:
         body_sha = S.prompt_body_sha(fh.read())
     manifest_id = MF.current_id()
     replies = read_replies(args.out)
-    pending = sum(len(b) - len(walk(b, replies)[0]) for b in blocks)
-    print(f"planned up to {pending} calls ({len(rows)} sentences in {len(blocks)} blocks) · manifest {manifest_id}")
+    pending = sum(len(b) - len(walk(b, replies, mode)[0]) for b in blocks)
+    print(f"planned up to {pending} calls ({len(rows)} sentences in {len(blocks)} blocks) · manifest {manifest_id}"
+          + (f" · mode {mode}" if mode != "default" else ""))
     if args.dry_run or not pending:
         return 0
     fatal = getattr(sp, "FatalProviderError", ())
@@ -468,7 +490,7 @@ def parse(args) -> int:
     with open(args.out, "a", encoding="utf-8") as out:
         def run_block(block):
             while not st["stop"]:
-                prior, row = walk(block, replies)
+                prior, row = walk(block, replies, mode)
                 if row is None:
                     return
                 k = len(prior) + 1
@@ -482,6 +504,9 @@ def parse(args) -> int:
                 except sp.ProviderError as exc:
                     rec = {"item": {"id": row["id"], "text": row["text"]}, "response": None,
                            "error": f"request failed: {exc}"}
+                if _good(rec) and mode_of(rec) != mode:  # never stored as a reply of the mode asked for (nor asked again and again)
+                    rec = {"item": rec.get("item"), "response": None,
+                           "error": f"the parse script answered in the {mode_of(rec)} mode, not in the {mode} mode"}
                 rec["prompt_body_sha256"] = body_sha
                 rec["manifest_id"] = manifest_id
                 rec["block"] = {"doc": row.get("doc"), "k": k, "available_from": k}
@@ -519,9 +544,12 @@ def records(args, catalog: dict) -> int:
             continue
         prior, _ = walk(block, replies)
         for rec in block_records(prior, catalog):
-            print(f"== {block[0].get('doc')} s{rec['k']} (available from s{rec['available_from']}) {rec['status']} · {rec['text']}")
+            in_mode = f" [{rec['mode']}]" if rec.get("mode", "default") != "default" else ""
+            print(f"== {block[0].get('doc')} s{rec['k']} (available from s{rec['available_from']}) {rec['status']}{in_mode} · {rec['text']}")
             for line in rec["statements"]:
                 print("   ", line)
+            for n in rec.get("improvised") or []:
+                print(f"    IMPROVISED {n.get('id')} ({n.get('t')}): {n.get('note')}")
             for line in (rec.get("question") or {}).get("queries") or []:
                 print("    ASKS", line)
             for gone in rec["supersedes"]:
@@ -543,7 +571,9 @@ def main(argv=None) -> int:
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--no-prime", action="store_true")
     p.add_argument("--parse-script", default=S.PARSE_SCRIPT, help="semantic-parse.py, or a stand-in (tests)")
-    S.load_parse_script(S.PARSE_SCRIPT).add_provider_args(p)
+    script = S.load_parse_script(S.PARSE_SCRIPT)
+    script.add_provider_args(p)
+    script.add_mode_arg(p)
     r = sub.add_parser("records", help="print the per-sentence records of the parsed blocks")
     r.add_argument("--sample", required=True)
     r.add_argument("--parsed", required=True)

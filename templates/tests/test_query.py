@@ -131,6 +131,34 @@ class Asking(unittest.TestCase):
             E.emit({"id": "x", "instances": [{"t": "question", "id": "a1"}, {"t": "question", "id": "a2"}]}, CATALOG)
         self.assertIn("question instances", str(err.exception))
 
+    def test_why_asks_for_the_reason_of_an_event_outside_its_scope(self):
+        """WHY names the event whose reason it asks for, and the program writes the reason link under the head a
+        causal connective writes — a conjunct of its own, outside a negation over the event, where a text's link
+        stands. WHEN names its event in another slot (a time attaches to the event); the asked word is a time for
+        when alone, and neither slot takes another word."""
+        def ask(word, slot, negated=False):
+            return [N("n1", "Lamine"), {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past"}] + \
+                   ([{"t": "negation", "id": "s1", "over": ["@e1"]}] if negated else []) + \
+                   [{"t": "wh", "id": "w1", "word": word, slot: "@e1"}, {"t": "question", "id": "a1"}]
+
+        def query(instances):
+            return L.question(Q.ask(instances, CATALOG))["queries"][0]
+        why, when = query(ask("why", "reason_of")), query(ask("when", "event"))
+        self.assertTrue(why.endswith("(Past $leave_1) (Because $leave_1 $why)) $tv)"), why)
+        self.assertNotIn("(Time ", why)
+        self.assertTrue(when.endswith("(Past $leave_1) (Time $leave_1 $when)) $tv)"), when)
+        self.assertIn("(Past $leave_1))) (Because $leave_1 $why)) $tv)", query(ask("why", "reason_of", negated=True)))   # after the Not
+        types = {w: set(E.emit({"id": "x", "instances": ask(w, s)}, CATALOG)["declarations"])
+                 for w, s in (("why", "reason_of"), ("when", "event"))}
+        self.assertIn("(: sk_when_1 TimeTerm)", types["when"])
+        self.assertIn("(: sk_why_1 Entity)", types["why"])
+        self.assertNotIn("(: sk_why_1 TimeTerm)", types["why"])                     # a reason is no time
+        for word, slot, says in (("why", "event", "event is filled only when word == when"),
+                                 ("who", "reason_of", "reason_of is filled only when word == why")):
+            with self.assertRaises(E.EmitError) as err:
+                E.emit({"id": "x", "instances": ask(word, slot)}, CATALOG)
+            self.assertIn(says, str(err.exception))
+
     def test_a_definition_is_carried_beside_the_query(self):
         """A superlative in a question defines its comparison class: no conjunct, a definition beside the query."""
         asked = Q.ask([N("n1", "Lamine"), {"t": "wh", "id": "w1", "word": "who"},

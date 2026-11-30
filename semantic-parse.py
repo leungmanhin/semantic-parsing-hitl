@@ -21,9 +21,21 @@ Every reply is validated after the call by the catalog's validator (templates/tm
 the emitter's instance checks, graph lints, C9 type check): findings go to stderr and into the run
 record, the reply itself is never changed (a QUESTION — the parse holds a question instance — states nothing:
 ``--atoms`` and ``--statements-only`` print its queries instead, ``tmpl.query``).  ``--atoms`` also prints the emitted statements and
-declarations; ``--statements-only`` prints nothing but the statements, one per line — the
-chainer's input, ready to feed to add_atom beside templates/generated/seeded_rules.metta;
+declarations; ``--statements-only`` prints nothing but the statements, one per line, in the
+emitter's notation — as our engine line takes them, beside templates/generated/seeded_rules.metta;
+a consumer on upstream PeTTaChainer master writes the records in that engine's spelling
+(templates/tmpl/lower.py) and loads them as templates/README.md says;
 ``--no-validate`` skips the step.
+
+MODES.  ``--mode improvise`` asks for full coverage: an instruction sent with the item
+(templates/modes/improvise.txt; the catalog prompt is the same, so both modes share its cache) tells
+the parser to carry what it would report as unmapped with the nearest template, in the same format;
+a text that asks is read as in the default mode (whatever a question holds, its answer must match).
+The run record says ``"mode": "improvise"`` (``"default"`` otherwise), and the note the parser writes
+on each instance it stretched (``"improvised": "…"``) is moved out of the instance into the record's
+``improvised`` list before validation: no statement carries a mark.  Such a parse is less strict
+than a default one, and a reply the validator refuses gives nothing, as in the default mode; the
+default mode stays the reference for regression and for finding what the catalog does not cover.
 
 Exit status: 0 the reply is a JSON object that validates; 3 it has validation findings (a finding
 that only advises — a content word no span reaches — is printed and does not count); 2 it is not
@@ -47,6 +59,9 @@ DEFAULT_PROMPT = os.path.join(ROOT, "templates", "generated", "PROMPT_CATALOG.tx
 EFFORTS = ("none", "low", "medium", "high", "xhigh", "max")
 ACK = "Understood. Send the item."          # the fixed model turn between the catalog and the item (turn layout)
 CACHE_MIN_TOKENS = 4096                     # below this Gemini never caches; above it a reply without cached tokens means the cache was lost
+MODES = ("default", "improvise")            # how the item is to be parsed; a mode other than the default sends its instruction with the item
+MODE_DIR = os.path.join(ROOT, "templates", "modes")
+NOTE_KEY = "improvised"                     # the improvise mode's note on an instance; never a slot of the catalog
 
 
 # --------------------------------------------------------------------------
@@ -558,12 +573,35 @@ PROVIDERS = {p.name: p for p in (Google, OpenAI, DeepSeek, ChatCompletions, Anth
 # --------------------------------------------------------------------------
 
 
-def item_message(item_id: str, text: str, context: str | None = None) -> str:
+def mode_instruction(mode: str | None) -> str | None:
+    """The instruction a mode sends with the item (``templates/modes/<mode>.txt``); None in the default mode, whose
+    request is the item alone."""
+    if not mode or mode == "default":
+        return None
+    if mode not in MODES:
+        raise ValueError(f"unknown mode {mode!r} (known: {', '.join(MODES)})")
+    with open(os.path.join(MODE_DIR, f"{mode}.txt"), encoding="utf-8") as fh:
+        return fh.read().strip()
+
+
+def item_message(item_id: str, text: str, context: str | None = None, mode_text: str | None = None) -> str:
     """The item as the user turn; with ``context`` (the sentence-by-sentence mode: the earlier sentences of the
     text and their qualified instances, ``tmpl.blocks.context_section``) the context comes first, so it grows as a
-    cacheable prefix from one sentence of a text to the next. Without it the item is exactly as before."""
+    cacheable prefix from one sentence of a text to the next; with ``mode_text`` (``mode_instruction``) the mode's
+    instruction stands right before the item it is about. Without either the item is exactly as before."""
     item = f'Item id: {item_id}\nTEXT: {text}\n\nWrite the JSON object for this item.'
-    return f"{context}\n\n{item}" if context else item
+    return "\n\n".join(part for part in (context, mode_text, item) if part)
+
+
+def take_notes(response: dict) -> list[dict]:
+    """Move the notes of an improvised parse out of its instances: ``[{"id", "t", "note"}]`` in instance order. The
+    improvise mode asks for ``"improvised": "<what was stretched>"`` on each instance that uses its template beyond
+    what the instructions license; the catalog has no such slot, and a note is about the parse, not part of it."""
+    notes = []
+    for inst in response.get("instances") or []:
+        if isinstance(inst, dict) and NOTE_KEY in inst:
+            notes.append({"id": inst.get("id"), "t": inst.get("t"), "note": inst.pop(NOTE_KEY)})
+    return notes
 
 
 def extract_json(text: str):
@@ -597,16 +635,22 @@ def cache_lost(usage: dict | None) -> bool:
 
 def parse_sentence(text: str, args, item_id: str = "item", context: str | None = None) -> dict:
     """One sentence -> the run record (the parsed JSON object under ``response``). ``context``: the earlier
-    sentences of its text with their instances (the sentence-by-sentence mode); its hash is kept in the record."""
+    sentences of its text with their instances (the sentence-by-sentence mode); its hash is kept in the record.
+    ``args.mode`` (``MODES``; the default when absent): the record says which, and in the improvise mode the
+    parser's notes are taken out of the instances into ``improvised`` (``take_notes``)."""
     with open(args.prompt, encoding="utf-8") as fh:
         system = fh.read()
     provider = PROVIDERS[args.provider](args)
     model = args.model or provider.default_model
-    user = item_message(item_id, text, context)
+    mode = getattr(args, "mode", None) or "default"
+    mode_text = mode_instruction(mode)
+    user = item_message(item_id, text, context, mode_text)
     record = {"provider": args.provider, "model": model, "effort": args.effort,
               "temperature": args.temperature, "prompt_path": os.path.relpath(args.prompt, ROOT),
               "prompt_sha256": hashlib.sha256(system.encode("utf-8")).hexdigest(),
-              "item": {"id": item_id, "text": text}}
+              "item": {"id": item_id, "text": text}, "mode": mode}
+    if mode_text:
+        record["mode_sha256"] = hashlib.sha256(mode_text.encode("utf-8")).hexdigest()
     if context:
         record["item"]["context_sha256"] = hashlib.sha256(context.encode("utf-8")).hexdigest()
     if args.dry_run:
@@ -645,7 +689,17 @@ def parse_sentence(text: str, args, item_id: str = "item", context: str | None =
     except json.JSONDecodeError as exc:
         record["response"] = None
         record["error"] = f"the reply is not valid JSON: {exc}"
+    if mode_text and isinstance(record["response"], dict):
+        record[NOTE_KEY] = take_notes(record["response"])   # ``raw_text`` keeps the reply as received
     return record
+
+
+def add_mode_arg(ap: argparse.ArgumentParser) -> None:
+    """--mode, for the commands that parse texts for use (this script, ``tmpl.blocks parse``); the suite and the
+    coverage runs measure the default mode and do not take it."""
+    ap.add_argument("--mode", choices=MODES, default="default",
+                    help="improvise: ask for full coverage — what the default mode reports as unmapped is carried with the "
+                         "nearest template, in the same format (less strict; the run record says which mode made it)")
 
 
 def add_provider_args(ap: argparse.ArgumentParser) -> None:
@@ -717,6 +771,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("text", help="the English sentence to parse")
     add_provider_args(ap)
+    add_mode_arg(ap)
     ap.add_argument("--id", default="item", help="the item id written into the request and expected back")
     ap.add_argument("--out", default=None, help="write the full run record (request parameters, usage, raw text, parsed reply) here")
     ap.add_argument("--raw", action="store_true", help="print the reply text as received instead of the parsed JSON")
@@ -771,9 +826,12 @@ def main(argv=None) -> int:
         print("\n".join(v["declarations"]))
     u = record.get("usage") or {}
     write = f" cache_write={u.get('cache_write')}" if "cache_write" in u else ""
+    in_mode = f" mode={record['mode']}" if record.get("mode", "default") != "default" else ""
     print(f"[{record['provider']} {record['model']} effort={record['effort']} tokens in={u.get('input')} "
           f"cached={u.get('cached')}{write} out={u.get('output')} thinking={u.get('thinking')} total={u.get('total')} "
-          f"thought_parts={u.get('thought_parts')} finish={u.get('finish')}]", file=sys.stderr)
+          f"thought_parts={u.get('thought_parts')} finish={u.get('finish')}{in_mode}]", file=sys.stderr)
+    for n in record.get(NOTE_KEY) or []:
+        print(f"  improvised {n['id']} ({n['t']}): {n['note']}", file=sys.stderr)
     if v:
         print(f"[{v['summary']}]", file=sys.stderr)
         for f in v["findings"]:

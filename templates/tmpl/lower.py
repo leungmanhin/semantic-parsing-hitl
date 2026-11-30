@@ -27,11 +27,31 @@ and classes). This module decides HOW one consumer writes them. Two targets:
                           one. A narrowed class with a rule's variable inside it has no one symbol: it is left as
                           written and listed under ``kept`` (upstream refuses it under ``Member``). A QUERY is lowered
                           the same way; a narrowed class with a variable inside a query is asked through the
-                          definitions instead (``query``). NOT lowered for this target: the background rules
-                          (``tmpl.rules``: Equivalence as BiImplication in the conditional form, the rules'
-                          no-information branch at confidence 0.001, the rules over a bound clause) and a band in a
-                          question — each a later step of the same kind, never a branch inside the emitter: the
-                          representation stays the emitter's, the spelling is the target's.
+                          definitions instead (``query``). Two atoms of one role on one event or state, one
+                          with a stated filler and one with a variable — "who is Yusra married to": ``(Bearer $s
+                          sk_yusra_1) (Bearer $s $who)`` — are two atoms; that engine lets both conjuncts of a
+                          query bind to one stored atom and answers Yusra herself first, so the query says that the
+                          two differ: ``(Compute != (sk_yusra_1 $who) -> true)``. A RULE THE TEXT STATES — an
+                          ``Implication`` record: a generic, a conditional, a per-member rule — is written with an
+                          explicit conditional truth value, ``(CTV (STV s c) (STV 0.0 0.001))``, as the background
+                          rules are (``tmpl.rules``): given the emitter's plain ``(STV s c)`` that engine estimates
+                          the rule's negative branch itself, and a question that asks the rule's conclusion
+                          TOGETHER WITH a stored fact then gets no answer ("Badgers sleep." with a badger stated:
+                          the sleeping asked beside the badger's class), where the conditional form answers at the
+                          rule's value; asked alone the conclusion reads the same in both. A ROLE WHOSE FILLER
+                          IS A CLAUSE — the Theme of a continuation, "The mill remained closed": ``(Theme sk_remain_1
+                          (Past (Member sk_mill_1 closed)))`` — is stated a second time under the role's CLAUSE HEAD,
+                          ``(: clause__<label> (ThemeClause sk_remain_1 (Past (Member sk_mill_1 closed))) (STV s c))``,
+                          directly after its statement and at its truth value (``clause_heads``: the roles and their
+                          heads, from the rules file). The rule that derives the clause reads that head there: that
+                          engine runs such a rule only once the head binding the clause is declared specializing, and
+                          a declared head is read from the stored statements alone by EVERY rule — declared, the role
+                          itself would stop two rules of a text from chaining through an object (``tmpl.rules``). The
+                          ``clause__`` statement goes with its statement: a consumer that withdraws a superseded
+                          statement withdraws it too. NOT lowered here: the background
+                          rules (``tmpl.rules`` writes them for this target) and a band in a question — a later step
+                          of the same kind, never a branch inside the emitter: the representation stays the
+                          emitter's, the spelling is the target's.
 
 A CONSUMER'S OWN NAMES. The emitter's symbols belong to one text (``sk_brackenford_1``): whether two texts' Brackenfords
 are one individual is the consumer's decision, never a matter of spelling here. A consumer that has made it — one symbol
@@ -46,10 +66,14 @@ WHAT UPSTREAM MASTER IS TOLD BEFORE IT LOADS A STATEMENT. That engine answers a 
 prior of low confidence, and reads a rule backwards as weak evidence (a kind-of definition included: a cat as a farm
 cat), unless the predicate asked for was declared positive-only (its ``set_positive_only_predicate``) BEFORE the
 statements about it were loaded — declared afterwards it changes nothing. Two lists: ``predicates(target)``, once for
-a knowledge base — every head of the substrate that states something of its arguments —, and the ``predicates`` of
+a knowledge base — every head of the substrate that states something of its arguments, and the classes the background
+rules themselves state (a kinship word's gender, the relations the kinship rules build) —, and the ``predicates`` of
 each lowered text — its class symbols, which are predicates on that engine (``(Member x report)`` is ``(report x)``) —,
 before that text's statements. With both declared, a question nothing derives gets no answer, and what the background
-rules derive keeps our engine line's values (``tmpl.rules``, the same target).
+rules derive keeps our engine line's values (``tmpl.rules``, the same target). A third list, ``specializing(target)``:
+the heads that engine must be told are SPECIALIZING, in a logic-config file, before anything is loaded — without it
+the rules over a sealed clause use a question's step budget up (``tmpl.rules``; ``tmpl.answers.chainer`` builds an
+engine with all three).
 
     lower(emitted, target, symbols=None)   -> {"statements": [...], "declarations": [...]}; for pettachainer-master also
                                    "definitions" (each once, in order of first use), "classes" (symbol → the class term
@@ -58,6 +82,7 @@ rules derive keeps our engine line's values (``tmpl.rules``, the same target).
     class_symbol(term)          -> the one symbol of a ground narrowed class
     predicates(target)          -> the predicates a consumer declares positive-only for a knowledge base (upstream
                                    master); a lowered text's own are ``lower(...)["predicates"]``
+    specializing(target)        -> the heads a consumer declares specializing (upstream master), from the rules file
     declarations(types, functions, target)
     leaves(term)                -> the term as an s-expression reader sees its text (numbers and string
                                    literals in their written form): for consumers that work on token trees
@@ -76,11 +101,18 @@ import re
 TARGETS = ("pettachainer", "pettachainer-master")
 MASTER = "pettachainer-master"
 SUBSTRATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "atom-type-substrates.json")
+#: the background rules as generated for upstream master (``tmpl.rules``): its header lists what a consumer declares
+MASTER_RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "generated", "seeded_rules.pettachainer-master.metta")
+SPECIALIZING_LINE = ";; specializing-predicates:"
+CLASSES_LINE = ";; rule-classes:"
+CLAUSE_HEADS_LINE = ";; clause-heads:"
 #: The substrate kinds whose heads state something of their arguments (``predicates``): not the logical links (And,
 #: Implication, Member …), the computations, the term constructors or the transport wrapper.
 PREDICATE_KINDS = ("role", "relation", "temporal", "measure", "discourse", "scope", "lexicon", "particle",
                    "surface-record", "state", "derived")
 DEFINITION_TRUTH = (1.0, 0.99)       # what a class term means: the substrate's dial for a definitional statement
+#: upstream master: the no-information branch of a rule a text states, as tmpl.rules writes the background rules'
+MASTER_RULE_BRANCH = "(STV 0.0 0.001)"
 _PLAIN = re.compile(r"[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*")
 _SYMBOL = re.compile(r"[^\s()\"$;][^\s()\";]*")      # what a consumer may name a symbol: one token, no variable
 
@@ -122,12 +154,25 @@ def leaves(term):
     return str(term)
 
 
-def predicates(target: str = "pettachainer", path: str = SUBSTRATE) -> list[str]:
+def _header(line: str, rules: str) -> list[str]:
+    """The names one header line of the generated rules file lists."""
+    with open(rules, encoding="utf-8") as fh:
+        for ln in fh:
+            if ln.startswith(line):
+                return ln[len(line):].split()
+            if ln.startswith("(: "):
+                break
+    raise ValueError(f"{rules}: no line {line!r} in its header (regenerate it: python -m tmpl.rules)")
+
+
+def predicates(target: str = "pettachainer", path: str = SUBSTRATE, rules: str = MASTER_RULES) -> list[str]:
     """The predicates a consumer declares positive-only for a knowledge base before it loads anything: for upstream
     master (``h.set_positive_only_predicate(name)`` for each) every head of the substrate that states something of
     its arguments — the roles, the relations, the time and measure heads, the discourse and scope heads, the lexicon,
-    the surface records —, the coreference link, the unit link (``ImpliedUnit``) and the two heads of a class's
-    definitions (``NarrowBy``, ``Is``).
+    the surface records —, the coreference link, the unit link (``ImpliedUnit``), the two heads of a class's
+    definitions (``NarrowBy``, ``Is``), the clause heads (``clause_heads``), and the classes the background rules
+    themselves state (read from the header of the generated rules file, ``rules``: a class is a predicate on that
+    engine, and these are the ones no text need mention).
     Left out: negation and the other logical links (``Member`` and
     ``Inheritance`` are no predicates on that engine at all: there the class symbol is the predicate — each text's
     class symbols are the ``predicates`` of its lowering), the computations and the term constructors. Our engine
@@ -138,7 +183,35 @@ def predicates(target: str = "pettachainer", path: str = SUBSTRATE) -> list[str]
     with open(path, encoding="utf-8") as fh:
         heads = json.load(fh)["heads"]
     names = {h for h, e in heads.items() if (e.get("kind") in PREDICATE_KINDS and h != "Not") or h in ("Coref", "ImpliedUnit")}
-    return sorted(names | {"NarrowBy", "Is"})            # and the two heads the definitions of a class are written with
+    names |= {"NarrowBy", "Is"}                          # the two heads the definitions of a class are written with
+    return sorted(names | set(_header(CLASSES_LINE, rules)) | set(clause_heads(target, rules).values()))
+
+
+def specializing(target: str = "pettachainer", rules: str = MASTER_RULES) -> list[str]:
+    """The heads a consumer on upstream master declares SPECIALIZING before it loads anything — in a logic-config file
+    of its own, the engine's ``pln.metta`` followed by one ``!(set-specializing-predicate Head)`` line a head, passed
+    as ``PeTTaChainer(logic_config=path)`` (the module doc; ``tmpl.answers.chainer``). Read from the header of the
+    generated rules file. Our engine line needs none: an empty list."""
+    _check(target)
+    return _header(SPECIALIZING_LINE, rules) if target == MASTER else []
+
+
+def clause_heads(target: str = "pettachainer", rules: str = MASTER_RULES) -> dict:
+    """Role → the head under which upstream master is ALSO told a clause filler of that role (the module doc:
+    ``{"Theme": "ThemeClause"}``), read from the header of the generated rules file. Our engine line needs none: an
+    empty dict."""
+    _check(target)
+    if target != MASTER:
+        return {}
+    return dict(item.split("=", 1) for item in _header(CLAUSE_HEADS_LINE, rules))
+
+
+def _clause_filler(term, heads: dict) -> bool:
+    """Whether the term is an atom of one of the roles of ``heads`` whose filler is a CLAUSE: a term under a
+    statement's head (And, Past, Member, LocatedIn, …) — not a symbol, and not a term that names an individual
+    (``(sk_tail sk_dog_1)``)."""
+    return (isinstance(term, list) and len(term) == 3 and term[0] in heads and isinstance(term[2], list)
+            and bool(term[2]) and isinstance(term[2][0], str) and term[2][0][:1].isupper())
 
 
 # ------------------------------------------------------------------ a consumer's own names for the symbols
@@ -277,9 +350,12 @@ def _definitions(classes: _Classes) -> list[dict]:
     return out
 
 
-def _text(name: str, term, truth) -> str:
+def _text(name: str, term, truth, target: str = "pettachainer") -> str:
     s, c = truth
-    return f"(: {name} {render(term)} (STV {fmt_num(s)} {fmt_num(c)}))"
+    tv = f"(STV {fmt_num(s)} {fmt_num(c)})"
+    if target == MASTER and isinstance(term, list) and term[:1] == ["Implication"]:
+        tv = f"(CTV {tv} {MASTER_RULE_BRANCH})"            # a rule the text states: the explicit conditional (the module doc)
+    return f"(: {name} {render(term)} {tv})"
 
 
 def statement(record: dict, target: str = "pettachainer", symbols: dict | None = None) -> str:
@@ -289,7 +365,7 @@ def statement(record: dict, target: str = "pettachainer", symbols: dict | None =
     _check(target)
     term = _resolved(record["term"], _check_symbols(symbols))
     term = _Classes().term(term) if target == MASTER else term
-    return _text(record["name"], term, record["truth"])
+    return _text(record["name"], term, record["truth"], target)
 
 
 def declarations(types: dict, functions: list, target: str = "pettachainer") -> list[str]:
@@ -311,12 +387,19 @@ def lower(emitted: dict, target: str = "pettachainer", symbols: dict | None = No
     holds ``definitions`` — the side facts of the narrowed classes, each once, to be loaded with the statements (a
     class that several texts use states the same definition in each) — ``classes`` (symbol → the class term as
     written), ``kept`` (the narrowed classes left as written) and ``predicates`` (the text's class symbols, to be
-    declared positive-only before its statements are loaded: the module doc)."""
+    declared positive-only before its statements are loaded: the module doc); and a role statement whose filler is a
+    clause is followed by its ``clause__`` statement (the module doc)."""
     _check(target)
     emitted = _named(emitted, symbols)
     if target == MASTER:
         classes = _Classes()
-        statements = [_text(r["name"], classes.term(r["term"]), r["truth"]) for r in emitted["records"]]
+        heads = clause_heads(target)
+        statements = []
+        for r in emitted["records"]:
+            term = classes.term(r["term"])
+            statements.append(_text(r["name"], term, r["truth"], target))
+            if _clause_filler(term, heads):                 # the role's clause, under its clause head as well
+                statements.append(_text(f"clause__{r['name']}", [heads[term[0]], term[1], term[2]], r["truth"], target))
         types = dict(emitted["types"])
         for sym in classes.terms:
             types.setdefault(sym, ["Class"])
@@ -348,17 +431,45 @@ def _through_definitions(term, taken: set, conjuncts: list):
     return var
 
 
+def _roles(path: str = SUBSTRATE) -> set:
+    with open(path, encoding="utf-8") as fh:
+        return {h for h, e in json.load(fh)["heads"].items() if e.get("kind") == "role"}
+
+
+def _someone_else(pattern, roles: set) -> list:
+    """The guards a conjunction needs on upstream master: for two atoms of one role on one event or state that differ
+    in their filler alone, one a stated symbol and one a variable, ``(Compute != (<symbol> <variable>) -> true)``."""
+    if not (isinstance(pattern, list) and pattern and pattern[0] == "And"):
+        return []
+    atoms = [c for c in pattern[1:] if isinstance(c, list) and len(c) == 3 and c[0] in roles
+             and all(isinstance(x, str) for x in c[1:])]
+    out = []
+    for i, a in enumerate(atoms):
+        for b in atoms[i + 1:]:
+            if a[0] != b[0] or a[1] != b[1] or a[2] == b[2]:
+                continue
+            x, y = a[2], b[2]
+            if x.startswith("$") == y.startswith("$") or isinstance(x, Str) or isinstance(y, Str):
+                continue                                   # two stated fillers need no guard; two variables get none
+            guard = ["Compute", "!=", [y, x] if x.startswith("$") else [x, y], "->", "true"]
+            if guard not in out and guard not in pattern[1:]:   # said once, and not again where the question says it itself
+                out.append(guard)
+    return out
+
+
 def query(pattern, target: str = "pettachainer", symbols: dict | None = None) -> str:
     """A query pattern (a term with ``$`` variables) in the target's syntax: the proof and the truth value open. For
     upstream master a ground narrowed class is its symbol, and one with a variable inside is asked through the
     definitions: ``(Member $x (Narrow report (Mod $m)))`` → ``(And (Member $x $class_1) (Inheritance $class_1 report)
-    (NarrowBy $class_1 (Mod $m)))``. ``symbols``: the consumer's names, as in ``lower``."""
+    (NarrowBy $class_1 (Mod $m)))``; and two atoms of one role on one state, one filler stated and one asked, are
+    said to differ (the module doc). ``symbols``: the consumer's names, as in ``lower``."""
     _check(target)
     pattern = _resolved(pattern, _check_symbols(symbols))
     if target == MASTER:
         low = _Classes().term(pattern)
         conjuncts: list = []
         low = _through_definitions(low, set(_symbols(low)), conjuncts)
+        conjuncts += _someone_else(low, _roles())
         if conjuncts:
             low = (low if isinstance(low, list) and low and low[0] == "And" else ["And", low]) + conjuncts
         return f"(: $prf {render(low)} $tv)"

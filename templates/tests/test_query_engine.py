@@ -3,10 +3,15 @@
 
 Each case holds the text's sentences and the question as the parser writes them, and — literal — the statements
 the text's records lower to and the queries the question lowers to; ``tests/test_query.py`` checks that the program
-still produces exactly these strings from those instances, so the two stay in step.
+still produces exactly these strings from those instances, so the two stay in step. The literals are in the emitter's
+notation; the engine that is installed gets them in its own spelling, with its own rules files, built as its consumer
+protocol says (``tmpl.reason.lowered``, ``tmpl.answers.chainer``): upstream PeTTaChainer master, or our engine line.
 
 Needs the chainer's own environment; skipped elsewhere:
-    cd <PeTTaChainer checkout> && uv run python <this file>      (or its .venv/bin/python)
+    cd <PeTTaChainer checkout> && .venv/bin/python <this file>
+
+A case may hold ``master``: what upstream master answers TODAY where that differs from ``expect`` (measured on its
+commit 33cca343), with the reason beside it — a gap of that engine, kept visible so that a change there is noticed.
 """
 from __future__ import annotations
 
@@ -16,15 +21,20 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
-RULES = os.path.join(HERE, os.pardir, "generated", "seeded_rules.metta")
-CLOSURE = os.path.join(HERE, os.pardir, "generated", "closure_rules.metta")
+GENERATED = os.path.join(HERE, os.pardir, "generated")
 
-from tmpl import answers as A, reason as R  # noqa: E402  (pure Python: runs in the chainer's environment too)
+from tmpl import answers as A, lower as L, reason as R  # noqa: E402  (pure Python: runs in the chainer's environment too)
 
 try:
     from pettachainer import PeTTaChainer
 except Exception:  # not the chainer's environment
     PeTTaChainer = None
+
+
+TARGET = A.installed_target()                     # upstream master, our engine line, or None where no chainer runs
+MASTER = TARGET == L.MASTER
+RULES = os.path.join(GENERATED, "seeded_rules.pettachainer-master.metta" if MASTER else "seeded_rules.metta")
+CLOSURE = os.path.join(GENERATED, "closure_rules.pettachainer-master.metta" if MASTER else "closure_rules.metta")
 
 
 def N(i, name):
@@ -178,6 +188,68 @@ CASES = [
                  "(Time $leave_1 $when)) $tv)"],
      "asked": ["$when"],
      "expect": [{"$when": {"attributes": ["(Weekday monday)"]}}]},
+    {"name": "why did Lamine leave — the reason a connective states: the event it names",
+     "context": [("Lamine left because the ferret escaped.",
+                  [N("n1", "Lamine"), {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past"},
+                   {"t": "witness", "id": "x1", "class": "ferret", "definite": True},
+                   {"t": "motion", "id": "e2", "verb": "escape", "mover": "@x1", "tense": "past"},
+                   {"t": "link", "id": "k1", "head": "Because", "main": "@e1", "sub": "@e2"}])],
+     "after_context": False,
+     "question": [N("n1", "Lamine"), {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past"},
+                  {"t": "wh", "id": "w1", "word": "why", "reason_of": "@e1"}, {"t": "question", "id": "a1"}],
+     "statements": ['(: s1_n1_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))',
+                    "(: s1_e1_member (Member sk_leave_1 leave) (STV 1.0 0.99))",
+                    "(: s1_e1_agent (Agent sk_leave_1 sk_lamine_1) (STV 1.0 0.99))",
+                    "(: s1_e1_past (Past sk_leave_1) (STV 1.0 0.99))",
+                    "(: s1_x1_member (Member sk_ferret_1 ferret) (STV 1.0 0.99))",
+                    "(: s1_e2_member (Member sk_escape_1 escape) (STV 1.0 0.99))",
+                    "(: s1_e2_agent (Agent sk_escape_1 sk_ferret_1) (STV 1.0 0.99))",
+                    "(: s1_e2_past (Past sk_escape_1) (STV 1.0 0.99))",
+                    "(: s1_k1_because (Because sk_leave_1 sk_escape_1) (STV 1.0 0.99))"],
+     "queries": ['(: $prf (And (Name $lamine_1 "Lamine") (Member $leave_1 leave) (Agent $leave_1 $lamine_1) (Past $leave_1) '
+                 "(Because $leave_1 $why)) $tv)"],
+     "asked": ["$why"],
+     "expect": [{"$why": {"classes": ["escape"]}}]},
+    {"name": "why did Lamine leave — the reason a preposition states, read as Because by a rule",
+     "context": [("Lamine left because of the storm.",
+                  [N("n1", "Lamine"), {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past"},
+                   {"t": "witness", "id": "x1", "class": "storm", "definite": True},
+                   {"t": "oblique", "id": "a1", "event": "@e1", "head": "BecauseOf", "object": "@x1"}])],
+     "after_context": False,
+     "question": [N("n1", "Lamine"), {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past"},
+                  {"t": "wh", "id": "w1", "word": "why", "reason_of": "@e1"}, {"t": "question", "id": "a1"}],
+     "statements": ['(: s1_n1_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))',
+                    "(: s1_e1_member (Member sk_leave_1 leave) (STV 1.0 0.99))",
+                    "(: s1_e1_agent (Agent sk_leave_1 sk_lamine_1) (STV 1.0 0.99))",
+                    "(: s1_e1_past (Past sk_leave_1) (STV 1.0 0.99))",
+                    "(: s1_a1_becauseof (BecauseOf sk_leave_1 sk_storm_1) (STV 1.0 0.99))",
+                    "(: s1_x1_member (Member sk_storm_1 storm) (STV 1.0 0.99))"],
+     "queries": ['(: $prf (And (Name $lamine_1 "Lamine") (Member $leave_1 leave) (Agent $leave_1 $lamine_1) (Past $leave_1) '
+                 "(Because $leave_1 $why)) $tv)"],
+     "asked": ["$why"],
+     "expect": [{"$why": {"classes": ["storm"]}}]},
+    {"name": "why did Teodor not leave — the reason link stands outside the negation, in the text and in the question",
+     "context": [("Teodor did not leave because the ferret escaped.",
+                  [N("n1", "Teodor"), {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past"},
+                   {"t": "negation", "id": "s1", "over": ["@e1"]},
+                   {"t": "witness", "id": "x1", "class": "ferret", "definite": True},
+                   {"t": "motion", "id": "e2", "verb": "escape", "mover": "@x1", "tense": "past"},
+                   {"t": "link", "id": "k1", "head": "Because", "main": "@e1", "sub": "@e2"}])],
+     "after_context": False,
+     "question": [N("n1", "Teodor"), {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past"},
+                  {"t": "negation", "id": "s1", "over": ["@e1"]},
+                  {"t": "wh", "id": "w1", "word": "why", "reason_of": "@e1"}, {"t": "question", "id": "a1"}],
+     "statements": ['(: s1_n1_name (Name sk_teodor_1 "Teodor") (STV 1.0 0.99))',
+                    "(: s1_s1_not (Not (And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_teodor_1) (Past sk_leave_1))) (STV 1.0 0.99))",
+                    "(: s1_x1_member (Member sk_ferret_1 ferret) (STV 1.0 0.99))",
+                    "(: s1_e2_member (Member sk_escape_1 escape) (STV 1.0 0.99))",
+                    "(: s1_e2_agent (Agent sk_escape_1 sk_ferret_1) (STV 1.0 0.99))",
+                    "(: s1_e2_past (Past sk_escape_1) (STV 1.0 0.99))",
+                    "(: s1_k1_because (Because sk_leave_1 sk_escape_1) (STV 1.0 0.99))"],
+     "queries": ['(: $prf (And (Name $teodor_1 "Teodor") (Not (And (Member $leave_1 leave) (Agent $leave_1 $teodor_1) (Past $leave_1))) '
+                 "(Because $leave_1 $why)) $tv)"],
+     "asked": ["$why"],
+     "expect": [{"$why": {"classes": ["escape"]}}]},
     {"name": "how many quilts did Lamine sell — the count the text states",
      "context": [("Lamine sold three quilts.",
                   [N("n1", "Lamine"), {"t": "group", "id": "g1", "class": "quilt", "count": 3},
@@ -359,7 +431,11 @@ NAMING_QUESTIONS = [
     {"name": "How is Darnell related to Craig? — Craig named by a naming clause", "question": RELATION_QUESTION("Darnell", "@s4.n2", "Craig", "@s2.n1"),
      "queries": ["(: $prf (And (Member $wh_1 $how) (Bearer $wh_1 sk_darnell_1) (Theme $wh_1 sk_craig_1)) $tv)",
                  "(: $prf (And (Member $wh_1 $how) (Bearer $wh_1 sk_darnell_1) (Bearer $wh_1 sk_craig_1)) $tv)"],
-     "expect": {"sibling", "sister"}},
+     "expect": {"sibling", "sister"},
+     # upstream master answers nothing here WITHIN THE CLOSURE STAGE'S BUDGET: on 33cca343 the forward run does not
+     # reach this story's compositions in 50,000 steps — it does in 200,000 (402 s; sibling and sister at (0.907
+     # 0.211)), and on b6aacc68 in 50,000 (66 s). The forward regression since that engine's commit 24236178.
+     "master": set()},
 ]
 KIN_STORIES = [(KIN_SENTENCES, KIN_STATEMENTS, KIN_QUESTIONS), (NAMING_SENTENCES, NAMING_STATEMENTS, NAMING_QUESTIONS)]
 
@@ -372,23 +448,29 @@ def pattern_of(query: str):
 class QuestionsOnTheEngine(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if PeTTaChainer is None:
-            raise unittest.SkipTest("pettachainer not importable: run inside the chainer's environment")
-        try:                                                     # the package may import where its interpreter cannot run
+        if TARGET is None:
+            raise unittest.SkipTest("no chainer runs here: run inside the chainer's environment")
+        try:
             h = PeTTaChainer()
             h.add_atom("(: smoke (Member a b) (STV 1.0 0.99))")
             if not h.query("(: $prf (Member a b) $tv)", steps=10, timeout_sec=0):
                 raise RuntimeError("no answer to a stored fact")
         except Exception as exc:
             raise unittest.SkipTest(f"the chainer does not run here: {exc}")
+        cls.sets = R.rule_sets_from_files(RULES, CLOSURE, TARGET)
 
     def test_every_case_answers_as_the_text_says(self):
+        told = {k: self.sets[k] for k in ("predicates", "specializing") if k in self.sets}
         for case in CASES:
             with self.subTest(case["name"]):
-                out = A.run_job({"statements": case["statements"], "rules": [RULES], "queries": case["queries"], "steps": 2000})
+                low = R.lowered(case["statements"], case["queries"], TARGET)
+                statements = low["statements"] + low["definitions"]
+                out = A.run_job({"statements": statements, "rules": [RULES], "queries": low["queries"], "steps": 2000,
+                                 **told, **({"classes": low["classes"]} if MASTER else {})})
                 self.assertEqual(out["refused"], [])
-                for query, expect, results in zip(case["queries"], case["expect"], out["results"]):
-                    got = A.answers(results, pattern_of(query), case["asked"], case["statements"])
+                expected = case.get("master", case["expect"]) if MASTER else case["expect"]
+                for query, expect, results in zip(low["queries"], expected, out["results"]):
+                    got = A.answers(results, pattern_of(query), case["asked"], statements)
                     if expect is None:                       # the text does not say it: no proof, not a denial
                         self.assertEqual(got["proofs"], 0, query)
                         continue
@@ -412,7 +494,7 @@ class QuestionsOnTheEngine(unittest.TestCase):
     def test_kinship_questions_answer_through_the_saturated_closure(self):
         """The kinship closure, forward-chained once over the resolved view, answers relations the text never states —
         in the neutral word, and in the gendered word when the text states the gender — and nothing else."""
-        sets = R.rule_sets_from_files(RULES, CLOSURE)
+        sets = self.sets
         self.assertTrue(sets["closure"])
         cases = [(statements, q) for _sentences, statements, questions in KIN_STORIES for q in questions]
         for statements, q in cases:
@@ -426,7 +508,7 @@ class QuestionsOnTheEngine(unittest.TestCase):
                     got = A.answers(lines, pattern_of(query), ["$how"], job["statements"] + out["derived"])
                     self.assertEqual(got["unread"], 0)
                     words |= {ans["bindings"]["$how"].get("value") for ans in got["answers"]}
-                self.assertEqual(words, q["expect"])
+                self.assertEqual(words, q.get("master", q["expect"]) if MASTER else q["expect"])
 
 
 if __name__ == "__main__":

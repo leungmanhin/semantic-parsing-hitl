@@ -1,0 +1,42 @@
+MODE FOR THIS ITEM: IMPROVISE.
+
+In this mode the aim is full coverage: every clause, phrase and content word of the TEXT is carried by an instance,
+in the same templates and the same forms as always. Everything the templates cover is parsed exactly as the
+instructions above say. Where they tell you to report words as unmapped, or to leave a claim out because part of it
+cannot be carried, do this instead:
+
+1. USE THE NEAREST TEMPLATE. Take the template that carries the same kind of meaning and fill its slots as sensibly
+   as you can, even where a slot value, a word or a boundary case would normally keep it from applying. A phrase
+   stays with the word it modifies in the TEXT: it is never moved to a neighbouring instance because that one has a
+   slot for it. A time word that modifies a noun and gets no time instance from the instructions above (the evening
+   ferry, last week's storm) is written as a plain modifier word of that noun, never as a time instance.
+
+2. NEVER FLATTEN A CLAIM. Where a part changes what a clause claims (a condition, an exception, an amount, a part
+   that narrows a claim under a negation, a no, few, only, every or most), the clause is written only together with
+   that part, carried by a template (step 1). If no template can carry the part, leave the clause out and report it
+   under `unmapped`, as before: a clause is never asserted without a part its claim depends on.
+
+3. AN ALTERNATIVE IS NEVER WRITTEN AS BOTH. Where the TEXT says A or B (red or green, by rail or by road), carry it
+   with a template that states an alternative. Where none can, report the words of the alternative under `unmapped`
+   and write the rest of the clause without them — unless the alternative narrows a claim under a negation, a no,
+   few, only, every or most: then step 2 applies. A or B is never written as A and B.
+
+4. Words that no template can carry without making the text say something else are reported under `unmapped`, as
+   before. Nothing else is.
+
+A QUESTION IS NOT IMPROVISED. When the TEXT asks (its parse holds a question instance), parse it exactly as the
+instructions above say, with `unmapped` as before: every instance of a question is a condition its answer must meet,
+so a stretched one would keep the question from being answered.
+
+MARK WHAT YOU IMPROVISE. Every instance written under step 1 that the instructions above would not license as it
+stands carries one more key:
+
+       "improvised": "<a few words: what the templates could not carry and what you did>"
+
+An instance the templates license as it stands never does.
+
+"State only what the text states" still holds: improvising chooses a form for what the text says; it never adds a
+class, a property or a link the text does not state. Referents inside words you would have reported as unmapped now
+get their instances as usual (a witness, a group, a range), since the clause that mentions them is written.
+
+Write "issues": [] in the JSON object.

@@ -7,43 +7,41 @@
 ;; An equivalence is a BiImplication whose denied side denies the other (this engine has no Equivalence link).
 ;;
 ;; BEFORE LOADING ANYTHING, declare the predicates positive-only: set_positive_only_predicate(name) for each name
-;; of tmpl.lower.predicates("pettachainer-master") — every head that states something of its arguments; not
-;; Member, not the logical links — and, before each text's statements, for that text's class symbols (the
-;; `predicates` of its lowering): declared after the statements they change nothing. Without them this engine
+;; of tmpl.lower.predicates("pettachainer-master") — every head that states something of its arguments (not
+;; Member, not the logical links) and the classes these rules themselves state, listed below — and, before each
+;; text's statements, for that text's class symbols (the `predicates` of its lowering): declared after the
+;; statements they change nothing. Without them this engine
 ;; answers a question that nothing derives with a prior of low confidence instead of with nothing, and reads a
 ;; rule backwards as weak evidence.
+;;
+;; AND DECLARE THE SPECIALIZING PREDICATES listed below, in a logic-config file of your own: this engine's
+;; pettachainer/metta/core/logic_configs/pln.metta followed by one !(set-specializing-predicate Head) line a head,
+;; passed as PeTTaChainer(logic_config=path). The rules over a sealed clause conclude the term a premise binds
+;; (what looks so is taken to be so: (Implication (Look $p) $p)); left unspecialized such a rule matches every
+;; goal and uses a question's step budget up. So does the head of a closure (Kin): a rule that reads its
+;; relation back as a state concludes a class atom whose class is that relation, and unspecialized it makes an
+;; open kind-of question exhaust this engine's stack. Declared through a call instead of the config file, the
+;; heads are lost in a query that runs with a timeout. tmpl.answers.chainer builds an engine this way;
+;; tmpl.lower.specializing reads the list from this file.
+;;
+;; A CLAUSE HEAD (listed below as Role=Head). A declaration is per predicate on this engine: EVERY rule premise
+;; on a specializing head is read from the STORED statements alone. So a role is never declared — no rule would
+;; use a role that another rule derives, and two rules of a text would not chain through an object. The rule that
+;; binds the clause it concludes through a role (the continued state: (Theme $m $c)) reads the role's clause head
+;; here, (ThemeClause $m $c), and tmpl.lower states every CLAUSE filler of that role under that head as well,
+;; directly after its statement and at its truth value: (: clause__<label> (ThemeClause e <clause>) (STV s c)).
+;; A statement that is withdrawn takes its clause__ statement with it.
+;;
+;; specializing-predicates: Counterfactual Look Sound Feel Smell Taste Seem Appear ThemeClause Kin
+;; rule-classes: afraid angry anxious aunt aunt_or_uncle aware brother brother_in_law calm child child_in_law cold cousin curious daughter daughter_in_law dizzy exhausted famous father father_in_law female furious grandchild granddaughter grandfather grandmother grandparent grandson happy hot hungry husband ill interested lonely male mother mother_in_law nephew nervous niece niece_or_nephew parent parent_in_law pleased proud sad safe scared sibling sibling_in_law sick sister sister_in_law sleepy son son_in_law sorry spouse sure thirsty tired uncle unwell upset warm wife worried
+;; clause-heads: Theme=ThemeClause
 ;;
 ;; NOT WRITTEN for this engine (the source states them; they are lowered for it when it can run them):
 ;;   coref_moreby_second — a measured gap to a mention holds to its antecedent (requires evidence-tracking)
 ;;   coref_whole — a part of a mention is a part of its antecedent (requires evidence-tracking)
 ;;   coref_place — what is in a mention is in its antecedent (requires evidence-tracking)
-;;   counterfactual_antecedent_false — a counterfactual's antecedent did not happen (requires sealed-term-projection)
-;;   look_holds — what looks so is taken to be so (requires sealed-term-projection)
-;;   sound_holds — what sounds so is taken to be so (requires sealed-term-projection)
-;;   feel_holds — what feels so is taken to be so (requires sealed-term-projection)
-;;   smell_holds — what smells so is taken to be so (requires sealed-term-projection)
-;;   taste_holds — what tastes so is taken to be so (requires sealed-term-projection)
-;;   seem_holds — what seems so is taken to be so (requires sealed-term-projection)
-;;   appear_holds — what appears so is taken to be so (requires sealed-term-projection)
-;;   obligation_permits — what is obligatory is permitted (requires sealed-term-projection)
-;;   theme_entailed — an entailing event's sealed Theme holds, at the event's tense (requires sealed-term-projection)
-;;   state_continued — a continuing event's sealed state holds, in the tense it is sealed in (requires sealed-term-projection)
-;;   theme_precluded — a precluding event's sealed Theme does not hold, at the event's tense (requires sealed-term-projection)
-;;   kin_lift — a stated state whose class is a kinship word is that kinship relation between its bearer and its theme (the closure kin)
-;;   kin_lift_two — a kinship state with two bearers (siblings, spouses, cousins) relates each bearer to the other (the closure kin)
-;;   kin_gender — a gendered kinship word gives its bearer that gender (his daughter Valerie - Valerie is female) (the closure kin)
-;;   kin_stated — a stated kinship relation in its neutral word (the closure kin)
-;;   kin_converse — a kinship relation read from the other side (x is y's child - y is x's parent) (the closure kin)
-;;   kin_compose — x is y's A and y is z's B, so x is z's C (a sibling of a parent is an aunt or an uncle) (the closure kin)
-;;   kin_compose_distinct — a composition that could return to its start (two children of one parent are siblings), drawn only between two named people with different names (the closure kin)
-;;   kin_compose_default — a composition that usually holds, at a lower strength a later fact can overturn (a sibling's parent is one's own; a spouse's child is one's own) (the closure kin)
-;;   kin_compose_default_distinct — a default composition between two named people with different names (the two parents of one child are spouses) (the closure kin)
-;;   kin_state_member — a derived kinship relation is a state of its neutral word (what a question asks for) (the closure kin)
-;;   kin_state_bearer — the derived state's bearer (the closure kin)
-;;   kin_state_theme — the derived state's theme (the closure kin)
-;;   kin_gendered_member — a derived kinship relation is a state of its gendered word when the bearer's gender is known (an aunt or uncle who is male - an uncle) (the closure kin)
-;;   kin_gendered_bearer — the gendered state's bearer (the closure kin)
-;;   kin_gendered_theme — the gendered state's theme (the closure kin)
+;;   theme_entailed — an entailing event's sealed Theme holds, at the event's tense (requires clause-event)
+;;   theme_precluded — a precluding event's sealed Theme does not hold, at the event's tense (requires clause-event)
 
 ;; ===== Lexicon facts: background atoms with no variables, loaded with the rules (never parser output) =====
 ;; opposite_direction: the opposite of each compass direction, both ways (direction_converse) (reads: locative, location)
@@ -523,6 +521,8 @@
 (: most_bounds (Implication (And (Most $s $x $c) (Member $y $c)) (Not (More $s $y $x))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 (: most_bounds_past (Implication (And (Past (Most $s $x $c)) (Past (Member $y $c))) (Not (Past (More $s $y $x)))) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
 (: most_bounds_future (Implication (And (Future (Most $s $x $c)) (Future (Member $y $c))) (Not (Future (More $s $y $x)))) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
+;; counterfactual_antecedent_false: a counterfactual's antecedent did not happen (reads: counterfactual)
+(: counterfactual_antecedent_false (Implication (Counterfactual $p $q) (Not $p)) (CTV (STV 1.0 0.9) (STV 0.0 0.001)))
 ;; felt_state_holds: a transparent felt or complemented state yields the bearer's bare property (reads: sensation, adjective-complement)
 (: felt_state_holds (Implication (And (Member $s $p) (Experiencer $s $x) (Transparent $p)) (Member $x $p)) (CTV (STV 1.0 0.9) (STV 0.0 0.001)))
 ;; subset_is_part: a quantified portion of a group is a part of it (reads: portion)
@@ -547,6 +547,24 @@
 (: part_located (Implication (And (PartOf $p $w) (LocatedIn $w $l)) (LocatedIn $p $l)) (CTV (STV 1.0 0.9) (STV 0.0 0.001)))
 (: part_located_past (Implication (And (Past (PartOf $p $w)) (Past (LocatedIn $w $l))) (Past (LocatedIn $p $l))) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
 (: part_located_future (Implication (And (Future (PartOf $p $w)) (Future (LocatedIn $w $l))) (Future (LocatedIn $p $l))) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
+;; look_holds: what looks so is taken to be so (reads: evidential)
+(: look_holds (Implication (Look $p) $p) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
+;; sound_holds: what sounds so is taken to be so (reads: evidential)
+(: sound_holds (Implication (Sound $p) $p) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
+;; feel_holds: what feels so is taken to be so (reads: evidential)
+(: feel_holds (Implication (Feel $p) $p) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
+;; smell_holds: what smells so is taken to be so (reads: evidential)
+(: smell_holds (Implication (Smell $p) $p) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
+;; taste_holds: what tastes so is taken to be so (reads: evidential)
+(: taste_holds (Implication (Taste $p) $p) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
+;; seem_holds: what seems so is taken to be so (reads: evidential)
+(: seem_holds (Implication (Seem $p) $p) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
+;; appear_holds: what appears so is taken to be so (reads: evidential)
+(: appear_holds (Implication (Appear $p) $p) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))
+;; obligation_permits: what is obligatory is permitted (reads: norm)
+(: obligation_permits (Implication (Obligated $p) (Permitted $p)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; state_continued: a continuing event's sealed state holds, in the tense it is sealed in (reads: aspectual)
+(: state_continued (Implication (And (Continues $m) (ThemeClause $m $c)) $c) (CTV (STV 1.0 0.9) (STV 0.0 0.001)))
 ;; becauseof_cause: a cause stated with because of is a cause (reads: oblique)
 (: becauseof_cause (Implication (BecauseOf $e $x) (Because $e $x)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; dueto_cause: a cause stated with due to is a cause (reads: oblique)
@@ -557,3 +575,15 @@
 (: thanksto_cause (Implication (ThanksTo $e $x) (Because $e $x)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; onaccountof_cause: a cause stated with on account of is a cause (reads: oblique)
 (: onaccountof_cause (Implication (OnAccountOf $e $x) (Because $e $x)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; kin_state_member: a derived kinship relation is a state of its neutral word (what a question asks for) (reads: stative-relation)
+(: kin_state_member (Implication (Kin $d $n $x $y) (Member (sk_kin $n $x $y) $n)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; kin_state_bearer: the derived state's bearer (reads: stative-relation)
+(: kin_state_bearer (Implication (Kin $d $n $x $y) (Bearer (sk_kin $n $x $y) $x)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; kin_state_theme: the derived state's theme (reads: stative-relation)
+(: kin_state_theme (Implication (Kin $d $n $x $y) (Theme (sk_kin $n $x $y) $y)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; kin_gendered_member: a derived kinship relation is a state of its gendered word when the bearer's gender is known (an aunt or uncle who is male - an uncle) (reads: stative-relation, mention)
+(: kin_gendered_member (Implication (And (KinGender $w $g) (KinGeneral $w $n) (Kin $d $n $x $y) (Member $x $g)) (Member (sk_kin $w $x $y) $w)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; kin_gendered_bearer: the gendered state's bearer (reads: stative-relation, mention)
+(: kin_gendered_bearer (Implication (And (KinGender $w $g) (KinGeneral $w $n) (Kin $d $n $x $y) (Member $x $g)) (Bearer (sk_kin $w $x $y) $x)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; kin_gendered_theme: the gendered state's theme (reads: stative-relation, mention)
+(: kin_gendered_theme (Implication (And (KinGender $w $g) (KinGeneral $w $n) (Kin $d $n $x $y) (Member $x $g)) (Theme (sk_kin $w $x $y) $y)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))

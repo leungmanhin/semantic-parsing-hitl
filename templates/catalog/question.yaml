@@ -48,8 +48,8 @@ trigger:
       a request worded as a question — Could you open the hatch?: the speaker asks the hearer to act, the
       imperative template; no question instance (a question about the hearer — Can you whistle? — stays a question)
     - >-
-      a why or how often question — Why did Pieter leave? How often does Odile swim?: no template states its
-      answer yet; report the whole question as unmapped (G12)
+      a how often question — How often does Odile swim?: no template states its answer yet; report the whole
+      question as unmapped (G12)
 
 slots:
   id:      {type: id, required: true, doc: "your label for the question (a1)"}
@@ -103,8 +103,8 @@ examples:
       text: "Pieter asked Henrike whether Odile sold the bobbin."
       expected: {abstain: true, template: communication}              # an embedded question: a statement about asking
     - category: abstain
-      text: "Why did Odile leave?"
-      expected: {abstain: true, gap: G12, span: "Why did Odile leave?"}
+      text: "How often does Odile swim?"
+      expected: {abstain: true, gap: G12, span: "How often does Odile swim?"}
 
   held_out:                  # tests; never rendered into the prompt
     - category: positive

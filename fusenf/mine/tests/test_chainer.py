@@ -2,6 +2,7 @@
 Run from the repo root: ``python -m unittest discover -s fusenf/mine/tests``."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -55,6 +56,18 @@ class SettleTests(unittest.TestCase):
             self.assertNotEqual(base, CH.fingerprint(job, bg, 400))
         self.assertNotEqual(base, CH.fingerprint(JOBS[1], bg, 800))
         self.assertNotEqual(base, CH.fingerprint(JOBS[1], CH.background_fingerprint(BACKGROUND + ["(: bg_2 (Member rex dog) (STV 1.0 0.99))"]), 400))
+
+    def test_a_background_names_the_engine_it_is_for(self):
+        """A plain list is our engine line, with the fingerprint it always had; an object names its target, and the same
+        statements for another engine are another background."""
+        plain = CH.background_fingerprint(BACKGROUND)
+        self.assertEqual(plain, hashlib.md5(json.dumps(BACKGROUND, ensure_ascii=False).encode("utf-8")).hexdigest()[:16])
+        self.assertEqual((CH.background_target(BACKGROUND), CH.background_statements(BACKGROUND)), ("pettachainer", BACKGROUND))
+        master = {"target": CH.MASTER, "statements": BACKGROUND}
+        self.assertEqual((CH.background_target(master), CH.background_statements(master)), ("pettachainer-master", BACKGROUND))
+        self.assertNotEqual(CH.background_fingerprint(master), plain)
+        self.assertEqual(CH.background_fingerprint(master), CH.background_fingerprint({"statements": BACKGROUND, "target": CH.MASTER}))
+        self.assertNotEqual(CH.fingerprint(JOBS[0], CH.background_fingerprint(master), 400), self.fp["j1"])
 
     def test_only_a_result_computed_from_the_job_as_it_stands_is_kept(self):
         _write(self.out, [{"id": "j1", "job": self.fp["j1"], "results": {"j1|0": ["kept"]}},

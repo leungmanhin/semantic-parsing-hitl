@@ -349,7 +349,10 @@ def step_align(run: str, parsed: list[str], params: dict, limit: int | None = No
     used = sorted({pr["x"] for pr in out_pairs} | {pr["y"] for pr in out_pairs})
     _write_jsonl(os.path.join(out, "sentences.jsonl"),
                  ({"id": s, "text": sides[s].text, "statements": sides[s].statements, "canon": sides[s].canon} for s in used))
-    sets = R.rule_sets()
+    # The engine rounds of this pipeline were measured on our engine line, and the candidate rules are written in its
+    # spelling (align.RULE_TV). Its switch to upstream master — rule_sets(), a background that names its target
+    # (fusenf.mine.chainer), the candidates' negative branch — needs the rounds run again there before it is made.
+    sets = R.rule_sets(target="pettachainer")
     background = sets["facts"] + sets["query"]
     with open(os.path.join(out, "background.json"), "w", encoding="utf-8") as fh:
         json.dump(background, fh, ensure_ascii=False, indent=0)

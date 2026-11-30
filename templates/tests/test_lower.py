@@ -107,8 +107,8 @@ class UpstreamMasterTests(unittest.TestCase):
 
     def test_an_adjectives_restriction_is_spelled_is_and_its_default_rule_follows_the_class(self):
         low = L.lower(_emit(BIKE), "pettachainer-master")
-        self.assertIn("(: x1_implication (Implication (Member sk_bike_1 bike__member_yellow) (Member sk_bike_1 yellow)) (STV 0.9 0.7))",
-                      low["statements"])
+        self.assertIn("(: x1_implication (Implication (Member sk_bike_1 bike__member_yellow) (Member sk_bike_1 yellow)) "
+                      "(CTV (STV 0.9 0.7) (STV 0.0 0.001)))", low["statements"])               # a rule of the text: a conditional there
         self.assertEqual(low["definitions"], ["(: kind__bike__member_yellow (Inheritance bike__member_yellow bike) (STV 1.0 0.99))",
                                               "(: by_1__bike__member_yellow (NarrowBy bike__member_yellow (Is yellow)) (STV 1.0 0.99))"])
 
@@ -188,6 +188,69 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual(sorted(a["classes"]), ["report__member_yellow", "report__member_yellow__mod_hive__mod_progress",
                                                 "report__mod_hive", "report__mod_progress"])
 
+    def test_a_roles_clause_is_also_stated_under_its_clause_head_there(self):
+        """ "The mill remained closed." The state is sealed under the remaining's Theme. For upstream master the same
+        statement follows a second time under the role's clause head — the head the continued-state rule reads there,
+        declared specializing in the role's place — at its truth value; a Theme that names an individual, or a term
+        that names one, has none; our engine line is as written."""
+        clause = ["Past", ["Member", "sk_mill_1", "closed"]]
+        records = [{"name": "e1_member", "term": ["Member", "sk_remain_1", "remain"], "truth": [1.0, 0.99]},
+                   {"name": "e1_theme", "term": ["Theme", "sk_remain_1", clause], "truth": [1.0, 0.9]},
+                   {"name": "e1_continues", "term": ["Continues", "sk_remain_1"], "truth": [1.0, 0.99]},
+                   {"name": "e2_theme", "term": ["Theme", "sk_see_1", "sk_mill_1"], "truth": [1.0, 0.99]},
+                   {"name": "e3_theme", "term": ["Theme", "sk_wag_1", ["sk_tail", "sk_dog_1"]], "truth": [1.0, 0.99]},
+                   {"name": "e4_agent", "term": ["Agent", "sk_see_1", "sk_yusra_1"], "truth": [1.0, 0.99]}]
+        emitted = {"records": records, "types": {}, "functions": []}
+        low = L.lower(emitted, "pettachainer-master")
+        self.assertEqual(low["statements"], [
+            "(: e1_member (Member sk_remain_1 remain) (STV 1.0 0.99))",
+            "(: e1_theme (Theme sk_remain_1 (Past (Member sk_mill_1 closed))) (STV 1.0 0.9))",
+            "(: clause__e1_theme (ThemeClause sk_remain_1 (Past (Member sk_mill_1 closed))) (STV 1.0 0.9))",
+            "(: e1_continues (Continues sk_remain_1) (STV 1.0 0.99))",
+            "(: e2_theme (Theme sk_see_1 sk_mill_1) (STV 1.0 0.99))",
+            "(: e3_theme (Theme sk_wag_1 (sk_tail sk_dog_1)) (STV 1.0 0.99))",
+            "(: e4_agent (Agent sk_see_1 sk_yusra_1) (STV 1.0 0.99))"])
+        self.assertEqual(len(L.lower(emitted)["statements"]), len(records))                    # our engine line: one statement a record
+        self.assertNotIn("Clause", " ".join(L.lower(emitted)["statements"]))
+        self.assertEqual(L.statement(records[1], "pettachainer-master"),                       # one record's own statement: as before
+                         "(: e1_theme (Theme sk_remain_1 (Past (Member sk_mill_1 closed))) (STV 1.0 0.9))")
+
+    def test_a_rule_the_text_states_is_a_conditional_there(self):
+        """An Implication record — a generic, a conditional, a default — is written for upstream master with an explicit
+        conditional truth value, its no-information branch as the background rules write theirs: given a plain truth
+        value that engine estimates the branch itself, and a question that joins the rule's conclusion with a stored
+        fact gets no answer. Every other statement keeps its plain truth value; our engine line is as written."""
+        rule = {"name": "r1_implication", "truth": [0.9, 0.7],
+                "term": ["Implication", ["Member", "$x", "badger"], ["And", ["Member", ["sk_sleep", "$x"], "sleep"], ["Agent", ["sk_sleep", "$x"], "$x"]]]}
+        fact = {"name": "x1_member", "term": ["Member", "sk_badger_1", "badger"], "truth": [1.0, 0.99]}
+        body = "(Implication (Member $x badger) (And (Member (sk_sleep $x) sleep) (Agent (sk_sleep $x) $x)))"
+        self.assertEqual(L.statement(rule, "pettachainer-master"), f"(: r1_implication {body} (CTV (STV 0.9 0.7) (STV 0.0 0.001)))")
+        self.assertEqual(L.statement(rule), f"(: r1_implication {body} (STV 0.9 0.7))")
+        low = L.lower({"records": [rule, fact], "types": {}, "functions": []}, "pettachainer-master")
+        self.assertEqual(low["statements"], [f"(: r1_implication {body} (CTV (STV 0.9 0.7) (STV 0.0 0.001)))",
+                                             "(: x1_member (Member sk_badger_1 badger) (STV 1.0 0.99))"])
+        denied = {"name": "f1_implication", "truth": [0.0, 0.9], "term": ["Implication", ["Member", "$t", "evening"], ["Member", ["sk_arrive", "$t"], "arrive"]]}
+        self.assertTrue(L.statement(denied, "pettachainer-master").endswith("(CTV (STV 0.0 0.9) (STV 0.0 0.001)))"))   # "never": the rule's own value
+
+    def test_two_atoms_of_one_role_on_one_state_are_said_to_differ(self):
+        """That engine lets two conjuncts of a query bind to one stored atom: where a question holds two atoms of one
+        role on one state, one filler stated and one asked, the query says that the two differ."""
+        who = ["And", ["Member", "$s", "married"], ["Bearer", "$s", "sk_yusra_1"], ["Bearer", "$s", "$who"]]
+        self.assertEqual(L.query(who, "pettachainer-master"),
+                         "(: $prf (And (Member $s married) (Bearer $s sk_yusra_1) (Bearer $s $who) (Compute != (sk_yusra_1 $who) -> true)) $tv)")
+        self.assertEqual(L.query(who), "(: $prf (And (Member $s married) (Bearer $s sk_yusra_1) (Bearer $s $who)) $tv)")   # our line: as written
+        asked_first = ["And", ["Bearer", "$s", "$who"], ["Member", "$s", "married"], ["Bearer", "$s", "sk_yusra_1"]]
+        self.assertIn("(Compute != (sk_yusra_1 $who) -> true)", L.query(asked_first, "pettachainer-master"))
+        said = who + [["Compute", "!=", ["sk_yusra_1", "$who"], "->", "true"]]                  # a question that says it itself
+        self.assertEqual(L.query(said, "pettachainer-master").count("Compute"), 1)
+        for none in (["And", ["Member", "$s", "married"], ["Bearer", "$s", "sk_yusra_1"], ["Bearer", "$s", "sk_lamine_1"]],   # both stated
+                     ["And", ["Bearer", "$s", "$a"], ["Bearer", "$s", "$b"]],                                              # both asked
+                     ["And", ["Bearer", "$s", "sk_yusra_1"], ["Theme", "$s", "$who"]],                                     # two roles
+                     ["And", ["Agent", "$e", "sk_yusra_1"], ["Agent", "$f", "$who"]],                                      # two events
+                     ["And", ["Member", "$x", "glazier"], ["Member", "$x", "$what"]],                                     # a class is no role
+                     ["Bearer", "$s", "$who"]):
+            self.assertNotIn("Compute", L.query(none, "pettachainer-master"), none)
+
     def test_the_predicates_to_declare_are_the_heads_that_state_something(self):
         """Upstream master is told which predicates are positive-only before it loads anything: every head that states
         something of its arguments, never the logical links; our engine line declares nothing."""
@@ -199,8 +262,15 @@ class UpstreamMasterTests(unittest.TestCase):
         for head in ("Member", "Inheritance", "Not", "And", "Or", "Implication", "Equivalence", "Narrow", "Compute", "Interpretation"):
             self.assertNotIn(head, names)
         self.assertGreater(len(names), 150)
+        for cls in ("male", "female", "uncle", "grandparent"):                                # and the classes the rules themselves state
+            self.assertIn(cls, names)
         self.assertEqual(L.predicates(), [])
         self.assertEqual(L.predicates("pettachainer"), [])
+        self.assertEqual(L.specializing("pettachainer-master")[-2:], ["ThemeClause", "Kin"])  # the heads declared specializing, from the same file
+        self.assertEqual(L.clause_heads("pettachainer-master"), {"Theme": "ThemeClause"})      # and the role whose clause has a head of its own
+        self.assertEqual(L.clause_heads("pettachainer"), {})
+        self.assertIn("ThemeClause", L.predicates("pettachainer-master"))
+        self.assertEqual(L.specializing(), [])
         with self.assertRaises(ValueError):
             L.predicates("some-other-engine")
         # a text's own predicates on that engine are its class symbols: its words' classes and the narrowed ones
@@ -240,9 +310,10 @@ class UpstreamMasterTests(unittest.TestCase):
 
     def test_every_example_lowers_to_what_upstream_master_accepts_by_its_stated_contracts(self):
         """Over every catalog example: no narrowed class is left in a statement unless it holds a variable, no unary
-        Member is left in a definition, every definition is about an interned class, and the lowering is a function of
-        the records (twice the same)."""
-        n = narrowed = 0
+        Member is left in a definition, every definition is about an interned class, a statement beyond the records'
+        is the clause of a role restated under its clause head directly after its statement, and the lowering is a
+        function of the records (twice the same)."""
+        n = narrowed = clauses = 0
         for tid, t in CATALOG.items():
             for section in ("shown", "held_out"):
                 for ex in (t.get("examples") or {}).get(section) or []:
@@ -251,7 +322,16 @@ class UpstreamMasterTests(unittest.TestCase):
                     out = E.emit({"id": "x", "instances": ex["instances"]}, CATALOG)
                     low = L.lower(out, "pettachainer-master")
                     self.assertEqual(low, L.lower(out, "pettachainer-master"), (tid, ex["text"]))
-                    self.assertEqual(len(low["statements"]), len(out["statements"]))
+                    made = [i for i, st in enumerate(low["statements"]) if st.startswith("(: clause__")]
+                    self.assertEqual(len(low["statements"]) - len(made), len(out["statements"]))
+                    for i in made:                           # a role's clause: the statement before it, under the clause head
+                        name, term = T.split_statement(low["statements"][i])
+                        before_name, before = T.split_statement(low["statements"][i - 1])
+                        self.assertEqual((name, term[0], term[1:]), (f"clause__{before_name}", "ThemeClause", before[1:]), (tid, ex["text"]))
+                        self.assertEqual(before[0], "Theme", (tid, ex["text"]))
+                        self.assertTrue(isinstance(term[2], list) and term[2][0][:1].isupper(), (tid, ex["text"]))
+                        self.assertEqual(low["statements"][i].rsplit("(STV", 1)[1], low["statements"][i - 1].rsplit("(STV", 1)[1])
+                    clauses += len(made)
                     for st in low["statements"]:
                         _name, term = T.split_statement(st)
                         for sub in _narrow_terms(term):
@@ -265,6 +345,7 @@ class UpstreamMasterTests(unittest.TestCase):
                     n += 1
         self.assertGreater(n, 1000)
         self.assertGreater(narrowed, 30)
+        self.assertGreater(clauses, 50)                      # attitudes, continuations, causatives, control verbs
 
 
 def _subterms(term):

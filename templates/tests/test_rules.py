@@ -261,24 +261,34 @@ class UpstreamMasterTests(unittest.TestCase):
         closures = R.load_closures(rules=RULES)
         left = R.unwritten(RULES, closures, R.MASTER)
         self.assertEqual(collections.Counter(why for _r, why in left),
-                         {"requires sealed-term-projection": 12, "requires evidence-tracking": 3, "the closure kin": 15})
+                         {"requires clause-event": 2, "requires evidence-tracking": 3})
         ids = {r["id"] for r, _why in left}
         self.assertEqual({r["id"] for r, why in left if why == "requires evidence-tracking"},    # the SECOND place of a relation
                          {"coref_whole", "coref_place", "coref_moreby_second"})
-        for rid in ("look_holds", "theme_entailed", "kin_compose", "kin_lift", "kin_state_theme"):   # the last one only READS the closure's head
-            self.assertIn(rid, ids)
+        self.assertEqual({r["id"] for r, why in left if why == "requires clause-event"}, {"theme_entailed", "theme_precluded"})
         self.assertEqual(R.unwritten(RULES, closures), [])                                    # our line runs every rule
         low = R.lowered(RULES, closures, R.MASTER)
-        self.assertEqual(len(low), len(R.concrete([r for r in RULES if r["id"] not in ids])))   # a tensed rule: three
-        self.assertTrue({"coref_part", "coref_locatedin", "coref_moreby_first", "coref_part_past"} <= {r["id"] for r in low})   # the first place stays
-        self.assertTrue(all(r["stage"] == "query" for r in low))                              # no closure stage, no unrolling
+        ours = R.lowered(RULES, closures)
+        self.assertEqual(len(low), len(ours) - len(R.concrete([r for r in RULES if r["id"] in ids])))   # a tensed rule: three
+        written = {r["id"] for r in low}
+        self.assertTrue({"coref_part", "coref_locatedin", "coref_moreby_first", "coref_part_past"} <= written)   # the first place stays
+        # the rules that conclude a bound term are written (the specializing heads make them usable), and the closure
+        # is unrolled as on our line: the same stage, the same rules
+        self.assertTrue({"look_holds", "state_continued", "counterfactual_antecedent_false", "obligation_permits",
+                         "kin_state_theme"} <= written)
+        self.assertEqual([r["id"] for r in low if r["stage"] == "closure"], [r["id"] for r in ours if r["stage"] == "closure"])
         text = R.render(RULES, R.MASTER)
-        self.assertIn(";;   look_holds — what looks so is taken to be so (requires sealed-term-projection)", text)
-        self.assertIn(" (the closure kin)", text)
+        self.assertIn(";;   theme_entailed — an entailing event's sealed Theme holds, at the event's tense (requires clause-event)", text)
+        self.assertNotIn("look_holds —", text.split(";; ===== ")[0])                           # no longer among the unwritten
         statements = [ln for ln in text.splitlines() if ln.startswith("(: ")]
         rules = [ln for ln in statements if "(Implication " in ln or "(BiImplication " in ln]
-        self.assertEqual(len(rules), len(low))
-        self.assertFalse([ln for ln in rules if "(Kin " in ln or "clause-event" in ln])
+        self.assertEqual(len(rules), sum(1 for r in low if r["stage"] == "query"))
+        self.assertFalse([ln for ln in rules if "clause-event" in ln or ln.startswith(("(: kin_compose", "(: kin_lift", "(: kin_stated"))])
+        closure_text = R.render_closure(RULES, R.MASTER, closures)                            # the closure stage: a file of its own
+        closure_rules = [ln for ln in closure_text.splitlines() if ln.startswith("(: ")]
+        self.assertEqual(closure_rules, [r["text"] for r in low if r["stage"] == "closure"])
+        self.assertTrue(closure_rules and all(ln.endswith("(STV 0.0 0.001)))") for ln in closure_rules))
+        self.assertTrue(closure_text.startswith(";; The CLOSURE stage") and "UPSTREAM PeTTaChainer" in closure_text.splitlines()[0])
         self.assertFalse([ln for ln in statements if "(Equivalence " in ln or "(STV 0.0 0.0)))" in ln])
         self.assertEqual(sum("(BiImplication " in ln for ln in rules),
                          sum(1 for r in R.concrete(RULES) if r.get("semantics") == "equivalence"))
@@ -288,11 +298,62 @@ class UpstreamMasterTests(unittest.TestCase):
 
     def test_the_generated_file_for_that_engine_is_fresh(self):
         self.assertEqual(open(R.GENERATED_MASTER, encoding="utf-8").read(), R.render(RULES, R.MASTER))
+        self.assertEqual(open(R.GENERATED_MASTER_CLOSURE, encoding="utf-8").read(), R.render_closure(RULES, R.MASTER))
+
+    def test_the_heads_that_bind_a_concluded_term_are_declared_specializing(self):
+        """A rule that concludes the variable a premise binds, bare or denied, is usable on that engine once the binding
+        premise's head is specializing; a rule whose conclusion has a head of its own needs none."""
+        closures = R.load_closures(rules=RULES)
+        heads = R.specializing(RULES, R.MASTER, closures)
+        self.assertEqual(heads, ["Counterfactual", "Look", "Sound", "Feel", "Smell", "Taste", "Seem", "Appear", "ThemeClause", "Kin"])
+        self.assertNotIn("Obligated", heads)                                                  # (Obligated $p) → (Permitted $p)
+        # a ROLE is never declared: the rule that binds its clause through one reads the role's clause head on that
+        # engine, and that head is the one declared (every premise on a declared head reads stored statements alone)
+        self.assertFalse(set(heads) & R.substrate_roles())
+        self.assertEqual(R.clause_heads(RULES, R.MASTER), {"Theme": "ThemeClause"})
+        self.assertEqual(R.clause_heads(RULES, "pettachainer"), {})
+        continued = next(r for r in RULES if r["id"] == "state_continued")
+        self.assertEqual(R.target_premises(continued, R.MASTER), ["(Continues $m)", "(ThemeClause $m $c)"])
+        self.assertEqual(R.target_premises(continued), ["(Continues $m)", "(Theme $m $c)"])   # our line: as stated
+        self.assertIn("(: state_continued (Implication (And (Continues $m) (ThemeClause $m $c)) $c) (CTV (STV 1.0 0.9) (STV 0.0 0.001)))",
+                      R.render(RULES, R.MASTER).splitlines())
+        self.assertIn("(: state_continued (Implication (And (Continues $m) (Theme $m $c)) $c) (CTV (STV 1.0 0.9) (STV 0.0 0.0)))",
+                      R.render(RULES).splitlines())
+        link = next(r for r in RULES if r["id"] == "coref_theme")                             # a role premise that binds no concluded clause
+        self.assertEqual(R.target_premises(link, R.MASTER), link["premises"])
+        self.assertIn(f"{R.CLAUSE_HEADS_LINE} Theme=ThemeClause", R.render(RULES, R.MASTER).splitlines())
+        # a closure's head: its relation read back as a state is a class atom whose class is a variable (kin_state_member)
+        self.assertEqual(R.specializing(RULES, R.MASTER), heads[:-1])                         # without the closures: the bound terms only
+        reader = [r for r in RULES if r["id"] == "kin_state_member"]
+        self.assertEqual(R.specializing(reader, R.MASTER, closures), ["Kin"])
+        for other in ("coref_member", "weekday_class", "kin_gender", "kin_state_bearer"):     # a class a text's fact binds, a closure's
+            self.assertEqual(R.specializing([r for r in RULES if r["id"] == other], R.MASTER, closures), [], other)   # own rule, a role
+        self.assertEqual(R.specializing(RULES, "pettachainer", closures), [])
+        self.assertEqual(L.specializing(R.MASTER), heads)                                     # the generated file's header says the same
+        self.assertEqual(L.specializing("pettachainer"), [])
+        self.assertIn(f"{R.SPECIALIZING_LINE} {' '.join(heads)}", R.render(RULES, R.MASTER).splitlines())
+        only = [r for r in RULES if r["id"] == "obligation_permits"]
+        self.assertEqual(R.specializing(only, R.MASTER), [])
+
+    def test_the_classes_the_rules_state_are_declared_with_the_predicates(self):
+        """On that engine a class is a predicate: the ones the rules themselves state or ask for — written out, or the
+        values the lexicon gives a class variable — are declared with the heads, before anything is loaded."""
+        facts, closures = R.load_facts(rules=RULES), R.load_closures(rules=RULES)
+        classes = R.rule_classes(RULES, facts, closures, R.MASTER)
+        self.assertEqual(classes, sorted(set(classes)))
+        for name in ("male", "female", "daughter", "uncle", "aunt_or_uncle", "grandparent", "sibling_in_law", "tired"):
+            self.assertIn(name, classes)                    # a word's gender, the words, the relations a closure builds, a feeling
+        for name in ("metre", "tall", "north", "monday"):   # lexicon symbols that are no class of anything a rule states
+            self.assertNotIn(name, classes)
+        self.assertFalse(set(classes) & R.substrate_heads())
+        self.assertTrue(set(classes) <= set(L.predicates(R.MASTER)))
+        self.assertIn(f"{R.CLASSES_LINE} {' '.join(classes)}", R.render(RULES, R.MASTER).splitlines())
 
     def test_every_head_the_rules_use_is_a_predicate_the_consumer_declares(self):
         names = set(L.predicates(R.MASTER))
         heads = R.substrate_heads()
-        self.assertEqual(sorted(names - heads), ["Is", "NarrowBy"])                           # the lowering's two definition heads
+        classes = set(R.rule_classes(RULES, R.load_facts(rules=RULES), R.load_closures(rules=RULES), R.MASTER))
+        self.assertEqual(sorted(names - heads - classes), ["Is", "NarrowBy", "ThemeClause"])   # the lowering's own heads: a class's definition (two), a role's clause
         used = {h for r in RULES for a in r["premises"] + [r["conclusion"]] for h in R._heads(T.parse(a), set())}
         logical = {"And", "Or", "Not", "Member", "Inheritance", "Implication"}
         self.assertEqual(sorted((used & heads) - logical - names), [])

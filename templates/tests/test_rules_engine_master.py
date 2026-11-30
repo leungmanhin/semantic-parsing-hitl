@@ -16,7 +16,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 
-from tmpl import lower as L  # noqa: E402  (pure Python: runs in the chainer's environment too)
+from tmpl import answers as A, lower as L  # noqa: E402  (pure Python: runs in the chainer's environment too)
 
 try:
     from pettachainer import PeTTaChainer
@@ -24,6 +24,7 @@ except Exception:  # not the chainer's environment
     PeTTaChainer = None
 
 RULES = os.path.join(HERE, os.pardir, "generated", "seeded_rules.pettachainer-master.metta")
+CLOSURE = os.path.join(HERE, os.pardir, "generated", "closure_rules.pettachainer-master.metta")
 TV = "(STV 1.0 0.99)"
 # "She washed the barn." after a sentence about Marisol, a weaver: the mention's role and class, the link at its value.
 WASH = [f"(: f1 (Member sk_wash_1 wash) {TV})", f"(: f2 (Agent sk_wash_1 sk_she_1) {TV})",
@@ -55,13 +56,11 @@ def _upstream_master() -> bool:
     return False
 
 
-def kb(facts: list[str], declare: bool = True):
-    """A knowledge base as a consumer builds it: the predicates declared, then the rules file, then the text's class
-    symbols declared (here read off the facts: the class of each Member), then its statements."""
-    h = PeTTaChainer()
-    if declare:
-        for name in L.predicates("pettachainer-master"):
-            h.set_positive_only_predicate(name)
+def kb(facts: list[str], declare: bool = True, specializing: bool = True):
+    """A knowledge base as a consumer builds it (``tmpl.answers.chainer``): the specializing heads in a logic-config
+    file and the predicates declared, then the rules file, then the text's class symbols declared (here read off the
+    facts: the class of each Member), then its statements."""
+    h = A.chainer(L.predicates("pettachainer-master") if declare else (), L.specializing("pettachainer-master") if specializing else ())
     for st in rules():
         h.add_atom(st)
     if declare:
@@ -99,6 +98,90 @@ class BackgroundRulesOnUpstreamMaster(unittest.TestCase):
                 refused.append(st)
         self.assertEqual(refused, [])
         self.assertGreater(len(rules()), 250)
+        with open(CLOSURE, encoding="utf-8") as fh:                              # the closure stage: a file of its own
+            closure = [ln.strip() for ln in fh if ln.startswith("(: ")]
+        h = A.chainer(L.predicates("pettachainer-master"), L.specializing("pettachainer-master"))
+        for st in [s for s in rules() if "(Implication " not in s and "(BiImplication " not in s] + closure:
+            h.add_atom(st)                                                        # the lexicon facts and the closure rules
+        self.assertGreater(len(closure), 10)
+
+    def test_the_rules_over_a_sealed_clause_run_once_their_heads_are_specializing(self):
+        """A rule that concludes the term a premise binds — a continued state, what looks so — answers on this engine
+        with the binding heads declared specializing, and leaves the other derivations their budget; undeclared, the
+        same knowledge base answers nothing that needs a chain."""
+        # "The ferret remained in the hut."  "The ferret looks tired."  + the three places
+        facts = PLACES + [f"(: e1_member (Member sk_remain_1 remain) {TV})", f"(: e1_continues (Continues sk_remain_1) {TV})",
+                          f"(: e1_theme (Theme sk_remain_1 (LocatedIn sk_ferret_1 sk_hut_1)) {TV})",
+                          f"(: clause__e1_theme (ThemeClause sk_remain_1 (LocatedIn sk_ferret_1 sk_hut_1)) {TV})",   # as tmpl.lower writes it
+                          f"(: a1 (Look (Member sk_ferret_1 tired)) {TV})"]
+        self.near(values(kb(facts), "(LocatedIn sk_ferret_1 sk_hut_1)"), 1.0, 0.884)         # the continued state, as our line
+        self.near(values(kb(facts), "(Member sk_ferret_1 tired)"), 0.9, 0.7)                 # the appearance default
+        self.near(values(kb(facts), "(LocatedIn sk_shed_1 sk_farm_1)"), 1.0, 0.884)          # a chain beside them
+        self.assertEqual(values(kb(facts, specializing=False), "(LocatedIn sk_shed_1 sk_farm_1)"), [])   # the budget is used up
+
+    def test_two_rules_of_a_text_chain_through_a_role_beside_the_rules_over_a_sealed_clause(self):
+        """ "Every glazier sells vases. Whoever sells vases owns a kiln. Ottoline is a glazier." — Ottoline owns a
+        kiln: the second rule asks the Theme that the first one derives. A declared head is read from the stored
+        statements alone, by every rule; so the role is not declared (the continued-state rule reads its clause
+        head), and the chain answers — as does a link that carries a Theme a rule derives."""
+        cond = "(CTV (STV 1.0 0.9) (STV 0.0 0.001))"
+        facts = [f"(: g1 (Implication (glazier $x) (And (sell (sk_sell $x)) (Agent (sk_sell $x) $x) (Theme (sk_sell $x) vase))) {cond})",
+                 f"(: g2 (Implication (And (sell $e) (Agent $e $x) (Theme $e vase)) (And (own (sk_own $x $e)) (Holder (sk_own $x $e) $x) "
+                 f"(Theme (sk_own $x $e) kiln))) {cond})",
+                 f"(: m1 (Member sk_ottoline_1 glazier) {TV})",
+                 f"(: r1 (Implication (dusk $t) (And (chase (sk_chase $t)) (Agent (sk_chase $t) sk_ferret_1) (Theme (sk_chase $t) sk_her_1))) {cond})",
+                 f"(: t1 (Member sk_dusk_1 dusk) {TV})", "(: k1 (Coref sk_her_1 sk_yusra_1) (STV 0.99 0.9))"]
+        h = A.chainer(L.predicates("pettachainer-master"), L.specializing("pettachainer-master"))
+        for st in rules():
+            h.add_atom(st)
+        for name in ("glazier", "sell", "own", "dusk", "chase", "vase", "kiln"):
+            h.set_positive_only_predicate(name)
+        for st in facts:
+            h.add_atom(st)
+        self.near(values(h, "(And (own $o) (Holder $o sk_ottoline_1) (Theme $o kiln))"), 1.0, 0.811)
+        self.near(values(h, "(Theme (sk_chase sk_dusk_1) sk_yusra_1)"), 0.99, 0.897)
+
+    def test_an_open_kind_of_question_is_answered_with_the_kinship_readers_loaded(self):
+        """Which breeds are dogs? The rules that read a kinship relation back as a state conclude a class atom whose
+        class is a variable; with the closure's head declared specializing they are ground by the stored relations
+        (none here), and the open question over the kinds answers. Undeclared, it exhausts this engine's stack."""
+        facts = [f"(: c1 (Inheritance lurcher dog) {TV})", f"(: c2 (ClassProperty lurcher breed) {TV})",
+                 f"(: c3 (Member sk_rex_1 lurcher) {TV})"]
+        h = A.chainer(L.predicates("pettachainer-master"), L.specializing("pettachainer-master"))
+        for st in rules():
+            h.add_atom(st)
+        for name in ("lurcher", "dog"):
+            h.set_positive_only_predicate(name)
+        for st in facts:
+            h.add_atom(st)
+        self.near(values(h, "(And (ClassProperty $b breed) (Inheritance $b dog))"), 1.0, 0.98)
+        # and a relation the closure stage derived is read back as its state, in the neutral word and the gendered one
+        kin = kb(['(: n1 (Name sk_elliott_1 "Elliott") (STV 1.0 0.99))', '(: n2 (Name sk_annie_1 "Annie") (STV 1.0 0.99))',
+                  "(: d1 (Kin 2 aunt_or_uncle sk_elliott_1 sk_annie_1) (STV 1.0 0.41))", "(: g1 (Member sk_elliott_1 male) (STV 1.0 0.94))"])
+        got = [str(a) for a in kin.query("(: $prf (And (Member $wh_1 $how) (Bearer $wh_1 sk_elliott_1) (Theme $wh_1 sk_annie_1)) $tv)",
+                                         steps=2000, timeout_sec=0)]
+        self.assertEqual(len(got), 2, got)
+        self.assertTrue(any(" aunt_or_uncle)" in a for a in got) and any(" uncle)" in a for a in got), got)
+
+    def test_a_query_with_a_timeout_keeps_the_specializing_heads(self):
+        """The heads are declared in a logic-config file, which the fresh process of a timed query loads again; declared
+        through a call they would be lost there, and the chain below would come back empty."""
+        h = kb(PLACES)
+        got = [str(a) for a in h.query("(: $prf (LocatedIn sk_shed_1 sk_farm_1) $tv)", steps=400, timeout_sec=300)]
+        self.assertTrue(got and got[0].rstrip().endswith("(STV 1.0 0.883923978399615))"), got)
+
+    def test_a_question_about_a_symmetric_state_names_the_other_bearer(self):
+        """Yusra and Lamine are married: one state with two bearers. Asked as written, this engine binds both conjuncts
+        to Yusra's own atom first; the query lowered for it says the two bearers differ (tmpl.lower.query)."""
+        facts = ['(: n1 (Name sk_yusra_1 "Yusra") (STV 1.0 0.99))', '(: n2 (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))',
+                 f"(: p1_member (Member sk_married_1 married) {TV})", f"(: p1_bearer (Bearer sk_married_1 sk_yusra_1) {TV})",
+                 f"(: p1_bearer_2 (Bearer sk_married_1 sk_lamine_1) {TV})"]
+        asked = ["And", ["Member", "$s", "married"], ["Bearer", "$s", "sk_yusra_1"], ["Bearer", "$s", "$who"]]
+        lowered = [str(a) for a in kb(facts).query(L.query(asked, "pettachainer-master"), steps=400, timeout_sec=0)]
+        self.assertEqual(len(lowered), 1, lowered)
+        self.assertIn("(Bearer sk_married_1 sk_lamine_1)", lowered[0])
+        written = [str(a) for a in kb(facts).query(L.query(asked), steps=400, timeout_sec=0)]   # as our line asks it
+        self.assertTrue(any("(Bearer sk_married_1 sk_yusra_1) (Bearer sk_married_1 sk_yusra_1)" in a for a in written), written)
 
     def test_a_role_and_a_class_cross_a_coreference_link_at_the_links_value(self):
         h = kb(WASH)
