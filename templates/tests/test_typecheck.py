@@ -102,6 +102,19 @@ class TypecheckTests(unittest.TestCase):
         self.assertEqual(rep["passed"], len(GOOD))
         self.assertEqual([f for f in rep["findings"] if f["kind"] == "type"], [])
 
+    def test_a_later_call_does_not_find_an_earlier_calls_types(self):
+        """The engine is one per process, so a record checked in a LATER CALL must not find the types an earlier
+        call declared for symbols of the same name. ``card`` is an Entity in one reply and a Class in the next;
+        the statement types only in the first (Instrument: an Event, an Entity)."""
+        statement = "(: p1_instrument (Instrument sk_pay_1 card) (STV 1.0 0.99))"
+        event = ["(: sk_pay_1 Event)", "(: sk_pay_1 Instance)"]
+        thing = {"id": "a", "statements": [statement], "declarations": event + ["(: card Entity)", "(: card Instance)"]}
+        word = {"id": "b", "statements": [statement], "declarations": event + ["(: card Class)"]}
+        self.assertEqual([f["kind"] for f in run([thing], ["--no-infer"])["findings"]], [])
+        self.assertEqual([f["kind"] for f in run([word], ["--no-infer"])["findings"]], ["type"])       # a call of its own, after the other
+        self.assertEqual([f["id"] for f in run([thing, word], ["--no-infer"])["findings"]], ["b"])     # one session: as before
+        self.assertEqual([f["kind"] for f in run([thing], ["--no-infer"])["findings"]], [])             # … and nothing is poisoned
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

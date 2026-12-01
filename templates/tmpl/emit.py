@@ -142,8 +142,20 @@ the term a tree of heads, symbols, ``$`` variables, numbers and ``Str`` literals
 as DATA (``types``: symbol → classes; ``functions``: a skolem function's stem, arity and classes), and,
 for the callers that read text, their lowering for our engine line under the keys ``statements``,
 ``declarations`` and ``detail``; ``unstated`` lists the instances that reached no statement (held by a
-scope, a rule or a head whose shape does not render them): empty unless a shape leaves something out.  Another consumer's syntax is a target in ``tmpl.lower``, never a
+scope, a rule or a head whose shape does not render them): empty unless a shape leaves something out;
+``dropped_truth`` lists the truth values that reached no statement (an instance with a strength of its own — a
+rule over "no …", "never", a weak norm — rendered inside a holder whose statement has another truth value:
+``dropped_truth`` below).  Another consumer's syntax is a target in ``tmpl.lower``, never a
 branch here.
+
+Truth values inside a term.  A truth value exists on a statement only, and a statement's is its own instance's. So a
+RULE whose strength is a denial (below ``DENIAL_BELOW``: no, few, never) is written, inside a statement that does not
+have its truth value — a report's or a belief's content, a condition, a clause a reply's own template holds —, with
+the denial in the term: ``(Implication A (Not B))``, the same claim for "no" as the rule at strength 0, and the term a
+rule over a negation always had. At the top level the rule stays the positive term at its own strength, and a
+negation or a modal over one clause passes that strength upward as before. A clause that a ``project: true`` shape
+states at the top level (a factive's) is stated there at ITS OWN truth value, as the clause alone would be
+(``stated_term``, ``keeps_truth``).
 """
 from __future__ import annotations
 
@@ -155,6 +167,10 @@ from . import lower as L
 from .lower import Str, fmt_num, render  # noqa: F401  (the term syntax lives with the lowering; re-exported)
 
 DEFAULT_STV = (1.0, 0.99)
+#: A strength below this is a DENIAL (no, none, few, never, seldom, rarely, unlikely): the statement says that its
+#: term does not hold. Inside another statement's term there is no strength, so a rule is written there with the
+#: denial in the term (``_Emitter.stated_term``); ``validate`` fails a reply whose denial is in no statement.
+DENIAL_BELOW = 0.5
 VARIABLES = ["$x", "$y", "$z", "$u", "$v", "$w"]
 INSTANCE_SUBTYPES = ("Entity", "Event", "TimeTerm", "Statement", "Context")
 
@@ -292,6 +308,9 @@ class _Emitter:
         self.narrow: dict[str, dict] = {}               # instance -> its comparison class: {"term": …, "body": …}
         self.asked_parts: dict[str, tuple] = {}         # a part of an asked word answered apart (a measure's unit) -> (wh, part)
         self.stated: set = set()                        # the instances some shape was rendered for (run() starts it afresh)
+        self._outer = None                              # the statement being rendered: (its instance, its shape), set by the outermost shapes_of
+        self.denial_written: set = set()                # the rules written with their denial in the term (stated_term)
+        self.clause_truth: dict = {}                    # (a projecting instance, a rendered term) -> the truth value of the clause the term states
 
     # ---------------------------------------------------------------- questions
     def asked_part(self, ref, spec: dict) -> str | None:
@@ -973,7 +992,7 @@ class _Emitter:
         if spec["type"] == "refs":
             if within:                                   # inside a bundle: the first referenced instance's symbol, through any scope over it
                 first = next((x for x in ([element] if element is not None else (v or [])) if is_ref(x)), None)
-                return self.content_symbol(first[1:]) if first else None
+                return self.content_symbol(first[1:], inst, slot) if first else None
             return element if element is not None else self.bundle(v, inst["id"], spec, slot, part)
         apart = self.asked_part(v, spec)
         if apart is not None:                            # the asked amount's unit: a symbol (a variable) of its own
@@ -996,9 +1015,11 @@ class _Emitter:
         t = self.cat[r["t"]]
         return iid not in self.sym and any(sp["type"] == "refs" and r.get(sn) for sn, sp in (t.get("slots") or {}).items())
 
-    def content_symbol(self, iid: str):
+    def content_symbol(self, iid: str, holder: dict | None = None, slot: str | None = None):
         """The symbol of an instance, or of the content under it when it is a scope operator
-        (the act under a norm): what a within-shape such as (Time {over} {occasion}) names."""
+        (the act under a norm): what a within-shape such as (Time {over} {occasion}) names. Content that mints no
+        symbol (a part-whole, a copular clause no Event filler names) has no event to name: refused, with the
+        ``holder`` and its ``slot`` in the reason."""
         seen = set()
         while iid not in self.sym and iid not in seen:
             seen.add(iid)
@@ -1009,6 +1030,10 @@ class _Emitter:
             if nxt is None:
                 break
             iid = nxt[1:]
+        if iid not in self.sym:
+            where = f"{holder['t']} {holder['id']}: slot {slot} reaches" if holder else "a shape reaches"
+            raise EmitError([f"{where} @{iid}, which mints no symbol of its own, and a shape names its event "
+                             f"(a flat predication is named only by an Event filler, which mints its state)"])
         return self.sym[iid]
 
     def substitute(self, expr, inst: dict, slots: dict, element_slot=None, element=None, within: bool = False):
@@ -1108,6 +1133,9 @@ class _Emitter:
                     nb = sspec.get("narrowed_by")
                     if e["each"] in ([nb] if isinstance(nb, str) else nb or []):
                         narrowing_lists[sname] = (t["slots"][e["each"]].get("restriction", "Mod"))
+            outermost = self._outer is None              # this shape becomes a statement; what is rendered inside it
+            if outermost:                                # asks whether that statement has its truth value (stated_term)
+                self._outer = (iid, e)
             try:
                 for kind, pick in passes:
                     if kind == "bare":
@@ -1126,17 +1154,19 @@ class _Emitter:
                                 for sname, rhead in narrowing_lists.items():
                                     self.mod_pick[(iid, sname)] = (rhead, element)
                                 try:
-                                    terms.append((self.substitute(shape, r, t["slots"], slot, element), e))
+                                    terms.append((self.stated_term(iid, e, self.substitute(shape, r, t["slots"], slot, element)), e))
                                 finally:
                                     for sname in narrowing_lists:
                                         self.mod_pick.pop((iid, sname), None)
                         else:
-                            terms.append((self.substitute(shape, r, t["slots"]), e))
+                            terms.append((self.stated_term(iid, e, self.substitute(shape, r, t["slots"])), e))
                     finally:
                         self.bare.discard((iid, head))
                         if kind == "pick":
                             self.mod_pick.pop((iid, head), None)
             finally:
+                if outermost:
+                    self._outer = None
                 if e.get("states"):
                     self.state_mode -= 1
         return terms
@@ -1441,6 +1471,133 @@ class _Emitter:
 
         return (pick(rule.get("strength", []), DEFAULT_STV[0]), pick(rule.get("confidence", []), DEFAULT_STV[1]))
 
+    def fallback_strength(self, tid: str) -> float | None:
+        """The strength a template's ``truth`` rule gives when no field of the instance sets one — None for a
+        template with no truth value of its own (no rule, or ``inherit``: the truth value of what it holds)."""
+        rule = self.cat[tid].get("truth")
+        if not rule or rule.get("inherit"):
+            return None
+        clauses = rule.get("strength", [])
+        for c in clauses if isinstance(clauses, list) else [clauses]:
+            if isinstance(c, (int, float)):
+                return float(c)
+        return DEFAULT_STV[0]
+
+    def held_in(self, holder: dict, iid: str) -> str | None:
+        """The consuming refs slot of ``holder`` that lists the instance."""
+        return next((s for s, spec in (self.cat[holder["t"]].get("slots") or {}).items()
+                     if spec["type"] == "refs" and spec.get("consumes", True) and "@" + iid in (holder.get(s) or [])), None)
+
+    def takes_strength(self, holder: dict, slot: str | None, strength: float, rule: dict | None = None) -> str | None:
+        """How the holder's truth value — its template's rule, or ``rule``, a shape's own — takes over the strength of
+        what ``slot`` holds: "inherit" (the holder asserts nothing itself and passes the value upward), "from" (it
+        reads the value into its own), None (it does not: that strength is in no statement of this holder)."""
+        if slot is None:
+            return None
+        own = rule is None
+        rule = (self.cat[holder["t"]].get("truth") or {}) if own else rule
+        if self.truth_of(holder["id"], None if own else rule)[0] != strength:
+            return None
+        if rule.get("inherit") == slot:
+            return "inherit"
+        clauses = rule.get("strength", [])
+        if any(isinstance(c, dict) and c.get("from") == slot for c in (clauses if isinstance(clauses, list) else [clauses])):
+            return "from"
+        return None
+
+    def keeps_truth(self, iid: str) -> bool:
+        """Does the statement being rendered (``self._outer``: its instance and its shape) have the truth value of
+        this instance? The instance's own statement has; so has the statement of a holder that takes the value over,
+        link by link upward (``takes_strength``: a negation or a modal over one clause, a rule reading its weak norm);
+        and so has a PROJECTED copy — a factive's clause at the top level — which ``run`` states at the clause's own
+        truth value."""
+        owner, e = self._outer
+        strength = self.truth_of(iid)[0]
+        cur = iid
+        while cur != owner:
+            holder = self.by_id.get(self.scope_of.get(cur))
+            if holder is None:
+                return False                             # written here without being held: another statement's truth value
+            slot = self.held_in(holder, cur)
+            if holder["id"] == owner:
+                if e.get("project"):
+                    return True
+                if e.get("stv") or not self.takes_strength(holder, slot, strength, e.get("truth")):
+                    return False
+            elif not self.takes_strength(holder, slot, strength):
+                return False
+            cur = holder["id"]
+        return True
+
+    def stated_term(self, iid: str, e: dict, term):
+        """A shape's term AS THE STATEMENT BEING RENDERED CAN STATE IT. A truth value exists on a statement only; an
+        instance rendered inside another's term brings its term and nothing else. For an instance whose truth value
+        is not the default, in a shape that takes the instance's truth value (no ``stv`` / ``truth`` of the shape's
+        own):
+        * the statement HAS that truth value (``keeps_truth``) — the term stands; under a ``project: true`` shape the
+          truth value is remembered for the term, and ``run`` states the projected copy at it;
+        * it has not, the strength is a DENIAL (below ``DENIAL_BELOW``) and the term is a rule — the denial is written
+          into the term, ``(Implication A (Not B))``: "Ottoline said that nobody has a key" states
+          ``(Theme sk_say_1 (Implication (Member $x person) (Not (And …))))``. For "no" the same claim as the rule at
+          strength 0; for few / seldom the bare rule over Not, as "they do not …" is written;
+        * it has not, and there is no consequent to negate (a hedge's clause, a class statement) or the strength is
+          no denial — the term stands and ``dropped_truth`` reports the strength as in no statement."""
+        if self._outer is None or e.get("stv") or e.get("truth"):
+            return term
+        truth = self.truth_of(iid)
+        if truth == DEFAULT_STV:
+            return term
+        if self.keeps_truth(iid):
+            if self._outer[1].get("project") and self._outer[0] != iid:
+                self.clause_truth[(self._outer[0], render(term))] = truth
+            return term
+        if (truth[0] < DENIAL_BELOW and self.fallback_strength(self.by_id[iid]["t"]) is not None
+                and isinstance(term, list) and len(term) == 3 and term[0] == "Implication"):
+            self.denial_written.add(iid)
+            return ["Implication", term[1], ["Not", term[2]]]
+        return term
+
+    def dropped_truth(self) -> list[dict]:
+        """THE TRUTH VALUES THIS EMISSION WROTE INTO NO STATEMENT. A statement's truth value is its top instance's;
+        an instance rendered INSIDE another's term brings its term only. So when a template gives an instance a
+        truth value of its own — a rule its quantifier's, a frequency its adverb's, a hedge its word's, a norm its
+        weakness — and a scope holds the instance, that value is written only where the holder takes it over: a
+        scope operator that asserts nothing itself (``truth: {inherit: <slot>}`` — a negation, a modal, an
+        evidential over ONE clause) passes it upward, and a rule reads fields of what it holds (``from: <slot>``: a
+        weak norm under a bare generic). Under every other holder — the content of a report or a belief, a
+        condition, a purpose — the statement has the holder's truth value and the instance's own is in none:
+        "nobody has a key" is a rule at strength 0.0, and "Ottoline said that nobody has a key" states
+        ``(Theme sk_say_1 (Implication (Member $x person) …))`` at (1.0, 0.99), the rule without its denial.
+
+        One entry per such instance whose strength is not its template's fall-back (the value it has when nothing
+        is stated: a bare generic, a plain norm): ``{"inst", "strength", "fallback", "holder", "slot", "denied"}`` —
+        the holder is the first one, from the instance upward, that does not take the strength over. A holder that
+        takes it into a truth value of its own (the rule over a weak norm) answers for it from there on, with an
+        entry of its own if it is dropped in turn. ``denied``: the strength is a denial and the instance a rule, so
+        the denial WAS written — into the term (``stated_term``); what no statement carries then is how strong the
+        denial is. The confidence is not looked at (``validate``: denial-not-stated, strength-not-stated)."""
+        out = []
+        for r in self.insts:
+            fallback = self.fallback_strength(r["t"])
+            if fallback is None or r["id"] not in self.scope_of:
+                continue
+            strength = self.truth_of(r["id"])[0]
+            if strength == fallback:
+                continue
+            cur = r["id"]
+            while cur in self.scope_of:
+                holder = self.by_id[self.scope_of[cur]]
+                slot = self.held_in(holder, cur)
+                how = self.takes_strength(holder, slot, strength)
+                if how == "inherit":
+                    cur = holder["id"]                      # asserts nothing itself: the value goes up with it
+                    continue
+                if how is None:
+                    out.append({"inst": r["id"], "strength": strength, "fallback": fallback, "holder": holder["id"],
+                                "slot": slot, "denied": r["id"] in self.denial_written})
+                break                                       # "from": taken into the holder's own truth value
+        return out
+
     def add(self, term, owner: str, inst: str, stv=None):
         """One statement of the output, named after the instance that states it. A statement the text has already
         stated at the same truth value is written ONCE: two names for one statement would reach a reasoner as two
@@ -1580,6 +1737,7 @@ class _Emitter:
         self.compute_antecedents()
         self.compute_narrowing()
         self.stated = set()                                 # from here on: what the statements are rendered from
+        self.denial_written, self.clause_truth = set(), {}  # … and what stated_term decides for them
         for r in self.insts:
             iid = r["id"]
             if iid in self.scope_of or self.home.get(iid) is not None or iid in self.head_of:
@@ -1595,7 +1753,8 @@ class _Emitter:
                     if render(term) in defined:
                         continue
                     defined.add(render(term))
-                self.add(term, r["t"], r["id"], e.get("stv"))
+                # a projected clause is stated at its own truth value, as the clause alone would be (stated_term)
+                self.add(term, r["t"], r["id"], e.get("stv") or self.clause_truth.get((r["id"], render(term))))
         fired: dict[str, int] = {}
         for r in self.insts:
             fired[r["t"]] = fired.get(r["t"], 0) + 1
@@ -1607,7 +1766,7 @@ class _Emitter:
         # an instance no shape was rendered for: the scope, the rule or the head that holds it left it out. Nothing
         # of a parse may vanish unseen, so the result names it (``validate``: instance-not-stated).
         unstated = [r["id"] for r in self.insts if r["id"] not in self.stated and r["id"] not in self.description_only]
-        return {"id": self.item.get("id"), **emitted, "unstated": unstated,
+        return {"id": self.item.get("id"), **emitted, "unstated": unstated, "dropped_truth": self.dropped_truth(),
                 "statements": text["statements"],
                 "detail": [{"name": s["name"], "term": render(s["term"]), "owner": s["owner"], "inst": s["inst"]}
                            for s in self.out],

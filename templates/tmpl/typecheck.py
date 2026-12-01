@@ -16,7 +16,9 @@ symbol that ends up with no specific type is an ``Entity`` by default; proof nam
 ``(-> Atom … Instance)`` at the arity it is used with.  Legacy constructor signatures
 (``legacy_type_defs``) take part in the inference so pre-reification forms still type.
 Record-local symbols are renamed ``<symbol>__r<n>`` before PeTTa sees them, so records never
-pollute each other's declarations inside the one PeTTa session.
+pollute each other's declarations inside the one PeTTa session. ``<n>`` counts the records checked SINCE THE
+PROCESS STARTED, not within one call (``_RECORD``): the engine is one per process, and a call that numbered its
+records from 0 again found the types an earlier call had declared for symbols of the same name.
 
 Reported kinds: ``type`` (the atom does not type), ``type-conflict`` (a symbol used as a Class
 and as an instance, or as a Level and anything else), ``type-warning`` (a symbol used both as an
@@ -36,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import itertools
 import json
 import os
 import re
@@ -279,7 +282,7 @@ def declarations_for(types: dict, sk_heads: dict, proof_names: set, rename, give
                 lines.append(f"(: {head} (-> {' '.join(['Atom'] * n)} {out}))")
     for head, fn_types in sorted(given_fn.items()):
         for ft in sorted(fn_types):
-            lines.append(f"(: {head} {ft})")
+            lines.append(f"(: {rename(head)} {ft})")       # a skolem function keeps its name; a head of the record's own is renamed
     return lines
 
 
@@ -295,7 +298,7 @@ def check_expr(expr, expected: set | None, heads: dict, rename, checker) -> tupl
     entry = heads.get(head) if isinstance(head, str) else None
     arg_types_here = expected_types(entry, len(args)) if entry else []
     out_type = (entry or {}).get("out") or "Proposition"
-    query = [head]
+    query = [rename(head) if isinstance(head, str) else head]   # a head of the record's own is named apart; any other stays
     ok = True
     failures = []
     for i, arg in enumerate(args):
@@ -347,6 +350,11 @@ class Checker:
 # driver
 # --------------------------------------------------------------------------
 
+#: One number per checked record FOR THE LIFE OF THE PROCESS: the ``<n>`` of ``<symbol>__r<n>``. Every ``Checker`` of
+#: a process adds to the same engine, so a record's symbols are named apart from those of every record checked
+#: before it — in this call or in an earlier one (``validate.validate`` makes one call per reply).
+_RECORD = itertools.count()
+
 
 def read_records(path: str) -> list[dict]:
     records = []
@@ -357,7 +365,7 @@ def read_records(path: str) -> list[dict]:
                 if line:
                     d = json.loads(line)
                     records.append({"id": d.get("id", "?"), "statements": d.get("statements") or [],
-                                    "declarations": d.get("declarations") or []})
+                                    "declarations": d.get("declarations") or [], "heads": d.get("heads") or {}})
     else:
         stmts = []
         with open(path, encoding="utf-8") as fh:
@@ -389,7 +397,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     src = load_substrate(args.substrate)
-    heads = src["heads"]
+    substrate_heads = src["heads"]
     with open(args.declarations, encoding="utf-8") as fh:
         decl_text = fh.read()
     checker = Checker(decl_text)
@@ -401,7 +409,11 @@ def main(argv=None) -> int:
     findings = []
     n_statements = passed = 0
     by_head_fail = collections.Counter()
-    for idx, rec in enumerate(records):
+    for rec in records:
+        # a record may bring heads of its own (the improvise mode: the heads a reply's own templates coin,
+        # ``tmpl.imagine``), typed for that record alone beside the substrate's; their declarations come with the
+        # record's, as a skolem function's do
+        heads = {**substrate_heads, **rec["heads"]} if rec.get("heads") else substrate_heads
         parsed = []
         proof_names = set()
         for st in rec["statements"]:
@@ -435,8 +447,8 @@ def main(argv=None) -> int:
             for f in rec_findings:
                 f["id"] = rec["id"]
             findings.extend(rec_findings)
-        known = set(types) | proof_names
-        rename = lambda s, _i=idx, _k=known: f"{s}__r{_i}" if s in _k else s  # noqa: E731
+        known = set(types) | proof_names | set(rec.get("heads") or ())   # its own heads too: one head, one record
+        rename = lambda s, _i=next(_RECORD), _k=known: f"{s}__r{_i}" if s in _k else s  # noqa: E731
         checker.declare(declarations_for(types, sk_heads, proof_names, rename, given_fn))
 
         for st, name, atom in parsed:

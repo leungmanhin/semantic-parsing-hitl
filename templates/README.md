@@ -126,7 +126,10 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
     per thing marked `part`, emitted as `(PartOf thing pronoun)`) and `rule-outside-scope` (a
     per-member rule stated outside the command, belief, denial or other scope that holds what it restates: it says
     each member IS handled where the text only asks for it, reports it or denies it; under a scope that commits to
-    its content — a factive verb, "manage to" — only the rule's place is wrong). The record keeps its status and its
+    its content — a factive verb, "manage to" — only the rule's place is wrong). One kind marks a statement that
+    says the OPPOSITE of its text: `denial-not-stated` (an "unlikely" or a class statement with "no" held by a report,
+    a belief or a condition is written there as its term alone, without the strength that denies it; a RULE over
+    "no …", "few …", "never" is written there with the denial in the term, `(Implication A (Not B))`). The record keeps its status and its
     statements as parsed — nothing is repaired, and whether to load them is the consumer's choice. `lint=False`
     leaves the lints out.
   - `supersedes` — reading this sentence changed what an earlier one stated: "Bring an anvil." states the anvil inside
@@ -186,16 +189,27 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
   the catalog falls short. `--mode improvise` is for a consumer that wants every part of a text represented: an
   instruction sent with each item (`modes/improvise.txt`; the catalog prompt, and so its cache, is the same)
   tells the parser to carry what it would report as unmapped with the nearest template, in the same instance and
-  statement format — no extra head, nothing more for a consumer to read —, never to write a clause without a part
+  statement format, and — where no template is near enough — with a TEMPLATE OF ITS OWN, declared in the reply
+  under `templates` (`tmpl/imagine.py`: a name, a kind — attachment, scope, link or predication —, its slots and
+  the statements one instance stands for; the declaration is checked and joins the catalog for that reply alone,
+  so the emitter, every check and every lint read its instances as they read any other; a statement may then use
+  a head the substrate lacks, typed from the template's slots for C9 and known to no rule), never to write a
+  clause without a part
   its claim depends on (a condition, an exception, an amount), never to write an alternative as both (A or B is
   carried as an alternative, or its words are reported and the rest is written), to read a text that asks as the
   default mode does, and to note on each instance what it stretched. One call a sentence. The run record and
   each sentence's record (`blocks.block_records`) say `"mode"`; the notes are moved out of the instances into
   `improvised` (`[{"id", "t", "note"}]`) before anything reads the reply, so no statement carries a mark and the
-  validator, the emitter, the rules and the lowerings are the same in both modes. What a consumer accepts with
+  validator, the emitter, the rules and the lowerings are the same in both modes; the validation's `imagined`
+  lists the reply's own templates (id, kind, title, slots, shapes, the heads they coin) — each one a note on
+  what the catalog lacks. `tmpl.blocks` (a text read sentence by sentence) reads them sentence by sentence: in a
+  block a template of sentence k's reply has the id `s<k>.<id>` (two sentences may each declare one of the same
+  name, and no record of an earlier sentence changes), the sentence's instances name it so in the next sentence's
+  CONTEXT, and the sentence's record lists it under `imagined`. What a consumer accepts with
   it: a stretched template may state what the default mode would have left unstated, two parses of one sentence
   agree less often, and a reply the validator refuses gives nothing for that sentence (there is no second,
-  default call). The suite and the coverage runs measure the default mode only. Tests: `python tests/test_mode.py`.
+  default call). The suite and the coverage runs measure the default mode only. Tests: `python tests/test_mode.py`,
+  `python tests/test_imagine.py`, `python tests/test_blocks_imagine.py`.
 - Request layout and caching (Google): the catalog goes as the first user turn, a fixed model
   acknowledgement follows, then the item (`--layout turns`, the default; `--layout system` is the old
   system-instruction layout). Gemini's implicit cache discounts a request only when an EARLIER request's
@@ -213,7 +227,12 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
   action instead of the command; a rule the same scope holds, listed in a belief's content, is inside it), a later
   mention with `certain` links to several different antecedents (`mention-several-antecedents`; links marked `part`
   are not identities), a unit understood for a figure that no measure of the text states (`unit-not-in-text`), an
-  instance the emitter rendered in no statement (`instance-not-stated`: a shape of the catalog leaves it out)), span
+  instance the emitter rendered in no statement (`instance-not-stated`: a shape of the catalog leaves it out), a
+  truth value the emitter wrote into no statement — an instance with a strength of its own inside a holder whose
+  statement has another truth value, so only its term is written (`denial-not-stated`, a failure, when the strength
+  is a denial, below 0.5, that the emitter could not write into the term: a rule's denial it writes as
+  `(Implication A (Not B))`, a hedge's ("unlikely") or a class statement's it cannot; `strength-not-stated`,
+  advisory, for any other strength — every, should, often — and for how strong a written denial is)), span
   lints when the text is known (an instance
   without `span`, a malformed span, a span that is not a verbatim substring of the text), verbatim lints when
   the text is known (a value of a slot the catalog marks `verbatim` — a tag after a name — that is not written

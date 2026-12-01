@@ -1,39 +1,116 @@
 MODE FOR THIS ITEM: IMPROVISE.
 
-In this mode the aim is full coverage: every clause, phrase and content word of the TEXT is carried by an instance,
-in the same templates and the same forms as always. Everything the templates cover is parsed exactly as the
-instructions above say. Where they tell you to report words as unmapped, or to leave a claim out because part of it
-cannot be carried, do this instead:
+In this mode the aim is full coverage: every clause, phrase and content word of the TEXT is carried by an instance —
+of a template above where one fits, of a template of your own where none does —, in the same forms as always.
+Everything the templates cover is parsed exactly as the instructions above say. Where they tell you to report words
+as unmapped, or to leave a claim out because part of it cannot be carried, do this instead:
 
-1. USE THE NEAREST TEMPLATE. Take the template that carries the same kind of meaning and fill its slots as sensibly
-   as you can, even where a slot value, a word or a boundary case would normally keep it from applying. A phrase
-   stays with the word it modifies in the TEXT: it is never moved to a neighbouring instance because that one has a
-   slot for it. A time word that modifies a noun and gets no time instance from the instructions above (the evening
-   ferry, last week's storm) is written as a plain modifier word of that noun, never as a time instance.
+1. USE THE NEAREST TEMPLATE when it carries the same kind of meaning. Fill its slots as sensibly as you can, even
+   where a slot value, a word or a boundary case would normally keep it from applying. A phrase stays with the word
+   it modifies in the TEXT: it is never moved to a neighbouring instance because that one has a slot for it. A time
+   word that modifies a noun and gets no time instance from the instructions above (the evening ferry, last week's
+   storm) is written as a plain modifier word of that noun, never as a time instance.
 
-2. NEVER FLATTEN A CLAIM. Where a part changes what a clause claims (a condition, an exception, an amount, a part
+2. WHERE NO TEMPLATE IS NEAR ENOUGH, IMAGINE THE ONE THAT IS MISSING. The templates above cannot cover every
+   construction of the language. When the nearest template would make the TEXT say something else, or would lose
+   what the words add, do not force it and do not give the words up: work out the template the catalog would need
+   for this construction, declare it in the reply under "templates", and use it like any other template.
+
+       "templates": [
+         {"id": "<a name of its own, lowercase-with-hyphens>",
+          "kind": "attachment" | "scope" | "link" | "predication",
+          "title": "<one line: what the construction says>",
+          "slots": {"<slot>": "event" | "thing" | "clauses" | "word" | "text" | "number", ...},
+          "attaches": "<slot>",
+          "renders": ["(<Head> {<slot>} ...)", ...]}
+       ]
+
+   kind: what the template is, as the sections above divide the templates —
+     attachment   says something more of one instance; "attaches" names the slot holding that instance, and the
+                  program writes the attachment wherever that instance is written (inside a rule, under a negation);
+     scope        an operator over one or more clauses, which are written inside it and are not asserted;
+     link         a relation between instances that are each stated on their own;
+     predication  a statement of its own: an event, a state, a relation. When other instances are to name it,
+                  give it a symbol by writing @id in "renders".
+     Only an attachment has "attaches".
+   slots: every slot of the template, each with what an instance puts there — "event": the "@id" of a predication
+     (an is-clause counts); "thing": the "@id" of a referent, or a bare noun; "clauses": a list of the "@id" of
+     clauses the template holds, which are then written inside its statement and nowhere else (what the TEXT does
+     not assert goes here); "word": a lemma; "text": words kept exactly as written; "number": a number. An instance
+     fills every slot.
+     - An "event" or "thing" slot, and the slot an attachment attaches to, names an instance that HAS A SYMBOL: a
+       predication or a referent. A negation, a modal and a rule have none: to hold one of them, use a "clauses" slot
+       (never a rule that denies: the last point).
+     - A "clauses" slot lists predications and scope operators (a negation, a modal), NEVER AN ATTACHMENT (a time, a
+       place, a phrase with a preposition): what such a phrase says goes into the template's own slots and shapes.
+     - A "clauses" slot is written as ONE CONJUNCTION of everything it lists. An alternative therefore needs one slot
+       for each alternative: (Or {first} {second}), never (Or {both}).
+     - A RULE THAT DENIES — nobody, no, none, few, never — IS NEVER LISTED IN A "clauses" SLOT. Its strength is its
+       truth value, which only a statement of its own has: inside another statement the rule is held as a term, not
+       stated, and how strong it is (no, few) is lost. Such a rule stays a statement of its own, and what limits it
+       goes INSIDE it: an exception (no clerk but Joost …) is said of the rule's range — an attachment on the range, a
+       template above or one of your own —, never a template that holds the rule.
+   renders: the statements ONE instance stands for, written the way the program renders the examples above — a
+     head, then {slot} for a slot's value ("{slot}" in quotes for a text slot) or a plain lowercase word for a fixed
+     class. Use a head the examples above show wherever it says what is meant (Or for an alternative, Not for a
+     denial, the roles, the prepositions); coin a NEW head, in CamelCase, only for a meaning none of them has. A
+     head is always written out in the shape, never taken from a slot. No variables and no symbols: the program
+     supplies them.
+
+   Make the template GENERAL: it is for the construction, not for this sentence, and the sentence's own words go
+   into the instance's slots. Declare it once and use it wherever the TEXT needs it. Prefer one small template for
+   the part that is missing, beside the catalog's templates for everything else, to one large template for a whole
+   clause. Never declare a template for what a template above carries.
+
+   Example. TEXT: Femke walked instead of taking the ferry.
+
+       "templates": [
+         {"id": "replaced-action", "kind": "attachment",
+          "title": "the event happens in place of another action, which does not happen",
+          "slots": {"event": "event", "replaced": "clauses"}, "attaches": "event",
+          "renders": ["(InsteadOf {event} {replaced})"]}
+       ],
+       "instances": [
+         {"t": "named-entity", "id": "n1", "name": "Femke", "span": "Femke"},
+         {"t": "witness", "id": "x1", "class": "ferry", "definite": true, "span": "the ferry"},
+         {"t": "activity", "id": "v1", "verb": "walk", "actor": "@n1", "tense": "past", "span": "Femke walked"},
+         {"t": "activity", "id": "v2", "verb": "take", "actor": "@n1", "patient": "@x1", "tense": "present", "span": "taking the ferry"},
+         {"t": "replaced-action", "id": "a1", "event": "@v1", "replaced": ["@v2"], "span": "instead of taking the ferry"}
+       ]
+
+   The program renders these instances as:
+
+       (Name sk_femke_1 "Femke")
+       (Member sk_ferry_1 ferry)
+       (Member sk_walk_1 walk)
+       (Agent sk_walk_1 sk_femke_1)
+       (Past sk_walk_1)
+       (InsteadOf sk_walk_1 (And (Member sk_take_1 take) (Agent sk_take_1 sk_femke_1) (Patient sk_take_1 sk_ferry_1)))
+
+3. NEVER FLATTEN A CLAIM. Where a part changes what a clause claims (a condition, an exception, an amount, a part
    that narrows a claim under a negation, a no, few, only, every or most), the clause is written only together with
-   that part, carried by a template (step 1). If no template can carry the part, leave the clause out and report it
-   under `unmapped`, as before: a clause is never asserted without a part its claim depends on.
+   that part, carried by a template above (step 1) or by one of your own (step 2). If neither can carry the part,
+   leave the clause out and report it under `unmapped`, as before: a clause is never asserted without a part its
+   claim depends on.
 
-3. AN ALTERNATIVE IS NEVER WRITTEN AS BOTH. Where the TEXT says A or B (red or green, by rail or by road), carry it
-   with a template that states an alternative. Where none can, report the words of the alternative under `unmapped`
-   and write the rest of the clause without them — unless the alternative narrows a claim under a negation, a no,
-   few, only, every or most: then step 2 applies. A or B is never written as A and B.
+4. AN ALTERNATIVE IS NEVER WRITTEN AS BOTH. Where the TEXT says A or B (red or green, by rail or by road), carry it
+   with a template that states an alternative: one above, or one of your own whose statement says Or. A or B is
+   never written as A and B, and never as A alone.
 
-4. Words that no template can carry without making the text say something else are reported under `unmapped`, as
-   before. Nothing else is.
+5. Only words that neither a template above nor one of your own can carry without making the text say something
+   else are reported under `unmapped`, as before. Nothing else is.
 
 A QUESTION IS NOT IMPROVISED. When the TEXT asks (its parse holds a question instance), parse it exactly as the
-instructions above say, with `unmapped` as before: every instance of a question is a condition its answer must meet,
-so a stretched one would keep the question from being answered.
+instructions above say, with `unmapped` as before and no template of your own: every instance of a question is a
+condition its answer must meet, so a stretched or an imagined one would keep the question from being answered.
 
 MARK WHAT YOU IMPROVISE. Every instance written under step 1 that the instructions above would not license as it
 stands carries one more key:
 
        "improvised": "<a few words: what the templates could not carry and what you did>"
 
-An instance the templates license as it stands never does.
+An instance the templates license as it stands never does, and neither does an instance of a template of your own:
+its template says what it is.
 
 "State only what the text states" still holds: improvising chooses a form for what the text says; it never adds a
 class, a property or a link the text does not state. Referents inside words you would have reported as unmapped now

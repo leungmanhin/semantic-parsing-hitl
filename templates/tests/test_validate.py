@@ -54,6 +54,24 @@ def kinds(res):
     return sorted(f["kind"] for f in res["findings"])
 
 
+class ARefusalNotACrash(unittest.TestCase):
+    def test_a_shape_that_names_the_event_of_a_clause_without_one_is_refused(self):
+        """A frequency names the event of what it ranges over, (Time {over} {occasion}); over a part-whole — here
+        through a norm — there is none: a flat predication mints a symbol only when an Event filler names it. The
+        emitter raised KeyError there; it refuses the reply and says why."""
+        lathe = [{"t": "range", "id": "q1", "class": "lathe", "props": ["portable"]},        # A portable lathe should
+                 {"t": "range", "id": "q2", "class": "occasion"},                            # always come with a blade guard.
+                 {"t": "witness", "id": "x1", "class": "guard", "mods": ["blade"]},
+                 {"t": "part-whole", "id": "p1", "part": "@x1", "whole": "@q1", "word": "come with", "tense": "present"},
+                 {"t": "norm", "id": "s1", "over": ["@p1"], "kind": "obligation", "weak": True, "word": "should"},
+                 {"t": "frequency", "id": "f1", "occasion": ["@q2"], "ranges": ["@q1"], "over": ["@s1"], "level": "always", "word": "always"}]
+        res = V.inspect(reply(lathe), CATALOG)
+        self.assertEqual((res["status"], kinds(res)), ("malformed", ["instance"]))
+        self.assertEqual(res["findings"][0]["detail"],
+                         "frequency f1: slot over reaches @p1, which mints no symbol of its own, and a shape names its event "
+                         "(a flat predication is named only by an Event filler, which mints its state)")
+
+
 class ContractTests(unittest.TestCase):
     def test_props_on_a_name_with_no_class_are_its_own_properties(self):
         """A name's props narrow its class when there is one; with no class noun (the venerable Kestrel) the

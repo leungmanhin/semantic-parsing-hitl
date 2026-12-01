@@ -29,13 +29,17 @@ a consumer on upstream PeTTaChainer master writes the records in that engine's s
 
 MODES.  ``--mode improvise`` asks for full coverage: an instruction sent with the item
 (templates/modes/improvise.txt; the catalog prompt is the same, so both modes share its cache) tells
-the parser to carry what it would report as unmapped with the nearest template, in the same format;
+the parser to carry what it would report as unmapped with the nearest template, in the same format,
+and, where no template is near enough, with a TEMPLATE OF ITS OWN that the reply declares under
+``templates`` (templates/tmpl/imagine.py: a name, a kind, its slots and the statements an instance
+stands for; the program reads its instances as it reads any other, so every check applies to them);
 a text that asks is read as in the default mode (whatever a question holds, its answer must match).
 The run record says ``"mode": "improvise"`` (``"default"`` otherwise), and the note the parser writes
 on each instance it stretched (``"improvised": "…"``) is moved out of the instance into the record's
-``improvised`` list before validation: no statement carries a mark.  Such a parse is less strict
-than a default one, and a reply the validator refuses gives nothing, as in the default mode; the
-default mode stays the reference for regression and for finding what the catalog does not cover.
+``improvised`` list before validation: no statement carries a mark; the validation holds ``imagined``,
+the reply's own templates as read.  Such a parse is less strict than a default one — a statement may
+use a head no rule knows —, and a reply the validator refuses gives nothing, as in the default mode;
+the default mode stays the reference for regression and for finding what the catalog does not cover.
 
 Exit status: 0 the reply is a JSON object that validates; 3 it has validation findings (a finding
 that only advises — a content word no span reaches — is printed and does not count); 2 it is not
@@ -748,15 +752,18 @@ def add_provider_args(ap: argparse.ArgumentParser) -> None:
                          "for minutes (give it --timeout 1200; OpenAI's flex --timeout 900)")
 
 
-def validate_reply(reply: dict, reference_time=None, text: str | None = None) -> dict:
-    """Run the catalog's validator on the parsed reply and return its result (report only)."""
+def validate_reply(reply: dict, reference_time=None, text: str | None = None, imagine: bool = False) -> dict:
+    """Run the catalog's validator on the parsed reply and return its result (report only). ``imagine``: the reply
+    was made in the improvise mode and may declare templates of its own (the result then holds ``imagined``)."""
     sys.path.insert(0, os.path.join(ROOT, "templates"))
     try:
         from tmpl import validate as V
     except Exception as exc:  # no pyyaml, or the templates tree is missing
         return {"status": "skipped", "summary": f"validation skipped: {exc}", "findings": [], "typecheck": "not run"}
-    res = V.validate(reply, reference_time=reference_time, text=text)
+    res = V.validate(reply, reference_time=reference_time, text=text, **({"imagine": True} if imagine else {}))
     keep = {k: res.get(k) for k in ("status", "findings", "typecheck", "statements", "declarations", "fired", "null_slots", "question")}
+    if imagine:
+        keep["imagined"] = res.get("imagined") or []
     keep["summary"] = V.summary(res)
     keep["advisory"] = sorted(getattr(V, "ADVISORY_LINTS", ()))   # the kinds that are printed and never fail the command
     if res.get("question") and res.get("status") == "ok":   # a question states nothing: what the chainer gets is its query
@@ -795,7 +802,8 @@ def main(argv=None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     if not args.dry_run and not args.no_validate and record.get("response") is not None:
-        record["validation"] = validate_reply(record["response"], args.reference_time, args.text)
+        record["validation"] = validate_reply(record["response"], args.reference_time, args.text,
+                                              imagine=record.get("mode") == "improvise")
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             json.dump(record, fh, indent=2, ensure_ascii=False)
@@ -832,6 +840,8 @@ def main(argv=None) -> int:
           f"thought_parts={u.get('thought_parts')} finish={u.get('finish')}{in_mode}]", file=sys.stderr)
     for n in record.get(NOTE_KEY) or []:
         print(f"  improvised {n['id']} ({n['t']}): {n['note']}", file=sys.stderr)
+    for t in (v or {}).get("imagined") or []:
+        print(f"  imagined {t['id']} ({t['kind']}): {t.get('title') or '(no title)'} — {'; '.join(t['renders'])}", file=sys.stderr)
     if v:
         print(f"[{v['summary']}]", file=sys.stderr)
         for f in v["findings"]:

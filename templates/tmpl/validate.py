@@ -8,6 +8,10 @@ Checks, in order:
 * contract — the reply is a JSON object whose ``instances`` is a list of objects and whose
   ``unmapped`` / ``issues``, when present, are lists; a null slot value (the contract says omit,
   never null) is counted and stripped before emission;
+* templates of the reply's own, with ``imagine`` (the improvise mode; ``tmpl.imagine``): each declaration under
+  ``templates`` is checked and joins the catalog for this reply; a declaration that cannot be read stops the record
+  (status ``malformed``, finding ``template``), and so does one in a reply that asks. Everything below then reads an
+  instance of such a template as it reads any other. Without ``imagine`` the key is not read;
 * instances — the emitter's own checks: unknown template, missing or duplicate id, missing
   required slot, bad enum value, unknown slot, dangling reference, a filler pointing at an
   instance that mints no symbol, a scope cycle.  Any of these stops the record here
@@ -34,7 +38,14 @@ Checks, in order:
   unit understood for a figure that no measure of the text states (``unit-not-in-text``: the link beside a measure
   whose unit the text leaves out may only point at a unit the text gives), an instance the emitter rendered in no
   statement (``instance-not-stated``: the scope, the rule or the head that holds it does not render it — the place
-  of a clause whose rule shape leaves the clause's attachments out; the parser wrote it and the program dropped it);
+  of a clause whose rule shape leaves the clause's attachments out; the parser wrote it and the program dropped it),
+  a truth value the emitter wrote into no statement (the emitter's ``dropped_truth``: an instance with a strength of
+  its own — a rule over "no …", a frequency, a hedge, a weak norm — inside a holder whose statement has another truth
+  value, so that only its term is written: ``denial-not-stated``, a failure, when that strength is a denial, below
+  ``DENIAL_BELOW``, and the emitter could not write it into the term — a RULE's denial it writes as ``(Implication A
+  (Not B))``, so what fails is a hedge ("Ottoline said that Lamine is unlikely to whistle" states that she said he
+  whistles) or a class statement with "no"; ``strength-not-stated``, advisory, for any other strength — every,
+  should, often — and for how strong a written denial is);
 * statement lints on what was emitted: a variable in a statement that is no rule (``free-variable``: a
   referent tied to a rule's range from outside the rule; the statement is not a fact);
 * span lints, when the caller supplies the TEXT: an instance without ``span`` (``span-missing``), a
@@ -66,7 +77,7 @@ import os
 import re
 import tempfile
 
-from . import catalog as CAT, emit as E, typecheck as T
+from . import catalog as CAT, emit as E, imagine as IM, typecheck as T
 
 HARD_TYPE_FINDINGS = ("type", "type-conflict", "parse-error")
 
@@ -75,8 +86,11 @@ def _is_list(x) -> bool:
     return isinstance(x, list)
 
 
-def inspect(reply, catalog: dict | None = None, reference_time=None, text: str | None = None) -> dict:
-    """Contract + emission + lints for one reply; never raises on a malformed reply."""
+def inspect(reply, catalog: dict | None = None, reference_time=None, text: str | None = None,
+            imagine: bool = False) -> dict:
+    """Contract + emission + lints for one reply; never raises on a malformed reply. ``imagine`` (the improvise
+    mode): the reply may declare templates of its own, read with the catalog (``tmpl.imagine``); the result then
+    holds ``imagined``, the declarations as read."""
     if catalog is None:
         catalog = CAT.load()
     res = {"status": "ok", "findings": [], "instances": [], "unmapped": [], "issues": [], "fired": {},
@@ -91,6 +105,15 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
         res["status"] = "malformed"
         res["findings"].append({"kind": "contract", "detail": "`instances` is missing or not a list"})
         return res
+    imagined = []
+    if imagine:                                           # the reply's own templates join the catalog, for this reply
+        catalog, problems, imagined = IM.catalog_for(reply, catalog)
+        res["imagined"] = IM.public(imagined)
+        if problems:
+            res["findings"].extend({"kind": "template", "detail": p} for p in problems)
+            res["status"] = "malformed"
+            return res
+        res["findings"].extend(IM.notes(imagined))        # advisory: a slot that no shape renders
     for key in ("unmapped", "issues"):
         v = reply.get(key)
         if v is None:
@@ -114,6 +137,11 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
     res["instances"] = cleaned
     res["fired"] = dict(collections.Counter(str(r.get("t")) for r in cleaned))
     res["question"] = any((catalog.get(r.get("t")) or {}).get("family") == "question" for r in cleaned)
+    if imagined and res["question"]:                      # whatever a question holds, its answer must match
+        res["findings"].append({"kind": "template", "detail": "a TEXT that asks is parsed with the catalog's templates alone: "
+                                                              f"it declares {', '.join(t['id'] for t in imagined)}"})
+        res["status"] = "malformed"
+        return res
     try:
         out = E.emit({"id": reply.get("id") or "parse", "instances": cleaned, "unmapped": res["unmapped"],
                       "reference_time": reference_time}, catalog)
@@ -123,9 +151,14 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
         res["status"] = "malformed"
         return res
     res["statements"], res["declarations"], res["detail"] = out["statements"], out["declarations"], out["detail"]
+    coined = IM.head_entries(imagined, IM.known_heads()) if imagined else {}
+    if coined:                                            # a head the reply coined is typed from its own template (C9)
+        res["heads"] = coined
+        res["declarations"] = res["declarations"] + IM.head_declarations(imagined, IM.known_heads())
     res["records"], res["types"], res["functions"] = out["records"], out["types"], out["functions"]   # the same, as data
     res["findings"].extend(lints(cleaned, catalog, res["unmapped"], text))
     res["findings"].extend(unstated_lints(out.get("unstated"), cleaned))
+    res["findings"].extend(truth_lints(out.get("dropped_truth"), cleaned))
     res["findings"].extend(statement_lints(res["statements"], res["detail"]))
     if text is not None:
         res["findings"].extend(span_lints(cleaned, text))
@@ -143,6 +176,48 @@ def unstated_lints(unstated: list | None, insts: list) -> list:
     return [{"kind": "instance-not-stated", "instance": iid,
              "detail": f"{by_id[iid].get('t')} {iid} is in no statement: what holds it (a scope, a rule, its head) does not render it"}
             for iid in unstated or [] if iid in by_id]
+
+
+#: An instance's own strength below this is a DENIAL (no, none, few, never, seldom, rarely, unlikely): its term,
+#: written without that strength, says the opposite of the text. The emitter's line: it writes a rule's denial into
+#: the term on the same side of it.
+DENIAL_BELOW = E.DENIAL_BELOW
+
+
+def truth_lints(dropped: list | None, insts: list) -> list:
+    """What the emitter reports under ``dropped_truth``: an instance of ``insts`` with a truth value of its own (a
+    quantifier's, a frequency word's, a hedge's, a weak norm's) inside a holder whose statement does not carry it —
+    only the instance's term is written there, at the holder's truth value.
+    ``denial-not-stated`` when the strength is a denial (below ``DENIAL_BELOW``) that the emitter did not write into
+    the term: the statement says the clause WITHOUT its denial — "Ottoline said that Lamine is unlikely to whistle"
+    states that she said he whistles. A failure. (A RULE's denial is written into the term, ``(Implication A (Not
+    B))``; the entry then says ``denied``, and what no statement carries is how strong the denial is: nothing when the
+    complement, 1 − s, is the template's fall-back — few: the bare rule over Not —, else an advisory finding.)
+    ``strength-not-stated`` (advisory) for any other strength — every, should, often, expected: the statement says a
+    little more or a little less than the text, never its opposite.
+    A gap in how truth values are written, not a fault of the reply; reported with the reply so that it cannot pass
+    unseen, and nothing is repaired."""
+    by_id = {r.get("id"): r for r in insts if isinstance(r, dict)}
+    out = []
+    for d in dropped or []:
+        r, h = by_id.get(d["inst"]), by_id.get(d["holder"])
+        if r is None or h is None:
+            continue
+        where = f"{h.get('t')} {d['holder']} writes only its term (slot {d['slot']})"
+        if d.get("denied"):                              # the denial is in the term; left unsaid: how strong it is
+            if abs((1.0 - d["strength"]) - d["fallback"]) > 1e-9:
+                out.append({"kind": "strength-not-stated", "instance": d["inst"], "holder": d["holder"], "strength": d["strength"],
+                            "detail": f"{r.get('t')} {d['inst']} holds at strength {d['strength']:g} and {h.get('t')} {d['holder']} "
+                                      f"writes its term with the denial inside (slot {d['slot']}): no statement carries how strong"})
+        elif d["strength"] < DENIAL_BELOW:
+            out.append({"kind": "denial-not-stated", "instance": d["inst"], "holder": d["holder"], "strength": d["strength"],
+                        "detail": f"{r.get('t')} {d['inst']} holds at strength {d['strength']:g}, a denial, and {where}: "
+                                  f"the statement says it without the denial"})
+        else:
+            out.append({"kind": "strength-not-stated", "instance": d["inst"], "holder": d["holder"], "strength": d["strength"],
+                        "detail": f"{r.get('t')} {d['inst']} holds at strength {d['strength']:g} and {where}: "
+                                  f"no statement carries that strength"})
+    return out
 
 
 def free_variables(term, bound: bool = False) -> set:
@@ -369,7 +444,10 @@ CONTENT_LINTS = ("content-unaccounted", "quotation-content-missing")
 #: The ADVISORY kinds: reported like any lint, never a failure — the suite does not fail a record on one and the
 #: coverage instrument changes no outcome for one. content-unaccounted is advisory: a word a catalog convention leaves
 #: out of every span (a verb with no event of its own: took place, occurred) trips it in a faithful parse.
-ADVISORY_LINTS = ("content-unaccounted",)
+#: slot-not-rendered (the improvise mode, ``tmpl.imagine``) is advisory too: a slot of a reply's own template that no
+#: shape renders — the word as written, usually — holds a value that is in no statement.
+#: strength-not-stated is advisory: a strength the emitter wrote into no statement that is no denial (``truth_lints``).
+ADVISORY_LINTS = ("content-unaccounted", "slot-not-rendered", "strength-not-stated")
 
 #: FUNCTION WORDS, for the content lints. A WORD is a run of letters and digits, joined by an inner apostrophe, hyphen,
 #: period, comma, colon, slash or ampersand (AtStake's, 18-year-old, U.S, 10,557, 2:05, AT&T): punctuation and
@@ -496,7 +574,8 @@ def typecheck_records(records: list[dict]):
         import petta  # noqa: F401
     except Exception:
         return None
-    todo = [{"id": str(i), "statements": r["statements"], "declarations": r["declarations"]}
+    todo = [{"id": str(i), "statements": r["statements"], "declarations": r["declarations"],
+             **({"heads": r["heads"]} if r.get("heads") else {})}       # the heads of a reply's own templates
             for i, r in enumerate(records) if r.get("statements")]
     if not todo:
         return {}
@@ -523,9 +602,10 @@ def typecheck_records(records: list[dict]):
 
 
 def validate(reply, catalog: dict | None = None, typecheck: bool = True, reference_time=None,
-             text: str | None = None) -> dict:
-    """Everything for one reply: contract, emission, lints (span lints when the text is given) and C9."""
-    res = inspect(reply, catalog, reference_time, text)
+             text: str | None = None, imagine: bool = False) -> dict:
+    """Everything for one reply: contract, emission, lints (span lints when the text is given) and C9. ``imagine``:
+    the improvise mode's templates of the reply's own (``inspect``)."""
+    res = inspect(reply, catalog, reference_time, text, imagine)
     if res["question"]:
         res["typecheck"] = "skipped (a question: its records are a query's content, not facts)"
     elif typecheck and res["statements"]:
