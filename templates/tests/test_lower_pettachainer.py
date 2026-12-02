@@ -1,6 +1,7 @@
-"""The lowering (tmpl.lower): the emitter's records written in one consumer's syntax.
+"""The lowering for PeTTaChainer (tmpl.lower_pettachainer) and the term syntax the lowerings share (tmpl.lower):
+the emitter's records written in one consumer's syntax.
 
-    python -m unittest tests.test_lower        (from templates/)
+    python tests/test_lower_pettachainer.py        (from templates/)
 """
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 
-from tmpl import catalog as CAT, emit as E, lower as L, typecheck as T  # noqa: E402
+from tmpl import catalog as CAT, emit as E, lower as L, lower_pettachainer as LP, typecheck as T  # noqa: E402
 
 CATALOG = CAT.load()
 
@@ -24,7 +25,7 @@ class LoweringTests(unittest.TestCase):
                                 "truth": [0.9, 0.7], "owner": "measure", "inst": "m1"}],
                    "types": {"old": ["Class"], "sk_teodor_1": ["Entity", "Instance"]},
                    "functions": [{"stem": "sk_loom", "arity": 1, "classes": ["Entity", "Instance"]}]}
-        out = L.lower(emitted, "pettachainer")
+        out = LP.lower(emitted, "pettachainer")
         self.assertEqual(out["statements"], ['(: n1_name (Name sk_mill_1 "The \\"Old\\" Mill") (STV 1.0 0.99))',
                                              "(: m1_measure (Measure sk_teodor_1 old 31 year) (STV 0.9 0.7))"])
         self.assertEqual(out["declarations"], ["(: old Class)", "(: sk_teodor_1 Entity)", "(: sk_teodor_1 Instance)",
@@ -32,7 +33,7 @@ class LoweringTests(unittest.TestCase):
 
     def test_an_unknown_target_is_refused(self):
         with self.assertRaises(ValueError):
-            L.lower({"records": [], "types": {}, "functions": []}, "some-other-engine")
+            LP.lower({"records": [], "types": {}, "functions": []}, "some-other-engine")
 
     def test_every_example_emits_records_whose_lowering_is_its_text(self):
         """For every catalog example: the text keys are the lowering of the records, and a record's leaves are
@@ -44,7 +45,7 @@ class LoweringTests(unittest.TestCase):
                     if not ex.get("instances") or ex.get("context"):     # a case read after a context: test_blocks
                         continue
                     out = E.emit({"id": "x", "instances": ex["instances"]}, CATALOG)
-                    low = L.lower(out)
+                    low = LP.lower(out)
                     self.assertEqual(low["statements"], out["statements"], (tid, ex["text"]))
                     self.assertEqual(low["declarations"], out["declarations"], (tid, ex["text"]))
                     for rec, text in zip(out["records"], out["statements"]):
@@ -76,17 +77,17 @@ class UpstreamMasterTests(unittest.TestCase):
                 (["Narrow", "juice", ["Member", "orange"]], "juice__member_orange"),      # the fruit's and the colour's: two classes
                 (["Narrow", "report", ["And", ["Mod", "hive"], ["Mod", "progress"]]], "report__mod_hive__mod_progress"),
                 (["Narrow", "season", ["Possession", "sk_town_1"]], "sk_season__possession_sk_town_1")):
-            self.assertEqual(L.class_symbol(term), symbol)
+            self.assertEqual(LP.class_symbol(term), symbol)
         # more than a head and one plain symbol: the head and a hash of the restriction's text
-        wife = L.class_symbol(["Narrow", "wife", ["Relation", "wife", "sk_berry_1"]])
+        wife = LP.class_symbol(["Narrow", "wife", ["Relation", "wife", "sk_berry_1"]])
         self.assertRegex(wife, r"^sk_wife__relation_[0-9a-f]{8}$")
-        self.assertEqual(wife, L.class_symbol(["Narrow", "wife", ["Relation", "wife", "sk_berry_1"]]))
-        self.assertNotEqual(wife, L.class_symbol(["Narrow", "wife", ["Relation", "wife", "sk_odile_1"]]))
-        self.assertRegex(L.class_symbol(["Narrow", "tractor", ["Mod", ["Year", 1923]]]), r"^tractor__mod_[0-9a-f]{8}$")
+        self.assertEqual(wife, LP.class_symbol(["Narrow", "wife", ["Relation", "wife", "sk_berry_1"]]))
+        self.assertNotEqual(wife, LP.class_symbol(["Narrow", "wife", ["Relation", "wife", "sk_odile_1"]]))
+        self.assertRegex(LP.class_symbol(["Narrow", "tractor", ["Mod", ["Year", 1923]]]), r"^tractor__mod_[0-9a-f]{8}$")
 
     def test_the_statements_name_the_class_and_the_definitions_say_what_it_is(self):
         out = _emit(REPORT)
-        low = L.lower(out, "pettachainer-master")
+        low = LP.lower(out, "pettachainer-master")
         self.assertEqual(len(low["statements"]), len(out["statements"]))                  # the same statements, respelled
         self.assertIn("(: x1_member (Member sk_report_1 report) (STV 1.0 0.99))", low["statements"])
         self.assertIn("(: x1_member_3 (Member sk_report_1 report__mod_progress) (STV 1.0 0.99))", low["statements"])
@@ -103,17 +104,17 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual(low["classes"]["report__mod_progress"], "(Narrow report (Mod progress))")
         self.assertIn("(: report__mod_progress Class)", low["declarations"])
         self.assertEqual(low["kept"], [])
-        self.assertEqual(L.lower(out)["statements"], out["statements"])                    # our engine line: untouched
+        self.assertEqual(LP.lower(out)["statements"], out["statements"])                   # our engine line: untouched
 
     def test_an_adjectives_restriction_is_spelled_is_and_its_default_rule_follows_the_class(self):
-        low = L.lower(_emit(BIKE), "pettachainer-master")
+        low = LP.lower(_emit(BIKE), "pettachainer-master")
         self.assertIn("(: x1_implication (Implication (Member sk_bike_1 bike__member_yellow) (Member sk_bike_1 yellow)) "
                       "(CTV (STV 0.9 0.7) (STV 0.0 0.001)))", low["statements"])               # a rule of the text: a conditional there
         self.assertEqual(low["definitions"], ["(: kind__bike__member_yellow (Inheritance bike__member_yellow bike) (STV 1.0 0.99))",
                                               "(: by_1__bike__member_yellow (NarrowBy bike__member_yellow (Is yellow)) (STV 1.0 0.99))"])
 
     def test_a_class_that_names_an_individual_of_the_text_is_the_texts(self):
-        low = L.lower(_emit([{"t": "named-entity", "id": "n1", "name": "Brackenford"},
+        low = LP.lower(_emit([{"t": "named-entity", "id": "n1", "name": "Brackenford"},
                              {"t": "witness", "id": "x1", "class": "report", "mods": ["@n1"]},
                              {"t": "activity", "id": "v1", "verb": "arrive", "actor": "@x1", "tense": "past"}]), "pettachainer-master")
         self.assertIn("(: x1_member_2 (Member sk_report_1 sk_report__mod_sk_brackenford_1) (STV 1.0 0.99))", low["statements"])
@@ -129,7 +130,7 @@ class UpstreamMasterTests(unittest.TestCase):
                      {"t": "witness", "id": "x1", "class": "report", "mods": ["@n1"]},
                      {"t": "activity", "id": "v1", "verb": "arrive", "actor": "@x1", "tense": "past"}])
         names = {"sk_brackenford_1": "brackenford", "sk_report_1": "sk_report_1__n7", "sk_absent_9": "absent"}
-        low = L.lower(out, "pettachainer-master", symbols=names)
+        low = LP.lower(out, "pettachainer-master", symbols=names)
         self.assertIn('(: n1_name (Name brackenford "Brackenford") (STV 1.0 0.99))', low["statements"])
         self.assertIn("(: x1_member_2 (Member sk_report_1__n7 report__mod_brackenford) (STV 1.0 0.99))", low["statements"])
         self.assertEqual(low["definitions"], [
@@ -140,31 +141,31 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertFalse([x for x in everything if "sk_brackenford_1" in x or "sk_report_1 " in x])
         self.assertTrue([x for x in low["declarations"] if x.startswith("(: brackenford ")])
         # our engine line takes the names too, the class still a term
-        ours = L.lower(out, "pettachainer", symbols=names)
+        ours = LP.lower(out, "pettachainer", symbols=names)
         self.assertIn("(: x1_member_2 (Member sk_report_1__n7 (Narrow report (Mod brackenford))) (STV 1.0 0.99))", ours["statements"])
-        self.assertEqual(L.lower(out, "pettachainer-master", symbols={})["statements"], L.lower(out, "pettachainer-master")["statements"])
+        self.assertEqual(LP.lower(out, "pettachainer-master", symbols={})["statements"], LP.lower(out, "pettachainer-master")["statements"])
         # a string literal is no symbol; a skolem function's stem is one; a query takes the names as well
         recs = {"records": [{"name": "a", "term": ["Name", "sk_mill_1", L.Str("sk_mill_1")], "truth": [1.0, 0.99]},
                             {"name": "b", "term": ["Member", ["sk_loom", "sk_mill_1"], "loom"], "truth": [1.0, 0.9]}],
                 "types": {"sk_mill_1": ["Entity"], "sk_mill_2": ["Instance"]},
                 "functions": [{"stem": "sk_loom", "arity": 1, "classes": ["Entity"]}]}
-        low = L.lower(recs, "pettachainer-master", symbols={"sk_mill_1": "mill", "sk_mill_2": "mill", "sk_loom": "sk_loom__n7"})
+        low = LP.lower(recs, "pettachainer-master", symbols={"sk_mill_1": "mill", "sk_mill_2": "mill", "sk_loom": "sk_loom__n7"})
         self.assertEqual(low["statements"], ['(: a (Name mill "sk_mill_1") (STV 1.0 0.99))',
                                              "(: b (Member (sk_loom__n7 mill) loom) (STV 1.0 0.9))"])
         self.assertEqual(low["declarations"], ["(: mill Entity)", "(: mill Instance)", "(: sk_loom__n7 (-> Atom Entity))"])
-        self.assertEqual(L.query(["Member", "$x", ["Narrow", "report", ["Mod", "sk_brackenford_1"]]], "pettachainer-master", names),
+        self.assertEqual(LP.query(["Member", "$x", ["Narrow", "report", ["Mod", "sk_brackenford_1"]]], "pettachainer-master", names),
                          "(: $prf (Member $x report__mod_brackenford) $tv)")
-        self.assertEqual(L.statement({"name": "c", "term": ["Agent", "sk_wash_1", "sk_brackenford_1"], "truth": [1.0, 0.99]},
+        self.assertEqual(LP.statement({"name": "c", "term": ["Agent", "sk_wash_1", "sk_brackenford_1"], "truth": [1.0, 0.99]},
                                      "pettachainer", names), "(: c (Agent sk_wash_1 brackenford) (STV 1.0 0.99))")
         for bad in ("two words", "$x", "(a)", '"quoted"', ""):
             with self.assertRaises(ValueError):
-                L.lower(out, "pettachainer-master", symbols={"sk_brackenford_1": bad})
+                LP.lower(out, "pettachainer-master", symbols={"sk_brackenford_1": bad})
 
     def test_the_restrictions_of_a_class_come_in_one_order_whatever_the_sentence_had(self):
         """The emitter sorts a class's restrictions by their text — an adjective before a noun, each alphabetical — so
         "a yellow hive progress report" and the same words in another order are one class with one symbol."""
         def low(mods):
-            return L.lower(_emit([{"t": "witness", "id": "x1", "class": "report", "mods": mods, "props": ["yellow"]},
+            return LP.lower(_emit([{"t": "witness", "id": "x1", "class": "report", "mods": mods, "props": ["yellow"]},
                                   {"t": "activity", "id": "v1", "verb": "arrive", "actor": "@x1", "tense": "past"}]), "pettachainer-master")
         a, b = low(["hive", "progress"]), low(["progress", "hive"])
         self.assertIn("report__member_yellow__mod_hive__mod_progress", a["classes"])
@@ -175,7 +176,7 @@ class UpstreamMasterTests(unittest.TestCase):
         # under a consumer's own names the order is taken again: two texts whose symbols sort differently, one class
         def named(first, second, names):
             rec = {"name": "a", "term": ["Member", "sk_report_1", ["Narrow", "report", ["And", ["Mod", first], ["Mod", second]]]], "truth": [1.0, 0.99]}
-            return L.lower({"records": [rec], "types": {}, "functions": []}, "pettachainer-master", symbols=names)
+            return LP.lower({"records": [rec], "types": {}, "functions": []}, "pettachainer-master", symbols=names)
         one = named("sk_ibm_1", "sk_india_1", {"sk_ibm_1": "ibm", "sk_india_1": "india"})
         two = named("sk_india_1", "sk_international_business_machines_1", {"sk_india_1": "india", "sk_international_business_machines_1": "ibm"})
         self.assertEqual(list(one["classes"]), ["report__mod_ibm__mod_india"])
@@ -201,7 +202,7 @@ class UpstreamMasterTests(unittest.TestCase):
                    {"name": "e3_theme", "term": ["Theme", "sk_wag_1", ["sk_tail", "sk_dog_1"]], "truth": [1.0, 0.99]},
                    {"name": "e4_agent", "term": ["Agent", "sk_see_1", "sk_yusra_1"], "truth": [1.0, 0.99]}]
         emitted = {"records": records, "types": {}, "functions": []}
-        low = L.lower(emitted, "pettachainer-master")
+        low = LP.lower(emitted, "pettachainer-master")
         self.assertEqual(low["statements"], [
             "(: e1_member (Member sk_remain_1 remain) (STV 1.0 0.99))",
             "(: e1_theme (Theme sk_remain_1 (Past (Member sk_mill_1 closed))) (STV 1.0 0.9))",
@@ -210,9 +211,9 @@ class UpstreamMasterTests(unittest.TestCase):
             "(: e2_theme (Theme sk_see_1 sk_mill_1) (STV 1.0 0.99))",
             "(: e3_theme (Theme sk_wag_1 (sk_tail sk_dog_1)) (STV 1.0 0.99))",
             "(: e4_agent (Agent sk_see_1 sk_yusra_1) (STV 1.0 0.99))"])
-        self.assertEqual(len(L.lower(emitted)["statements"]), len(records))                    # our engine line: one statement a record
-        self.assertNotIn("Clause", " ".join(L.lower(emitted)["statements"]))
-        self.assertEqual(L.statement(records[1], "pettachainer-master"),                       # one record's own statement: as before
+        self.assertEqual(len(LP.lower(emitted)["statements"]), len(records))                   # our engine line: one statement a record
+        self.assertNotIn("Clause", " ".join(LP.lower(emitted)["statements"]))
+        self.assertEqual(LP.statement(records[1], "pettachainer-master"),                      # one record's own statement: as before
                          "(: e1_theme (Theme sk_remain_1 (Past (Member sk_mill_1 closed))) (STV 1.0 0.9))")
 
     def test_a_rule_the_text_states_is_a_conditional_there(self):
@@ -224,37 +225,37 @@ class UpstreamMasterTests(unittest.TestCase):
                 "term": ["Implication", ["Member", "$x", "badger"], ["And", ["Member", ["sk_sleep", "$x"], "sleep"], ["Agent", ["sk_sleep", "$x"], "$x"]]]}
         fact = {"name": "x1_member", "term": ["Member", "sk_badger_1", "badger"], "truth": [1.0, 0.99]}
         body = "(Implication (Member $x badger) (And (Member (sk_sleep $x) sleep) (Agent (sk_sleep $x) $x)))"
-        self.assertEqual(L.statement(rule, "pettachainer-master"), f"(: r1_implication {body} (CTV (STV 0.9 0.7) (STV 0.0 0.001)))")
-        self.assertEqual(L.statement(rule), f"(: r1_implication {body} (STV 0.9 0.7))")
-        low = L.lower({"records": [rule, fact], "types": {}, "functions": []}, "pettachainer-master")
+        self.assertEqual(LP.statement(rule, "pettachainer-master"), f"(: r1_implication {body} (CTV (STV 0.9 0.7) (STV 0.0 0.001)))")
+        self.assertEqual(LP.statement(rule), f"(: r1_implication {body} (STV 0.9 0.7))")
+        low = LP.lower({"records": [rule, fact], "types": {}, "functions": []}, "pettachainer-master")
         self.assertEqual(low["statements"], [f"(: r1_implication {body} (CTV (STV 0.9 0.7) (STV 0.0 0.001)))",
                                              "(: x1_member (Member sk_badger_1 badger) (STV 1.0 0.99))"])
         denied = {"name": "f1_implication", "truth": [0.0, 0.9], "term": ["Implication", ["Member", "$t", "evening"], ["Member", ["sk_arrive", "$t"], "arrive"]]}
-        self.assertTrue(L.statement(denied, "pettachainer-master").endswith("(CTV (STV 0.0 0.9) (STV 0.0 0.001)))"))   # "never": the rule's own value
+        self.assertTrue(LP.statement(denied, "pettachainer-master").endswith("(CTV (STV 0.0 0.9) (STV 0.0 0.001)))"))  # "never": the rule's own value
 
     def test_two_atoms_of_one_role_on_one_state_are_said_to_differ(self):
         """That engine lets two conjuncts of a query bind to one stored atom: where a question holds two atoms of one
         role on one state, one filler stated and one asked, the query says that the two differ."""
         who = ["And", ["Member", "$s", "married"], ["Bearer", "$s", "sk_yusra_1"], ["Bearer", "$s", "$who"]]
-        self.assertEqual(L.query(who, "pettachainer-master"),
+        self.assertEqual(LP.query(who, "pettachainer-master"),
                          "(: $prf (And (Member $s married) (Bearer $s sk_yusra_1) (Bearer $s $who) (Compute != (sk_yusra_1 $who) -> true)) $tv)")
-        self.assertEqual(L.query(who), "(: $prf (And (Member $s married) (Bearer $s sk_yusra_1) (Bearer $s $who)) $tv)")   # our line: as written
+        self.assertEqual(LP.query(who), "(: $prf (And (Member $s married) (Bearer $s sk_yusra_1) (Bearer $s $who)) $tv)")  # our line: as written
         asked_first = ["And", ["Bearer", "$s", "$who"], ["Member", "$s", "married"], ["Bearer", "$s", "sk_yusra_1"]]
-        self.assertIn("(Compute != (sk_yusra_1 $who) -> true)", L.query(asked_first, "pettachainer-master"))
+        self.assertIn("(Compute != (sk_yusra_1 $who) -> true)", LP.query(asked_first, "pettachainer-master"))
         said = who + [["Compute", "!=", ["sk_yusra_1", "$who"], "->", "true"]]                  # a question that says it itself
-        self.assertEqual(L.query(said, "pettachainer-master").count("Compute"), 1)
+        self.assertEqual(LP.query(said, "pettachainer-master").count("Compute"), 1)
         for none in (["And", ["Member", "$s", "married"], ["Bearer", "$s", "sk_yusra_1"], ["Bearer", "$s", "sk_lamine_1"]],   # both stated
                      ["And", ["Bearer", "$s", "$a"], ["Bearer", "$s", "$b"]],                                              # both asked
                      ["And", ["Bearer", "$s", "sk_yusra_1"], ["Theme", "$s", "$who"]],                                     # two roles
                      ["And", ["Agent", "$e", "sk_yusra_1"], ["Agent", "$f", "$who"]],                                      # two events
                      ["And", ["Member", "$x", "glazier"], ["Member", "$x", "$what"]],                                     # a class is no role
                      ["Bearer", "$s", "$who"]):
-            self.assertNotIn("Compute", L.query(none, "pettachainer-master"), none)
+            self.assertNotIn("Compute", LP.query(none, "pettachainer-master"), none)
 
     def test_the_predicates_to_declare_are_the_heads_that_state_something(self):
         """Upstream master is told which predicates are positive-only before it loads anything: every head that states
         something of its arguments, never the logical links; our engine line declares nothing."""
-        names = L.predicates("pettachainer-master")
+        names = LP.predicates("pettachainer-master")
         self.assertEqual(names, sorted(set(names)))
         for head in ("Agent", "Coref", "LocatedIn", "Past", "Name", "Tag", "Measure", "Because", "Permitted", "Holds", "UnitFactor",
                      "NarrowBy", "Is"):
@@ -264,23 +265,23 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertGreater(len(names), 150)
         for cls in ("male", "female", "uncle", "grandparent"):                                # and the classes the rules themselves state
             self.assertIn(cls, names)
-        self.assertEqual(L.predicates(), [])
-        self.assertEqual(L.predicates("pettachainer"), [])
-        self.assertEqual(L.specializing("pettachainer-master")[-2:], ["ThemeClause", "Kin"])  # the heads declared specializing, from the same file
-        self.assertEqual(L.clause_heads("pettachainer-master"), {"Theme": "ThemeClause"})      # and the role whose clause has a head of its own
-        self.assertEqual(L.clause_heads("pettachainer"), {})
-        self.assertIn("ThemeClause", L.predicates("pettachainer-master"))
-        self.assertEqual(L.specializing(), [])
+        self.assertEqual(LP.predicates(), [])
+        self.assertEqual(LP.predicates("pettachainer"), [])
+        self.assertEqual(LP.specializing("pettachainer-master")[-2:], ["ThemeClause", "Kin"])  # the heads declared specializing, from the same file
+        self.assertEqual(LP.clause_heads("pettachainer-master"), {"Theme": "ThemeClause"})     # and the role whose clause has a head of its own
+        self.assertEqual(LP.clause_heads("pettachainer"), {})
+        self.assertIn("ThemeClause", LP.predicates("pettachainer-master"))
+        self.assertEqual(LP.specializing(), [])
         with self.assertRaises(ValueError):
-            L.predicates("some-other-engine")
+            LP.predicates("some-other-engine")
         # a text's own predicates on that engine are its class symbols: its words' classes and the narrowed ones
-        low = L.lower(_emit(REPORT), "pettachainer-master", symbols={"sk_report_1": "sk_report_1__n7"})
+        low = LP.lower(_emit(REPORT), "pettachainer-master", symbols={"sk_report_1": "sk_report_1__n7"})
         self.assertEqual(low["predicates"], sorted(set(low["predicates"])))
         for name in ("report", "arrive", "report__mod_hive", "report__mod_progress", "report__mod_hive__mod_progress"):
             self.assertIn(name, low["predicates"])
         self.assertFalse([n for n in low["predicates"] if n.startswith("sk_report_1")])     # an individual is no predicate
         self.assertEqual(low["predicates"], sorted(d[3:-1].split(" ")[0] for d in low["declarations"] if d.endswith(" Class)")))
-        self.assertNotIn("predicates", L.lower(_emit(REPORT)))                              # our engine line declares nothing
+        self.assertNotIn("predicates", LP.lower(_emit(REPORT)))                             # our engine line declares nothing
 
     def test_a_narrowed_class_is_interned_wherever_it_stands_and_one_with_a_variable_is_kept(self):
         records = [{"name": "a", "term": ["GroupOf", "sk_group_1", ["Narrow", "man", ["Member", "young"]]], "truth": [1.0, 0.99]},
@@ -289,7 +290,7 @@ class UpstreamMasterTests(unittest.TestCase):
                    {"name": "c", "term": ["Inheritance", ["Narrow", "request", ["Mod", "user"]], "open"], "truth": [0.0, 0.9]},
                    {"name": "d", "term": ["Implication", ["Member", "$x", "dog"], ["Member", ["sk_tail", "$x"], ["Narrow", "tail", ["PartOf", "$x"]]]],
                     "truth": [1.0, 0.9]}]
-        low = L.lower({"records": records, "types": {}, "functions": []}, "pettachainer-master")
+        low = LP.lower({"records": records, "types": {}, "functions": []}, "pettachainer-master")
         self.assertEqual(low["statements"][:3], [
             "(: a (GroupOf sk_group_1 man__member_young) (STV 1.0 0.99))",
             "(: b (Directive (And (Member sk_post_1 post) (As sk_post_1 report__mod_progress))) (STV 1.0 0.99))",
@@ -299,13 +300,13 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual(sorted(low["classes"]), ["man__member_young", "report__mod_progress", "request__mod_user"])
 
     def test_a_query_names_the_class_or_asks_through_the_definitions(self):
-        self.assertEqual(L.query(["Member", "$x", ["Narrow", "report", ["Mod", "progress"]]], "pettachainer-master"),
+        self.assertEqual(LP.query(["Member", "$x", ["Narrow", "report", ["Mod", "progress"]]], "pettachainer-master"),
                          "(: $prf (Member $x report__mod_progress) $tv)")
-        self.assertEqual(L.query(["Member", "$x", ["Narrow", "report", ["Mod", "$m"]]], "pettachainer-master"),
+        self.assertEqual(LP.query(["Member", "$x", ["Narrow", "report", ["Mod", "$m"]]], "pettachainer-master"),
                          "(: $prf (And (Member $x $class_1) (Inheritance $class_1 report) (NarrowBy $class_1 (Mod $m))) $tv)")
-        self.assertEqual(L.query(["And", ["Member", "$x", ["Narrow", "bike", ["Member", "$a"]]], ["Agent", "$e", "$x"]], "pettachainer-master"),
+        self.assertEqual(LP.query(["And", ["Member", "$x", ["Narrow", "bike", ["Member", "$a"]]], ["Agent", "$e", "$x"]], "pettachainer-master"),
                          "(: $prf (And (Member $x $class_1) (Agent $e $x) (Inheritance $class_1 bike) (NarrowBy $class_1 (Is $a))) $tv)")
-        self.assertEqual(L.query(["Member", "$x", ["Narrow", "report", ["Mod", "progress"]]]),
+        self.assertEqual(LP.query(["Member", "$x", ["Narrow", "report", ["Mod", "progress"]]]),
                          "(: $prf (Member $x (Narrow report (Mod progress))) $tv)")         # our engine line: as written
 
     def test_every_example_lowers_to_what_upstream_master_accepts_by_its_stated_contracts(self):
@@ -320,8 +321,8 @@ class UpstreamMasterTests(unittest.TestCase):
                     if not ex.get("instances") or ex.get("context"):
                         continue
                     out = E.emit({"id": "x", "instances": ex["instances"]}, CATALOG)
-                    low = L.lower(out, "pettachainer-master")
-                    self.assertEqual(low, L.lower(out, "pettachainer-master"), (tid, ex["text"]))
+                    low = LP.lower(out, "pettachainer-master")
+                    self.assertEqual(low, LP.lower(out, "pettachainer-master"), (tid, ex["text"]))
                     made = [i for i, st in enumerate(low["statements"]) if st.startswith("(: clause__")]
                     self.assertEqual(len(low["statements"]) - len(made), len(out["statements"]))
                     for i in made:                           # a role's clause: the statement before it, under the clause head

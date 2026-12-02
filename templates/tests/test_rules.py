@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATES = os.path.abspath(os.path.join(HERE, os.pardir))
 sys.path.insert(0, TEMPLATES)
 
-from tmpl import lower as L, rules as R, typecheck as T  # noqa: E402
+from tmpl import lower_pettachainer as LP, rules as R, typecheck as T  # noqa: E402
 
 RULES = R.load()
 
@@ -329,8 +329,8 @@ class UpstreamMasterTests(unittest.TestCase):
         for other in ("coref_member", "weekday_class", "kin_gender", "kin_state_bearer"):     # a class a text's fact binds, a closure's
             self.assertEqual(R.specializing([r for r in RULES if r["id"] == other], R.MASTER, closures), [], other)   # own rule, a role
         self.assertEqual(R.specializing(RULES, "pettachainer", closures), [])
-        self.assertEqual(L.specializing(R.MASTER), heads)                                     # the generated file's header says the same
-        self.assertEqual(L.specializing("pettachainer"), [])
+        self.assertEqual(LP.specializing(R.MASTER), heads)                                    # the generated file's header says the same
+        self.assertEqual(LP.specializing("pettachainer"), [])
         self.assertIn(f"{R.SPECIALIZING_LINE} {' '.join(heads)}", R.render(RULES, R.MASTER).splitlines())
         only = [r for r in RULES if r["id"] == "obligation_permits"]
         self.assertEqual(R.specializing(only, R.MASTER), [])
@@ -346,11 +346,11 @@ class UpstreamMasterTests(unittest.TestCase):
         for name in ("metre", "tall", "north", "monday"):   # lexicon symbols that are no class of anything a rule states
             self.assertNotIn(name, classes)
         self.assertFalse(set(classes) & R.substrate_heads())
-        self.assertTrue(set(classes) <= set(L.predicates(R.MASTER)))
+        self.assertTrue(set(classes) <= set(LP.predicates(R.MASTER)))
         self.assertIn(f"{R.CLASSES_LINE} {' '.join(classes)}", R.render(RULES, R.MASTER).splitlines())
 
     def test_every_head_the_rules_use_is_a_predicate_the_consumer_declares(self):
-        names = set(L.predicates(R.MASTER))
+        names = set(LP.predicates(R.MASTER))
         heads = R.substrate_heads()
         classes = set(R.rule_classes(RULES, R.load_facts(rules=RULES), R.load_closures(rules=RULES), R.MASTER))
         self.assertEqual(sorted(names - heads - classes), ["Is", "NarrowBy", "ThemeClause"])   # the lowering's own heads: a class's definition (two), a role's clause
@@ -359,7 +359,7 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual(sorted((used & heads) - logical - names), [])
         facts = {g["head"] for g in R.load_facts(rules=RULES)}
         self.assertEqual(sorted(facts - names), [])
-        self.assertIn('tmpl.lower.predicates("pettachainer-master")', R.render(RULES, R.MASTER))
+        self.assertIn('tmpl.lower_pettachainer.predicates("pettachainer-master")', R.render(RULES, R.MASTER))
 
 
 class FactsTests(unittest.TestCase):

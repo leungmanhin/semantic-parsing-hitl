@@ -43,7 +43,7 @@ import tempfile
 import time
 
 from . import REPO
-from tmpl import answers as ANS, lower as LOW, reason as RSN  # noqa: E402  (pure Python; templates/ is on the path)
+from tmpl import answers as ANS, lower_pettachainer as LOW, reason as RSN  # noqa: E402  (pure Python; templates/ is on the path)
 
 MASTER = LOW.MASTER
 RULES_PATH = os.path.join(REPO, "templates", "generated", "seeded_rules.metta")

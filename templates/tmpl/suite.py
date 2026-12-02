@@ -736,11 +736,11 @@ def score_record(case: dict, rec: dict, catalog: dict, heads: dict, body_sha: st
     if category in FIRING:
         expected = case_units(case, case["instances"], catalog)
         if units is not None and is_question_case(case, catalog):   # a question: compared by what it asks
-            from . import lower as L, query as Q
+            from . import lower_pettachainer as LP, query as Q
             try:
                 asked = case_query(case, ins["instances"], catalog)
                 units = query_units(asked)
-                row["queries"] = L.question(asked)["queries"]
+                row["queries"] = LP.question(asked)["queries"]
             except Q.QueryError:
                 units = None
                 row["reasons"].append("the reply does not ask: no question instance")

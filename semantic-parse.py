@@ -24,7 +24,7 @@ record, the reply itself is never changed (a QUESTION — the parse holds a ques
 declarations; ``--statements-only`` prints nothing but the statements, one per line, in the
 emitter's notation — as our engine line takes them, beside templates/generated/seeded_rules.metta;
 a consumer on upstream PeTTaChainer master writes the records in that engine's spelling
-(templates/tmpl/lower.py) and loads them as templates/README.md says;
+(templates/tmpl/lower_pettachainer.py) and loads them as templates/README.md says;
 ``--no-validate`` skips the step.
 
 MODES.  ``--mode improvise`` asks for full coverage: an instruction sent with the item
@@ -767,9 +767,9 @@ def validate_reply(reply: dict, reference_time=None, text: str | None = None, im
     keep["summary"] = V.summary(res)
     keep["advisory"] = sorted(getattr(V, "ADVISORY_LINTS", ()))   # the kinds that are printed and never fail the command
     if res.get("question") and res.get("status") == "ok":   # a question states nothing: what the chainer gets is its query
-        from tmpl import lower as L, query as Q
+        from tmpl import lower_pettachainer as LP, query as Q
         asked = Q.ask(res["instances"], None, None, reference_time)
-        keep["queries"] = L.question(asked)["queries"]
+        keep["queries"] = LP.question(asked)["queries"]
         keep["query_findings"] = asked["findings"]
     return keep
 

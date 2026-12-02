@@ -79,8 +79,8 @@ PeTTaChainer (whose own gaps with recursive rules are measured in the engine che
 
 UPSTREAM MASTER (target ``pettachainer-master``; measured on its commit b6aacc68). The same rules in that engine's
 spelling, in a file of their own (``generated/seeded_rules.pettachainer-master.metta``), to be loaded beside statements
-lowered for the same target (``tmpl.lower``). Three things differ. (1) The NEGATIVE BRANCH of a deductive rule is
-written ``(STV 0.0 0.001)``: on that engine a branch at confidence 0 costs a conclusion drawn over an uncertain
+lowered for the same target (``tmpl.lower_pettachainer``). Three things differ. (1) The NEGATIVE BRANCH of a deductive
+rule is written ``(STV 0.0 0.001)``: on that engine a branch at confidence 0 costs a conclusion drawn over an uncertain
 premise most of its confidence (a role carried over a coreference link of (0.99 0.9) comes out at confidence 0.56;
 with 0.001 it is 0.9, our line's value, and chains keep our line's numbers), while a branch at (STV 0.0 1.0) would
 state that the conclusion is false without the premise. (2) An EQUIVALENCE is ``(BiImplication P Q)`` with ``(CTV
@@ -108,11 +108,11 @@ derives: measured, two rules of a text no longer chained through an object ("Eve
 sells vases owns a kiln." answered nothing about a glazier), and a link no longer carried a Theme that a rule
 derives. The continued-state rule binds its clause through that role, ``(Theme $m $c)``; for that engine it reads
 the role's CLAUSE HEAD instead, ``(ThemeClause $m $c)`` (``target_premises``) — the head that is declared —, and the
-lowering states every clause filler of the role under that head as well, beside its statement (``tmpl.lower``:
-``(: clause__<label> (ThemeClause e <clause>) …)``); the file's header lists the pair (``clause_heads``). Measured
-on 33cca343 with the nine heads declared: the continued state, the appearance default, the counterfactual's
-antecedent and the two-step norm answer as on our line, two rules of a text chain through a Theme, and no other
-answer of the engine tests moves.
+lowering states every clause filler of the role under that head as well, beside its statement
+(``tmpl.lower_pettachainer``: ``(: clause__<label> (ThemeClause e <clause>) …)``); the file's header lists the pair
+(``clause_heads``). Measured on 33cca343 with the nine heads declared: the continued state, the appearance default, the
+counterfactual's antecedent and the two-step norm answer as on our line, two rules of a text chain through a Theme, and
+no other answer of the engine tests moves.
 A tenth head is A CLOSURE'S HEAD (``Kin``): a rule of the query stage that reads the closure's relation back as a
 state concludes a class atom whose class is that relation, ``(Member (sk_kin $n $x $y) $n)`` — on that engine the
 class is the predicate, so this conclusion has no head of its own either, and with such a rule loaded unspecialized
@@ -142,11 +142,11 @@ mention as a whole or as a place ("his hand", "the mixer is in it") does not rea
 TO a mention reaches it through the scale's opposite pole, where the lexicon lists one. The comparison, equative, rank
 and order rules were measured in both places and keep their values there (2026-11-19, the fourth rule round's notes).
 BEFORE LOADING, a consumer on that engine declares the PREDICATES positive-only (the engine's
-``set_positive_only_predicate``): ``tmpl.lower.predicates`` once for the knowledge base, and each text's class symbols
-(the ``predicates`` of its lowering) before that text's statements. Otherwise a question that nothing derives is
-answered with a prior of low confidence — (0.92 0.001) for a role nobody has — instead of with nothing, and a rule
-is read backwards as weak evidence. With them declared, the probes of ``tests/test_rules_engine_master.py`` give our
-line's values.
+``set_positive_only_predicate``): ``tmpl.lower_pettachainer.predicates`` once for the knowledge base, and each text's
+class symbols (the ``predicates`` of its lowering) before that text's statements. Otherwise a question that nothing
+derives is answered with a prior of low confidence — (0.92 0.001) for a role nobody has — instead of with nothing, and a
+rule is read backwards as weak evidence. With them declared, the probes of ``tests/test_rules_engine_master.py`` give
+our line's values.
 
 FACTS. ``rules.yaml`` may also hold a ``facts`` list: background LEXICON atoms with no variables —
 the poles of a gradable dimension (``ScaleOpposite short tall``), unit factors to a canonical unit
@@ -194,9 +194,9 @@ TARGETS = ("pettachainer", MASTER)
 #: premise's head is declared specializing (``specializing``).
 TARGET_CAPABILITIES = {"pettachainer": {"sealed-term-projection", "clause-event", "evidence-tracking"},
                        MASTER: {"sealed-term-projection"}}
-SPECIALIZING_LINE = ";; specializing-predicates:"       # the line of upstream master's file that lists them (tmpl.lower.specializing)
-CLASSES_LINE = ";; rule-classes:"                       # and the classes its rules state or ask of something (tmpl.lower.predicates)
-CLAUSE_HEADS_LINE = ";; clause-heads:"                  # and the roles whose CLAUSE filler is also stated under a head of its own (tmpl.lower.clause_heads)
+SPECIALIZING_LINE = ";; specializing-predicates:"       # the line of upstream master's file that lists them (tmpl.lower_pettachainer.specializing)
+CLASSES_LINE = ";; rule-classes:"                       # and the classes its rules state or ask of something (tmpl.lower_pettachainer.predicates)
+CLAUSE_HEADS_LINE = ";; clause-heads:"                  # and the roles whose CLAUSE filler is also stated under a head of its own (tmpl.lower_pettachainer.clause_heads)
 CLAUSE_SUFFIX = "Clause"                                # a role's clause head: Theme → ThemeClause
 CLASS_HEADS = ("Member", "GroupOf")                     # the heads whose second argument is a class
 NEGATIVE_BRANCH = {"pettachainer": "(STV 0.0 0.0)", MASTER: "(STV 0.0 0.001)"}     # a deductive rule's failed-premise branch
@@ -783,7 +783,7 @@ def target_premises(rule: dict, target: str = "pettachainer", roles: set | None 
 def clause_heads(rules: list[dict], target: str = MASTER) -> dict:
     """Role → its clause head, for every role through which a rule the target runs binds the clause it concludes
     (``target_premises``): the lowering states a CLAUSE filler of such a role under that head as well
-    (``tmpl.lower``). In the order the rules state them; empty for a target that needs none."""
+    (``tmpl.lower_pettachainer``). In the order the rules state them; empty for a target that needs none."""
     out: dict = {}
     if target != MASTER:
         return out
@@ -995,17 +995,18 @@ def render(rules: list[dict], target: str = "pettachainer", facts: list[dict] | 
 MASTER_HEADER = [
     ";; The catalog's background rules, lowered for UPSTREAM PeTTaChainer master from rules.yaml — generated by",
     ";; `python -m tmpl.rules`; never edited by hand. Loaded beside a text's statements lowered for the same engine",
-    ";; (tmpl.lower, target pettachainer-master), never by the parser. Each rule is a deductive implication with an",
-    ";; explicit conditional truth value: the positive branch is the rule's reliability; the negative branch is",
-    ";; (STV 0.0 0.001) — on this engine a branch at confidence 0 costs a conclusion drawn over an uncertain premise",
-    ";; most of its confidence, and a branch at (STV 0.0 1.0) would state the conclusion false without the premise.",
-    ";; An equivalence is a BiImplication whose denied side denies the other (this engine has no Equivalence link).",
+    ";; (tmpl.lower_pettachainer, target pettachainer-master), never by the parser. Each rule is a deductive",
+    ";; implication with an explicit conditional truth value: the positive branch is the rule's reliability; the",
+    ";; negative branch is (STV 0.0 0.001) — on this engine a branch at confidence 0 costs a conclusion drawn over an",
+    ";; uncertain premise most of its confidence, and a branch at (STV 0.0 1.0) would state the conclusion false",
+    ";; without the premise. An equivalence is a BiImplication whose denied side denies the other (this engine has no",
+    ";; Equivalence link).",
     ";;",
     ";; BEFORE LOADING ANYTHING, declare the predicates positive-only: set_positive_only_predicate(name) for each name",
-    ";; of tmpl.lower.predicates(\"pettachainer-master\") — every head that states something of its arguments (not",
-    ";; Member, not the logical links) and the classes these rules themselves state, listed below — and, before each",
-    ";; text's statements, for that text's class symbols (the `predicates` of its lowering): declared after the",
-    ";; statements they change nothing. Without them this engine",
+    ";; of tmpl.lower_pettachainer.predicates(\"pettachainer-master\") — every head that states something of its",
+    ";; arguments (not Member, not the logical links) and the classes these rules themselves state, listed below — and,",
+    ";; before each text's statements, for that text's class symbols (the `predicates` of its lowering): declared after",
+    ";; the statements they change nothing. Without them this engine",
     ";; answers a question that nothing derives with a prior of low confidence instead of with nothing, and reads a",
     ";; rule backwards as weak evidence.",
     ";;",
@@ -1017,13 +1018,13 @@ MASTER_HEADER = [
     ";; relation back as a state concludes a class atom whose class is that relation, and unspecialized it makes an",
     ";; open kind-of question exhaust this engine's stack. Declared through a call instead of the config file, the",
     ";; heads are lost in a query that runs with a timeout. tmpl.answers.chainer builds an engine this way;",
-    ";; tmpl.lower.specializing reads the list from this file.",
+    ";; tmpl.lower_pettachainer.specializing reads the list from this file.",
     ";;",
     ";; A CLAUSE HEAD (listed below as Role=Head). A declaration is per predicate on this engine: EVERY rule premise",
     ";; on a specializing head is read from the STORED statements alone. So a role is never declared — no rule would",
     ";; use a role that another rule derives, and two rules of a text would not chain through an object. The rule that",
     ";; binds the clause it concludes through a role (the continued state: (Theme $m $c)) reads the role's clause head",
-    ";; here, (ThemeClause $m $c), and tmpl.lower states every CLAUSE filler of that role under that head as well,",
+    ";; here, (ThemeClause $m $c), and the lowering states every CLAUSE filler of that role under that head as well,",
     ";; directly after its statement and at its truth value: (: clause__<label> (ThemeClause e <clause>) (STV s c)).",
     ";; A statement that is withdrawn takes its clause__ statement with it.",
 ]

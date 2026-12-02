@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 GENERATED = os.path.join(HERE, os.pardir, "generated")
 
-from tmpl import answers as A, lower as L, reason as R  # noqa: E402  (pure Python: runs in the chainer's environment too)
+from tmpl import answers as A, lower_pettachainer as LP, reason as R  # noqa: E402  (pure Python: runs in the chainer's environment too)
 
 try:
     from pettachainer import PeTTaChainer
@@ -32,7 +32,7 @@ except Exception:  # not the chainer's environment
 
 
 TARGET = A.installed_target()                     # upstream master, our engine line, or None where no chainer runs
-MASTER = TARGET == L.MASTER
+MASTER = TARGET == LP.MASTER
 RULES = os.path.join(GENERATED, "seeded_rules.pettachainer-master.metta" if MASTER else "seeded_rules.metta")
 CLOSURE = os.path.join(GENERATED, "closure_rules.pettachainer-master.metta" if MASTER else "closure_rules.metta")
 

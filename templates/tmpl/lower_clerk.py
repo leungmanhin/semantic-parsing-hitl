@@ -1,8 +1,8 @@
 """CLAIM FORMS: a parse's records → the claim proposals of a provenance-priced intake.
 
-``tmpl.lower`` writes a parse for an ENGINE: the same statements in another spelling. This module writes it for a
-consumer of another kind: an intake whose deterministic "Clerk" keys, prices and records CLAIMS. There a claim is ONE
-term, with the words of the text it came from and one number — how firmly the text asserts it. Who said it, what the
+``tmpl.lower_pettachainer`` writes a parse for an ENGINE: the same statements in another spelling. This module writes it
+for a consumer of another kind: an intake whose deterministic "Clerk" keys, prices and records CLAIMS. There a claim is
+ONE term, with the words of the text it came from and one number — how firmly the text asserts it. Who said it, what the
 claim is worth and how it pools with other reports are that consumer's to add; nothing of that is decided here. The
 notation is the one that intake teaches its own reader (its ingress rulebook, version 10.2): this module writes the
 forms the rulebook teaches, so that what the consumer builds on them (its typing of a claim, its keys, its questions)

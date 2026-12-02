@@ -27,8 +27,8 @@ their symbols. Then:
   …))) is no conjunct: the reading carries it, to stand beside the knowledge base when the query is asked.
 
 A reading's PATTERN is its conjuncts — one atom, or (And …) in record order — with the question's own tense, scope
-operators and modality as written ((Past $feed_1), (Not (And …))). ``tmpl.lower.query`` writes it for a consumer;
-``tmpl.answers`` reads an engine's proofs back into answers.
+operators and modality as written ((Past $feed_1), (Not (And …))). ``tmpl.lower_pettachainer.query`` writes it for a
+consumer; ``tmpl.answers`` reads an engine's proofs back into answers.
 
     ask(own, catalog, earlier=None, reference_time=None) -> {"form", "question", "asked", "readings", "findings"}
     question_of(instances, catalog)  -> the question instance, or None

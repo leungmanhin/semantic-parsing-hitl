@@ -136,8 +136,9 @@ amount and its unit are two answers.  A ``lexicon`` test on a slot holding
 an asked word has no word to look up: it fails, unless the emitter is built with ``unknown_lexicon=True`` (every list
 then holds it); ``tmpl.query`` reads both outcomes.
 
-Records and lowering.  The emitter decides WHAT is stated; ``tmpl.lower`` decides how a consumer writes
-it.  ``emit`` returns the RECORDS — per statement ``{"name", "term", "truth": [s, c], "owner", "inst"}``,
+Records and lowering.  The emitter decides WHAT is stated; a LOWERING decides how one consumer writes it:
+``tmpl.lower_pettachainer`` for the engine, ``tmpl.lower_clerk`` for an intake of claims, over the term syntax
+of ``tmpl.lower``.  ``emit`` returns the RECORDS — per statement ``{"name", "term", "truth": [s, c], "owner", "inst"}``,
 the term a tree of heads, symbols, ``$`` variables, numbers and ``Str`` literals — and the symbols' types
 as DATA (``types``: symbol → classes; ``functions``: a skolem function's stem, arity and classes), and,
 for the callers that read text, their lowering for our engine line under the keys ``statements``,
@@ -145,7 +146,7 @@ for the callers that read text, their lowering for our engine line under the key
 scope, a rule or a head whose shape does not render them): empty unless a shape leaves something out;
 ``dropped_truth`` lists the truth values that reached no statement (an instance with a strength of its own — a
 rule over "no …", "never", a weak norm — rendered inside a holder whose statement has another truth value:
-``dropped_truth`` below).  Another consumer's syntax is a target in ``tmpl.lower``, never a
+``dropped_truth`` below).  Another consumer's syntax is a lowering of its own, never a
 branch here.
 
 Truth values inside a term.  A truth value exists on a statement only, and a statement's is its own instance's. So a
@@ -163,8 +164,8 @@ import re
 import unicodedata
 
 from . import catalog as CAT
-from . import lower as L
-from .lower import Str, fmt_num, render  # noqa: F401  (the term syntax lives with the lowering; re-exported)
+from . import lower_pettachainer as LP
+from .lower import Str, fmt_num, render  # noqa: F401  (the term syntax, shared by the lowerings; re-exported)
 
 DEFAULT_STV = (1.0, 0.99)
 #: A strength below this is a DENIAL (no, none, few, never, seldom, rarely, unlikely): the statement says that its
@@ -1666,9 +1667,9 @@ class _Emitter:
         return types, functions
 
     def declarations(self) -> list[str]:
-        """The type declarations for our engine line (``tmpl.lower``)."""
+        """The type declarations for our engine line (``tmpl.lower_pettachainer``)."""
         types, functions = self.type_table()
-        return L.declarations(types, functions)
+        return LP.declarations(types, functions)
 
     # ---------------------------------------------------------------- run
     def prepare(self):
@@ -1762,7 +1763,7 @@ class _Emitter:
         emitted = {"records": [{"name": s["name"], "term": s["term"], "truth": s["truth"], "owner": s["owner"],
                                 "inst": s["inst"]} for s in self.out],
                    "types": types, "functions": functions}
-        text = L.lower(emitted)                                 # our engine line's syntax, for the callers that read text
+        text = LP.lower(emitted)                                # our engine line's syntax, for the callers that read text
         # an instance no shape was rendered for: the scope, the rule or the head that holds it left it out. Nothing
         # of a parse may vanish unseen, so the result names it (``validate``: instance-not-stated).
         unstated = [r["id"] for r in self.insts if r["id"] not in self.stated and r["id"] not in self.description_only]

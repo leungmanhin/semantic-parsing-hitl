@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 sys.path.insert(0, HERE)
 
-from tmpl import answers as A, blocks as B, catalog as CAT, emit as E, lower as L, query as Q, suite as S, validate as V  # noqa: E402
+from tmpl import answers as A, blocks as B, catalog as CAT, emit as E, lower as L, lower_pettachainer as LP, query as Q, suite as S, validate as V  # noqa: E402
 from test_query_engine import CASES, KIN_STORIES  # noqa: E402
 
 CATALOG = CAT.load()
@@ -41,7 +41,7 @@ class TheEngineCases(unittest.TestCase):
                 ctx = context(case["context"])
                 self.assertEqual([s for r in B.block_records(ctx, CATALOG) for s in r["statements"]], case["statements"])
                 asked = ask_after(case["context"], case["question"]) if case["after_context"] else Q.ask(case["question"], CATALOG)
-                self.assertEqual(L.question(asked)["queries"], case["queries"])
+                self.assertEqual(LP.question(asked)["queries"], case["queries"])
                 self.assertEqual([a["var"] for a in asked["asked"]], case["asked"])
                 self.assertEqual(asked["findings"], [])
 
@@ -51,7 +51,7 @@ class TheEngineCases(unittest.TestCase):
             self.assertEqual([s for r in B.block_records(ctx, CATALOG) for s in r["statements"]], statements)
             for q in questions:
                 with self.subTest(q["name"]):
-                    self.assertEqual(L.question(ask_after(sentences, q["question"]))["queries"], q["queries"])
+                    self.assertEqual(LP.question(ask_after(sentences, q["question"]))["queries"], q["queries"])
 
 
 class Asking(unittest.TestCase):
@@ -142,7 +142,7 @@ class Asking(unittest.TestCase):
                    [{"t": "wh", "id": "w1", "word": word, slot: "@e1"}, {"t": "question", "id": "a1"}]
 
         def query(instances):
-            return L.question(Q.ask(instances, CATALOG))["queries"][0]
+            return LP.question(Q.ask(instances, CATALOG))["queries"][0]
         why, when = query(ask("why", "reason_of")), query(ask("when", "event"))
         self.assertTrue(why.endswith("(Past $leave_1) (Because $leave_1 $why)) $tv)"), why)
         self.assertNotIn("(Time ", why)
@@ -169,7 +169,7 @@ class Asking(unittest.TestCase):
         rd = asked["readings"][0]
         self.assertTrue(rd["definitions"])
         self.assertFalse(any(isinstance(c, list) and c[:1] == ["Implication"] for c in rd["conjuncts"]))
-        self.assertTrue(L.question(asked)["definitions"][0].startswith("(: "))
+        self.assertTrue(LP.question(asked)["definitions"][0].startswith("(: "))
 
     def test_an_asked_amount_answers_its_unit_apart(self):
         """How much: the asked word fills the measure's magnitude and its unit (``asked_apart: unit``), two answer
@@ -181,14 +181,14 @@ class Asking(unittest.TestCase):
         amount = ask("how much", {"magnitude": "@w1", "unit": "@w1"})
         self.assertEqual([a["var"] for a in amount["asked"]], ["$how_much", "$how_much_unit"])
         self.assertEqual(amount["asked"][1]["part"], "unit")
-        self.assertIn("(Measure $sack_1 weight $how_much $how_much_unit)", L.question(amount)["queries"][0])
+        self.assertIn("(Measure $sack_1 weight $how_much $how_much_unit)", LP.question(amount)["queries"][0])
         named = ask("how many", {"magnitude": "@w1", "unit": "kilogram"})
         self.assertEqual([a["var"] for a in named["asked"]], ["$how_many"])
-        self.assertIn("(Measure $sack_1 weight $how_many kilogram)", L.question(named)["queries"][0])
+        self.assertIn("(Measure $sack_1 weight $how_many kilogram)", LP.question(named)["queries"][0])
         count = Q.ask([{"t": "wh", "id": "w1", "word": "how many"}, {"t": "group", "id": "g1", "class": "sack", "count": "@w1"},
                        {"t": "copular", "id": "c1", "subject": "@g1", "predicate": "heavy", "form": "adjective", "tense": "present"},
                        {"t": "question", "id": "a1"}], CATALOG)
-        self.assertIn("(Cardinality $group_1 $how_many)", L.question(count)["queries"][0])
+        self.assertIn("(Cardinality $group_1 $how_many)", LP.question(count)["queries"][0])
 
 
 class QuestionsInABlock(unittest.TestCase):
@@ -270,7 +270,7 @@ class Answers(unittest.TestCase):
         self.assertEqual((got["proofs"], got["unread"], got["answers"]), (2, 2, []))
 
     def test_the_query_syntax(self):
-        self.assertEqual(L.query(["Member", "$x", "cat"]), "(: $prf (Member $x cat) $tv)")
+        self.assertEqual(LP.query(["Member", "$x", "cat"]), "(: $prf (Member $x cat) $tv)")
         self.assertEqual(A.statements_of('; a comment\n(: a (Name x "a (b") (STV 1.0 0.99))\n(: b (Member x c) (STV 1.0 0.99))'),
                          ['(: a (Name x "a (b") (STV 1.0 0.99))', "(: b (Member x c) (STV 1.0 0.99))"])
 

@@ -18,10 +18,10 @@ A job is ``{"statements": [...], "rules": [<file or statements>], "queries": [..
 lines, and what saturation derived. A file of jobs (a list) gives a list of outputs.
 
 UPSTREAM MASTER'S PROTOCOL. A job for that engine (``tmpl.reason`` builds it) also names what the engine is told before
-it loads anything — ``predicates`` (declared positive-only: ``tmpl.lower.predicates``), ``specializing`` (the heads
-declared specializing, in a logic-config file: ``tmpl.lower.specializing``) — and the text's own class symbols,
-``classes`` (declared after the rules, before the text's statements). ``chainer`` builds such an engine, and
-``run_job`` then loads in that engine's order: the rules, the text's classes, the statements. THE CLOSURE STAGE'S
+it loads anything — ``predicates`` (declared positive-only: ``tmpl.lower_pettachainer.predicates``), ``specializing``
+(the heads declared specializing, in a logic-config file: ``tmpl.lower_pettachainer.specializing``) — and the text's own
+class symbols, ``classes`` (declared after the rules, before the text's statements). ``chainer`` builds such an engine,
+and ``run_job`` then loads in that engine's order: the rules, the text's classes, the statements. THE CLOSURE STAGE'S
 ENGINE is built without the heads its own rules conclude (``stage_specializing``): that engine grounds every premise
 on a specializing head by the STORED facts, so a head the stage derives itself (kinship's ``Kin``) would leave the
 rules that compose it without an instance. Such a head is specializing only in the engine that asks the question,
@@ -247,8 +247,8 @@ def derived_statements(lines: list[str], stored: set) -> list[str]:
 
 
 def installed_target() -> str | None:
-    """The lowering target (``tmpl.lower``) of the chainer installed here: upstream master refuses a narrowed class
-    under ``Member``, our engine line takes it; None where no chainer runs."""
+    """The lowering target (``tmpl.lower_pettachainer``) of the chainer installed here: upstream master refuses a
+    narrowed class under ``Member``, our engine line takes it; None where no chainer runs."""
     try:
         from pettachainer import PeTTaChainer              # noqa: PLC0415 — only inside the engine's environment
         h = PeTTaChainer()

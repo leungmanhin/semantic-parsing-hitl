@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATES = os.path.abspath(os.path.join(HERE, os.pardir))
 sys.path.insert(0, TEMPLATES)
 
-from tmpl import blocks as B, catalog as CAT, emit as E, lower as L  # noqa: E402
+from tmpl import blocks as B, catalog as CAT, emit as E, lower_pettachainer as LP  # noqa: E402
 
 CATALOG = CAT.load()
 
@@ -132,14 +132,14 @@ class BlockRecords(unittest.TestCase):
         self.assertEqual(sorted(sym for sym, kinds in two["types"].items() for k in kinds),
                          sorted(d[3:-1].split(" ")[0] for d in two["declarations"]))     # the same symbols as the declarations
         for rec in (one, two):
-            low = L.lower({"records": rec["records"], "types": rec["types"], "functions": rec["functions"]}, "pettachainer-master")
+            low = LP.lower({"records": rec["records"], "types": rec["types"], "functions": rec["functions"]}, "pettachainer-master")
             self.assertEqual(len(low["statements"]), len(rec["statements"]))
-            ours = L.lower({"records": rec["records"], "types": rec["types"], "functions": rec["functions"]})
+            ours = LP.lower({"records": rec["records"], "types": rec["types"], "functions": rec["functions"]})
             self.assertEqual(ours["statements"], rec["statements"])            # our engine line: the record's own text
             self.assertEqual(ours["declarations"], rec["declarations"])
-        self.assertEqual(L.lower({"records": one["records"], "types": one["types"], "functions": one["functions"]},
+        self.assertEqual(LP.lower({"records": one["records"], "types": one["types"], "functions": one["functions"]},
                                  "pettachainer-master")["predicates"], ["quilt", "sell"])
-        self.assertEqual(L.lower({"records": two["records"], "types": two["types"], "functions": two["functions"]},
+        self.assertEqual(LP.lower({"records": two["records"], "types": two["types"], "functions": two["functions"]},
                                  "pettachainer-master")["predicates"], ["blue"])
 
     def test_a_sentence_that_scopes_over_an_earlier_claim_needs_a_revision(self):
@@ -152,7 +152,7 @@ class BlockRecords(unittest.TestCase):
         self.assertEqual(sorted(g["label"] for g in recs[1]["supersedes"]),
                          ["s1_e1_agent", "s1_e1_member", "s1_e1_past", "s1_e1_theme", "s1_x1_member"])
         self.assertTrue(all(g == {"label": g["label"], "k": 1, "by": None} for g in recs[1]["supersedes"]))
-        self.assertEqual([L.statement(r) for r in B.standing(recs)],
+        self.assertEqual([LP.statement(r) for r in B.standing(recs)],
                          ['(: s1_n1_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))', recs[1]["statements"][0]])
         self.assertEqual([r["name"] for r in recs[1]["records"]], ["s2_s1_not"])
 
@@ -199,8 +199,8 @@ class Revisions(unittest.TestCase):
         self.assertEqual(recs[2]["statements"], ["(: s3_k1_coref (Coref sk_it_2 sk_anvil_1) (STV 0.99 0.9))",
                                                  "(: s3_c1_member (Member sk_it_2 heavy) (STV 1.0 0.99))"])
         self.assertEqual((recs[2]["supersedes"], recs[2]["findings"]), ([], []))    # a second reference changes nothing more
-        for target in L.TARGETS:                                                    # every consumer gets the same labels
-            low = L.lower({"records": recs[1]["records"], "types": recs[1]["types"], "functions": recs[1]["functions"]}, target)
+        for target in LP.TARGETS:                                                   # every consumer gets the same labels
+            low = LP.lower({"records": recs[1]["records"], "types": recs[1]["types"], "functions": recs[1]["functions"]}, target)
             self.assertEqual([st.split()[1] for st in low["statements"]],
                              ["s1_x1_member", "s1_s1_directive__r2", "s2_k1_coref", "s2_c1_member"])
 

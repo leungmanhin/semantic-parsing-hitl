@@ -2,8 +2,8 @@
 second is still needed (the kinship closure answers nothing there as the source states it; ``tmpl.rules``) and the
 first has not been measured without. Neither changes a record: what NESS receives is the emitter's records as they
 are. The jobs are built for upstream master unless a target says otherwise: the statements and the queries in that
-engine's spelling (``tmpl.lower``, applied to the view's texts), and what the engine is told before it loads them
-(``tmpl.answers``, "upstream master's protocol").
+engine's spelling (``tmpl.lower_pettachainer``, applied to the view's texts), and what the engine is told before it
+loads them (``tmpl.answers``, "upstream master's protocol").
 
 1. THE RESOLVED VIEW (a lowering for reasoning). Every CERTAIN coref link (strength ≥ 0.99: the parser's "certain")
    and every stated identity at that strength ((Same x y): the identity template) merges its first symbol into its
@@ -44,10 +44,10 @@ import json
 import sys
 
 from . import answers as A
-from . import lower as L
+from . import lower_pettachainer as LP
 
 CERTAIN = 0.99
-MASTER = L.MASTER
+MASTER = LP.MASTER
 #: the forward-chaining budget of the closure stage, per target (the module doc)
 SATURATION_STEPS = {"pettachainer": 2000, MASTER: 50000}
 
@@ -109,11 +109,12 @@ def on_view(text: str, canon: dict) -> str:
 
 
 def _told(target: str, seeded: str | None = None) -> dict:
-    """What the target's engine is told before it loads anything (upstream master: ``tmpl.lower``); nothing for our line."""
+    """What the target's engine is told before it loads anything (upstream master: ``tmpl.lower_pettachainer``);
+    nothing for our line."""
     if target != MASTER:
         return {"target": target}
     kw = {"rules": seeded} if seeded else {}
-    return {"target": target, "predicates": L.predicates(target, **kw), "specializing": L.specializing(target, **kw)}
+    return {"target": target, "predicates": LP.predicates(target, **kw), "specializing": LP.specializing(target, **kw)}
 
 
 def rule_sets(path: str | None = None, target: str = MASTER) -> dict:
@@ -129,7 +130,7 @@ def rule_sets(path: str | None = None, target: str = MASTER) -> dict:
         out[r["stage"]].append(r["text"])
     told = _told(target)
     if target == MASTER:                                    # from the source, not from a generated file that may be stale
-        stale = set(L._header(L.CLASSES_LINE, L.MASTER_RULES)) | set(L.clause_heads(target).values())
+        stale = set(LP._header(LP.CLASSES_LINE, LP.MASTER_RULES)) | set(LP.clause_heads(target).values())
         told["predicates"] = sorted((set(told["predicates"]) - stale) | set(R.rule_classes(rules, facts, closures, target))
                                     | set(R.clause_heads(rules, target).values()))
         told["specializing"] = R.specializing(rules, target, closures)
@@ -163,9 +164,9 @@ def _classes(tree, out: set):
 def lowered(statements: list[str], queries: list[str], target: str = MASTER) -> dict:
     """Statement texts and query texts (the emitter's notation) in the target's spelling: ``{"statements",
     "definitions", "queries", "classes"}``. For upstream master a narrowed class is one symbol with its definitions
-    beside the statements (``tmpl.lower``, here applied to the texts' own trees: a string literal keeps its quotes, so
-    the spelling is the records'), and ``classes`` are the text's class symbols, to be declared before its statements
-    are loaded. For our engine line the texts are returned as they are."""
+    beside the statements (``tmpl.lower_pettachainer``, here applied to the texts' own trees: a string literal keeps its
+    quotes, so the spelling is the records'), and ``classes`` are the text's class symbols, to be declared before its
+    statements are loaded. For our engine line the texts are returned as they are."""
     if target != MASTER:
         return {"statements": list(statements), "definitions": [], "queries": list(queries), "classes": []}
     records, plain = [], []
@@ -175,8 +176,8 @@ def lowered(statements: list[str], queries: list[str], target: str = MASTER) -> 
             records.append({"name": p[0], "term": p[1], "truth": list(p[2])})
         else:
             plain.append(st)                                # no statement with a truth value: passed on as written
-    low = L.lower({"records": records, "types": {}, "functions": []}, target)
-    asked = [L.query(A.parse(q)[2], target) for q in queries]
+    low = LP.lower({"records": records, "types": {}, "functions": []}, target)
+    asked = [LP.query(A.parse(q)[2], target) for q in queries]
     classes: set = set()
     for st in low["statements"] + low["definitions"]:
         _classes(A.parse(st)[2], classes)
@@ -213,7 +214,7 @@ def jobs_of(sample: str, parsed: str, steps: int = 2000) -> list[dict]:
     """One job per block of the selection whose last parsed sentence is a question: what the earlier sentences state
     together (``blocks.standing``: a statement a later sentence superseded is withdrawn), the question's queries (as
     the sentence mode read them), the row's task target when the dataset gives one."""
-    from . import blocks as B, catalog as CAT, lower as L    # noqa: PLC0415
+    from . import blocks as B, catalog as CAT    # noqa: PLC0415
     catalog = CAT.load()
     with open(sample, encoding="utf-8") as fh:
         rows = [json.loads(l) for l in fh if l.strip()]
@@ -228,7 +229,7 @@ def jobs_of(sample: str, parsed: str, steps: int = 2000) -> list[dict]:
         last = recs[-1]
         if last.get("kind") != "question" or last["status"] != "ok":
             continue
-        statements = [L.statement(r) for r in B.standing(recs[:-1])]
+        statements = [LP.statement(r) for r in B.standing(recs[:-1])]
         asked = last["question"]
         job = question_job(statements, asked["queries"], sets, steps)
         job.update({"doc": block[0].get("doc"), "question": last["text"], "form": asked["form"],

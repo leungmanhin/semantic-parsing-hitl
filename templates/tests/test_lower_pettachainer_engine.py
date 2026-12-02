@@ -1,6 +1,6 @@
-"""The lowering for upstream PeTTaChainer master, on that engine: what ``tmpl.lower`` writes for it loads whole, and
-the definitions beside the statements keep a narrowed class usable — its noun follows from it, and its parts can be
-asked for.
+"""The lowering for upstream PeTTaChainer master, on that engine: what ``tmpl.lower_pettachainer`` writes for it loads
+whole, and the definitions beside the statements keep a narrowed class usable — its noun follows from it, and its parts
+can be asked for.
 
 Needs upstream master's own environment (the engine that refuses a narrowed class under ``Member``); skipped on our
 engine line and where no chainer is installed:
@@ -16,7 +16,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 
-from tmpl import lower as L  # noqa: E402  (pure Python: runs in the chainer's environment too)
+from tmpl import lower_pettachainer as LP  # noqa: E402  (pure Python: runs in the chainer's environment too)
 
 try:
     from pettachainer import PeTTaChainer
@@ -79,12 +79,12 @@ def _values(statements: list[str], query: str) -> list[tuple]:
 class UpstreamMasterEngineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.low = L.lower(EMITTED, "pettachainer-master")
+        cls.low = LP.lower(EMITTED, "pettachainer-master")
         cls.kb = cls.low["statements"] + cls.low["definitions"]
 
     def test_the_lowering_loads_whole_where_our_spelling_is_refused(self):
         self.assertEqual(_refusals(self.kb), [])
-        refused = _refusals(L.lower(EMITTED)["statements"])
+        refused = _refusals(LP.lower(EMITTED)["statements"])
         self.assertEqual(len(refused), 7)                # every statement with a narrowed class but the one inside As
 
     def test_a_things_noun_follows_from_its_narrowed_class(self):
@@ -103,7 +103,7 @@ class UpstreamMasterEngineTests(unittest.TestCase):
         self.assertEqual([(s, round(c, 3)) for _p, s, c in yellow], [(0.9, 0.7)])
 
     def test_a_class_named_after_the_consumers_symbol_loads_and_keeps_its_noun(self):
-        low = L.lower(EMITTED, "pettachainer-master", symbols={"sk_brackenford_1": "brackenford"})
+        low = LP.lower(EMITTED, "pettachainer-master", symbols={"sk_brackenford_1": "brackenford"})
         kb = low["statements"] + low["definitions"]
         self.assertEqual(_refusals(kb), [])
         self.assertIn("(: x3_member_2 (Member sk_memo_1 memo__mod_brackenford) (STV 1.0 0.99))", low["statements"])
@@ -118,13 +118,13 @@ class UpstreamMasterEngineTests(unittest.TestCase):
         records = [{"name": "b1", "term": ["Member", "sk_cat_1", "cat"], "truth": TV},
                    {"name": "b2", "term": ["Member", "sk_cat_1", ["Narrow", "cat", ["Mod", "farm"]]], "truth": TV},
                    {"name": "b3", "term": ["Member", "sk_cat_2", "cat"], "truth": TV}]
-        low = L.lower({"records": records, "types": {"cat": ["Class"]}, "functions": []}, "pettachainer-master")
+        low = LP.lower({"records": records, "types": {"cat": ["Class"]}, "functions": []}, "pettachainer-master")
         self.assertEqual(low["predicates"], ["cat", "cat__mod_farm"])
         kb = low["statements"] + low["definitions"]
 
         def ask(when: str) -> list:
             h = PeTTaChainer()
-            for name in L.predicates("pettachainer-master") + (low["predicates"] if when == "before" else []):
+            for name in LP.predicates("pettachainer-master") + (low["predicates"] if when == "before" else []):
                 h.set_positive_only_predicate(name)
             for st in kb:
                 h.add_atom(st)
@@ -138,7 +138,7 @@ class UpstreamMasterEngineTests(unittest.TestCase):
             self.assertTrue(got and float(re.search(r"\(STV [0-9.e-]+ ([0-9.e-]+)\)\)$", got[0]).group(1)) < 0.05, (when, got))
 
     def test_a_class_can_be_asked_for_by_its_parts(self):
-        query = L.query(["Member", "$x", ["Narrow", "report", ["Mod", "$m"]]], "pettachainer-master")
+        query = LP.query(["Member", "$x", ["Narrow", "report", ["Mod", "$m"]]], "pettachainer-master")
         sure = {re.search(r"\(NarrowBy (\S+) \(Mod ([^\s()]+)\)\)", p).groups() for p, s, c in _values(self.kb, query) if s == 1.0 and c > 0.9}
         self.assertEqual(sure, {("report__mod_progress", "progress"), ("report__mod_hive__mod_progress", "hive"),
                                 ("report__mod_hive__mod_progress", "progress")})

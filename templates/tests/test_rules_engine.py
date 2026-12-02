@@ -25,7 +25,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 
-from tmpl import answers as A, lower as L, reason as R  # noqa: E402  (pure Python: runs in the chainer's environment too)
+from tmpl import answers as A, lower_pettachainer as LP, reason as R  # noqa: E402  (pure Python: runs in the chainer's environment too)
 
 try:
     from pettachainer import PeTTaChainer
@@ -33,7 +33,7 @@ except Exception:  # not the chainer's environment
     PeTTaChainer = None
 
 TARGET = A.installed_target()                     # upstream master, our engine line, or None where no chainer runs
-MASTER = TARGET == L.MASTER
+MASTER = TARGET == LP.MASTER
 RULES = os.path.join(HERE, os.pardir, "generated", "seeded_rules.pettachainer-master.metta" if MASTER else "seeded_rules.metta")
 GAPS: list = []                                   # (test, why): the known gaps of upstream master met in this run
 BAND_GAP = "a band in a question: upstream master has no band in a truth value, the query raises"
@@ -89,8 +89,8 @@ class SeededRulesOnTheEngine(unittest.TestCase):
             for a in facts + rules():
                 h.add_atom(a)
             return h
-        low = R.lowered(facts, [], L.MASTER)
-        h = A.chainer(L.predicates(L.MASTER), L.specializing(L.MASTER))
+        low = R.lowered(facts, [], LP.MASTER)
+        h = A.chainer(LP.predicates(LP.MASTER), LP.specializing(LP.MASTER))
         for a in rules():
             h.add_atom(a)
         for name in low["classes"]:
@@ -100,8 +100,8 @@ class SeededRulesOnTheEngine(unittest.TestCase):
         return h
 
     def pattern(self, pattern: str) -> str:
-        """A pattern in the installed engine's spelling (``tmpl.lower.query``)."""
-        return A.render(A.parse(L.query(A.parse(pattern), TARGET))[2]) if MASTER else pattern
+        """A pattern in the installed engine's spelling (``tmpl.lower_pettachainer.query``)."""
+        return A.render(A.parse(LP.query(A.parse(pattern), TARGET))[2]) if MASTER else pattern
 
     def query(self, h, pattern, steps=400):
         """A proof query; ``steps`` is the chainer's budget — 400 covers two derivation hops, a
