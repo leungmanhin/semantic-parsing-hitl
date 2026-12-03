@@ -4,7 +4,7 @@
 # predication is about an arbitrary member of a class, so it becomes a rule — if x is a ferret,
 # then x has its own sleeping event:
 #   (Implication (Member $x ferret) (And (Member (sk_sleep $x) sleep) (Agent (sk_sleep $x) $x) (Past (sk_sleep $x))))
-# The strength is the quantifier's (every / all 1.0, most 0.9, many 0.7, few 0.1, no / none 0.0,
+# The strength is the quantifier's (every / all / any 1.0, most 0.9, many 0.7, few 0.1, no / none 0.0,
 # a bare generic 0.9); the confidence is 0.9 under an explicit quantifier word and 0.7 for a bare
 # generic, which states no proportion; the quantifier word itself stays in the range's instance
 # record. Two quantified classes give one rule with two premises; an indefinite inside
@@ -28,7 +28,10 @@ trigger:
     a range person with no, as there is no cook cooking). The predication is
     parsed with its own template, with the range as its filler; the generic instance names the
     range(s) and the predication (or the negation, modal or norm over it) and nothing else. One
-    generic per clause, however many ranges it has. An object that is itself a bare class
+    generic per clause, however many ranges it has. A clause with "be" and an adjective or a noun
+    is this template only when the class noun carries a phrase of the postmodifier template (any
+    pail with a dent is useless): a copular instance over the range, the phrase a postmodifier on
+    it. An object that is itself a bare class
     (badgers eat mice, spiders spin webs) is a bare lemma filler of the predication: the rule
     says an arbitrary badger eats mice. A condition under which the generalization holds
     (badgers bite when cornered, putty softens when wet) is a predication over the range — a
@@ -45,7 +48,7 @@ trigger:
   boundary:                   # looks like a generalization but is not one
     - >-
       a copular predicate — all badgers are curious, most storks are patient: a class statement,
-      which carries the quantifier itself
+      which carries the quantifier itself, unless the class noun carries a postmodifier's phrase
     - >-
       a specific group — the badgers slept, several students laughed, some students waited: a
       group and a distribution, not a rule over a class
@@ -74,12 +77,12 @@ slots:
 truth:
   strength:
     - {from: ranges, slot: quantifier,
-       values: {every: 1.0, each: 1.0, all: 1.0, most: 0.9, many: 0.7, few: 0.1, "no": 0.0, none: 0.0}}
+       values: {every: 1.0, each: 1.0, all: 1.0, any: 1.0, most: 0.9, many: 0.7, few: 0.1, "no": 0.0, none: 0.0}}
     - {from: over, slot: weak, values: {"true": 0.7}}                   # a weak norm on the class (should)
     - {from: over, slot: kind, values: {obligation: 1.0, permission: 1.0, prohibition: 1.0, exemption: 1.0}}   # a norm states no proportion
     - 0.9
   confidence:                  # an explicit quantifier word 0.9; a norm is a prescription 0.99; a bare generic states no proportion: 0.7
-    - {from: ranges, slot: quantifier, values: {every: 0.9, each: 0.9, all: 0.9, most: 0.9, many: 0.9, few: 0.9, "no": 0.9, none: 0.9}}
+    - {from: ranges, slot: quantifier, values: {every: 0.9, each: 0.9, all: 0.9, any: 0.9, most: 0.9, many: 0.9, few: 0.9, "no": 0.9, none: 0.9}}
     - {from: over, slot: kind, values: {obligation: 0.99, permission: 0.99, prohibition: 0.99, exemption: 0.99}}
     - 0.7
 
@@ -356,3 +359,78 @@ examples:
       note: a phrase no template takes narrows a no-generalization — the whole clause reported
       text: "No potter works in return for bread."
       expected: {abstain: true, gap: G00, span: "No potter works in return for bread"}
+    - category: positive
+      note: be with a prepositional phrase after the class noun — a copular instance over the range, the phrase a postmodifier narrowing it in the premise; any is a universal
+      text: "Any undated letter about Aldmoor is void."
+      instances:
+        - {t: range, id: q1, class: letter, props: [undated], quantifier: any, predicate: void}
+        - {t: named-entity, id: n1, name: "Aldmoor"}
+        - {t: copular, id: c1, subject: "@q1", predicate: void, form: adjective, tense: present}
+        - {t: postmodifier, id: a1, noun: "@q1", head: About, object: "@n1"}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@c1"]}
+    - category: positive
+      note: the same construction in the past, with From
+      text: "Every ledger from Calderwick was damp."
+      instances:
+        - {t: range, id: q1, class: ledger, quantifier: every, predicate: damp}
+        - {t: named-entity, id: n1, name: "Calderwick"}
+        - {t: copular, id: c1, subject: "@q1", predicate: damp, form: adjective, tense: past}
+        - {t: postmodifier, id: a1, noun: "@q1", head: From, object: "@n1"}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@c1"]}
+    - category: positive
+      note: the same construction, plural all with a noun as the predicate
+      text: "All letters from Teodor are forgeries."
+      instances:
+        - {t: range, id: q1, class: letter, quantifier: all, predicate: forgery}
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: copular, id: c1, subject: "@q1", predicate: forgery, form: noun, tense: present}
+        - {t: postmodifier, id: a1, noun: "@q1", head: From, object: "@n1"}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@c1"]}
+    - category: positive
+      note: the same construction under no — strength 0; the phrase's indefinite object a bare lemma with its adjective
+      text: "No barrow with a cracked wheel is safe."
+      instances:
+        - {t: range, id: q1, class: barrow, quantifier: "no", predicate: safe}
+        - {t: copular, id: c1, subject: "@q1", predicate: safe, form: adjective, tense: present}
+        - {t: postmodifier, id: a1, noun: "@q1", head: With, object: wheel, object_props: [cracked]}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@c1"]}
+    - category: positive
+      note: the same construction with a bare plural — strength 0.9 at 0.7
+      text: "Ballads about Yusra are long."
+      instances:
+        - {t: range, id: q1, class: ballad}
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: copular, id: c1, subject: "@q1", predicate: long, form: adjective, tense: present}
+        - {t: postmodifier, id: a1, noun: "@q1", head: About, object: "@n1"}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@c1"]}
+    - category: positive
+      note: the same construction with a definite object in the phrase — one shared constant
+      text: "Every key to the vault is heavy."
+      instances:
+        - {t: range, id: q1, class: key, quantifier: every, predicate: heavy}
+        - {t: witness, id: x1, class: vault, definite: true}
+        - {t: copular, id: c1, subject: "@q1", predicate: heavy, form: adjective, tense: present}
+        - {t: postmodifier, id: a1, noun: "@q1", head: To, object: "@x1"}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@c1"]}
+    - category: scoped
+      note: the same construction under a modal — the rule concludes the modal over the member's property
+      text: "Every song about Ottoline might be sad."
+      instances:
+        - {t: range, id: q1, class: song, quantifier: every, predicate: sad}
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: copular, id: c1, subject: "@q1", predicate: sad, form: adjective, tense: present}
+        - {t: postmodifier, id: a1, noun: "@q1", head: About, object: "@n1"}
+        - {t: modal, id: s1, over: ["@c1"], head: Might, surface: might}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@s1"]}
+    - category: abstain
+      note: no phrase after the class noun — a class statement
+      text: "Every undated letter is short."
+      expected: {abstain: true, template: class-statement}
+    - category: abstain
+      note: a definite plural with the phrase — a group with its postmodifier and a distribution, not a rule
+      text: "The postcards from Lamine are old."
+      expected: {abstain: true, template: postmodifier}
+    - category: abstain
+      note: a phrase after the class noun that no template takes (a relative clause cut short) narrows an every-generalization — the whole clause reported
+      text: "Every barrow to mend is heavy."
+      expected: {abstain: true, gap: G00, span: "Every barrow to mend is heavy"}

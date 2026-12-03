@@ -1,0 +1,115 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "39072a0ec70406f705930dd88bd4df7196518d38e93ce886e4f605aa78d6e223",
+  "item": {
+    "id": "sa4d124f663",
+    "text": "Every key to the vault is heavy."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133583,
+    "output": 326,
+    "thinking": 621,
+    "total": 134530,
+    "cached": 131534,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 133583,
+    "candidatesTokenCount": 326,
+    "totalTokenCount": 134530,
+    "cachedContentTokenCount": 131534,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133583
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131534
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 326
+      }
+    ],
+    "thoughtsTokenCount": 621,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sa4d124f663\",\n  \"instances\": [\n    {\n      \"t\": \"range\",\n      \"id\": \"q1\",\n      \"class\": \"key\",\n      \"quantifier\": \"every\",\n      \"span\": \"Every key\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"vault\",\n      \"definite\": true,\n      \"span\": \"the vault\"\n    },\n    {\n      \"t\": \"copular\",\n      \"id\": \"c1\",\n      \"subject\": \"@q1\",\n      \"predicate\": \"heavy\",\n      \"form\": \"adjective\",\n      \"tense\": \"present\",\n      \"span\": \"Every key to the vault is heavy\"\n    },\n    {\n      \"t\": \"postmodifier\",\n      \"id\": \"a1\",\n      \"noun\": \"@q1\",\n      \"head\": \"To\",\n      \"object\": \"@x1\",\n      \"span\": \"to the vault\"\n    },\n    {\n      \"t\": \"generic\",\n      \"id\": \"r1\",\n      \"ranges\": [\"@q1\"],\n      \"over\": [\"@c1\"],\n      \"span\": \"Every key to the vault is heavy\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sa4d124f663",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "key",
+        "quantifier": "every",
+        "span": "Every key"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "vault",
+        "definite": true,
+        "span": "the vault"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@q1",
+        "predicate": "heavy",
+        "form": "adjective",
+        "tense": "present",
+        "span": "Every key to the vault is heavy"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@q1",
+        "head": "To",
+        "object": "@x1",
+        "span": "to the vault"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@c1"
+        ],
+        "span": "Every key to the vault is heavy"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
+  "manifest_id": "ecf62655b0af",
+  "run": 1,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 34,
+    "category": "positive",
+    "text": "Every key to the vault is heavy.",
+    "key": "a4d124f663"
+  }
+}

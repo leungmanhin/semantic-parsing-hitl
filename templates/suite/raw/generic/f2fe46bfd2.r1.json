@@ -1,0 +1,78 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "39072a0ec70406f705930dd88bd4df7196518d38e93ce886e4f605aa78d6e223",
+  "item": {
+    "id": "sf2fe46bfd2",
+    "text": "Every barrow to mend is heavy."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133580,
+    "output": 91,
+    "thinking": 647,
+    "total": 134318,
+    "cached": 122880,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 133580,
+    "candidatesTokenCount": 91,
+    "totalTokenCount": 134318,
+    "cachedContentTokenCount": 122880,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133580
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 122880
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 91
+      }
+    ],
+    "thoughtsTokenCount": 647,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sf2fe46bfd2\",\n  \"instances\": [],\n  \"unmapped\": [\n    {\n      \"span\": \"Every barrow to mend is heavy.\",\n      \"code\": \"G00\",\n      \"construction\": \"A universal generalization whose subject class is narrowed by an infinitival relative clause.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sf2fe46bfd2",
+    "instances": [],
+    "unmapped": [
+      {
+        "span": "Every barrow to mend is heavy.",
+        "code": "G00",
+        "construction": "A universal generalization whose subject class is narrowed by an infinitival relative clause."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
+  "manifest_id": "ecf62655b0af",
+  "run": 1,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 38,
+    "category": "abstain",
+    "text": "Every barrow to mend is heavy.",
+    "key": "f2fe46bfd2"
+  }
+}

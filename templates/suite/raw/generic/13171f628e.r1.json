@@ -1,0 +1,114 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "39072a0ec70406f705930dd88bd4df7196518d38e93ce886e4f605aa78d6e223",
+  "item": {
+    "id": "s13171f628e",
+    "text": "All letters from Teodor are forgeries."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133585,
+    "output": 243,
+    "thinking": 868,
+    "total": 134696,
+    "cached": 131533,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 133585,
+    "candidatesTokenCount": 243,
+    "totalTokenCount": 134696,
+    "cachedContentTokenCount": 131533,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133585
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131533
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 243
+      }
+    ],
+    "thoughtsTokenCount": 868,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s13171f628e\",\n \"instances\": [\n  {\"t\": \"range\", \"id\": \"q1\", \"class\": \"letter\", \"quantifier\": \"all\", \"span\": \"All letters\"},\n  {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n  {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@q1\", \"predicate\": \"forgery\", \"form\": \"noun\", \"tense\": \"present\", \"span\": \"All letters from Teodor are forgeries\"},\n  {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@q1\", \"head\": \"From\", \"object\": \"@n1\", \"span\": \"from Teodor\"},\n  {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@c1\"], \"span\": \"All letters from Teodor are forgeries\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "s13171f628e",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "letter",
+        "quantifier": "all",
+        "span": "All letters"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@q1",
+        "predicate": "forgery",
+        "form": "noun",
+        "tense": "present",
+        "span": "All letters from Teodor are forgeries"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@q1",
+        "head": "From",
+        "object": "@n1",
+        "span": "from Teodor"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@c1"
+        ],
+        "span": "All letters from Teodor are forgeries"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
+  "manifest_id": "ecf62655b0af",
+  "run": 1,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 31,
+    "category": "positive",
+    "text": "All letters from Teodor are forgeries.",
+    "key": "13171f628e"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "39072a0ec70406f705930dd88bd4df7196518d38e93ce886e4f605aa78d6e223",
+  "item": {
+    "id": "s2ca01eb585",
+    "text": "Every ledger from Calderwick was damp."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133582,
+    "output": 224,
+    "thinking": 724,
+    "total": 134530,
+    "cached": 131533,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 133582,
+    "candidatesTokenCount": 224,
+    "totalTokenCount": 134530,
+    "cachedContentTokenCount": 131533,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133582
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131533
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 224
+      }
+    ],
+    "thoughtsTokenCount": 724,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s2ca01eb585\", \"instances\": [{\"t\": \"range\", \"id\": \"q1\", \"class\": \"ledger\", \"quantifier\": \"every\", \"span\": \"Every ledger\"}, {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Calderwick\", \"span\": \"Calderwick\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@q1\", \"predicate\": \"damp\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"Every ledger from Calderwick was damp\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@q1\", \"head\": \"From\", \"object\": \"@n1\", \"span\": \"from Calderwick\"}, {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@c1\"], \"span\": \"Every ledger from Calderwick was damp\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s2ca01eb585",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "ledger",
+        "quantifier": "every",
+        "span": "Every ledger"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Calderwick",
+        "span": "Calderwick"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@q1",
+        "predicate": "damp",
+        "form": "adjective",
+        "tense": "past",
+        "span": "Every ledger from Calderwick was damp"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@q1",
+        "head": "From",
+        "object": "@n1",
+        "span": "from Calderwick"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@c1"
+        ],
+        "span": "Every ledger from Calderwick was damp"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
+  "manifest_id": "ecf62655b0af",
+  "run": 3,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 30,
+    "category": "positive",
+    "text": "Every ledger from Calderwick was damp.",
+    "key": "2ca01eb585"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "39072a0ec70406f705930dd88bd4df7196518d38e93ce886e4f605aa78d6e223",
+  "item": {
+    "id": "s6ae53ef1d5",
+    "text": "Every undated letter is short."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133580,
+    "output": 99,
+    "thinking": 355,
+    "total": 134034,
+    "cached": 131531,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 133580,
+    "candidatesTokenCount": 99,
+    "totalTokenCount": 134034,
+    "cachedContentTokenCount": 131531,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133580
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131531
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 99
+      }
+    ],
+    "thoughtsTokenCount": 355,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s6ae53ef1d5\", \"instances\": [{\"t\": \"class-statement\", \"id\": \"k1\", \"subject\": \"letter\", \"predicate\": \"short\", \"subject_props\": [\"undated\"], \"form\": \"adjective\", \"definitional\": false, \"quantifier\": \"every\", \"tense\": \"present\", \"span\": \"Every undated letter is short\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s6ae53ef1d5",
+    "instances": [
+      {
+        "t": "class-statement",
+        "id": "k1",
+        "subject": "letter",
+        "predicate": "short",
+        "subject_props": [
+          "undated"
+        ],
+        "form": "adjective",
+        "definitional": false,
+        "quantifier": "every",
+        "tense": "present",
+        "span": "Every undated letter is short"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
+  "manifest_id": "ecf62655b0af",
+  "run": 2,
+  "case": {
+    "template": "class-statement",
+    "section": "held_out",
+    "index": 18,
+    "category": "positive",
+    "text": "Every undated letter is short.",
+    "key": "6ae53ef1d5"
+  }
+}

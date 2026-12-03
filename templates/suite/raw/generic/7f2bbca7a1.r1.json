@@ -1,0 +1,124 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "39072a0ec70406f705930dd88bd4df7196518d38e93ce886e4f605aa78d6e223",
+  "item": {
+    "id": "s7f2bbca7a1",
+    "text": "Every song about Ottoline might be sad."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133583,
+    "output": 263,
+    "thinking": 737,
+    "total": 134583,
+    "cached": 131534,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 133583,
+    "candidatesTokenCount": 263,
+    "totalTokenCount": 134583,
+    "cachedContentTokenCount": 131534,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133583
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131534
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 263
+      }
+    ],
+    "thoughtsTokenCount": 737,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s7f2bbca7a1\", \"instances\": [{\"t\": \"range\", \"id\": \"q1\", \"class\": \"song\", \"quantifier\": \"every\", \"span\": \"Every song\"}, {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@q1\", \"predicate\": \"sad\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"Every song about Ottoline might be sad\"}, {\"t\": \"modal\", \"id\": \"s1\", \"over\": [\"@c1\"], \"head\": \"Might\", \"surface\": \"might\", \"span\": \"might\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@q1\", \"head\": \"About\", \"object\": \"@n1\", \"span\": \"about Ottoline\"}, {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@s1\"], \"span\": \"Every song about Ottoline might be sad.\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s7f2bbca7a1",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "song",
+        "quantifier": "every",
+        "span": "Every song"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@q1",
+        "predicate": "sad",
+        "form": "adjective",
+        "tense": "present",
+        "span": "Every song about Ottoline might be sad"
+      },
+      {
+        "t": "modal",
+        "id": "s1",
+        "over": [
+          "@c1"
+        ],
+        "head": "Might",
+        "surface": "might",
+        "span": "might"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@q1",
+        "head": "About",
+        "object": "@n1",
+        "span": "about Ottoline"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@s1"
+        ],
+        "span": "Every song about Ottoline might be sad."
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
+  "manifest_id": "ecf62655b0af",
+  "run": 1,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 35,
+    "category": "scoped",
+    "text": "Every song about Ottoline might be sad.",
+    "key": "7f2bbca7a1"
+  }
+}

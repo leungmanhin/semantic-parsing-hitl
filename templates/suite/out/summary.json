@@ -1,21 +1,21 @@
 {
   "prompt": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_body_sha256": "4ec3a11b820922780ba78ec4c419ad60d7cad6baa378389139fb60b7cc8c7f78",
+  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
   "manifest": {
-    "id": "f06b7feb7498",
+    "id": "ecf62655b0af",
     "parts": {
-      "catalog": "7ec093b98a4c79f1dc741c9bcf43c2d8c82863bb9107a88b3deadfb3ded49984",
-      "prompt": "d79e12b2dac0b98a2dcaa51c8bdbe729259159803f4b410050222b619286933d",
+      "catalog": "e4345b951b1cc5bf19faa9ee92bc1a9f3d52310e762a1a4f4f26a23f717be14f",
+      "prompt": "0bd3173d55b025cbeddd106af49bd8be527b766ea92b2ebc1cb99b311fbbc04a",
       "substrate": "3587eb51b103f96997a6f3cddd83e5a10590e168825798f15502e3353d24c6ff",
       "atom_types": "255b3bafff23c6ef4940c88a99accc47f5da4f3c79a8aa258d5141b39c3fe80a",
-      "rules": "00f2b43e8c39ec29a18fe7219ad4562e874ea6671a83e572d58a78377624d8a4",
-      "seeded_rules": "63e50e2797bd94ee351a0b27bb56f2a90aa7d8a4ad53c107f9b9ed6ec9204f69",
-      "emitter": "47e24d8da12ee80273f17787a908cf54542d1222a7eccfb48ce727d19fd11ef2"
+      "rules": "09c5bc537fd2533032b688abe176ce40bd4f27314f34c49194c8f164b6cdc53b",
+      "seeded_rules": "c623d3e0cf84cf43f325dd7745097835e964dd7cc3e818e000bdd15d361c85dc",
+      "emitter": "8bcac3f0a31ebff61f06f99286b89e7f95c0cd3c715f73a8c0eaf05e959eeaf3"
     }
   },
   "typecheck": "ran",
   "checks": {
-    "examples": 1524,
+    "examples": 1539,
     "findings": [],
     "pending": {},
     "shared": [
@@ -925,21 +925,21 @@
     },
     "class-statement": {
       "held_out": {
-        "records": 66,
-        "cases": 22,
+        "records": 69,
+        "cases": 23,
         "status": {
-          "ok": 66
+          "ok": 69
         },
         "stale_prompt": 66,
         "stale_manifest": 27,
         "unstamped": 39,
         "by_category": {
           "positive": {
-            "cases": 15,
-            "runs": 45,
-            "pass": 45,
-            "fired": 45,
-            "exact": 45
+            "cases": 16,
+            "runs": 48,
+            "pass": 48,
+            "fired": 48,
+            "exact": 48
           },
           "contrast": {
             "cases": 1,
@@ -965,50 +965,51 @@
             }
           }
         },
-        "pass": 66,
+        "pass": 69,
         "selection": {
-          "fire_runs": 54,
-          "fired": 54,
+          "fire_runs": 57,
+          "fired": 57,
           "abstain_runs": 12,
           "false_fires": 0
         },
         "fill": {
-          "fired": 54,
-          "exact": 54,
+          "fired": 57,
+          "exact": 57,
           "rate": 1.0
         },
         "stability": {
-          "cases": 22,
-          "pairs": 66,
+          "cases": 23,
+          "pairs": 69,
           "pairwise_agreement": 1.0,
-          "unanimous": 22
+          "unanimous": 23
         },
         "typecheck": {
-          "checked": 66,
-          "passed": 66
+          "checked": 69,
+          "passed": 69
         },
         "usage": {
-          "input": 5264796,
-          "output": 7159,
-          "thinking": 0,
-          "total": 5271955,
-          "cached": 4805908,
-          "calls": 66,
-          "thinking_calls": 0
+          "input": 5665536,
+          "output": 7455,
+          "thinking": 1006,
+          "total": 5673997,
+          "cached": 5200501,
+          "calls": 69,
+          "thinking_calls": 3
         },
         "issues": [],
         "null_slots": 0,
         "lints": {},
         "advisory": {},
         "spans": {
-          "instances": 99,
-          "with_span": 99,
+          "instances": 102,
+          "with_span": 102,
           "missing": 0,
           "not_verbatim": 0,
           "malformed": 0
         },
         "models": [
-          "gemini-4-argon effort=low"
+          "gemini-4-argon effort=low",
+          "gemini-4-hydrogen effort=low"
         ]
       }
     },
@@ -1242,8 +1243,8 @@
         "status": {
           "ok": 63
         },
-        "stale_prompt": 39,
-        "stale_manifest": 12,
+        "stale_prompt": 63,
+        "stale_manifest": 24,
         "unstamped": 39,
         "by_category": {
           "positive": {
@@ -1618,7 +1619,7 @@
         "status": {
           "ok": 48
         },
-        "stale_prompt": 39,
+        "stale_prompt": 48,
         "stale_manifest": 27,
         "unstamped": 21,
         "by_category": {
@@ -2059,7 +2060,7 @@
         "status": {
           "ok": 36
         },
-        "stale_prompt": 24,
+        "stale_prompt": 36,
         "stale_manifest": 18,
         "unstamped": 18,
         "by_category": {
@@ -2397,8 +2398,8 @@
         "status": {
           "ok": 92
         },
-        "stale_prompt": 90,
-        "stale_manifest": 6,
+        "stale_prompt": 92,
+        "stale_manifest": 8,
         "unstamped": 84,
         "by_category": {
           "positive": {
@@ -2475,21 +2476,21 @@
     },
     "generic": {
       "held_out": {
-        "records": 87,
-        "cases": 29,
+        "records": 117,
+        "cases": 39,
         "status": {
-          "ok": 87
+          "ok": 117
         },
         "stale_prompt": 87,
         "stale_manifest": 33,
         "unstamped": 54,
         "by_category": {
           "positive": {
-            "cases": 23,
-            "runs": 69,
-            "pass": 69,
-            "fired": 69,
-            "exact": 69
+            "cases": 29,
+            "runs": 87,
+            "pass": 87,
+            "fired": 87,
+            "exact": 87
           },
           "contrast": {
             "cases": 1,
@@ -2499,67 +2500,68 @@
             "exact": 3
           },
           "scoped": {
-            "cases": 1,
-            "runs": 3,
-            "pass": 3,
-            "fired": 3,
-            "exact": 3
+            "cases": 2,
+            "runs": 6,
+            "pass": 6,
+            "fired": 6,
+            "exact": 6
           },
           "abstain": {
-            "cases": 4,
-            "runs": 12,
-            "pass": 12,
+            "cases": 7,
+            "runs": 21,
+            "pass": 21,
             "false_fires": 0,
             "outcomes": {
-              "gap_reported": 3,
-              "target_fired": 9
+              "target_fired": 15,
+              "gap_reported": 6
             }
           }
         },
-        "pass": 87,
+        "pass": 117,
         "selection": {
-          "fire_runs": 75,
-          "fired": 75,
-          "abstain_runs": 12,
+          "fire_runs": 96,
+          "fired": 96,
+          "abstain_runs": 21,
           "false_fires": 0
         },
         "fill": {
-          "fired": 75,
-          "exact": 75,
+          "fired": 96,
+          "exact": 96,
           "rate": 1.0
         },
         "stability": {
-          "cases": 29,
-          "pairs": 87,
+          "cases": 39,
+          "pairs": 117,
           "pairwise_agreement": 1.0,
-          "unanimous": 29
+          "unanimous": 39
         },
         "typecheck": {
-          "checked": 84,
-          "passed": 84
+          "checked": 111,
+          "passed": 111
         },
         "usage": {
-          "input": 6905673,
-          "output": 15055,
-          "thinking": 0,
-          "total": 6920728,
-          "cached": 6253556,
-          "calls": 87,
-          "thinking_calls": 0
+          "input": 10913160,
+          "output": 21778,
+          "thinking": 17988,
+          "total": 10952926,
+          "cached": 10164906,
+          "calls": 117,
+          "thinking_calls": 30
         },
         "issues": [],
         "null_slots": 0,
         "lints": {},
         "advisory": {},
         "spans": {
-          "instances": 309,
-          "with_span": 309,
+          "instances": 432,
+          "with_span": 432,
           "missing": 0,
           "not_verbatim": 0,
           "malformed": 0
         },
         "models": [
-          "gemini-4-argon effort=low"
+          "gemini-4-argon effort=low",
+          "gemini-4-hydrogen effort=low"
         ]
       }
     },
@@ -3347,7 +3349,7 @@
         "status": {
           "ok": 99
         },
-        "stale_prompt": 75,
+        "stale_prompt": 99,
         "stale_manifest": 36,
         "unstamped": 63,
         "by_category": {

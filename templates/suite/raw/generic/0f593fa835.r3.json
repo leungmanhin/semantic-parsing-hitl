@@ -1,0 +1,112 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "39072a0ec70406f705930dd88bd4df7196518d38e93ce886e4f605aa78d6e223",
+  "item": {
+    "id": "s0f593fa835",
+    "text": "The postcards from Lamine are old."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133583,
+    "output": 237,
+    "thinking": 489,
+    "total": 134309,
+    "cached": 131534,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 133583,
+    "candidatesTokenCount": 237,
+    "totalTokenCount": 134309,
+    "cachedContentTokenCount": 131534,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133583
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131534
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 237
+      }
+    ],
+    "thoughtsTokenCount": 489,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s0f593fa835\",\n \"instances\": [\n  {\"t\": \"group\", \"id\": \"g1\", \"class\": \"postcard\", \"definite\": true, \"span\": \"The postcards\"},\n  {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n  {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@g1\", \"predicate\": \"old\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"The postcards from Lamine are old\"},\n  {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@g1\", \"head\": \"From\", \"object\": \"@n1\", \"span\": \"from Lamine\"},\n  {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@g1\", \"over\": [\"@c1\"], \"span\": \"The postcards from Lamine are old\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "s0f593fa835",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "postcard",
+        "definite": true,
+        "span": "The postcards"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@g1",
+        "predicate": "old",
+        "form": "adjective",
+        "tense": "present",
+        "span": "The postcards from Lamine are old"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@g1",
+        "head": "From",
+        "object": "@n1",
+        "span": "from Lamine"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@g1",
+        "over": [
+          "@c1"
+        ],
+        "span": "The postcards from Lamine are old"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
+  "manifest_id": "ecf62655b0af",
+  "run": 3,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 37,
+    "category": "abstain",
+    "text": "The postcards from Lamine are old.",
+    "key": "0f593fa835"
+  }
+}

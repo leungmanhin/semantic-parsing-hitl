@@ -1,0 +1,117 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "39072a0ec70406f705930dd88bd4df7196518d38e93ce886e4f605aa78d6e223",
+  "item": {
+    "id": "s145b142037",
+    "text": "Any undated letter about Aldmoor is void."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133585,
+    "output": 335,
+    "thinking": 637,
+    "total": 134557,
+    "cached": 131536,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 133585,
+    "candidatesTokenCount": 335,
+    "totalTokenCount": 134557,
+    "cachedContentTokenCount": 131536,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133585
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131536
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 335
+      }
+    ],
+    "thoughtsTokenCount": 637,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s145b142037\",\n  \"instances\": [\n    {\n      \"t\": \"range\",\n      \"id\": \"q1\",\n      \"class\": \"letter\",\n      \"props\": [\"undated\"],\n      \"quantifier\": \"any\",\n      \"span\": \"Any undated letter\"\n    },\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Aldmoor\",\n      \"span\": \"Aldmoor\"\n    },\n    {\n      \"t\": \"copular\",\n      \"id\": \"c1\",\n      \"subject\": \"@q1\",\n      \"predicate\": \"void\",\n      \"form\": \"adjective\",\n      \"tense\": \"present\",\n      \"span\": \"Any undated letter about Aldmoor is void\"\n    },\n    {\n      \"t\": \"postmodifier\",\n      \"id\": \"a1\",\n      \"noun\": \"@q1\",\n      \"head\": \"About\",\n      \"object\": \"@n1\",\n      \"span\": \"about Aldmoor\"\n    },\n    {\n      \"t\": \"generic\",\n      \"id\": \"r1\",\n      \"ranges\": [\"@q1\"],\n      \"over\": [\"@c1\"],\n      \"span\": \"Any undated letter about Aldmoor is void\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s145b142037",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "letter",
+        "props": [
+          "undated"
+        ],
+        "quantifier": "any",
+        "span": "Any undated letter"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Aldmoor",
+        "span": "Aldmoor"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@q1",
+        "predicate": "void",
+        "form": "adjective",
+        "tense": "present",
+        "span": "Any undated letter about Aldmoor is void"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@q1",
+        "head": "About",
+        "object": "@n1",
+        "span": "about Aldmoor"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@c1"
+        ],
+        "span": "Any undated letter about Aldmoor is void"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
+  "manifest_id": "ecf62655b0af",
+  "run": 2,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 29,
+    "category": "positive",
+    "text": "Any undated letter about Aldmoor is void.",
+    "key": "145b142037"
+  }
+}

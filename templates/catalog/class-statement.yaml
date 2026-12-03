@@ -63,6 +63,9 @@ trigger:
       a copular verb other than be — storks seem patient: the evidential template over this
       template's instance; badgers became popular: a change of state
     - >-
+      a phrase of the postmodifier template after the subject's noun — any pail with a dent is
+      useless: the generic template, over a range with the phrase as its postmodifier
+    - >-
       a NAME before a kind word — Velloria is a genus of ferns: the name is an individual (a
       named entity), the kind word the copular predicate (genus), and the of-phrase a
       postmodifier Of on the name, its noun a bare lemma
@@ -301,6 +304,11 @@ examples:
       text: "A cortado is a type of coffee."
       instances:
         - {t: class-statement, id: c1, subject: cortado, predicate: coffee, kind: type, form: noun, definitional: true, tense: present}
+    - category: positive
+      note: an adjective on the subject's noun under every, no phrase after the noun — a class statement
+      text: "Every undated letter is short."
+      instances:
+        - {t: class-statement, id: c1, subject: letter, subject_props: [undated], predicate: short, form: adjective, definitional: false, quantifier: every, tense: present}
     - category: positive
       note: an adjective on the subject's noun — a statement about the class it narrows
       text: "Skilled pilots are careful."
