@@ -25,6 +25,9 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
 | `tmpl/typecheck.py` | C9: statements type-checked against the substrate with PeTTa |
 | `tmpl/validate.py` | post-parse validator: contract, emitter checks, graph lints, C9 |
 | `tmpl/suite.py` | suite runner: `check` · `collect` · `score` |
+| `PROPOSING.md` | the BRIEF for a proposed catalog change, to hand to whoever works one out — a person or an agent — with the target sentences: what is given, the limits, the work in order, and the hand-back (a patch, the targets file, the check's report, a report in a fixed shape). It covers the half that needs no model call; the parses under the changed prompt and the decision are the maintainer's |
+| `CONVENTIONS.md` | what decides whether a representation belongs in the catalog: what a parse is, what a statement may say, how the constructions are written, what a template is, examples and cases, the prompt's cost; its `case:` blocks are checked against the emitter by `tests/test_propose.py` |
+| `tmpl/propose.py` | the FREE CHECK of a proposed change — this tree against a base, no model call: what a proposal may change, the generated files fresh, `suite check`, EVERY STORED RUN RECORD scored and every example emitted under both trees (a difference outside the templates the proposal touches fails; inside them it is listed, to be accounted for), C9, the lowerings, each target sentence's intended reading and verdict, the tests. It writes `CHECK.md` and `check.json`, the same bytes on a second run, so a received proposal is checked by running it again; `regenerate` runs the generators in the order a change needs; `accept` is the maintainer's first step with a proposal that was handed back — its patch is refused when it reaches beyond a proposal's data files (template files, the shared prompt text, the substrate, generated files), else its sources are applied to a fresh clone of the base, the generated files are made there, the check is run again and the two reports are compared; `tmpl/_propose_rows.py` is its worker, run inside each tree |
 | `tmpl/gen_substrate.py` | substrate source → review document + declarations |
 | `tmpl/refresh_illustrations.py` | rewrites every example's `emitted:` / `declarations:` block from the emitter (after any emitter or template change) |
 | `suite/raw/<template>/` · `suite/out/` | stored run records · scores, summary, `REPORT.md` |
@@ -44,6 +47,9 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
     $P -m tmpl.refresh_illustrations                         # after an emitter change: the examples' illustration blocks
     $P -m tmpl.rules                                         # after editing rules.yaml → generated/seeded_rules.metta, closure_rules.metta and the two files for upstream master, seeded_rules.pettachainer-master.metta and closure_rules.pettachainer-master.metta (--check: validate only)
     $P -m tmpl.suite check                                   # catalog-wide checks, no LLM call
+    $P -m tmpl.propose regenerate                            # all of the generators above, in the order a change needs
+    $P -m tmpl.propose check --base <commit> --out <dir>     # a proposed change against its base, no LLM call (PROPOSING.md)
+    $P -m tmpl.propose accept --handback <dir> --work <dir>  # a proposal handed back: its patch on a fresh clone, the check again
     $P -m tmpl.suite collect --template <id> --runs 3 \
         --provider google --model gemini-4-argon --effort low    # one call per held-out case and run
     $P -m tmpl.suite score --template <id>                   # or --all → suite/out/REPORT.md
@@ -320,3 +326,6 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
 - Example sentences never reuse a sentence from the legacy prompt, the goldens or any corpus, and a held-out
   sentence never appears in the prompt (both enforced by `tmpl.suite check`).
 - Suite output never enters `fusenf/raw` or `fusenf/parses`.
+- A catalog change, whoever makes it, is first read through `python -m tmpl.propose check` against the commit it was
+  written on: what it does to the stored run records and to the other templates' examples is known before a collect
+  is paid for (`PROPOSING.md`; the conventions a change is held to are `CONVENTIONS.md`).
