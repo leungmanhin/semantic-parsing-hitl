@@ -88,6 +88,7 @@ class Forms(unittest.TestCase):
         body = "(exists ($e) (and (wade $e) (agent $e $x)))"
         self.assertEqual(claims(self.rule("Herons wade.", None)), {f"(forall ($x) (implies (heron $x) {body}))": K.PLAIN})
         self.assertEqual(claims(self.rule("Every heron wades.", "every")), {f"(forall ($x) (implies (heron $x) {body}))": K.PLAIN})
+        self.assertEqual(claims(self.rule("Any heron wades.", "any")), {f"(forall ($x) (implies (heron $x) {body}))": K.PLAIN})
         self.assertEqual(claims(self.rule("Most herons wade.", "most")), {f"(most ($x) (heron $x) {body})": K.PLAIN})
         self.assertEqual(claims(self.rule("No heron wades.", "no")), {f"(forall ($x) (implies (heron $x) (not {body})))": K.PLAIN})
         few = self.rule("Few herons wade.", "few")

@@ -170,7 +170,7 @@ ABOUT = {"about", "around", "roughly", "approximately", "circa", "some", "or so"
 #: the two ends of a span of time: (head → which end)
 SPANS = {"Start": 0, "TimeAtLeast": 0, "End": 1, "TimeAtMost": 1}
 #: quantifier words → the form of the rule (the module doc); a word in neither list has no form yet
-UNIVERSAL = {"every", "each", "all", None}
+UNIVERSAL = {"every", "each", "all", "any", None}            # any heron wades: every one of them
 DENIED = {"no", "none"}
 FIRST_PERSON = {"i", "me", "my", "mine", "myself"}
 MONTHS = {m: k for k, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august",
