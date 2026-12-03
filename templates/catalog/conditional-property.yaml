@@ -27,7 +27,7 @@ trigger:
     range — a copular instance for a state (wet, cold, heated), a locative instance for a
     place — listed in `condition`; several conditions are several instances. A pronoun in the
     condition that refers back to the class (if they are healthy) is the range itself: the
-    copular's subject is the range's id. A quantifier word on the subject (all, most, few, no)
+    copular's subject is the range's id. A quantifier word on the subject (all, any, most, few, no)
     is recorded on the range as written, with the property's lemma as its predicate. One
     instance per clause.
   surface_forms:
@@ -71,10 +71,10 @@ slots:
 truth:
   strength:
     - {from: ranges, slot: quantifier,
-       values: {every: 1.0, each: 1.0, all: 1.0, most: 0.9, many: 0.7, few: 0.1, "no": 0.0, none: 0.0}}
+       values: {every: 1.0, each: 1.0, all: 1.0, any: 1.0, most: 0.9, many: 0.7, few: 0.1, "no": 0.0, none: 0.0}}
     - 0.9
   confidence:                  # an explicit quantifier word 0.9; a bare statement 0.7
-    - {from: ranges, slot: quantifier, values: {every: 0.9, each: 0.9, all: 0.9, most: 0.9, many: 0.9, few: 0.9, "no": 0.9, none: 0.9}}
+    - {from: ranges, slot: quantifier, values: {every: 0.9, each: 0.9, all: 0.9, any: 0.9, most: 0.9, many: 0.9, few: 0.9, "no": 0.9, none: 0.9}}
     - 0.7
 
 emits:
@@ -224,6 +224,14 @@ examples:
       text: "Ferrets that bite are dangerous."
       instances:
         - {t: range, id: q1, class: ferret}
+        - {t: activity, id: v1, verb: bite, actor: "@q1", tense: present}
+        - {t: copular, id: c1, subject: "@q1", predicate: dangerous, form: adjective, tense: present}
+        - {t: conditional-property, id: r1, ranges: ["@q1"], condition: ["@v1"], over: ["@c1"]}
+    - category: positive
+      note: any on the class — a universal over the members that meet the condition
+      text: "Any stoat that bites is dangerous."
+      instances:
+        - {t: range, id: q1, class: stoat, quantifier: any}
         - {t: activity, id: v1, verb: bite, actor: "@q1", tense: present}
         - {t: copular, id: c1, subject: "@q1", predicate: dangerous, form: adjective, tense: present}
         - {t: conditional-property, id: r1, ranges: ["@q1"], condition: ["@v1"], over: ["@c1"]}

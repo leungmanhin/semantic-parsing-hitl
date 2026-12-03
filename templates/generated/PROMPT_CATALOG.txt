@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 e4345b951b1cc5bf · 64 templates
+catalog sha256 810d8d667800da10 · 64 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -865,16 +865,16 @@ Not this template. TEXT: Most students laugh. — use `generic`.
 ### range — The quantified variable of a verbal generalization
 
 When: The subject or object of a verbal generalization over a class: a quantifier word with a
-class noun (every badger, each student, all badgers, most students, many storks, few badgers, no
-badger, none of the badgers) or a bare plural read generically (badgers sleep). It stands for an
-arbitrary member of the class, not for a particular individual or a particular group. One range
-per quantified class noun: "every badger feared every stork" has two. A quantified TIME is a
-range too — every day, every morning, on Sundays, every Monday — over the class of the occasions
-(day, morning, sunday, monday), and a frequency adverb with no stated period (often, rarely)
-ranges over the class occasion; the frequency template builds that rule.
+class noun (every badger, each student, all badgers, any badger, most students, many storks, few
+badgers, no badger, none of the badgers) or a bare plural read generically (badgers sleep). It
+stands for an arbitrary member of the class, not for a particular individual or a particular
+group. One range per quantified class noun: "every badger feared every stork" has two. A
+quantified TIME is a range too — every day, every morning, on Sundays, every Monday — over the
+class of the occasions (day, morning, sunday, monday), and a frequency adverb with no stated
+period (often, rarely) ranges over the class occasion; the frequency template builds that rule.
 
 Forms:
-- every / each / all <N>(s)
+- every / each / all / any <N>(s)
 - most / many / few <N>s
 - no <N> / none of the <N>s
 - <N>s V …
@@ -889,6 +889,8 @@ Not this template:
 - a bare plural with "be" — badgers are curious: a class statement, which carries its own
   quantifier
 - an existential singular — some badger slept, a badger slept: an indefinite witness
+- any under a denial, in a question or after if — Odile did not see any stork, is there any
+  broth: an indefinite witness, never a range
 
 Slots:
 
@@ -906,9 +908,10 @@ Slots:
   noun (a harbour pilot: harbour; a sea salt grinder: sea_salt), the id of a named-entity
   instance for a name (a Brackenford blanket), of a time instance for a year, a decade or a
   century (a 1904 almanac); never an adjective.
-- `quantifier` (optional; a string): the quantifier word as written (every, each, all, most,
-  many, few, no, none); for a pronoun the quantifier it carries (nobody, no one, nothing → no;
-  everyone, everybody, everything → every); absent for a bare generic.
+- `quantifier` (optional; a string): the quantifier word as written (every, each, all, any,
+  most, many, few, no, none); for a pronoun the quantifier it carries (nobody, no one, nothing →
+  no; everyone, everybody, everything → every; anyone, anybody, anything → any); absent for a
+  bare generic.
 - `predicate` (optional; a lemma): the lemma of the predication the range takes part in (slept →
   sleep); recorded, not rendered; optional.
 
@@ -2431,9 +2434,9 @@ noun before it in `predicate_mods`. A CLASS NOUN WITH AN APPOSITION — kestrels
 hunt voles — is such a statement beside the clause, definitional, the apposition its predicate.
 The statement is definitional when it states what the class is by definition or taxonomy
 (badgers are mustelids, a bobbin is a tool) and empirical when it generalizes over the class's
-members (badgers are curious). A quantifier word on the subject (all, every, most, many, few,
-no) belongs to the statement: record it as written; the program sets the strength from it and
-keeps the word beside the statement. A time relation, a date or a deictic time, a link or a
+members (badgers are curious). A quantifier word on the subject (all, every, any, most, many,
+few, no) belongs to the statement: record it as written; the program sets the strength from it
+and keeps the word beside the statement. A time relation, a date or a deictic time, a link or a
 focus particle on the statement as such (bobbins were cheap until 1900) names this instance as
 its event, and the program mints the state of the statement holding. A KIND-OF PHRASE — the
 kestrel is a species of falcon, a ristretto is a kind of espresso — is a definitional statement
@@ -2495,7 +2498,7 @@ Slots:
 - `definitional` (required; true / false): true for a definitional or taxonomic claim (badgers
   are mustelids), false for an empirical generalization (badgers are curious).
 - `quantifier` (optional; a string): the quantifier word on the subject as written (all, every,
-  most, many, few, no, none); absent for a bare class statement.
+  any, most, many, few, no, none); absent for a bare class statement.
 - `tense` (required; one of: past, present, future): the clause's tense; present is recorded,
   not inferred.
 - `aspect` (optional; one of: simple, progressive, perfect).
@@ -6517,7 +6520,7 @@ Not this template:
 - a place phrase inside a noun phrase — the badger in the granary, the ledger on the workbench:
   a locative predication of that thing (in, at, on, near, under …), not a phrase of this class;
   and a place predicated of a thing — the ledger is on the workbench — likewise
-- a reduced relative clause — the rules concerning the levy, a skiff moored at the jetty: a
+- a reduced relative clause — the rules governing the levy, a skiff moored at the jetty: a
   clause with the noun in its role (Relative clauses and participles), not a phrase; a by-phrase
   after a participle (a bowl carved by Joost) is that clause's agent, not By
 - an of-phrase naming the thing itself — the village of Fennhollow: the name with its class (the
@@ -6530,8 +6533,8 @@ Slots:
 
 - `t` (required): "postmodifier"
 - `id` (required; your label for this instance): your label for the attachment (a1, a2 …).
-- `noun` (required; "@id" of the predication instance this attaches to): the referent the phrase
-  modifies: the id of its witness, named-entity, group or range instance.
+- `noun` (required; "@id" of the referent this attaches to): the referent the phrase modifies:
+  the id of its witness, named-entity, group or range instance.
 - `head` (required; one of: About, Above, Across, Against, Along, Among, Around, As, At, Before,
   Behind, Below, Beneath, Beside, Besides, Between, Beyond, By, Concerning, Despite, Down,
   Except, For, From, In, Inside, Into, Like, Near, Of, Off, On, Onto, Opposite, Out, Outside,
@@ -7177,8 +7180,8 @@ the range, listed in `over`; the condition is a predication over the same range 
 instance for a state (wet, cold, heated), a locative instance for a place — listed in
 `condition`; several conditions are several instances. A pronoun in the condition that refers
 back to the class (if they are healthy) is the range itself: the copular's subject is the
-range's id. A quantifier word on the subject (all, most, few, no) is recorded on the range as
-written, with the property's lemma as its predicate. One instance per clause.
+range's id. A quantifier word on the subject (all, any, most, few, no) is recorded on the range
+as written, with the property's lemma as its predicate. One instance per clause.
 
 Forms:
 - <class>s are <ADJ> when / if <ADJ>

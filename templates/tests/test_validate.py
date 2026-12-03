@@ -544,6 +544,176 @@ class ContentLintTests(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_PETTA, "petta package not importable")
+class PartLintTests(unittest.TestCase):
+    """A statement for which the instructions turn the entailment test round — one over a class or under a condition,
+    or a denial — that is kept while a part of its own clause is reported unmapped (advisory): the shape of a parse
+    that may say more than its sentence."""
+    GAP = [{"span": "from Aldmoor", "code": "G00"}]
+    MARSH = [{"span": "in the marsh", "code": "G00"}]
+    TEODOR = {"t": "named-entity", "id": "n1", "name": "Teodor", "span": "Teodor"}
+    LAMINE = {"t": "named-entity", "id": "n1", "name": "Lamine", "span": "Lamine"}
+
+    def ledgers(self, text, unmapped, span):
+        k = {"t": "class-statement", "id": "k1", "subject": "ledger", "subject_props": ["unstamped"], "predicate": "void",
+             "form": "adjective", "definitional": False, "quantifier": "every", "tense": "present", "span": span}
+        return V.inspect(reply([k], unmapped), CATALOG, text=text)
+
+    def herons(self, text, rule_span, verb_span, unmapped, quantifier="every"):
+        first = text.split(" hunts")[0].split(" in the marsh")[0]                 # "Every heron" / "No heron"
+        return V.inspect(reply([{"t": "range", "id": "q1", "class": "heron", "quantifier": quantifier, "predicate": "hunt", "span": first},
+                                {"t": "activity", "id": "v1", "verb": "hunt", "actor": "@q1", "tense": "present", "span": verb_span},
+                                {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@v1"], "span": rule_span}], unmapped),
+                         CATALOG, text=text)
+
+    def weavers(self, text, bulletin):
+        return V.inspect(reply([{"t": "range", "id": "q1", "class": "weaver", "quantifier": "every", "span": "Every weaver"},
+                                bulletin,
+                                {"t": "activity", "id": "v1", "verb": "read", "actor": "@q1", "patient": "@x1", "tense": "past", "span": text.rstrip(".")},
+                                {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@v1"], "span": text.rstrip(".")}],
+                               [{"span": "March", "code": "G00"}]), CATALOG, text=text)
+
+    def kettle(self, text, kettle, unmapped):
+        return V.inspect(reply([self.TEODOR, kettle,
+                                {"t": "activity", "id": "v1", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "past",
+                                 "span": "Teodor did not mend " + kettle["span"]},
+                                {"t": "negation", "id": "s1", "over": ["@v1"], "span": "did not"}], unmapped), CATALOG, text=text)
+
+    def found(self, res):
+        return [(f["kind"], f["instance"]) for f in res["findings"]]
+
+    def test_a_statement_over_a_class_beside_an_unmapped_part_of_its_clause_is_listed(self):
+        text = "Every unstamped ledger from Aldmoor is void."
+        res = self.ledgers(text, self.GAP, ["Every unstamped ledger", "is void"])
+        self.assertEqual((res["status"], kinds(res)), ("ok", ["rule-part-unmapped"]))        # the record stands
+        self.assertIn("rule-part-unmapped", V.ADVISORY_LINTS)
+        self.assertIn("class-statement k1 is kept while «from Aldmoor» (G00)", res["findings"][0]["detail"])
+        self.assertIn("if that part narrows its class or its condition,", res["findings"][0]["detail"])
+        self.assertEqual(kinds(self.ledgers(text, self.GAP, text.rstrip("."))), ["rule-part-unmapped"])
+        # a rule over a range; and the clause takes in the instances the rule lists, where its own span stops short
+        self.assertEqual(self.found(self.herons("Every heron in the marsh hunts.", ["Every heron", "hunts"], "hunts", self.MARSH)),
+                         [("rule-part-unmapped", "r1")])
+        self.assertEqual(self.found(self.herons("Every heron hunts in the marsh.", "Every heron", "hunts in the marsh", self.MARSH)),
+                         [("rule-part-unmapped", "r1")])
+        # a conditional: a part left out of its condition widens it
+        names = [{"t": "named-entity", "id": "n1", "name": "Yusra", "span": "Yusra"}, {"t": "named-entity", "id": "n2", "name": "Lamine", "span": "Lamine"}]
+        cond = names + [{"t": "motion", "id": "m1", "verb": "arrive", "mover": "@n1", "tense": "present", "span": "Yusra arrives"},
+                        {"t": "motion", "id": "m2", "verb": "leave", "mover": "@n2", "tense": "present", "span": "Lamine leaves"},
+                        {"t": "conditional", "id": "r1", "condition": ["@m1"], "over": ["@m2"], "span": ["If Yusra arrives", "Lamine leaves"]}]
+        res = V.inspect(reply(cond, [{"span": "before noon", "code": "G00"}]), CATALOG, text="If Yusra arrives before noon, Lamine leaves.")
+        self.assertEqual(self.found(res), [("rule-part-unmapped", "r1")])
+        # a conditional about particular things: its rule holds no variable
+        cellar = [{"t": "witness", "id": "x1", "class": "cellar", "definite": True, "span": "The cellar"},
+                  {"t": "witness", "id": "x2", "class": "hatch", "definite": True, "span": "the hatch"},
+                  {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "damp", "form": "adjective", "tense": "present", "span": "The cellar is damp"},
+                  {"t": "copular", "id": "c2", "subject": "@x2", "predicate": "open", "form": "adjective", "tense": "present", "span": ["the hatch is", "open"]},
+                  {"t": "conditional", "id": "r1", "condition": ["@c2"], "over": ["@c1"], "word": "when", "span": "The cellar is damp when the hatch is half open"}]
+        res = V.inspect(reply(cellar, [{"span": "half", "code": "G02"}]), CATALOG, text="The cellar is damp when the hatch is half open.")
+        self.assertEqual(self.found(res), [("rule-part-unmapped", "r1")])
+        # a rule that a hedge holds: the hedge states it
+        hedged = [{"t": "range", "id": "q1", "class": "heron", "span": "Herons"},
+                  {"t": "activity", "id": "v1", "verb": "hunt", "actor": "@q1", "tense": "present", "span": ["Herons", "hunt"]},
+                  {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@v1"], "span": ["Herons", "hunt"]},
+                  {"t": "hedge", "id": "s1", "over": ["@r1"], "word": "probably", "span": "probably"}]
+        res = V.inspect(reply(hedged, self.MARSH), CATALOG, text="Herons in the marsh probably hunt.")
+        self.assertEqual(self.found(res), [("rule-part-unmapped", "s1")])
+        # what is said of a class as a whole; a degree word narrows nothing — only a reader can tell, so it is listed
+        common = V.inspect(reply([{"t": "class-property", "id": "k1", "subject": "cormorant", "property": "common", "tense": "present",
+                                   "span": "Cormorants are very common"}], [{"span": "very", "code": "G02"}]), CATALOG, text="Cormorants are very common.")
+        self.assertEqual(self.found(common), [("rule-part-unmapped", "k1")])
+        # a word on a noun that is no particular thing, inside the rule
+        self.assertEqual(self.found(self.weavers("Every weaver read a March bulletin.",
+                                                 {"t": "witness", "id": "x1", "class": "bulletin", "span": "a March bulletin"})),
+                         [("rule-part-unmapped", "r1")])
+
+    def test_a_rule_that_denies_takes_a_part_beside_its_clause_too(self):
+        """Under every, a part that only follows the clause can only weaken the rule; under no, few or rarely any part
+        that narrows the claim makes it stronger."""
+        every = self.herons("Every heron hunts in the marsh.", "Every heron hunts", "hunts", self.MARSH)
+        self.assertEqual(kinds(every), [])
+        none = self.herons("No heron hunts in the marsh.", "No heron hunts", ["No heron", "hunts"], self.MARSH, quantifier="no")
+        self.assertEqual(self.found(none), [("rule-part-unmapped", "r1")])
+        self.assertIn("generic r1, stated at a strength below 0.5 (no, few, rarely), is kept while «in the marsh» (G00)", none["findings"][0]["detail"])
+        self.assertIn("if that part narrows the claim,", none["findings"][0]["detail"])
+
+    def test_a_denial_beside_an_unmapped_part_of_its_clause_is_listed(self):
+        tongs = self.kettle("Teodor did not mend a kettle with tongs.", {"t": "witness", "id": "x1", "class": "kettle", "span": "a kettle"},
+                            [{"span": "with tongs", "code": "G00"}])
+        self.assertEqual((tongs["status"], self.found(tongs)), ("ok", [("denial-part-unmapped", "s1")]))       # a phrase after the clause
+        self.assertIn("denial-part-unmapped", V.ADVISORY_LINTS)
+        self.assertIn("negation s1, a denial, is kept while «with tongs» (G00)", tongs["findings"][0]["detail"])
+        self.assertIn("if that part narrows what is denied,", tongs["findings"][0]["detail"])
+        copper = self.kettle("Teodor did not mend a copper kettle.", {"t": "witness", "id": "x1", "class": "kettle", "span": "a copper kettle"},
+                             [{"span": "copper", "code": "G00"}])
+        self.assertEqual(self.found(copper), [("denial-part-unmapped", "s1")])               # a word on a noun that is no particular thing
+        # a denial under another scope: the scope states it, and its clause is what the denial holds
+        early = V.inspect(reply([self.LAMINE, {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past", "span": ["Lamine", "leave"]},
+                                 {"t": "negation", "id": "s1", "over": ["@e1"], "span": "did not"},
+                                 {"t": "hedge", "id": "s2", "over": ["@s1"], "word": "probably", "span": "probably"}],
+                                [{"span": "early", "code": "G00"}]), CATALOG, text="Lamine probably did not leave early.")
+        self.assertEqual(self.found(early), [("denial-part-unmapped", "s2")])
+        # a denial by its strength
+        dawn = V.inspect(reply([self.LAMINE, {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "present", "span": ["Lamine", "sing"]},
+                                {"t": "hedge", "id": "s1", "over": ["@v1"], "word": "unlikely", "span": "is unlikely to"}],
+                               [{"span": "at dawn", "code": "G00"}]), CATALOG, text="Lamine is unlikely to sing at dawn.")
+        self.assertEqual(self.found(dawn), [("denial-part-unmapped", "s1")])
+        # a prohibition
+        weir = V.inspect(reply([{"t": "activity", "id": "v1", "verb": "whistle", "tense": "present", "span": "Whistling"},
+                                {"t": "norm", "id": "s1", "over": ["@v1"], "kind": "prohibition", "word": "forbidden", "span": "is forbidden"}],
+                               [{"span": "near the weir", "code": "G00"}]), CATALOG, text="Whistling is forbidden near the weir.")
+        self.assertEqual(self.found(weir), [("denial-part-unmapped", "s1")])
+
+    def test_what_narrows_no_claim_what_lies_outside_and_what_is_about_particular_things_is_not(self):
+        outside = self.ledgers("Every unstamped ledger is void, the clerk said.", [{"span": "the clerk said", "code": "G00"}], "Every unstamped ledger is void")
+        self.assertEqual(kinds(outside), [])                                                 # another clause of the sentence
+        layout = self.ledgers("Every unstamped ledger (2) is void.", [{"span": "(2)", "code": "G13"}], ["Every unstamped ledger", "is void"])
+        self.assertEqual(kinds(layout), [])                                                  # a note's layout states nothing
+        said = self.ledgers("Every unstamped ledger (LEJ-er) is void.", [{"span": "(LEJ-er)", "code": "G03"}], ["Every unstamped ledger", "is void"])
+        self.assertEqual(kinds(said), [])                                                    # nor does a pronunciation
+        # a word inside the phrase of a particular thing is reported by itself (the instructions' own exception)
+        self.assertEqual(kinds(self.weavers("Every weaver read the March bulletin.",
+                                            {"t": "witness", "id": "x1", "class": "bulletin", "definite": True, "span": "the March bulletin"})), [])
+        the = self.kettle("Teodor did not mend the copper kettle.", {"t": "witness", "id": "x1", "class": "kettle", "definite": True, "span": "the copper kettle"},
+                          [{"span": "copper", "code": "G00"}])
+        self.assertEqual(kinds(the), [])
+        sadly = self.kettle("Teodor did not mend a kettle, sadly.", {"t": "witness", "id": "x1", "class": "kettle", "span": "a kettle"},
+                            [{"span": "sadly", "code": "G02"}])
+        self.assertEqual(kinds(sadly), [])                                                   # set off from the clause: more than a space between
+        kite = [{"t": "named-entity", "id": "n1", "name": "Yusra", "span": "Yusra"},
+                {"t": "witness", "id": "x1", "class": "kite", "props": ["old"], "span": "a very old kite"},
+                {"t": "activity", "id": "e1", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Yusra mended a very old kite"}]
+        thing = V.inspect(reply(kite, [{"span": "very", "code": "G02"}]), CATALOG, text="Yusra mended a very old kite.")
+        self.assertEqual(kinds(thing), [])                                                   # a statement about one thing is no rule,
+        self.assertTrue(any(r["term"][0] == "Implication" for r in thing["records"]))        # … whatever the emitter derives beside it
+        self.assertEqual(V.rule_statements(thing["records"], thing["instances"], CATALOG), {})
+        clerks = [{"t": "group", "id": "g1", "class": "clerk", "quantity": "several", "span": "Several clerks"},
+                  {"t": "activity", "id": "v1", "verb": "laugh", "actor": "@g1", "tense": "past", "span": ["Several clerks", "laughed"]},
+                  {"t": "distribution", "id": "d1", "group": "@g1", "over": ["@v1"], "span": "Several clerks from Aldmoor laughed"}]
+        group = V.inspect(reply(clerks, self.GAP), CATALOG, text="Several clerks from Aldmoor laughed.")
+        self.assertEqual(kinds(group), [])                                                   # a rule over the members of ONE group: a particular thing
+        miller = [{"t": "witness", "id": "x1", "class": "miller", "former": True, "span": "A former miller"},
+                  {"t": "activity", "id": "v1", "verb": "laugh", "actor": "@x1", "tense": "past", "span": ["A former miller", "laughed"]}]
+        former = V.inspect(reply(miller, self.GAP), CATALOG, text="A former miller from Aldmoor laughed.")
+        self.assertEqual(kinds(former), [])                                                  # "former" denies a class, not a clause
+        self.assertTrue(any(r["term"][0] == "Not" for r in former["records"]))
+        self.assertEqual(V.denial_statements(former["records"], former["instances"], CATALOG), {})
+        no_text = V.inspect(reply([{"t": "class-statement", "id": "k1", "subject": "ledger", "predicate": "void", "form": "adjective", "definitional": False,
+                                    "tense": "present", "span": "Ledgers are void"}], self.GAP), CATALOG)
+        self.assertEqual(kinds(no_text), [])                                                 # with no text no span is placed
+
+    def test_a_sentence_of_a_text_carries_them_too(self):
+        from tmpl import blocks as B
+        k = {"t": "class-statement", "id": "k1", "subject": "ledger", "subject_props": ["unstamped"], "predicate": "void", "form": "adjective",
+             "definitional": False, "quantifier": "every", "tense": "present", "span": ["Every unstamped ledger", "is void"]}
+        deny = [self.TEODOR, {"t": "witness", "id": "x1", "class": "kettle", "span": "a kettle"},
+                {"t": "activity", "id": "v1", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Teodor did not mend a kettle"},
+                {"t": "negation", "id": "s1", "over": ["@v1"], "span": "did not"}]
+        recs = B.block_records([{"k": 1, "text": "Every unstamped ledger from Aldmoor is void.", "instances": B.qualify([k], 1), "unmapped": self.GAP},
+                                {"k": 2, "text": "Teodor did not mend a kettle with tongs.", "instances": B.qualify(deny, 2),
+                                 "unmapped": [{"span": "with tongs", "code": "G00"}]}], CATALOG)
+        self.assertEqual([[f["kind"] for f in r["findings"]] for r in recs], [["rule-part-unmapped"], ["denial-part-unmapped"]])
+        self.assertEqual([r["status"] for r in recs], ["ok", "ok"])
+
+
 class SpanTests(unittest.TestCase):
     """Span lints run only when the text is supplied; the live example's spans are verbatim."""
 

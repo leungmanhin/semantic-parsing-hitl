@@ -1,0 +1,102 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8cdd507c3bd0b357cb7cce761f90dc6f91ca5d0384c169b01ee5cee648109aed",
+  "item": {
+    "id": "se8a8b4fb0f",
+    "text": "Teodor did not mend any kettle."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133641,
+    "output": 163,
+    "thinking": 231,
+    "total": 134035,
+    "cached": 131592,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 133641,
+    "candidatesTokenCount": 163,
+    "totalTokenCount": 134035,
+    "cachedContentTokenCount": 131592,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133641
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131592
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 163
+      }
+    ],
+    "thoughtsTokenCount": 231,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"se8a8b4fb0f\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"kettle\", \"span\": \"any kettle\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"mend\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"Teodor did not mend any kettle\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"did not\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "se8a8b4fb0f",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "kettle",
+        "span": "any kettle"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "mend",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Teodor did not mend any kettle"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "did not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "7a8e62bcb7443c6f7ed379393297c491ac7f6395e288d5fb71f74bcc260a1abb",
+  "manifest_id": "98a3dc82dbd2",
+  "run": 2,
+  "case": {
+    "template": "negation",
+    "section": "held_out",
+    "index": 3,
+    "category": "positive",
+    "text": "Teodor did not mend any kettle.",
+    "key": "e8a8b4fb0f"
+  }
+}

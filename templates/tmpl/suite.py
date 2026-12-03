@@ -347,13 +347,18 @@ def unmapped_match(want: list, got: list) -> bool:
     return True
 
 
+def freshness_sources() -> dict:
+    """Which of the sources the freshness check reads are in this tree. Most are not tracked, so a clone holds fewer
+    than the tree they were gathered in: the check says what it was held against instead of passing silently."""
+    return {"files": sum(1 for p in FRESHNESS_FILES if os.path.exists(p)), "of": len(FRESHNESS_FILES),
+            "corpora": len(glob.glob(CORPORA_GLOB)), "samples": len(glob.glob(SAMPLE_GLOB))}
+
+
 def _seen_sentences() -> set[str]:
     seen = set()
     for path in FRESHNESS_FILES:
         if not os.path.exists(path):
             continue                               # the legacy line left the tree (tag legacy-line)
-        if not os.path.exists(path):
-            continue
         with open(path, encoding="utf-8") as fh:
             for piece in re.split(r"(?<=[.!?])\s+|\n", fh.read()):
                 piece = re.sub(r"^[\s>*\-`\[\]a-z0-9_-]*\]\s*", "", piece.strip())
@@ -493,7 +498,8 @@ def catalog_checks(catalog: dict, general: dict | None = None, freshness: bool =
                     if len(s.split()) >= 3 and _norm_sentence(s) in seen:
                         findings.append({"kind": "not-fresh", "template": tid, "section": case["section"],
                                          "text": s, "detail": "a sentence of prompt.txt, the goldens or a corpus"})
-    return {"examples": n_examples, "findings": findings, "pending": pending, "shared": shared}
+    return {"examples": n_examples, "findings": findings, "pending": pending, "shared": shared,
+            "freshness": {"sentences": len(seen), **freshness_sources()} if freshness else None}
 
 
 # --------------------------------------------------------------------------
@@ -967,6 +973,12 @@ def _checks_lines(checks: dict) -> list[str]:
         out.append("Sentences two templates claim with the same expected atoms (composition, fine):")
         for s in checks["shared"]:
             out.append(f"- \"{s['text']}\" — {', '.join(s['templates'])}")
+    if "freshness" in checks:                           # a live check (a stored summary carries none)
+        fr = checks["freshness"]
+        out.append("")
+        out.append("freshness: not checked" if fr is None else
+                   f"freshness: held against {fr['sentences']} sentences — the legacy prompt and the goldens: {fr['files']} of "
+                   f"{fr['of']} files here; corpora: {fr['corpora']} files; the coverage sample: {fr['samples']} files")
     return out
 
 

@@ -65,6 +65,11 @@ class RenderTests(unittest.TestCase):
                 if (e.get("expected") or {}).get("gap"):                       # the record may wrap across lines
                     self.assertIn(f'"code": "{e["expected"]["gap"]}"', re.sub(r"\s+", " ", self.text))
 
+    def test_an_attaching_slot_says_what_it_attaches_to(self):
+        self.assertIn('- `noun` (required; "@id" of the referent this attaches to)', self.text)      # a phrase inside a noun phrase
+        self.assertIn('"@id" of the predication instance this attaches to', self.text)                # an attachment to a clause
+        self.assertEqual(self.text.count("of the referent this attaches to"), 1)
+
     def test_general_sections_present(self):
         for title in ("## Output", "## Identifiers and fillers", "## Spans", "## Lemmas and symbols",
                       "## Choosing a template", "## Unmapped spans", "## Templates"):

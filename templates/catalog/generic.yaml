@@ -306,7 +306,7 @@ examples:
       text: "Wax is soft when warm."
       expected: {abstain: true, template: conditional-property}       # a copular predicate under a condition
     - category: positive
-      note: an adjective on the range — a copular condition over the member, not part of the class
+      note: an adjective on the range — it narrows the class in the rule's premise
       text: "Adult herons eat frogs."
       instances:
         - {t: range, id: q1, class: heron, props: [adult]}
@@ -434,3 +434,11 @@ examples:
       note: a phrase after the class noun that no template takes (a relative clause cut short) narrows an every-generalization — the whole clause reported
       text: "Every barrow to mend is heavy."
       expected: {abstain: true, gap: G00, span: "Every barrow to mend is heavy"}
+    - category: positive
+      note: anyone with a relative clause — a range over person with the quantifier any, the clause the rule's condition
+      text: "Anyone who mends kettles needs solder."
+      instances:
+        - {t: range, id: q1, class: person, quantifier: any, predicate: need}
+        - {t: activity, id: v1, verb: mend, actor: "@q1", patient: kettle, tense: present}
+        - {t: stative-relation, id: p1, relation: need, subject: "@q1", object: solder, tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], condition: ["@v1"], over: ["@p1"]}

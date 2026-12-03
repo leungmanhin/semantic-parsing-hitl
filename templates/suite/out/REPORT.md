@@ -1,10 +1,10 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 00734551dbc1c6ee) · manifest ecf62655b0af · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 7a8e62bcb7443c6f) · manifest 850fa5e63ffa · type check: ran
 
 ## Catalog checks
 
-1539 examples checked; findings: 0
+1544 examples checked; findings: 0
 
 Sentences two templates claim with the same expected atoms (composition, fine):
 - "Ottoline bought the quilt for forty euros." — acquisition, measure
@@ -276,7 +276,10 @@ Mismatches: none
 - stability: pairwise agreement 1.0 (16 cases, 48 pairs), unanimous 16/16
 - type check: 45/45 emitted parses type
 - graph lints: none
-- advisory lints (reported, never a failure): none
+- advisory lints (reported, never a failure): rule-part-unmapped 3
+  - r1 "Herons are very common.": rule-part-unmapped: class-property k1 is kept while «very» (G02), a part of its clause, is reported unmapped: if that part narrows its class or its condition, the statement says more than the text and the whole clause is to be reported
+  - r2 "Herons are very common.": rule-part-unmapped: class-property k1 is kept while «very» (G02), a part of its clause, is reported unmapped: if that part narrows its class or its condition, the statement says more than the text and the whole clause is to be reported
+  - r3 "Herons are very common.": rule-part-unmapped: class-property k1 is kept while «very» (G02), a part of its clause, is reported unmapped: if that part narrows its class or its condition, the statement says more than the text and the whole clause is to be reported
 - spans: 66/66 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
 - usage: 48 calls · in 2,712,255 · cached 2,504,983 (92% of the input) · out 4,546 · thinking 0 (calls with thought tokens: 0)
 - issues reported by the parser: none
@@ -290,23 +293,23 @@ Mismatches: none
 
 ## class-statement — held_out
 
-23 cases, 69 records (ok 69; stale prompt 66; stale manifest 27, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+24 cases, 72 records (ok 72; stale prompt 69; stale manifest 33, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 16 | 48 | 48 | 48 | 48 |
+| positive | 17 | 51 | 51 | 51 | 51 |
 | contrast | 1 | 3 | 3 | 3 | 3 |
 | scoped | 2 | 6 | 6 | 6 | 6 |
 | abstain | 4 | 12 | 0 (false fires) | – | 12 |
 
-- selection: fire cases fired 57/57 · abstain cases false fires 0/12
-- fill: exact 57/57 among fires
-- stability: pairwise agreement 1.0 (23 cases, 69 pairs), unanimous 23/23
-- type check: 69/69 emitted parses type
+- selection: fire cases fired 60/60 · abstain cases false fires 0/12
+- fill: exact 60/60 among fires
+- stability: pairwise agreement 1.0 (24 cases, 72 pairs), unanimous 24/24
+- type check: 72/72 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 102/102 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 69 calls · in 5,665,536 · cached 5,200,501 (92% of the input) · out 7,455 · thinking 1,006 (calls with thought tokens: 3)
+- spans: 105/105 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 72 calls · in 6,066,447 · cached 5,594,749 (92% of the input) · out 7,806 · thinking 1,853 (calls with thought tokens: 6)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -413,22 +416,22 @@ Mismatches: none
 
 ## conditional-property — held_out
 
-14 cases, 42 records (ok 42; stale prompt 42; stale manifest 3, unstamped 39) · gemini-4-argon effort=low
+15 cases, 45 records (ok 45; stale prompt 42; stale manifest 6, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 6 | 18 | 18 | 18 | 18 |
+| positive | 7 | 21 | 21 | 21 | 21 |
 | scoped | 2 | 6 | 6 | 6 | 6 |
 | abstain | 6 | 18 | 0 (false fires) | – | 18 |
 
-- selection: fire cases fired 24/24 · abstain cases false fires 0/18
-- fill: exact 24/24 among fires
-- stability: pairwise agreement 1.0 (14 cases, 42 pairs), unanimous 14/14
-- type check: 39/39 emitted parses type
+- selection: fire cases fired 27/27 · abstain cases false fires 0/18
+- fill: exact 27/27 among fires
+- stability: pairwise agreement 1.0 (15 cases, 45 pairs), unanimous 15/15
+- type check: 42/42 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 153/153 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 42 calls · in 2,597,568 · cached 2,333,662 (90% of the input) · out 8,344 · thinking 0 (calls with thought tokens: 0)
+- spans: 165/165 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 45 calls · in 2,998,497 · cached 2,728,438 (91% of the input) · out 9,003 · thinking 1,389 (calls with thought tokens: 3)
 - issues reported by the parser: 1
   - P00 · Unmapped spans · r3 "The ladder is brittle when cold.": The Unmapped spans section lists 'the ladder is brittle when cold' as an example to leave out, contradicting the conditional and conditional-property templates which explicitly specify using the conditional template for 'the ladder is brittle when cold'.
 
@@ -603,7 +606,10 @@ Mismatches: none
 - stability: pairwise agreement 1.0 (18 cases, 54 pairs), unanimous 18/18
 - type check: 54/54 emitted parses type
 - graph lints: none
-- advisory lints (reported, never a failure): none
+- advisory lints (reported, never a failure): rule-part-unmapped 3
+  - r1 "Ferrets are very curious.": rule-part-unmapped: class-statement k1 is kept while «very» (G02), a part of its clause, is reported unmapped: if that part narrows its class or its condition, the statement says more than the text and the whole clause is to be reported
+  - r2 "Ferrets are very curious.": rule-part-unmapped: class-statement c1 is kept while «very» (G02), a part of its clause, is reported unmapped: if that part narrows its class or its condition, the statement says more than the text and the whole clause is to be reported
+  - r3 "Ferrets are very curious.": rule-part-unmapped: class-statement k1 is kept while «very» (G02), a part of its clause, is reported unmapped: if that part narrows its class or its condition, the statement says more than the text and the whole clause is to be reported
 - spans: 123/123 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
 - usage: 54 calls · in 3,114,924 · cached 2,949,799 (95% of the input) · out 6,712 · thinking 0 (calls with thought tokens: 0)
 - issues reported by the parser: none
@@ -786,23 +792,23 @@ Mismatches: none
 
 ## generic — held_out
 
-39 cases, 117 records (ok 117; stale prompt 87; stale manifest 33, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+40 cases, 120 records (ok 120; stale prompt 117; stale manifest 66, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 29 | 87 | 87 | 87 | 87 |
+| positive | 30 | 90 | 90 | 90 | 90 |
 | contrast | 1 | 3 | 3 | 3 | 3 |
 | scoped | 2 | 6 | 6 | 6 | 6 |
 | abstain | 7 | 21 | 0 (false fires) | – | 21 |
 
-- selection: fire cases fired 96/96 · abstain cases false fires 0/21
-- fill: exact 96/96 among fires
-- stability: pairwise agreement 1.0 (39 cases, 117 pairs), unanimous 39/39
-- type check: 111/111 emitted parses type
+- selection: fire cases fired 99/99 · abstain cases false fires 0/21
+- fill: exact 99/99 among fires
+- stability: pairwise agreement 1.0 (40 cases, 120 pairs), unanimous 40/40
+- type check: 114/114 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 432/432 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 117 calls · in 10,913,160 · cached 10,164,906 (93% of the input) · out 21,778 · thinking 17,988 (calls with thought tokens: 30)
+- spans: 444/444 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 120 calls · in 11,314,086 · cached 10,559,685 (93% of the input) · out 22,460 · thinking 19,582 (calls with thought tokens: 33)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -1184,21 +1190,21 @@ Mismatches: none
 
 ## negation — held_out
 
-5 cases, 15 records (ok 15; stale prompt 15; stale manifest 12, unstamped 3) · gemini-4-argon effort=low
+6 cases, 18 records (ok 18; stale prompt 15; stale manifest 15, unstamped 3) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 4 | 12 | 12 | 12 | 12 |
+| positive | 5 | 15 | 15 | 15 | 15 |
 | abstain | 1 | 3 | 0 (false fires) | – | 3 |
 
-- selection: fire cases fired 12/12 · abstain cases false fires 0/3
-- fill: exact 12/12 among fires
-- stability: pairwise agreement 1.0 (5 cases, 15 pairs), unanimous 5/5
-- type check: 15/15 emitted parses type
+- selection: fire cases fired 15/15 · abstain cases false fires 0/3
+- fill: exact 15/15 among fires
+- stability: pairwise agreement 1.0 (6 cases, 18 pairs), unanimous 6/6
+- type check: 18/18 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 48/48 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 15 calls · in 1,566,978 · cached 1,152,646 (74% of the input) · out 2,514 · thinking 0 (calls with thought tokens: 0)
+- spans: 60/60 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 18 calls · in 1,967,901 · cached 1,546,902 (79% of the input) · out 3,026 · thinking 827 (calls with thought tokens: 3)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -1412,22 +1418,22 @@ Mismatches: none
 
 ## postmodifier — held_out
 
-23 cases, 69 records (ok 69; stale prompt 69; stale manifest 39, unstamped 30) · gemini-4-argon effort=low
+24 cases, 72 records (ok 72; stale prompt 69; stale manifest 42, unstamped 30) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 18 | 54 | 54 | 54 | 54 |
+| positive | 19 | 57 | 57 | 57 | 57 |
 | scoped | 1 | 3 | 3 | 3 | 3 |
 | abstain | 4 | 12 | 0 (false fires) | – | 12 |
 
-- selection: fire cases fired 57/57 · abstain cases false fires 0/12
-- fill: exact 57/57 among fires
-- stability: pairwise agreement 1.0 (23 cases, 69 pairs), unanimous 23/23
-- type check: 69/69 emitted parses type
+- selection: fire cases fired 60/60 · abstain cases false fires 0/12
+- fill: exact 60/60 among fires
+- stability: pairwise agreement 1.0 (24 cases, 72 pairs), unanimous 24/24
+- type check: 72/72 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 303/303 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 69 calls · in 6,097,470 · cached 5,891,833 (97% of the input) · out 13,945 · thinking 0 (calls with thought tokens: 0)
+- spans: 318/318 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 72 calls · in 6,498,393 · cached 6,286,609 (97% of the input) · out 14,597 · thinking 1,290 (calls with thought tokens: 3)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):

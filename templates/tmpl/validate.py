@@ -59,6 +59,11 @@ Checks, in order:
   its content parsed) whose content words no instance but a name and no other unmapped span reaches
   (``quotation-content-missing``); a content word is any word but the closed list ``FUNCTION_WORDS``, a number
   included; report only;
+* part lints, when the caller supplies the TEXT: a statement for which the instructions turn the entailment test
+  round — one over a class or under a condition (a class statement, a rule, a conditional:
+  ``rule-part-unmapped``), a denial (a negation, a prohibition, an "unlikely": ``denial-part-unmapped``) — that is
+  kept while a part of its own clause is reported unmapped; when that part narrows the statement, the statement
+  says more than the sentence; both advisory; report only;
 * C9 — every emitted statement types against the substrate with the emitter's declarations
   (needs the ``petta`` package, otherwise ``typecheck`` is ``skipped``).
 
@@ -164,6 +169,7 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
         res["findings"].extend(span_lints(cleaned, text))
         res["findings"].extend(verbatim_lints(cleaned, catalog, text))
         res["findings"].extend(content_lints(cleaned, catalog, res["unmapped"], text))
+        res["findings"].extend(part_lints(res["records"], cleaned, catalog, res["unmapped"], text))
     return res
 
 
@@ -447,7 +453,9 @@ CONTENT_LINTS = ("content-unaccounted", "quotation-content-missing")
 #: slot-not-rendered (the improvise mode, ``tmpl.imagine``) is advisory too: a slot of a reply's own template that no
 #: shape renders — the word as written, usually — holds a value that is in no statement.
 #: strength-not-stated is advisory: a strength the emitter wrote into no statement that is no denial (``truth_lints``).
-ADVISORY_LINTS = ("content-unaccounted", "slot-not-rendered", "strength-not-stated")
+#: rule-part-unmapped and denial-part-unmapped are advisory: whether the unmapped part narrows the statement (a
+#: restriction, a condition) or not (a degree word, an added example) is a reader's judgment (``part_lints``).
+ADVISORY_LINTS = ("content-unaccounted", "slot-not-rendered", "strength-not-stated", "rule-part-unmapped", "denial-part-unmapped")
 
 #: FUNCTION WORDS, for the content lints. A WORD is a run of letters and digits, joined by an inner apostrophe, hyphen,
 #: period, comma, colon, slash or ampersand (AtStake's, 18-year-old, U.S, 10,557, 2:05, AT&T): punctuation and
@@ -563,6 +571,178 @@ def content_lints(insts: list, catalog: dict, unmapped: list, text: str) -> list
                 out.append({"kind": "quotation-content-missing",
                             "detail": f"its content neither parsed nor reported: no instance but a name and no other "
                                       f"unmapped span reaches the words of the G10 span {p!r}"})
+    return out
+
+
+#: Gap codes for what narrows no claim when it is left out: a pronunciation or a tag after a name, a connective with
+#: nothing before it, a quotation's wording, the layout of a note, notation kept as written.
+NEVER_NARROWS = ("G03", "G05", "G10", "G13", "G14")
+
+
+def _listed(inst: dict) -> list:
+    """The ids of the instances that an instance names in its slots."""
+    out = []
+
+    def walk(v):
+        if E.is_ref(v):
+            out.append(v[1:])
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+    for key, v in inst.items():
+        if key not in ("id", "t", "span"):
+            walk(v)
+    return out
+
+
+def _strength(record: dict):
+    truth = record.get("truth")
+    return truth[0] if isinstance(truth, (list, tuple)) and truth and isinstance(truth[0], (int, float)) else None
+
+
+def _holds(term, head: str) -> bool:
+    return isinstance(term, list) and bool(term) and (term[0] == head or any(_holds(x, head) for x in term))
+
+
+def _of_family(by_id: dict, catalog: dict, family: str):
+    """Whether an instance is of a template of ``family``, or names one in its slots (a hedge over a rule, a fact that
+    holds a denial): the catalog says what a template states."""
+    def own(iid) -> bool:
+        return (catalog.get((by_id.get(iid) or {}).get("t")) or {}).get("family") == family
+    return lambda iid: own(iid) or any(own(x) for x in _listed(by_id[iid]))
+
+
+def rule_statements(records: list | None, insts: list, catalog: dict) -> dict:
+    """The instances that state something over a CLASS, or under a condition, at the top level of the parse — each
+    with the record that makes it one:
+
+    * what is said of a class: a record that is an ``Inheritance`` or a ``ClassProperty``;
+    * a rule or a conditional: an ``Implication`` that comes from a template of the catalog's ``rule`` family — the
+      record's own instance is one, or names one (a hedge over a rule, a fact that holds one).
+
+    Two implications are none. The rule over the parts of ONE group (a distribution: ``(PartOf $x <the group>)`` opens
+    its premise) is about a particular thing. And an implication that a referent's or a predication's template emits
+    beside its statement (a careful weaver is careful; the members of a narrowed class) is the emitter's, not the
+    text's."""
+    by_id = {i["id"]: i for i in insts if isinstance(i.get("id"), str)}
+    of_a_rule = _of_family(by_id, catalog, "rule")
+    out = {}
+    for r in records or []:
+        term, iid = r.get("term"), r.get("inst")
+        if not isinstance(term, list) or not term or iid not in by_id:
+            continue
+        if term[0] == "Implication" and len(term) > 2:
+            first = term[1][1] if isinstance(term[1], list) and term[1][:1] == ["And"] and len(term[1]) > 1 else term[1]
+            if isinstance(first, list) and first[:1] == ["PartOf"] or not of_a_rule(iid):
+                continue
+        elif term[0] not in ("Inheritance", "ClassProperty"):
+            continue
+        out.setdefault(iid, r)
+    return out
+
+
+def denial_statements(records: list | None, insts: list, catalog: dict) -> dict:
+    """The instances that DENY a clause at the top level of the parse — each with the record that makes it one: a
+    ``Not`` term, or a statement at a strength below ``DENIAL_BELOW`` (unlikely), of an instance of a template of the
+    catalog's ``scope`` family (a negation, a prohibition, a hedge) or of one that names such an instance (a fact
+    that holds a denial).
+
+    A rule statement is none: ``rule_statements`` holds it, its denial with it. Nor is what a template of another
+    family writes with ``Not`` or at a low strength: a former miller (a referent's class, not a clause), a
+    coreference at a low certainty (a link between two referents)."""
+    by_id = {i["id"]: i for i in insts if isinstance(i.get("id"), str)}
+    rules = rule_statements(records, insts, catalog)
+    of_a_scope = _of_family(by_id, catalog, "scope")
+    out = {}
+    for r in records or []:
+        term, iid = r.get("term"), r.get("inst")
+        if not isinstance(term, list) or not term or iid not in by_id or iid in rules:
+            continue
+        strength = _strength(r)
+        if (term[0] == "Not" or strength is not None and strength < DENIAL_BELOW) and of_a_scope(iid):
+            out.setdefault(iid, r)
+    return out
+
+
+def part_lints(records: list | None, insts: list, catalog: dict, unmapped: list, text: str) -> list:
+    """A PART REPORTED ALONE where the instructions turn the entailment test round (the catalog's *Unmapped spans*;
+    advisory; needs the text; report only). For a statement over a class or under a condition, and for a denial,
+    leaving out a part that narrows the statement — a restriction, a condition, an exception; under a denial a place,
+    a time, a manner too — makes it say MORE than the sentence, so the whole clause is to be reported, never the part
+    alone. These list the shape; whether the part narrows is a reader's judgment (beside "herons are very common" the
+    reported "very" narrows nothing), which is why both kinds are advisory.
+
+    * ``rule-part-unmapped`` — an instance of ``rule_statements`` that is kept while a part of its clause is unmapped;
+    * ``denial-part-unmapped`` — the same for an instance of ``denial_statements``.
+
+    The clause: the stretch of the text from the first to the last word that the instance's span and the spans of the
+    instances it lists reach (through a scope it lists, to what that scope holds). A part of it: an unmapped span that
+    overlaps the stretch — and, where ANY narrowing part makes the claim stronger (a denial; a rule at a strength
+    below ``DENIAL_BELOW`` — no, few, rarely — or with a denial inside), also one directly beside the stretch,
+    nothing but a space between (a trailing "with tongs"). Not a part: a span whose gap code names what narrows no
+    claim (``NEVER_NARROWS``), and one inside the phrase of a particular thing (a name, a definite or a possessed
+    thing: "the March bulletin"), which the instructions have reported by itself.
+
+    One finding per instance, naming the first such span."""
+    rules, denials = rule_statements(records, insts, catalog), denial_statements(records, insts, catalog)
+    if not rules and not denials:
+        return []
+    flat = _flat(text)
+    by_id = {i["id"]: i for i in insts if isinstance(i.get("id"), str)}
+
+    def reach(inst: dict) -> list:
+        return _locate(inst["span"], flat)[0] if _parts(inst.get("span")) else []
+
+    def clause(inst: dict) -> list:
+        spans, seen, todo = reach(inst), {inst["id"]}, [inst]
+        while todo:
+            for ref in _listed(todo.pop()):
+                other = by_id.get(ref)
+                if other is None or ref in seen:
+                    continue
+                seen.add(ref)
+                spans = spans + reach(other)
+                if (catalog.get(other.get("t")) or {}).get("family") == "scope":
+                    todo.append(other)
+        return spans
+    particular = []                                    # where the phrases of particular things stand
+    for inst in insts:
+        mints = (catalog.get(inst.get("t")) or {}).get("mints") or {}
+        if inst.get("definite") is True or inst.get("possessor") or mints.get("stem") == "name" or mints.get("symbol") == "name":
+            particular.extend(reach(inst))
+    parts = []                                         # the unmapped spans that may narrow a claim, and where each stands
+    for u in unmapped:
+        if not isinstance(u, dict) or not _parts(u.get("span")) or u.get("code") in NEVER_NARROWS:
+            continue
+        at = [(a, b) for a, b in _locate(u["span"], flat)[0] if not any(a0 <= a and b <= b0 for a0, b0 in particular)]
+        if at:
+            parts.append((u, at))
+    out = []
+    for inst in insts if parts else []:
+        iid = inst.get("id")
+        record = rules.get(iid) or denials.get(iid)
+        spans = clause(inst) if record is not None else []
+        if not spans:
+            continue
+        lo, hi = min(a for a, _ in spans), max(b for _, b in spans)
+        is_rule, strength = iid in rules, _strength(record)
+        low = strength is not None and strength < DENIAL_BELOW
+        turned = not is_rule or low or _holds(record["term"], "Not")      # any part that narrows makes the claim stronger
+        for u, at in parts:
+            if any(a < hi and b > lo for a, b in at) or turned and any(
+                    b <= lo and not flat[b:lo].strip() or a >= hi and not flat[hi:a].strip() for a, b in at):
+                span = u["span"] if isinstance(u["span"], str) else " … ".join(_parts(u["span"]))
+                what = f"{inst.get('t')} {iid}" + (", a denial," if not is_rule else
+                                                   f", stated at a strength below {DENIAL_BELOW} (no, few, rarely)," if low else
+                                                   ", which holds a denial," if turned else "")
+                narrows = "what is denied" if not is_rule else "the claim" if turned else "its class or its condition"
+                out.append({"kind": "rule-part-unmapped" if is_rule else "denial-part-unmapped", "instance": iid,
+                            "detail": f"{what} is kept while «{span}» ({u.get('code')}), a part of its clause, is reported unmapped: if that "
+                                      f"part narrows {narrows}, the statement says more than the text and the whole clause is to be reported"})
+                break
     return out
 
 

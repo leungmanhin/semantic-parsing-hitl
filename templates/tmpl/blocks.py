@@ -245,6 +245,7 @@ def _lints(sentence: dict, rec: dict, catalog: dict, earlier: list) -> list:
     if text is not None:
         out += V.span_lints(own, text) + V.verbatim_lints(own, catalog, text)
         out += V.content_lints(own, catalog, rec["unmapped"], text)
+        out += V.part_lints(rec["records"], own, catalog, rec["unmapped"], text)
     return out
 
 

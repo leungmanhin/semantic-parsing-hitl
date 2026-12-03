@@ -70,7 +70,7 @@ trigger:
       a locative predication of that thing (in, at, on, near, under …), not a phrase of this
       class; and a place predicated of a thing — the ledger is on the workbench — likewise
     - >-
-      a reduced relative clause — the rules concerning the levy, a skiff moored at the jetty: a
+      a reduced relative clause — the rules governing the levy, a skiff moored at the jetty: a
       clause with the noun in its role (Relative clauses and participles), not a phrase; a
       by-phrase after a participle (a bowl carved by Joost) is that clause's agent, not By
     - >-
@@ -344,3 +344,12 @@ examples:
         - {t: motion, id: m1, verb: sail, mover: "@n2", tense: present}
         - {t: postmodifier, id: a1, noun: "@x1", head: Of, complement: ["@m1"]}
         - {t: psych, id: p1, verb: envy, experiencer: "@n1", stimulus: "@x1", tense: past}
+    - category: positive
+      note: concerning after a noun — a preposition as written, as about is
+      text: "Ottoline read a note concerning the ferry."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: note}
+        - {t: witness, id: x2, class: ferry, definite: true}
+        - {t: postmodifier, id: a1, noun: "@x1", head: Concerning, object: "@x2"}
+        - {t: activity, id: v1, verb: read, actor: "@n1", patient: "@x1", tense: past}

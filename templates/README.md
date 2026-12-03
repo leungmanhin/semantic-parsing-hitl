@@ -145,7 +145,14 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
     per thing marked `part`, emitted as `(PartOf thing pronoun)`) and `rule-outside-scope` (a
     per-member rule stated outside the command, belief, denial or other scope that holds what it restates: it says
     each member IS handled where the text only asks for it, reports it or denies it; under a scope that commits to
-    its content — a factive verb, "manage to" — only the rule's place is wrong). One kind marks a statement that
+    its content — a factive verb, "manage to" — only the rule's place is wrong). An advisory pair,
+    `rule-part-unmapped` and `denial-part-unmapped`, marks a statement for which the instructions turn the
+    entailment test round — one over a class or under a condition (a class statement, a rule, a conditional), or a
+    denial (a negation, a prohibition, an "unlikely") — that is kept while a part of its own clause is among the
+    `unmapped` spans: when that part narrows the statement the statement says more than the text, and when it does
+    not (a degree word, an added example) the parse is faithful — the reader of the finding decides. Not listed: a
+    rule over the members of one group, "former" on a noun, a span inside the phrase of a particular thing, a gap
+    code for what states nothing. One kind marks a statement that
     says the OPPOSITE of its text: `denial-not-stated` (an "unlikely" or a class statement with "no" held by a report,
     a belief or a condition is written there as its term alone, without the strength that denies it; a RULE over
     "no …", "few …", "never" is written there with the denial in the term, `(Implication A (Not B))`). The record keeps its status and its
@@ -269,7 +276,9 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
   templates to write) and, when they exist, claim the sentence in their own examples without firing
   the abstaining template; a sentence that is a firing example of two templates with different
   expected atoms is an OVERLAP; no held-out sentence is a shown sentence anywhere; gap codes exist;
-  no example sentence comes from the legacy prompt (tag `legacy-line`), the goldens or a corpus.
+  no example sentence comes from the legacy prompt (tag `legacy-line`), the goldens or a corpus — the last line
+  of the output says what the sentences were held against, since most of those sources are untracked and a clone
+  holds fewer of them.
 - `collect` stores one run record per call under `suite/raw/<template>/<key>.r<n>.json` and is
   resumable (stored replies are skipped; `--force` re-requests). `--section shown` parses the prompt's
   own examples (a smoke test, not a regression); `--only <words>`, `--category abstain` (repeatable),

@@ -54,8 +54,9 @@ def _value_doc(spec: dict, family: str | None = None) -> str:
     if t == "enum":
         return "one of: " + ", ".join(str(v) for v in spec.get("values") or [])
     if t == "filler":
-        if spec.get("attaches"):
-            return '"@id" of the predication instance this attaches to'
+        if spec.get("attaches"):                         # to a clause's event, or — a phrase inside a noun phrase — to a referent
+            what = "referent" if spec.get("class") == "Entity" else "predication instance"
+            return f'"@id" of the {what} this attaches to'
         if spec.get("class") == "Instance":
             return '"@id" of an instance, of the kinds the slot names'
         if spec.get("class") == "Event":

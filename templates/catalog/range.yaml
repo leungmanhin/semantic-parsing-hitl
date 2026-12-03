@@ -16,7 +16,7 @@ status: draft
 trigger:
   construction: >
     The subject or object of a verbal generalization over a class: a quantifier word with a class
-    noun (every badger, each student, all badgers, most students, many storks, few badgers, no
+    noun (every badger, each student, all badgers, any badger, most students, many storks, few badgers, no
     badger, none of the badgers) or a bare plural read generically (badgers sleep). It stands
     for an arbitrary member of the class, not for a particular individual or a particular group.
     One range per quantified class noun: "every badger feared every stork" has two. A quantified
@@ -24,7 +24,7 @@ trigger:
     the occasions (day, morning, sunday, monday), and a frequency adverb with no stated period
     (often, rarely) ranges over the class occasion; the frequency template builds that rule.
   surface_forms:
-    - "every / each / all <N>(s)"                # universal
+    - "every / each / all / any <N>(s)"          # universal
     - "most / many / few <N>s"                   # graded
     - "no <N> / none of the <N>s"                # the negative universal
     - "<N>s V …"                                 # a bare plural read generically: no word
@@ -42,6 +42,9 @@ trigger:
       quantifier
     - >-
       an existential singular — some badger slept, a badger slept: an indefinite witness
+    - >-
+      any under a denial, in a question or after if — Odile did not see any stork, is there any
+      broth: an indefinite witness, never a range
 
 slots:
   id:         {type: id, required: true, doc: "your label for the range (q1, q2 …)"}
@@ -51,7 +54,7 @@ slots:
   mods:       {type: list, class: Class, ids: [named-entity, time], required: false,
                doc: "the nouns, names and years before the head noun that narrow its class (Nouns before nouns): a lemma for a noun (a harbour pilot: harbour; a sea salt grinder: sea_salt), the id of a named-entity instance for a name (a Brackenford blanket), of a time instance for a year, a decade or a century (a 1904 almanac); never an adjective"}
   quantifier: {type: string, required: false,
-               doc: "the quantifier word as written (every, each, all, most, many, few, no, none); for a pronoun the quantifier it carries (nobody, no one, nothing → no; everyone, everybody, everything → every); absent for a bare generic"}
+               doc: "the quantifier word as written (every, each, all, any, most, many, few, no, none); for a pronoun the quantifier it carries (nobody, no one, nothing → no; everyone, everybody, everything → every; anyone, anybody, anything → any); absent for a bare generic"}
   predicate:  {type: lemma, class: Class, required: false,
                doc: "the lemma of the predication the range takes part in (slept → sleep); recorded, not rendered; optional"}
 

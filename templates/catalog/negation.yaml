@@ -72,6 +72,14 @@ examples:
         - {t: activity, id: v1, verb: meet, actor: "@n1", patient: "@x1", tense: past}
         - {t: activity, id: v2, verb: sing, actor: "@x1", tense: past}
         - {t: negation, id: s1, over: ["@v1", "@v2"]}
+    - category: positive
+      note: any under a denial — an indefinite inside the denial, never a generalization
+      text: "Teodor did not mend any kettle."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: kettle}
+        - {t: activity, id: v1, verb: mend, actor: "@n1", patient: "@x1", tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
     - category: abstain
       note: a phrase no template takes narrows the negated claim — the whole clause reported, never "did not mend the ladder"
       text: "Teodor did not mend the ladder in exchange for a loaf."

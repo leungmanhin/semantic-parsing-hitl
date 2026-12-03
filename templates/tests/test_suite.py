@@ -448,5 +448,21 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(len(os.listdir(os.path.join(self.raw, "transfer"))), 1)
 
 
+class FreshnessTests(unittest.TestCase):
+    def test_the_check_says_what_its_sentences_were_held_against(self):
+        sources = S.freshness_sources()
+        self.assertEqual(set(sources), {"files", "of", "corpora", "samples"})
+        self.assertEqual(sources["of"], len(S.FRESHNESS_FILES))
+        base = {"examples": 3, "findings": [], "pending": {}, "shared": []}
+        self.assertFalse(any(line.startswith("freshness:") for line in S._checks_lines(base)))     # a stored summary carries none
+        lines = S._checks_lines({**base, "freshness": {"sentences": 120, "files": 0, "of": 2, "corpora": 0, "samples": 3}})
+        self.assertEqual(lines[-1], "freshness: held against 120 sentences — the legacy prompt and the goldens: 0 of 2 files here; "
+                                    "corpora: 0 files; the coverage sample: 3 files")
+        self.assertEqual(S._checks_lines({**base, "freshness": None})[-1], "freshness: not checked")
+        checks = S.catalog_checks(S.CAT.load())
+        self.assertEqual(checks["freshness"], {"sentences": len(S._seen_sentences()), **sources})
+        self.assertIsNone(S.catalog_checks(S.CAT.load(), freshness=False)["freshness"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

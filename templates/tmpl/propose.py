@@ -910,7 +910,8 @@ def check(args) -> int:
         found = ["`python -m tmpl.suite check` stops: " + said_[-1].strip()[:400]]
     else:                                                   # the finding lines: up to the first empty line
         found = [ln.strip()[:400] for ln in said_[1:said_.index("") if "" in said_ else len(said_)]] or [said_[0][:400]]
-    gates["catalog"] = gate(found, None if "Traceback" in suite_text else said_[0][:200])
+    held = next((ln for ln in said_ if ln.startswith("freshness:")), "")      # what the sentences were held against here
+    gates["catalog"] = gate(found, None if "Traceback" in suite_text else said_[0][:200] + (f" · {held}" if held else ""))
     gates["records"] = gate(record_rows, f"{rec['same']} of {rec['n']} score as before; {len(rec['broken'])} passed and now fail (listed)")
     gates["examples"] = gate(example_rows + cmp_["unemitted"] + floor(prop_rows, sc["new"]) + casts(prop_rows), f"{ex['same']} of {ex['n']} emit what they emitted; {len(ex['changed'])} differ, {len(ex['removed'])} gone, {len(ex['added'])} new")
     gates["types"] = gate(cmp_["untyped"], None if typed else f"NOT RUN: {prop_counts.get('typecheck')}", skipped=not typed)
