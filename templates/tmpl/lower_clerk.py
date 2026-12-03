@@ -31,7 +31,9 @@ WHAT CHANGES SHAPE. Our statements are small atoms over the symbols of one text;
     says or holds two heads — or, OURS, the attitude word as parsed, ``(know x P)``, ``(aware x P)``; a saying with an
                   addressee, a time or a manner keeps the event form, the clause as its ``content``. A question is
                   the asking, ``(asks <speaker> P)`` (the asked word a bound variable, a choice an ``or``), a command
-                  the requesting, ``(requests <speaker> P)``, the act the addressee's.
+                  the requesting, ``(requests <speaker> P)``, the act the addressee's. A kind that is asked for is
+                  the variable in the predicate's place: what is he, ``(exists ($q) ($q lamine-1))``; what did she
+                  do, ``(exists ($e $q) (and ($q $e) (agent $e yusra-1)))``.
     two clauses   a reason or a contrast the text states between two clauses is a claim of its own beside theirs,
                   each part written as it stands alone and a denied part under ``not``:
                   ``(because REASON RESULT)``, ``(although CONCESSION MAIN)``; an aim is the action's ``purpose``,
@@ -711,6 +713,8 @@ class _Clerk:
                 else:
                     raise Kept(f"a class narrowed by a name, a date or a relation has no form yet: {render(k)}")
             return out
+        if self.kind(k) == "asked":                               # what is it: the thing's kind is what is asked
+            return [[self.ref(k, env), x]]
         if not isinstance(k, str) or isinstance(k, Str):
             raise Kept(f"no form yet for the class {render(k)}")
         return [[predicate(k), x]]
@@ -757,6 +761,9 @@ class _Clerk:
             x, k = a[1], a[2]
             if self.kind(x) in ("event", "state"):
                 v, ev = self.event(x, env, out, events, order)
+                if self.kind(k) == "asked":                       # what did she do, what is she to him: the kind is asked
+                    ev["type"].append([self.ref(k, env), v])
+                    return
                 if not isinstance(k, str) or isinstance(k, Str):
                     raise Kept(f"no form yet for the event class {render(k)}")
                 ev["type"].append([predicate(k), v])

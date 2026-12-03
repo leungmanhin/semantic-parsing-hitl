@@ -192,6 +192,41 @@ class Forms(unittest.TestCase):
             {"t": "modal", "id": "s1", "over": ["@v1"], "head": "Might", "surface": "might", "span": "might"}])
         self.assertEqual(claims(alone), {"(exists ($e) (and (whistle $e) (agent $e lamine-1)))": K.MIDDLE})
 
+    def test_a_question_is_the_asking_and_what_is_asked_a_bound_variable(self):
+        """Whoever or whatever is asked for is a variable the asking binds — in an argument's place for a person or a
+        thing, in the PREDICATE's place for a kind (what is he, what did she do, what is he to her)."""
+        loft = {"t": "witness", "id": "x1", "class": "loft", "definite": True, "span": "the loft"}
+        what = {"t": "wh", "id": "w1", "word": "what", "span": "What"}
+
+        def asked(text, *instances):
+            res = lowered(text + "?", [*instances, {"t": "question", "id": "a1", "span": text + "?"}])
+            self.assertEqual((res["kept"], res["not_carried"]), ([], []), text)
+            (term, strength), = claims(res).items()
+            self.assertEqual(strength, K.PLAIN, text)
+            self.assertNotIn("sk-", term, text)                   # no symbol of ours stands where the asked word was
+            return term
+
+        swept = f'(patient $e (unresolved "the loft")) {PAST}'
+        self.assertEqual(asked("Did Yusra sweep the loft", name("n1", "Yusra"), loft,
+                               {"t": "activity", "id": "v1", "verb": "sweep", "actor": "@n1", "patient": "@x1", "tense": "past",
+                                "span": "Did Yusra sweep the loft"}),
+                         f"(asks narrator (exists ($e) (and (sweep $e) (agent $e yusra-1) {swept})))")
+        self.assertEqual(asked("Who swept the loft", {"t": "wh", "id": "w1", "word": "who", "span": "Who"}, loft,
+                               {"t": "activity", "id": "v1", "verb": "sweep", "actor": "@w1", "patient": "@x1", "tense": "past",
+                                "span": "Who swept the loft"}),
+                         f"(asks narrator (exists ($e $q) (and (sweep $e) (agent $e $q) {swept})))")
+        self.assertEqual(asked("What did Yusra do", what, name("n1", "Yusra"),
+                               {"t": "activity", "id": "v1", "verb": "@w1", "actor": "@n1", "tense": "past", "span": "What did Yusra do"}),
+                         f"(asks narrator (exists ($e $q) (and ($q $e) (agent $e yusra-1) {PAST})))")
+        self.assertEqual(asked("What is Lamine", what, name("n1", "Lamine"),
+                               {"t": "copular", "id": "c1", "subject": "@n1", "predicate": "@w1", "form": "noun", "tense": "present",
+                                "span": "What is Lamine"}),
+                         "(asks narrator (exists ($q) ($q lamine-1)))")
+        self.assertEqual(asked("What is Lamine to Yusra", what, name("n1", "Lamine"), name("n2", "Yusra"),
+                               {"t": "stative-relation", "id": "p1", "relation": "@w1", "subject": "@n1", "object": "@n2",
+                                "preposition": "to", "tense": "present", "span": "What is Lamine to Yusra"}),
+                         "(asks narrator (exists ($e $q) (and ($q $e) (bearer $e lamine-1) (theme $e yusra-1))))")
+
     def test_a_role_name_of_the_notation_is_never_written_as_a_kind(self):
         res = lowered("Potters are patient.", [
             {"t": "class-statement", "id": "k1", "subject": "potter", "predicate": "patient", "form": "adjective", "definitional": False,
@@ -208,7 +243,8 @@ class Accounting(unittest.TestCase):
     def test_every_record_of_every_catalog_example_lands_in_exactly_one_place(self):
         """Over every catalog example: each record is in one proposal, or folded, kept or not carried — never in two
         places and never in none; a claim's number is a decimal of at most three places inside (0, 1), or null; no
-        claim is led by ``not``; every bracket closes."""
+        claim is led by ``not``; every bracket closes; no symbol of ours is left in a term; every variable a term
+        binds is used in it."""
         n = claimed = 0
         for tid, t in sorted(CATALOG.items()):
             for section in ("shown", "held_out"):
@@ -229,7 +265,10 @@ class Accounting(unittest.TestCase):
                         self.assertTrue(s is None or (0.001 <= s <= 0.999 and round(s, 3) == s), (ex["text"], s))
                         self.assertFalse(p["term"].startswith("(not "), ex["text"])
                         self.assertEqual(p["term"].count("("), p["term"].count(")"), ex["text"])
-                        self.assertFalse(re.search(r"\(sk_|\bsk_", p["term"]), (ex["text"], p["term"]))     # none of our symbols is left
+                        self.assertFalse(re.search(r"(?<![\w-])sk[-_]", p["term"]), (ex["text"], p["term"]))   # none of our symbols is left
+                        for binder in re.finditer(r"\((?:exists|forall|most) \(([^()]*)\)", p["term"]):
+                            for v in binder.group(1).split():     # each bound variable occurs again after its binder
+                                self.assertRegex(p["term"][binder.end():], re.escape(v) + r"(?![\w-])", (ex["text"], p["term"]))
                         claimed += 1
                     n += 1
         self.assertGreater(n, 1000)
