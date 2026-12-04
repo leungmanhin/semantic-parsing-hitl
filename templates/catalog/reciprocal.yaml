@@ -7,7 +7,10 @@
 # predication is NOT distributed (no distribution instance): a distribution would put each member
 # in both roles, a reflexive reading. After coordinated names (Odile and Henrike thanked each other)
 # there is no group: one predication per conjunct with the other conjunct in the role says it
-# exactly, and no reciprocal instance is needed.
+# exactly, and no reciprocal instance is needed. A relational adjective after a plural subject
+# with no relatum (the two jugs are different) is a reciprocal left unsaid: the same statements
+# as "different from each other", the mark at the strength of the reading's certainty — the
+# relatum is the reader's resolution, as a pronoun's antecedent is — and no word.
 
 id: reciprocal
 family: attachment
@@ -23,25 +26,42 @@ trigger:
     by side (a location, head NextTo) — takes the subject's group id; this instance names the
     predication: its roles pair different members of the group (the badgers groomed each other:
     each groomed another). The predication gets no distribution instance. One instance per
-    reciprocal.
+    reciprocal. A RELATIONAL ADJECTIVE after a plural subject with no relatum (the two jugs are
+    different, they are similar) is a reciprocal left unsaid: the stative relation with the
+    subject's id as subject and object, and this instance with no `word` and with its `certainty`; a noun
+    after the adjective (different jugs) is the subject's copular predicate, distributed, never
+    with the adjective in its props.
   surface_forms:
     - "<plural> V each other / one another"           # the badgers groomed each other: patient the group
     - "<plural> V with each other"                    # the storks bickered with each other: CoAgent the group
     - "<plural> V side by side"                       # two storks waded side by side: NextTo, place the group
+    - "<plural> are different / similar (<N>)"        # left unsaid: the stative relation, the group as subject and object
   boundary:                   # looks like a reciprocal but is not one
     - >-
       coordinated names — Odile and Henrike thanked each other: no group; one predication per
       conjunct with the other conjunct in the role (Odile thanked Henrike, Henrike thanked Odile),
       and no reciprocal instance
     - >-
-      a plural acting together with no reciprocal word — the storks met, the badgers argued: a
-      predicate that holds only of them together; report the clause as unmapped
+      a plural acting together with no reciprocal word — the storks met, the badgers argued: an
+      act that holds only of them together; report the clause as unmapped
 
 slots:
   id:    {type: id, required: true, doc: "your label for the reciprocal (rc1, rc2 …)"}
   event: {type: filler, class: Event, attaches: true, required: true,
           doc: "the predication whose roles pair the members: the id of its event instance"}
-  word:  {type: string, required: true, doc: "the reciprocal words as written (each other, one another, side by side)"}
+  word:  {type: string, required: false, doc: "the reciprocal words as written (each other, one another, side by side); absent for a reciprocal left unsaid"}
+  certainty: {type: enum, values: [certain, likely, unsure, unlikely], required: false,
+              doc: "only for a reciprocal left unsaid: how sure the text makes it that the adjective relates the members to each other and not to something else it names (certain when nothing else fits, unsure when the text leaves it open); the program sets the strength from it"}
+
+one_of: [[word, certainty]]
+
+truth:                       # a reciprocal left unsaid is the reader's resolution: its mark at the strength of the certainty
+  strength:
+    - {slot: certainty, values: {certain: 0.99, likely: 0.8, unsure: 0.5, unlikely: 0.2}}
+    - 1.0
+  confidence:
+    - {slot: certainty, values: {certain: 0.9, likely: 0.9, unsure: 0.9, unlikely: 0.9}}
+    - 0.99
 
 emits:
   - atom: "(Reciprocal {event})"
@@ -51,6 +71,15 @@ notes:
     An attachment has no symbol of its own: (Reciprocal e) is rendered wherever its event is —
     under a negation, inside a rule. The group fills two roles of one event; the mark says those
     roles pair different members.
+  - >-
+    A reciprocal left unsaid: a relational adjective of the stative-relation template (different,
+    similar, identical) after a group or a plural pronoun, with no relatum, relates the members
+    to each other — the statements of "different from each other": (Member s different)
+    (Bearer s group) (Reciprocal s), the mark at the strength of the reading's certainty, since
+    which relatum the adjective has is the reader's resolution (they are different now: from
+    before). Read as a property of the group it would say that the group is different and
+    nothing of its members. A noun after the adjective is the group's own copular predicate,
+    distributed to each member as any predicate of a group is.
 
 depends_on: [group]
 composes_with: [negation, modal, location, adjunct]
@@ -91,3 +120,46 @@ examples:
       note: coordinated names — no group; one predication per conjunct (the activity template), no reciprocal
       text: "Yusra and Teodor hugged each other."
       expected: {abstain: true, template: activity}
+    - category: positive
+      note: a reciprocal left unsaid — a relational adjective after a plural pronoun for two separate things; the noun after it is the pronoun's own predicate, distributed
+      context:
+        - text: "Yusra fed a ferret, and Lamine fed a ferret."
+          instances:
+            - {t: named-entity, id: n1, name: "Yusra"}
+            - {t: witness, id: x1, class: ferret}
+            - {t: activity, id: v1, verb: feed, actor: "@n1", patient: "@x1", tense: past}
+            - {t: named-entity, id: n2, name: "Lamine"}
+            - {t: witness, id: x2, class: ferret}
+            - {t: activity, id: v2, verb: feed, actor: "@n2", patient: "@x2", tense: past}
+      text: "They are different ferrets."
+      instances:
+        - {t: mention, id: m1, word: they}
+        - {t: stative-relation, id: p1, relation: different, subject: "@m1", object: "@m1", tense: present}
+        - {t: copular, id: c3, subject: "@m1", predicate: ferret, form: noun, tense: present}
+        - {t: reciprocal, id: rc1, event: "@p1", certainty: certain}
+        - {t: distribution, id: d1, group: "@m1", over: ["@c3"]}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.x1", certainty: certain, part: true}
+        - {t: coref, id: c2, mention: "@m1", antecedent: "@s1.x2", certainty: certain, part: true}
+    - category: positive
+      note: a reciprocal left unsaid in the past, a group as the subject, no noun — no distribution
+      text: "The two quilts were similar."
+      instances:
+        - {t: group, id: g1, class: quilt, definite: true, count: 2}
+        - {t: stative-relation, id: p1, relation: similar, subject: "@g1", object: "@g1", tense: past}
+        - {t: reciprocal, id: rc1, event: "@p1", certainty: certain}
+    - category: scoped
+      note: a reciprocal left unsaid, denied — the mark goes into the negation with its state
+      text: "The two mills are not identical."
+      instances:
+        - {t: group, id: g1, class: mill, definite: true, count: 2}
+        - {t: stative-relation, id: p1, relation: identical, subject: "@g1", object: "@g1", tense: present}
+        - {t: reciprocal, id: rc1, event: "@p1", certainty: certain}
+        - {t: negation, id: s1, over: ["@p1"]}
+    - category: abstain
+      note: a singular subject — a relational adjective with no relatum stays a copular property (the copular template), no reciprocal
+      text: "The ladder is different."
+      expected: {abstain: true, template: copular}
+    - category: abstain
+      note: coordinated names with a relational noun — the stative relation's coordinated form, no group and no reciprocal
+      text: "Yusra and Teodor are friends."
+      expected: {abstain: true, template: stative-relation}

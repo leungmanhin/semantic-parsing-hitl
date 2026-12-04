@@ -1,0 +1,98 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "4556938e41f34bdb6df29abf740028ceafb94ff13992f2dfaa2170d51ae8b575",
+  "item": {
+    "id": "s934cfa4fae",
+    "text": "The two quilts were similar."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133879,
+    "output": 219,
+    "thinking": 484,
+    "total": 134582,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 133879,
+    "candidatesTokenCount": 219,
+    "totalTokenCount": 134582,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133879
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 219
+      }
+    ],
+    "thoughtsTokenCount": 484,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s934cfa4fae\",\n  \"instances\": [\n    {\n      \"t\": \"group\",\n      \"id\": \"g1\",\n      \"class\": \"quilt\",\n      \"definite\": true,\n      \"count\": 2,\n      \"span\": \"The two quilts\"\n    },\n    {\n      \"t\": \"stative-relation\",\n      \"id\": \"p1\",\n      \"relation\": \"similar\",\n      \"subject\": \"@g1\",\n      \"object\": \"@g1\",\n      \"tense\": \"past\",\n      \"span\": \"The two quilts were similar\"\n    },\n    {\n      \"t\": \"reciprocal\",\n      \"id\": \"rc1\",\n      \"event\": \"@p1\",\n      \"certainty\": \"certain\",\n      \"span\": \"similar\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s934cfa4fae",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "quilt",
+        "definite": true,
+        "count": 2,
+        "span": "The two quilts"
+      },
+      {
+        "t": "stative-relation",
+        "id": "p1",
+        "relation": "similar",
+        "subject": "@g1",
+        "object": "@g1",
+        "tense": "past",
+        "span": "The two quilts were similar"
+      },
+      {
+        "t": "reciprocal",
+        "id": "rc1",
+        "event": "@p1",
+        "certainty": "certain",
+        "span": "similar"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3acee8358ecc868c9f90e4ccf70b390577a13eb014a9715abaa571505795d8f4",
+  "manifest_id": "06a91a081d54",
+  "run": 1,
+  "case": {
+    "template": "reciprocal",
+    "section": "held_out",
+    "index": 5,
+    "category": "positive",
+    "text": "The two quilts were similar.",
+    "key": "934cfa4fae"
+  }
+}

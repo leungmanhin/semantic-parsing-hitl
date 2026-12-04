@@ -327,3 +327,9 @@ examples:
         - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: present}
       unmapped:
         - {span: "12 May 09:40", code: G13}
+    - category: positive
+      note: a relational adjective with no relatum after a singular subject — a property of the subject, no relation and no reciprocal
+      text: "The ladder is different."
+      instances:
+        - {t: witness, id: x1, class: ladder, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: different, form: adjective, tense: present}

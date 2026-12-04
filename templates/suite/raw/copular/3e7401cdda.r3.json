@@ -1,0 +1,90 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e1baa0f7a923524dded5eba94f6cb7b160125748c6e5afa7591e5ea0bb0b200",
+  "item": {
+    "id": "s3e7401cdda",
+    "text": "The ladder is different."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133881,
+    "output": 106,
+    "thinking": 265,
+    "total": 134252,
+    "cached": 131832,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 133881,
+    "candidatesTokenCount": 106,
+    "totalTokenCount": 134252,
+    "cachedContentTokenCount": 131832,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133881
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131832
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 106
+      }
+    ],
+    "thoughtsTokenCount": 265,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s3e7401cdda\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ladder\", \"definite\": true, \"span\": \"The ladder\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"different\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"The ladder is different\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s3e7401cdda",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ladder",
+        "definite": true,
+        "span": "The ladder"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "different",
+        "form": "adjective",
+        "tense": "present",
+        "span": "The ladder is different"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3acee8358ecc868c9f90e4ccf70b390577a13eb014a9715abaa571505795d8f4",
+  "manifest_id": "1fee307e2d09",
+  "run": 3,
+  "case": {
+    "template": "copular",
+    "section": "held_out",
+    "index": 23,
+    "category": "positive",
+    "text": "The ladder is different.",
+    "key": "3e7401cdda"
+  }
+}

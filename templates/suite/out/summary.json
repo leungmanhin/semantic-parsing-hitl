@@ -1,21 +1,21 @@
 {
   "prompt": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_body_sha256": "7a8e62bcb7443c6f7ed379393297c491ac7f6395e288d5fb71f74bcc260a1abb",
+  "prompt_body_sha256": "3acee8358ecc868c9f90e4ccf70b390577a13eb014a9715abaa571505795d8f4",
   "manifest": {
-    "id": "850fa5e63ffa",
+    "id": "1fee307e2d09",
     "parts": {
-      "catalog": "810d8d667800da10747ca89dc00c70c6e4e52347d792dbf638a995e5030090c9",
-      "prompt": "9db0a9d78ed404488d09763cc0012dc13d049d5e61437a9133deedb768b85e98",
+      "catalog": "548d4d295e52695a7bb2fe1d242e88383b075248b01f8bcdb24f7e499643a2bc",
+      "prompt": "dd440f34d89b88d7286ce9bedd26e93bb9a1c6a353aa73aee120dcbb01bf17a8",
       "substrate": "3587eb51b103f96997a6f3cddd83e5a10590e168825798f15502e3353d24c6ff",
       "atom_types": "255b3bafff23c6ef4940c88a99accc47f5da4f3c79a8aa258d5141b39c3fe80a",
-      "rules": "09c5bc537fd2533032b688abe176ce40bd4f27314f34c49194c8f164b6cdc53b",
-      "seeded_rules": "c623d3e0cf84cf43f325dd7745097835e964dd7cc3e818e000bdd15d361c85dc",
+      "rules": "4754788ad384577fd4920289af24929695616692d60c2dc17240278687c1293c",
+      "seeded_rules": "b8d32df169bf8a5429fbc640ad53eb0840b203042f2f8b3937a636bef60620b2",
       "emitter": "ea0fd75bef53cd4439c07f96c2758f3d54e5973c8b10eb7668c1be6968f76af9"
     }
   },
   "typecheck": "ran",
   "checks": {
-    "examples": 1544,
+    "examples": 1550,
     "findings": [],
     "pending": {},
     "shared": [
@@ -932,7 +932,7 @@
         "status": {
           "ok": 72
         },
-        "stale_prompt": 69,
+        "stale_prompt": 72,
         "stale_manifest": 33,
         "unstamped": 39,
         "by_category": {
@@ -1337,7 +1337,7 @@
         "status": {
           "ok": 45
         },
-        "stale_prompt": 42,
+        "stale_prompt": 45,
         "stale_manifest": 6,
         "unstamped": 39,
         "by_category": {
@@ -1521,21 +1521,21 @@
     },
     "copular": {
       "held_out": {
-        "records": 69,
-        "cases": 23,
+        "records": 72,
+        "cases": 24,
         "status": {
-          "ok": 69
+          "ok": 72
         },
         "stale_prompt": 69,
         "stale_manifest": 27,
         "unstamped": 42,
         "by_category": {
           "positive": {
-            "cases": 12,
-            "runs": 36,
-            "pass": 36,
-            "fired": 36,
-            "exact": 36
+            "cases": 13,
+            "runs": 39,
+            "pass": 39,
+            "fired": 39,
+            "exact": 39
           },
           "contrast": {
             "cases": 1,
@@ -1568,50 +1568,51 @@
             }
           }
         },
-        "pass": 69,
+        "pass": 72,
         "selection": {
-          "fire_runs": 57,
-          "fired": 57,
+          "fire_runs": 60,
+          "fired": 60,
           "abstain_runs": 12,
           "false_fires": 0
         },
         "fill": {
-          "fired": 57,
-          "exact": 57,
+          "fired": 60,
+          "exact": 60,
           "rate": 1.0
         },
         "stability": {
-          "cases": 23,
-          "pairs": 69,
+          "cases": 24,
+          "pairs": 72,
           "pairwise_agreement": 1.0,
-          "unanimous": 23
+          "unanimous": 24
         },
         "typecheck": {
-          "checked": 69,
-          "passed": 69
+          "checked": 72,
+          "passed": 72
         },
         "usage": {
-          "input": 5757144,
-          "output": 8631,
-          "thinking": 0,
-          "total": 5765775,
-          "cached": 5561052,
-          "calls": 69,
-          "thinking_calls": 0
+          "input": 6158787,
+          "output": 9053,
+          "thinking": 809,
+          "total": 6168649,
+          "cached": 5956502,
+          "calls": 72,
+          "thinking_calls": 3
         },
         "issues": [],
         "null_slots": 0,
         "lints": {},
         "advisory": {},
         "spans": {
-          "instances": 159,
-          "with_span": 159,
+          "instances": 165,
+          "with_span": 165,
           "missing": 0,
           "not_verbatim": 0,
           "malformed": 0
         },
         "models": [
-          "gemini-4-argon effort=low"
+          "gemini-4-argon effort=low",
+          "gemini-4-hydrogen effort=low"
         ]
       }
     },
@@ -2486,7 +2487,7 @@
         "status": {
           "ok": 120
         },
-        "stale_prompt": 117,
+        "stale_prompt": 120,
         "stale_manifest": 66,
         "unstamped": 54,
         "by_category": {
@@ -3712,7 +3713,7 @@
         "status": {
           "ok": 18
         },
-        "stale_prompt": 15,
+        "stale_prompt": 18,
         "stale_manifest": 15,
         "unstamped": 3,
         "by_category": {
@@ -4399,7 +4400,7 @@
         "status": {
           "ok": 72
         },
-        "stale_prompt": 69,
+        "stale_prompt": 72,
         "stale_manifest": 42,
         "unstamped": 30,
         "by_category": {
@@ -4746,76 +4747,84 @@
     },
     "reciprocal": {
       "held_out": {
-        "records": 12,
-        "cases": 4,
+        "records": 27,
+        "cases": 9,
         "status": {
-          "ok": 12
+          "ok": 27
         },
         "stale_prompt": 12,
-        "stale_manifest": 12,
+        "stale_manifest": 27,
         "unstamped": 0,
         "by_category": {
           "positive": {
-            "cases": 3,
-            "runs": 9,
-            "pass": 9,
-            "fired": 9,
-            "exact": 9
+            "cases": 5,
+            "runs": 15,
+            "pass": 15,
+            "fired": 15,
+            "exact": 15
           },
-          "abstain": {
+          "scoped": {
             "cases": 1,
             "runs": 3,
             "pass": 3,
+            "fired": 3,
+            "exact": 3
+          },
+          "abstain": {
+            "cases": 3,
+            "runs": 9,
+            "pass": 9,
             "false_fires": 0,
             "outcomes": {
-              "target_fired": 3
+              "target_fired": 9
             }
           }
         },
-        "pass": 12,
+        "pass": 27,
         "selection": {
-          "fire_runs": 9,
-          "fired": 9,
-          "abstain_runs": 3,
+          "fire_runs": 18,
+          "fired": 18,
+          "abstain_runs": 9,
           "false_fires": 0
         },
         "fill": {
-          "fired": 9,
-          "exact": 9,
+          "fired": 18,
+          "exact": 18,
           "rate": 1.0
         },
         "stability": {
-          "cases": 4,
-          "pairs": 12,
+          "cases": 9,
+          "pairs": 27,
           "pairwise_agreement": 1.0,
-          "unanimous": 4
+          "unanimous": 9
         },
         "typecheck": {
-          "checked": 12,
-          "passed": 12
+          "checked": 27,
+          "passed": 27
         },
         "usage": {
-          "input": 1316547,
-          "output": 2177,
-          "thinking": 0,
-          "total": 1318724,
-          "cached": 1291850,
-          "calls": 12,
-          "thinking_calls": 0
+          "input": 3325485,
+          "output": 5240,
+          "thinking": 7040,
+          "total": 3337765,
+          "cached": 3266009,
+          "calls": 27,
+          "thinking_calls": 15
         },
         "issues": [],
         "null_slots": 0,
         "lints": {},
         "advisory": {},
         "spans": {
-          "instances": 45,
-          "with_span": 45,
+          "instances": 102,
+          "with_span": 102,
           "missing": 0,
           "not_verbatim": 0,
           "malformed": 0
         },
         "models": [
-          "gemini-4-argon effort=low"
+          "gemini-4-argon effort=low",
+          "gemini-4-hydrogen effort=low"
         ]
       }
     },

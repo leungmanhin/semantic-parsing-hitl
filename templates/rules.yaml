@@ -897,6 +897,30 @@ rules:
   # meaning (married, similar, cousin) is one state with two bearers, both Bearer; the
   # stative-relation template's lexicon decides the roles and a question names the other bearer.
 
+  # Reciprocals: a state among the members of a group — (Reciprocal s) on a state the group bears:
+  # "the two ledgers are different from each other", or the same with the reciprocal left unsaid —
+  # pairs different members, so each part of the group bears the state. With a symmetric relation
+  # (one state, every relatum a Bearer) a question about two of the members then finds it. The
+  # mark's own truth value — a reciprocal left unsaid carries its certainty — and the part links'
+  # reach the conclusion. An event is left alone: its group fills two different roles, and member
+  # by member the event would also say that a member acted on itself.
+  - id: reciprocal_member_bears
+    meaning: each part of a group that bears a reciprocal state bears it (the two ledgers are different from each other - each ledger is)
+    premises: ["(Reciprocal $s)", "(Bearer $s $g)", "(PartOf $x $g)"]
+    conclusion: "(Bearer $s $x)"
+    truth: {strength: 1.0, confidence: 0.9}
+    semantics: deductive
+    reads: [reciprocal, stative-relation, coref, part-whole]
+    notes: >-
+      "The ledger and the register arrived. They are different." gives (Member sk_different_1
+      different) (Bearer sk_different_1 sk_they_1) (Reciprocal sk_different_1) and the two things
+      as parts of the pronoun; the rule adds (Bearer sk_different_1 sk_ledger_1) and (Bearer
+      sk_different_1 sk_register_1), so "is the ledger different from the register" — (And (Member
+      $s different) (Bearer $s sk_ledger_1) (Bearer $s sk_register_1)) — is answered, at the
+      strength of the mark and of the part links. The mark comes first: a text with no reciprocal
+      has no instance of the rule. Among more than two members every pair is taken to be related,
+      the usual reading of a state (parallel to each other), at the generalization confidence.
+
   # Appearances: what looks, sounds, feels, smells, tastes or seems so may be taken to be so —
   # a defeasible default at the catalog's weakest claim kind (0.9 at 0.7), so that any direct
   # statement overrides it on revision and a band query tells the derived claim from a stated

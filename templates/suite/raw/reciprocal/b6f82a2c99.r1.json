@@ -1,0 +1,95 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "4556938e41f34bdb6df29abf740028ceafb94ff13992f2dfaa2170d51ae8b575",
+  "item": {
+    "id": "sb6f82a2c99",
+    "text": "Yusra and Teodor are friends."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 133884,
+    "output": 144,
+    "thinking": 274,
+    "total": 134302,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 133884,
+    "candidatesTokenCount": 144,
+    "totalTokenCount": 134302,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133884
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 144
+      }
+    ],
+    "thoughtsTokenCount": 274,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sb6f82a2c99\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"stative-relation\", \"id\": \"p1\", \"relation\": \"friend\", \"subject\": \"@n1\", \"object\": \"@n2\", \"tense\": \"present\", \"span\": \"Yusra and Teodor are friends\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sb6f82a2c99",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "stative-relation",
+        "id": "p1",
+        "relation": "friend",
+        "subject": "@n1",
+        "object": "@n2",
+        "tense": "present",
+        "span": "Yusra and Teodor are friends"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3acee8358ecc868c9f90e4ccf70b390577a13eb014a9715abaa571505795d8f4",
+  "manifest_id": "06a91a081d54",
+  "run": 1,
+  "case": {
+    "template": "reciprocal",
+    "section": "held_out",
+    "index": 8,
+    "category": "abstain",
+    "text": "Yusra and Teodor are friends.",
+    "key": "b6f82a2c99"
+  }
+}

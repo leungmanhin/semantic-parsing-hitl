@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 810d8d667800da10 · 64 templates
+catalog sha256 548d4d295e52695a · 64 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -4550,8 +4550,9 @@ Not this template:
 - an event between two parties — met Odile, married Odile (the wedding), covered the table with
   a cloth, connected the pipe: the progressive test says an act (is covering the table); the
   event's own template
-- a relational adjective with no relatum stated — Marisol is married, the granary is connected:
-  a copular property
+- a relational adjective with no relatum stated, after a singular subject — Marisol is married,
+  the granary is connected: a copular property (after a plural subject — the jugs are different
+  — it is a reciprocal left unsaid: this template with the reciprocal template)
 - a comparison — resembles Odile more than Pieter, is taller than Odile, as tall as: the
   comparative template
 - a class as both relata — mosquitoes carry malaria, badgers need water: the generic template
@@ -6641,19 +6642,25 @@ at one another) or side by side, after a plural subject. The predication is pars
 template; the slot the reciprocal fills — a patient, the participant of with, the place of side
 by side (a location, head NextTo) — takes the subject's group id; this instance names the
 predication: its roles pair different members of the group (the badgers groomed each other: each
-groomed another). The predication gets no distribution instance. One instance per reciprocal.
+groomed another). The predication gets no distribution instance. One instance per reciprocal. A
+RELATIONAL ADJECTIVE after a plural subject with no relatum (the two jugs are different, they
+are similar) is a reciprocal left unsaid: the stative relation with the subject's id as subject
+and object, and this instance with no `word` and with its `certainty`; a noun after the
+adjective (different jugs) is the subject's copular predicate, distributed, never with the
+adjective in its props.
 
 Forms:
 - <plural> V each other / one another
 - <plural> V with each other
 - <plural> V side by side
+- <plural> are different / similar (<N>)
 
 Not this template:
 - coordinated names — Odile and Henrike thanked each other: no group; one predication per
   conjunct with the other conjunct in the role (Odile thanked Henrike, Henrike thanked Odile),
   and no reciprocal instance
-- a plural acting together with no reciprocal word — the storks met, the badgers argued: a
-  predicate that holds only of them together; report the clause as unmapped
+- a plural acting together with no reciprocal word — the storks met, the badgers argued: an act
+  that holds only of them together; report the clause as unmapped
 
 Slots:
 
@@ -6661,8 +6668,13 @@ Slots:
 - `id` (required; your label for this instance): your label for the reciprocal (rc1, rc2 …).
 - `event` (required; "@id" of the predication instance this attaches to): the predication whose
   roles pair the members: the id of its event instance.
-- `word` (required; a string): the reciprocal words as written (each other, one another, side by
-  side).
+- `word` (optional; a string): the reciprocal words as written (each other, one another, side by
+  side); absent for a reciprocal left unsaid.
+- `certainty` (optional; one of: certain, likely, unsure, unlikely): only for a reciprocal left
+  unsaid: how sure the text makes it that the adjective relates the members to each other and
+  not to something else it names (certain when nothing else fits, unsure when the text leaves it
+  open); the program sets the strength from it.
+- Exactly one of `word`, `certainty` is filled.
 
 Example. TEXT: The badgers groomed each other.
 

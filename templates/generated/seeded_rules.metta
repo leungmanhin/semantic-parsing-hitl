@@ -523,6 +523,8 @@
 (: part_located (Implication (And (PartOf $p $w) (LocatedIn $w $l)) (LocatedIn $p $l)) (CTV (STV 1.0 0.9) (STV 0.0 0.0)))
 (: part_located_past (Implication (And (Past (PartOf $p $w)) (Past (LocatedIn $w $l))) (Past (LocatedIn $p $l))) (CTV (STV 0.9 0.7) (STV 0.0 0.0)))
 (: part_located_future (Implication (And (Future (PartOf $p $w)) (Future (LocatedIn $w $l))) (Future (LocatedIn $p $l))) (CTV (STV 0.9 0.7) (STV 0.0 0.0)))
+;; reciprocal_member_bears: each part of a group that bears a reciprocal state bears it (the two ledgers are different from each other - each ledger is) (reads: reciprocal, stative-relation, coref, part-whole)
+(: reciprocal_member_bears (Implication (And (Reciprocal $s) (Bearer $s $g) (PartOf $x $g)) (Bearer $s $x)) (CTV (STV 1.0 0.9) (STV 0.0 0.0)))
 ;; look_holds: what looks so is taken to be so (reads: evidential)
 (: look_holds (Implication (Look $p) $p) (CTV (STV 0.9 0.7) (STV 0.0 0.0)))
 ;; sound_holds: what sounds so is taken to be so (reads: evidential)

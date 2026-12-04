@@ -552,6 +552,40 @@ class SeededRulesOnTheEngine(unittest.TestCase):
                          '(: k1_coref (Coref sk_he_1 sk_bram_1) (STV 1.0 0.99))'])
         self.assertTrue(self.query(he, "(And (Member $s son) (Bearer $s sk_bram_1) (Theme $s sk_yusra_1))"))   # a pronoun's Bearer reaches its antecedent (coref_bearer)
 
+    def test_a_reciprocal_state_reaches_the_members_of_its_group(self):
+        """"Yusra fed a ferret, and Lamine fed a ferret. They are different ferrets.": the state of being different
+        is borne by the pronoun and marked reciprocal, and the two ferrets are parts of the pronoun. Each part bears
+        the state (reciprocal_member_bears), so the question about the two ferrets finds one state with both, at the
+        strength of the mark and of the part links. A mark the reader is unsure of gives half of it. With no mark
+        nothing reaches a member. An event is left alone: its group fills two roles. An asymmetric relation gets its
+        members in the first role only, so nothing is said of a member and itself."""
+        parts = ['(: c1_partof (PartOf sk_ferret_1 sk_they_1) (STV 0.99 0.9))', '(: c2_partof (PartOf sk_ferret_2 sk_they_1) (STV 0.99 0.9))']
+        state = ['(: p1_member (Member sk_different_1 different) (STV 1.0 0.99))', '(: p1_bearer (Bearer sk_different_1 sk_they_1) (STV 1.0 0.99))']
+        both = "(And (Member $s different) (Bearer $s sk_ferret_1) (Bearer $s sk_ferret_2))"
+        h = self.space(parts + state + ['(: rc1_reciprocal (Reciprocal sk_different_1) (STV 0.99 0.9))'])
+        one = self.query(h, "(Bearer sk_different_1 sk_ferret_1)")
+        self.assertTrue(one and "reciprocal_member_bears" in one[0], one)
+        s, c = tv(one)
+        self.assertAlmostEqual(s, 0.98, places=2)                                              # the mark's 0.99 and the part link's
+        self.assertGreater(c, 0.85)
+        pair = self.query(h, both, steps=1500)
+        self.assertTrue(pair and "sk_different_1" in pair[0], pair)
+        self.assertGreater(tv(pair)[0], 0.95)
+        self.assertFalse(self.query(h, "(Bearer sk_different_1 sk_teodor_1)"))                 # nobody else bears it
+        unsure = self.space(parts + state + ['(: rc1_reciprocal (Reciprocal sk_different_1) (STV 0.5 0.9))'])
+        self.assertAlmostEqual(tv(self.query(unsure, "(Bearer sk_different_1 sk_ferret_1)"))[0], 0.495, places=2)
+        bare = self.space(parts + state)                                                       # no mark: a state of the group alone
+        self.assertFalse(self.query(bare, "(Bearer sk_different_1 sk_ferret_1)"))
+        self.assertFalse(self.query(bare, both, steps=1500))
+        event = self.space(parts + ['(: v1_member (Member sk_groom_1 groom) (STV 1.0 0.99))', '(: v1_agent (Agent sk_groom_1 sk_they_1) (STV 1.0 0.99))',
+                                    '(: v1_patient (Patient sk_groom_1 sk_they_1) (STV 1.0 0.99))', '(: rc1_reciprocal (Reciprocal sk_groom_1) (STV 1.0 0.99))'])
+        self.assertFalse(self.query(event, "(Agent sk_groom_1 sk_ferret_1)"))
+        self.assertFalse(self.query(event, "(Patient sk_groom_1 sk_ferret_1)"))
+        asym = self.space(parts + ['(: p1_member (Member sk_depend_1 depend) (STV 1.0 0.99))', '(: p1_bearer (Bearer sk_depend_1 sk_they_1) (STV 1.0 0.99))',
+                                   '(: p1_theme (Theme sk_depend_1 sk_they_1) (STV 1.0 0.99))', '(: rc1_reciprocal (Reciprocal sk_depend_1) (STV 1.0 0.99))'])
+        self.assertTrue(self.query(asym, "(Bearer sk_depend_1 sk_ferret_1)"))                  # each depends on another member
+        self.assertFalse(self.query(asym, "(Theme sk_depend_1 sk_ferret_1)"))                  # and never, by this rule, on itself
+
 
     def test_a_comparison_class_compares_within_it_across_texts(self):
         """A superlative or a rank over a comparison class — the term the program builds from the

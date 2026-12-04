@@ -1,10 +1,10 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 7a8e62bcb7443c6f) · manifest 850fa5e63ffa · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 3acee8358ecc868c) · manifest 1fee307e2d09 · type check: ran
 
 ## Catalog checks
 
-1544 examples checked; findings: 0
+1550 examples checked; findings: 0
 
 Sentences two templates claim with the same expected atoms (composition, fine):
 - "Ottoline bought the quilt for forty euros." — acquisition, measure
@@ -293,7 +293,7 @@ Mismatches: none
 
 ## class-statement — held_out
 
-24 cases, 72 records (ok 72; stale prompt 69; stale manifest 33, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+24 cases, 72 records (ok 72; stale prompt 72; stale manifest 33, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -416,7 +416,7 @@ Mismatches: none
 
 ## conditional-property — held_out
 
-15 cases, 45 records (ok 45; stale prompt 42; stale manifest 6, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+15 cases, 45 records (ok 45; stale prompt 45; stale manifest 6, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -477,24 +477,24 @@ Mismatches: none
 
 ## copular — held_out
 
-23 cases, 69 records (ok 69; stale prompt 69; stale manifest 27, unstamped 42) · gemini-4-argon effort=low
+24 cases, 72 records (ok 72; stale prompt 69; stale manifest 27, unstamped 42) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 12 | 36 | 36 | 36 | 36 |
+| positive | 13 | 39 | 39 | 39 | 39 |
 | contrast | 1 | 3 | 3 | 3 | 3 |
 | scoped | 5 | 15 | 15 | 15 | 15 |
 | optional | 1 | 3 | 3 | 3 | 3 |
 | abstain | 4 | 12 | 0 (false fires) | – | 12 |
 
-- selection: fire cases fired 57/57 · abstain cases false fires 0/12
-- fill: exact 57/57 among fires
-- stability: pairwise agreement 1.0 (23 cases, 69 pairs), unanimous 23/23
-- type check: 69/69 emitted parses type
+- selection: fire cases fired 60/60 · abstain cases false fires 0/12
+- fill: exact 60/60 among fires
+- stability: pairwise agreement 1.0 (24 cases, 72 pairs), unanimous 24/24
+- type check: 72/72 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 159/159 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 69 calls · in 5,757,144 · cached 5,561,052 (97% of the input) · out 8,631 · thinking 0 (calls with thought tokens: 0)
+- spans: 165/165 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 72 calls · in 6,158,787 · cached 5,956,502 (97% of the input) · out 9,053 · thinking 809 (calls with thought tokens: 3)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -792,7 +792,7 @@ Mismatches: none
 
 ## generic — held_out
 
-40 cases, 120 records (ok 120; stale prompt 117; stale manifest 66, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+40 cases, 120 records (ok 120; stale prompt 120; stale manifest 66, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -1190,7 +1190,7 @@ Mismatches: none
 
 ## negation — held_out
 
-6 cases, 18 records (ok 18; stale prompt 15; stale manifest 15, unstamped 3) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+6 cases, 18 records (ok 18; stale prompt 18; stale manifest 15, unstamped 3) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -1418,7 +1418,7 @@ Mismatches: none
 
 ## postmodifier — held_out
 
-24 cases, 72 records (ok 72; stale prompt 69; stale manifest 42, unstamped 30) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+24 cases, 72 records (ok 72; stale prompt 72; stale manifest 42, unstamped 30) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -1530,25 +1530,28 @@ Mismatches: none
 
 ## reciprocal — held_out
 
-4 cases, 12 records (ok 12; stale prompt 12; stale manifest 12, unstamped 0) · gemini-4-argon effort=low
+9 cases, 27 records (ok 27; stale prompt 12; stale manifest 27, unstamped 0) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 3 | 9 | 9 | 9 | 9 |
-| abstain | 1 | 3 | 0 (false fires) | – | 3 |
+| positive | 5 | 15 | 15 | 15 | 15 |
+| scoped | 1 | 3 | 3 | 3 | 3 |
+| abstain | 3 | 9 | 0 (false fires) | – | 9 |
 
-- selection: fire cases fired 9/9 · abstain cases false fires 0/3
-- fill: exact 9/9 among fires
-- stability: pairwise agreement 1.0 (4 cases, 12 pairs), unanimous 4/4
-- type check: 12/12 emitted parses type
+- selection: fire cases fired 18/18 · abstain cases false fires 0/9
+- fill: exact 18/18 among fires
+- stability: pairwise agreement 1.0 (9 cases, 27 pairs), unanimous 9/9
+- type check: 27/27 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 45/45 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 12 calls · in 1,316,547 · cached 1,291,850 (98% of the input) · out 2,177 · thinking 0 (calls with thought tokens: 0)
+- spans: 102/102 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 27 calls · in 3,325,485 · cached 3,266,009 (98% of the input) · out 5,240 · thinking 7,040 (calls with thought tokens: 15)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
 - "Yusra and Teodor hugged each other." (target `activity`): r1 target_fired [activity×2, named-entity×2] · r2 target_fired [activity×2, named-entity×2] · r3 target_fired [activity×2, named-entity×2]
+- "The ladder is different." (target `copular`): r1 target_fired [copular×1, witness×1] · r2 target_fired [copular×1, witness×1] · r3 target_fired [copular×1, witness×1]
+- "Yusra and Teodor are friends." (target `stative-relation`): r1 target_fired [named-entity×2, stative-relation×1] · r2 target_fired [named-entity×2, stative-relation×1] · r3 target_fired [named-entity×2, stative-relation×1]
 
 Mismatches: none
 
