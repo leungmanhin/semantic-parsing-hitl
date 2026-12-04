@@ -11,8 +11,9 @@ Run from ``templates/``::
 either exists in the catalog, in which case the target's own examples must claim the sentence
 as a firing case and must not fire the abstaining template, or is reported as PENDING (a
 worklist, not an error); a sentence that is a firing example of two templates with different
-expected atoms is an OVERLAP; a held-out sentence that is also a shown sentence anywhere would
-leak into the prompt; a gap-coded abstain whose sentence some template claims is stale; gap
+expected atoms is an OVERLAP; a firing case holds at least one instance of its own template (one
+that holds none can never pass: what a template leaves to another is an abstain case); a held-out
+sentence that is also a shown sentence anywhere would leak into the prompt; a gap-coded abstain whose sentence some template claims is stale; gap
 codes must exist; example sentences never reuse a sentence of prompt.txt, the goldens or the
 corpora.
 
@@ -440,6 +441,10 @@ def catalog_checks(catalog: dict, general: dict | None = None, freshness: bool =
                     findings.append({"kind": "emit-error", "template": tid, "section": case["section"],
                                      "text": case["text"], "detail": str(exc.args[0] if exc.args else exc)})
                     continue
+                if tid not in {i.get("t") for i in case["instances"] if isinstance(i, dict)}:
+                    findings.append({"kind": "never-fires", "template": tid, "section": case["section"], "text": case["text"],
+                                     "detail": f"a {case['category']} case of {tid} whose instances hold none of it: a firing case passes only "
+                                               "when its template fires — a sentence the template leaves to another is an abstain case"})
                 claims.setdefault(text, []).append((tid, case["section"], case["category"], units, case["instances"]))
             else:
                 abstains.append(case)

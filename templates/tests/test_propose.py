@@ -203,6 +203,22 @@ class CompareTests(unittest.TestCase):
         self.assertEqual((got["new cases"], got["cases of the touched templates"], got["cases of other templates that use them"]), (1, 1, 2))
         self.assertEqual(got["calls"], 12)
 
+    def test_a_template_whose_text_in_the_prompt_stays_is_not_collected_again(self):
+        """A held-out case added to a template, a note or a comment edited: the parser reads that template as it did,
+        so its cases are not part of the re-collection — only the new case is."""
+        old = "# title\n\nintro\n\n## Predications\n\n### copular — Be\n\nWhen: a\n\n### reciprocal — Each other\n\nWhen: b\n\n## Rules\n\n### generic — G\n\nWhen: c\n"
+        new = old.replace("When: b", "When: b, or left unsaid")
+        self.assertEqual(sorted(P.prompt_sections(old)), ["copular", "generic", "reciprocal"])
+        self.assertEqual(P.prompt_sections(old)["copular"], "### copular — Be\n\nWhen: a\n")
+        self.assertEqual(P.reworded(P.prompt_sections(old), P.prompt_sections(new), {"copular", "reciprocal", "title"}), {"reciprocal", "title"})
+        prop = rows(example("copular/held_out/new", ["copular", "witness"]), example("copular/held_out/own", ["copular"]),
+                    example("reciprocal/held_out/r", ["reciprocal"]), example("generic/held_out/uses", ["generic", "copular"]))
+        cmp_ = {"examples": {"added": [prop["example copular/held_out/new"]]}}
+        self.assertEqual(P.paid_scope(prop, cmp_, {"copular", "reciprocal"})["calls"], 12)
+        got = P.paid_scope(prop, cmp_, {"copular", "reciprocal"}, reworded={"reciprocal"})
+        self.assertEqual((got["new cases"], got["cases of the touched templates"], got["cases of other templates that use them"]), (1, 1, 0))
+        self.assertEqual((got["calls"], got["cases_only"]), (6, ["copular"]))
+
 
 def target_row(tid, which, statements=("(: a (Member x cat) (STV 1.0 0.99))",), status="ok", **more):
     return {"id": f"target {tid}/{which}", "status": status, "statements": list(statements), "findings": [], "unmapped": [], **more}
@@ -266,6 +282,63 @@ class TargetTests(unittest.TestCase):
         self.assertIn("catalog/generic.yaml", hidden["failures"][0])
         self.assertEqual(P.targets_gate([t], {}, rows(*(reading + [stand])), self.ADVISORY, True, None, {"catalog/x.yaml": "other words"})["failures"], [])
 
+    def test_the_sentences_around_one_that_stays_out_stay_out_too(self):
+        """A target from somebody's test set brings its context, and its text has other sentences: none of them is in
+        the catalog either."""
+        reading = [target_row("t1", "intended")]
+        stand = example("title/held_out/zz", ["title"], text="An invented sentence.", context=1)
+        t = {"id": "t1", "text": "A sentence.", "verdict": "NEW", "intended": {}, "keep_out": True, "stand_ins": ["An invented sentence."],
+             "context": [{"text": "The earlier sentence of the set.", "instances": []}], "keep_out_also": ["A later sentence of the set!"]}
+        def gate(texts):
+            return P.targets_gate([t], {}, rows(*(reading + [stand])), self.ADVISORY, True, None, texts)["failures"]
+        self.assertEqual(gate({"catalog/x.yaml": "other words"}), [])
+        ctx = gate({"catalog/coref.yaml": "context: - text: the earlier sentence of the set. instances"})
+        self.assertEqual(len(ctx), 1)
+        self.assertIn("a sentence of its context", ctx[0])
+        self.assertIn("catalog/coref.yaml", ctx[0])
+        rest = gate({"generated/PROMPT_CATALOG.txt": "as in a later sentence of the set, which"})
+        self.assertEqual(len(rest), 1)
+        self.assertIn("keep_out_also", rest[0])
+        t["keep_out_also"] = "A later sentence of the set!"
+        self.assertIn("`keep_out_also`", gate({})[0])
+
+    def test_a_stand_in_is_read_after_as_many_sentences_as_its_target(self):
+        reading = [target_row("t1", "intended")]
+        alone = example("title/held_out/zz", ["title"], text="An invented sentence.")
+        context = [{"text": "An earlier sentence.", "instances": []}]
+        got = self.gate("NEW", [], reading + [alone], changed=True, keep_out=True, stand_ins=["An invented sentence."], context=context)
+        self.assertEqual(len(got["failures"]), 1)
+        self.assertIn("read after 0 sentence(s) of context, the target after 1", got["failures"][0])
+        after = example("title/held_out/zz", ["title"], text="An invented sentence.", context=1)
+        self.assertEqual(self.gate("NEW", [], reading + [after], changed=True, keep_out=True, stand_ins=["An invented sentence."], context=context)["failures"], [])
+
+    def test_a_stand_in_gives_the_intended_statements_with_other_names(self):
+        """For a sentence that stays out the stand-in is what a collect measures: one of them at least has the
+        target's construction — the intended reading's statements, the names aside."""
+        said = ['(: s2_p1_member (Member sk_different_1 different) (STV 1.0 0.99))', '(: s2_rc1 (Reciprocal sk_different_1) (STV 0.99 0.9))',
+                '(: s2_d1 (Implication (PartOf $x sk_they_1) (Member $x document)) (STV 1.0 0.9))', '(: s2_c1 (PartOf sk_checklist_1 sk_they_1) (STV 0.99 0.9))']
+        alike = ['(: s2_k1 (PartOf sk_ferret_1 sk_they_1) (STV 0.99 0.9))', '(: s2_p1_member (Member sk_different_1 different) (STV 1.0 0.99))',
+                 '(: s2_rc1 (Reciprocal sk_different_1) (STV 0.99 0.9))', '(: s2_d1 (Implication (PartOf $x sk_they_1) (Member $x ferret)) (STV 1.0 0.9))']
+        self.assertEqual(P.shape(said), P.shape(alike))
+        self.assertEqual(P.shape(['(: n1 (Name sk_yusra_1 "Yusra of Aldmoor") (STV 1.0 0.99))']), ("(Name _ _) (STV 1.0 0.99)",))
+        self.assertNotEqual(P.shape(said), P.shape(alike[:3] + ['(: s2_d1 (Implication (PartOf $x sk_they_1) (Member $x ferret)) (STV 0.9 0.7))']))   # a truth value is no name
+        self.assertNotEqual(P.shape(said), P.shape(alike[:3]))
+        reading = [target_row("t1", "intended", statements=said)]
+        one = example("title/held_out/zz", ["title"], text="An invented sentence.", statements=alike)
+        got = self.gate("NEW", [], reading + [one], changed=True, keep_out=True, stand_ins=["An invented sentence."])
+        self.assertEqual((got["failures"], got["targets"][0]["alike"]), ([], ["example title/held_out/zz"]))
+        other = example("title/held_out/yy", ["title"], text="Another invented sentence.", statements=alike[:2])
+        both = self.gate("NEW", [], reading + [one, other], changed=True, keep_out=True, stand_ins=["An invented sentence.", "Another invented sentence."])
+        self.assertEqual((both["failures"], both["targets"][0]["alike"]), ([], ["example title/held_out/zz"]))       # one of them is enough
+        none = self.gate("NEW", [], reading + [other], changed=True, keep_out=True, stand_ins=["Another invented sentence."])
+        self.assertEqual(len(none["failures"]), 1)
+        self.assertIn("none of its stand-ins gives the statements of the intended reading", none["failures"][0])
+
+    def test_the_two_keys_for_a_stand_in_are_told_apart(self):
+        reading = [target_row("t1", "intended")]
+        self.assertIn("`stand_in`", self.gate("NEW", [], reading, stand_in=["An invented sentence."])["failures"][0])
+        self.assertIn("`stand_ins`", self.gate("NEW", [], reading, keep_out=True, stand_ins=True)["failures"][0])
+
     def test_what_the_claim_forms_keep_aside_of_a_target_is_to_account_for(self):
         got = self.gate("NEW", [], [target_row("t1", "intended", clerk={"proposals": 1, "kept": 1})])
         self.assertEqual((got["failures"], len(got["account"])), ([], 1))
@@ -309,6 +382,85 @@ class PagesTests(unittest.TestCase):
         self.assertIn("(: k1_inheritance (Inheritance heron bird) (STV 1.0 0.99))", out.getvalue())
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(P.show("No case has this sentence."), 1)
+
+    def test_show_reads_a_reading_written_by_hand(self):
+        """One target object in a file outside the tree: what its intended reading gives, after its context."""
+        from tmpl import catalog as CAT, suite as S
+        catalog = CAT.load()
+        plain = next(c for c in S.cases_of(catalog, "class-statement", ("held_out",)) if c["text"] == "Herons are birds.")
+        after = next(c for tid in sorted(catalog) for c in S.cases_of(catalog, tid, ("held_out",)) if c.get("context") and c.get("instances")
+                     and not S.is_question_case(c, catalog))
+        with tempfile.TemporaryDirectory() as tmp:
+            def shown(target, **kw):
+                path = os.path.join(tmp, "reading.json")
+                with open(path, "w", encoding="utf-8") as fh:
+                    json.dump(target, fh)
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                    code = P.show_reading(path, **kw)
+                return code, out.getvalue()
+            def spans(case):                                                    # a reading written by hand carries its spans
+                return [dict(i, span=case["text"].rstrip(".!?")) for i in case["instances"]]
+            code, text = shown({"id": "t1", "text": plain["text"], "intended": {"instances": spans(plain), "unmapped": []}})
+            self.assertEqual(code, 0, text)
+            self.assertIn("(: k1_inheritance (Inheritance heron bird) (STV 1.0 0.99))", text)
+            self.assertIn("written by hand", text)
+            code, text = shown({"id": "t1", "text": plain["text"], "intended": {"instances": plain["instances"], "unmapped": []}})
+            self.assertEqual(code, 1, text)                                    # without them it emits, and the finding is shown
+            self.assertIn("span-missing", text)
+            code, text = shown({"id": "t2", "text": after["text"], "context": after["context"],
+                                "reported": {"instances": spans(after), "unmapped": after.get("unmapped") or []}}, which="reported")
+            self.assertEqual(code, 0, text)
+            self.assertIn("as it was received", text)                          # a reported reply is the parser's own,
+            self.assertNotIn("written by hand", text)                          # never called hand-written
+            for line in S.case_statements(after, after["instances"], catalog, after.get("unmapped")):
+                self.assertIn(line, text)
+            self.assertIn(f"after {len(after['context'])} sentence(s) of context", text)
+            asked = next(c for tid in sorted(catalog) for c in S.cases_of(catalog, tid, ("held_out",)) if c.get("context") and c.get("instances")
+                         and S.is_question_case(c, catalog))
+            code, text = shown({"id": "t5", "text": asked["text"], "context": asked["context"], "intended": {"instances": spans(asked), "unmapped": []}})
+            self.assertEqual(code, 0, text)                                    # a question after a context: its query, not "0 statements"
+            self.assertIn("1 queries", text)
+            self.assertIn("(: $prf ", text)
+            code, text = shown({"id": "t3", "text": plain["text"], "intended": {"instances": [{"t": "class-statement", "id": "k1"}], "unmapped": []}})
+            self.assertEqual(code, 1, text)                                    # a reading the validator refuses: shown, with why
+            self.assertIn("malformed", text)
+            self.assertEqual(shown({"id": "t4", "text": plain["text"]})[0], 2)  # no reading under that key
+
+
+class RowsTests(unittest.TestCase):
+    def test_a_sentence_read_after_a_context_is_lowered_and_typed_like_any_other(self):
+        """The case that carries a target's construction is often read after a context: it is written for each consumer
+        as its text is, and a target read after a context is typed as a case is."""
+        from tmpl import catalog as CAT, suite as S
+        catalog = CAT.load()
+        after = next(c for tid in sorted(catalog) for c in S.cases_of(catalog, tid, ("held_out",)) if c.get("context") and c.get("instances")
+                     and not S.is_question_case(c, catalog))
+        asked = next(c for tid in sorted(catalog) for c in S.cases_of(catalog, tid, ("held_out",)) if c.get("context") and c.get("instances")
+                     and S.is_question_case(c, catalog))
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "raw"))
+            with open(os.path.join(tmp, "targets.jsonl"), "w", encoding="utf-8") as fh:
+                fh.write(json.dumps({"id": "t1", "text": after["text"], "verdict": "COVERED", "context": after["context"],
+                                     "intended": {"instances": after["instances"], "unmapped": after.get("unmapped") or []}}) + "\n")
+                fh.write(json.dumps({"id": "t2", "text": asked["text"], "verdict": "COVERED", "context": asked["context"],
+                                     "intended": {"instances": asked["instances"], "unmapped": []}}) + "\n")
+            got, counts = P.rows_of(TEMPLATES, os.path.join(tmp, "raw"), os.path.join(tmp, "rows.jsonl"), os.path.join(tmp, "targets.jsonl"))
+        cases = [r for rid, r in got.items() if rid.startswith("example ") and r.get("context") and r.get("statements")]
+        self.assertTrue(cases)
+        for r in cases:
+            self.assertIn("statements", r.get("master") or {}, r["id"])        # written for the engine target …
+            self.assertIn("clerk", r, r["id"])                                  # … and as claim forms
+        target = got["target t1/intended"]
+        self.assertEqual(target["status"], "ok")
+        self.assertNotIn("not run", target["typecheck"])                        # typed, or no engine package here
+        self.assertIn(target["typecheck"], ("ran", "skipped (no petta package)"))
+        self.assertIn("statements", target.get("master") or {})
+        question = got["target t2/intended"]                                    # a question after a context asks, as a case does
+        self.assertEqual((question["status"], question.get("question")), ("ok", True))
+        self.assertTrue(question.get("queries") and all(q.startswith("(: $prf ") for q in question["queries"]), question.get("queries"))
+        self.assertIn("queries", question.get("master") or {})
+        self.assertEqual(counts["targets"], 2)
 
 
 class AcceptTests(unittest.TestCase):

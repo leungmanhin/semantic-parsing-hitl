@@ -11,6 +11,8 @@ compares the two reports.
                                  [--maintainer] [--no-tests] [--keep-rows]
     python -m tmpl.propose accept --handback DIR --work DIR [--base <commit>]      # a received proposal, checked again
     python -m tmpl.propose show "<a case's sentence>"    # what the catalog's cases with that sentence emit
+    python -m tmpl.propose show --reading TARGET.json    # one target object from a file outside the tree: what its
+                                                         # intended reading gives, read after its context
 
 THE GATES (``check`` FAILS when one of them does)
 
@@ -39,16 +41,19 @@ THE GATES (``check`` FAILS when one of them does)
               proposal emits, and a NEW template carries at least one example the prompt shows, three held-out
               cases that fire it and one held-out case of what it must not claim (abstain or contrast). No name is
               in both an example the prompt shows and a held-out case: each section keeps to its own cast.
-  types       every example's statements type-check against the substrate (C9; needs the ``petta`` package).
+  types       every example's statements type-check against the substrate (C9; needs the ``petta`` package), and so
+              does a target's intended reading — one read after a context together with its context.
   lowerings   every example is written for each consumer (the engine targets, the claim forms) without an error
-              the base did not have.
+              the base did not have; a case read after a context as its text is, the context's instances first.
   targets     with ``--targets``: for each target sentence the INTENDED reading — a reply written by hand in the
               parser's own format, spans included — passes the validator under the proposal, and its verdict agrees
               with what the base can express (below). When the proposal changes a template or the shared text, a
               target under ``COVERED``, ``SHARED``, ``EXTEND`` or ``NEW`` is a held-out case of the proposal that expects the intended
               reading — so a collect measures it — and never an example the prompt shows. A target whose sentence
-              must stay out of the catalog (``keep_out``) is nowhere in the catalog's files or the rendered prompt,
-              and its ``stand_ins`` are held-out cases that fire.
+              must stay out of the catalog (``keep_out``) is nowhere in the catalog's files or the rendered prompt;
+              neither are the sentences of its context, nor those named under ``keep_out_also``. Its ``stand_ins``
+              are held-out cases that fire, each read after as many context sentences as the target, and at least
+              one of them gives the statements of the intended reading with nothing but the names changed.
   tests       every ``tests/test_*.py`` passes.
 
 A gate that could not run (no ``petta`` package, ``--no-tests``) makes the result INCOMPLETE, never a pass. What a
@@ -66,15 +71,18 @@ TARGETS.jsonl — one object a line:
    "keep_out": true, "stand_ins": ["<sentence>", …],  optional: the sentence comes from a dataset or from another team's
                                                       test set and must not enter the catalog; the invented
                                                       sentences that are the proposal's held-out cases for it
+   "keep_out_also": ["<sentence>", …],                optional, with keep_out: the other sentences of its text, which
+                                                      stay out with it (its context sentences do without being named)
    "reported": {"instances": […], "unmapped": […]},   optional: the parser's reply as it was received (left out when
                                                       there is none)
    "reporter_says": "<the reporter's own summary>",   optional
    "reported_with": {"commit": …, "manifest": …, "model": …, "mode": …},     optional: in the reporter's own words
    "intended": {"instances": […], "unmapped": […]}}   the reading the proposal means the parser to give
 
-VERDICTS: ``COVERED`` (the base already expresses the intended reading: the parser misread, and the proposal teaches —
-a note, a trigger line, an example — or changes nothing), ``EXTEND`` (a template that exists gains a slot, a value or a
-shape), ``NEW`` (a new template), ``SHARED`` (the cause is a line of the shared prompt text, which the proposal
+VERDICTS: ``COVERED`` (the base already expresses the intended reading, whatever the prompt's wording steered the
+parser to: the proposal rewords what steers — a boundary line, a trigger phrase, a slot's doc, an example — or changes
+nothing), ``EXTEND`` (a template that exists gains a slot, a value or a shape; a value outside the ones a slot's doc
+names counts, whatever the validator lets through), ``NEW`` (a new template), ``SHARED`` (the cause is a line of the shared prompt text, which the proposal
 rewords), ``MAINTAINER`` (the reading needs what a proposal may not change), ``NOT-A-GAP`` (the reported reply is right
 as it stands), ``UNDECIDED`` (more than one faithful representation: the options are in the report). Under ``COVERED``,
 ``SHARED`` and ``NOT-A-GAP`` the intended reading must give the same statements under the base as under the proposal;
@@ -91,7 +99,10 @@ are for.
 
 WHAT THE CHECK CANNOT SHOW: that a model, given the changed prompt, gives the intended reading, or reads the other
 cases as before. That takes parses, which are paid; the report's last section counts the calls a re-collection of
-what the proposal touches would take.
+what the proposal touches would take: three runs of every new case, of every case of a template whose TEXT IN THE
+PROMPT changes, and of every case whose stored replies use such a template. A template whose file changed and whose
+text in the prompt reads as before — a held-out case added, a note, a comment — is read by the parser as it was: it
+is named, and none of its cases is counted for it.
 
 Exit status: 0 pass · 1 fail (accept: refused, not applicable or not reproduced) · 3 incomplete · 2 the command could
 not run.  Tests: ``python tests/test_propose.py``.
@@ -490,6 +501,65 @@ def catalog_text(templates: str) -> dict:
     return out
 
 
+def prompt_sections(text: str) -> dict:
+    """{template id: its section of the rendered prompt}, from its ``### <id> — <title>`` line to the next heading."""
+    out, tid, buf = {}, None, []
+    for line in text.splitlines():
+        m = re.match(r"^### (\S+) — ", line)
+        if m or line.startswith("## ") or line.startswith("### "):
+            if tid is not None:
+                out[tid] = "\n".join(buf)
+            tid, buf = (m.group(1), [line]) if m else (None, [])
+        elif tid is not None:
+            buf.append(line)
+    if tid is not None:
+        out[tid] = "\n".join(buf)
+    return out
+
+
+def reworded(base: dict, prop: dict, touched: set) -> set:
+    """The touched templates whose text in the prompt differs (``prompt_sections`` of both trees); a new template's is
+    all new. A template whose file changed and whose section reads as before is read by the parser as it was."""
+    return {t for t in touched if t not in base or t not in prop or base[t] != prop[t]}
+
+
+def shape(statements) -> tuple:
+    """Statements with their names blanked — the labels gone; every symbol, word, number and string a ``_``; a skolem
+    function ``sk_`` —, their heads, their nesting, their variables and their truth values as they are, in a fixed
+    order: what two readings of one construction share when their words differ."""
+    out = []
+    for st in statements or []:
+        tokens = re.findall(r'\(|\)|"(?:[^"\\]|\\.)*"|[^\s()]+', str(st))
+        if tokens[:2] == ["(", ":"] and len(tokens) > 4:      # (: label term truth): the label is a name too
+            tokens = tokens[3:-1]
+        heads, kept, opened = [], [], False
+        for tok in tokens:
+            if tok == "(":
+                kept.append(tok)
+                heads.append(None)
+                opened = True
+                continue
+            if tok == ")":
+                kept.append(tok)
+                if heads:
+                    heads.pop()
+            elif opened:                                      # the first atom after "(": the head
+                heads[-1] = tok
+                kept.append("sk_" if tok.startswith("sk_") else tok)
+            elif tok.startswith("$") or (heads and heads[-1] in ("STV", "CTV", "Band")):
+                kept.append(tok)
+            else:
+                kept.append("_")
+            opened = False
+        out.append(" ".join(kept).replace("( ", "(").replace(" )", ")"))
+    return tuple(sorted(out))
+
+
+def _squeeze(sentence) -> str:
+    """A sentence as it is looked for in the catalog's files: lower case, white space collapsed, no closing mark."""
+    return " ".join(str(sentence or "").lower().split()).rstrip(".!?")
+
+
 def targets_gate(targets: list[dict], base: dict, prop: dict, advisory: tuple, changed: bool = False, same=None,
                  texts: dict | None = None) -> dict:
     """Each target's intended reading under the proposal, its verdict against what the base expresses and — when the
@@ -514,6 +584,18 @@ def targets_gate(targets: list[dict], base: dict, prop: dict, advisory: tuple, c
         seen.add(tid)
         if t.get("verdict") not in VERDICTS:
             out["failures"].append(f"target {tid}: the verdict {t.get('verdict')!r} is none of {', '.join(VERDICTS)}")
+        if not isinstance(t.get("stand_in", False), bool):    # two keys one letter apart
+            out["failures"].append(f"target {tid}: `stand_in` (true or false) marks a target that is itself an invented stand-in for a "
+                                   "private sentence; the invented sentences that are a keep_out target's cases go under `stand_ins`")
+        stand_ins, also = t.get("stand_ins"), t.get("keep_out_also")
+        if stand_ins is not None and not (isinstance(stand_ins, list) and all(isinstance(x, str) for x in stand_ins)):
+            out["failures"].append(f"target {tid}: `stand_ins` is the list of the invented sentences that are the proposal's cases for a "
+                                   "target that stays out (`stand_in`, true or false, marks a target that is itself invented)")
+            stand_ins = []
+        if also is not None and not (isinstance(also, list) and all(isinstance(x, str) for x in also)):
+            out["failures"].append(f"target {tid}: `keep_out_also` is a list of sentences — the other sentences of the target's text, "
+                                   "which stay out of the catalog with it")
+            also = []
         for which in ("reported", "intended"):
             entry[which] = {"base": base.get(f"target {tid}/{which}"), "proposal": prop.get(f"target {tid}/{which}")}
         b, p = entry["intended"]["base"], entry["intended"]["proposal"]
@@ -541,20 +623,41 @@ def targets_gate(targets: list[dict], base: dict, prop: dict, advisory: tuple, c
         mine = cases.get((t.get("text"), len(t.get("context") or [])), [])
         if t.get("keep_out"):                                 # its sentence stays out: the stand-ins are the cases
             entry["keep_out"] = True
-            needle = " ".join(str(t.get("text") or "").lower().split()).rstrip(".!?")
+            needle = _squeeze(t.get("text"))
             found = [r["id"] for r in mine] + [name for name, text in sorted((texts or {}).items()) if needle and needle in text]
             if found:
                 out["failures"].append(f"target {tid}: its sentence must stay out of the catalog, but it is in {', '.join(found)}")
-            stand = [(s_, [r for r in cases.get((s_, len(t.get("context") or [])), [])
-                           if r.get("section") == "held_out" and r.get("category") != "abstain"]) for s_ in t.get("stand_ins") or []]
+            around = [("a sentence of its context", c.get("text")) for c in t.get("context") or [] if isinstance(c, dict)] \
+                + [("a sentence named under keep_out_also", s_) for s_ in also or []]
+            for what, sentence in around:                     # what came with it from the same text stays out with it
+                where = [name for name, text in sorted((texts or {}).items()) if _squeeze(sentence) and _squeeze(sentence) in text]
+                if where:
+                    out["failures"].append(f"target {tid}: {what} must stay out of the catalog with it, but \"{sentence}\" is in {', '.join(where)}")
+            n_ctx = len(t.get("context") or [])
+
+            def fires(rs):
+                return [r for r in rs if r.get("section") == "held_out" and r.get("category") != "abstain"]
+
+            stand = [(s_, fires(cases.get((s_, n_ctx), []))) for s_ in stand_ins or []]
             entry["case"] = [r["id"] for _, rs in stand for r in rs]
+            entry["alike"] = [r["id"] for _, rs in stand for r in rs if shape(said(r)) == shape(said(p))]
             if changed and t.get("verdict") in NEEDS_CASE:
                 if not stand:
                     out["failures"].append(f"target {tid}: verdict {t['verdict']} and the proposal changes a template, but it names no stand-in")
                 for s_, rs in stand:
-                    if not rs:
+                    if rs:
+                        continue
+                    other = sorted(k[1] for k, v in cases.items() if k[0] == s_ and fires(v))
+                    if other:
+                        out["failures"].append(f"target {tid}: its stand-in \"{s_}\" is a held-out case read after {other[0]} sentence(s) of "
+                                               f"context, the target after {n_ctx}: a stand-in is read after as many sentences as its target "
+                                               "(invented ones)")
+                    else:
                         out["failures"].append(f"target {tid}: its stand-in \"{s_}\" is no held-out case of the proposal that fires "
                                                "(an abstain case measures nothing of the reading)")
+                if entry["case"] and not entry["alike"] and not p.get("question"):
+                    out["failures"].append(f"target {tid}: none of its stand-ins gives the statements of the intended reading, the names aside "
+                                           f"({', '.join(entry['case'])}): a stand-in is the target's construction in invented words")
             continue
         if any(r.get("section") == "shown" for r in mine):
             out["failures"].append(f"target {tid}: its sentence is an example the prompt shows; a target is a held-out case")
@@ -594,9 +697,13 @@ def casts(prop: dict) -> list[str]:
             f"({seen['held_out'][name]}): each section keeps to its own cast" for name in sorted(set(seen["shown"]) & set(seen["held_out"]))]
 
 
-def paid_scope(prop: dict, comparison: dict, touched: set, whole: bool = False) -> dict:
+def paid_scope(prop: dict, comparison: dict, touched: set, whole: bool = False, reworded: set | None = None) -> dict:
     """The cases a re-collection of what the proposal touches would send (each ``RUNS`` times). ``whole``: the shared
-    prompt text is reworded, which every case is read with — the re-collection is every held-out case."""
+    prompt text is reworded, which every case is read with — the re-collection is every held-out case. ``reworded``:
+    the touched templates whose text in the prompt changes (all of them, unless given); a template that was touched
+    and reads as before is listed (``cases_only``) and only its new cases are counted."""
+    quiet = set() if reworded is None else set(touched) - set(reworded)
+    touched = set(touched) - quiet
     held = [r for rid, r in prop.items() if rid.startswith("example ") and r.get("section") == "held_out"]
     new = {r["id"] for r in comparison["examples"]["added"] if r.get("section") == "held_out"}
     own = {r["id"] for r in held if r.get("template") in touched} - new
@@ -607,7 +714,8 @@ def paid_scope(prop: dict, comparison: dict, touched: set, whole: bool = False) 
             if example not in new | own:
                 beside.add(example)
     n = {"new cases": len(new), "cases of the touched templates": len(own), "cases of other templates that use them": len(beside)}
-    return {**n, "calls": RUNS * (len(held) if whole else sum(n.values())), "runs": RUNS, "whole": whole, "held_out": len(held)}
+    return {**n, "calls": RUNS * (len(held) if whole else sum(n.values())), "runs": RUNS, "whole": whole, "held_out": len(held),
+            "cases_only": sorted(quiet)}
 
 
 # --------------------------------------------------------------------------
@@ -693,8 +801,11 @@ def render(res: dict) -> str:
         lines += [f"- {x}" for x in res["account"]]
     ch = res["changes"]
     lines += ["", "## What the proposal changes", "",
-              f"- templates touched: {', '.join(ch['touched']) or 'none'}",
-              f"- templates added: {', '.join(ch['new']) or 'none'}",
+              f"- templates touched: {', '.join(ch['touched']) or 'none'}"]
+    if res["paid"].get("cases_only"):
+        lines.append(f"- of them, read by the parser as before — their text in the prompt is unchanged (a case, a note or a comment): "
+                     f"{', '.join(res['paid']['cases_only'])}")
+    lines += [f"- templates added: {', '.join(ch['new']) or 'none'}",
               f"- the prompt: {ch['prompt']['base']} → {ch['prompt']['proposal']} characters ({ch['prompt']['proposal'] - ch['prompt']['base']:+d},"
               f" {100.0 * (ch['prompt']['proposal'] - ch['prompt']['base']) / max(ch['prompt']['base'], 1):+.2f} %)"]
     for how in ("added", "changed", "removed"):
@@ -725,6 +836,9 @@ def render(res: dict) -> str:
                 _reading(lines, "the reply as reported, read under the proposal", t["reported"]["proposal"], res["advisory"])
             _reading(lines, "THE INTENDED READING (written by hand), under the proposal", t["intended"]["proposal"], res["advisory"])
             lines.append("- a held-out case of the proposal: " + (", ".join(f"`{c}`" for c in t.get("case") or []) or "no"))
+            if t.get("keep_out") and t.get("case"):
+                lines.append("- of them, giving the intended reading's statements with other names: "
+                             + (", ".join(f"`{c}`" for c in t.get("alike") or []) or "NONE"))
             if t["intended"]["proposal"] is not None:
                 b = t["intended"]["base"] or {}
                 lines.append("- the base gives the same statements for the intended reading: " + ("yes" if t.get("at_base") else "no"))
@@ -786,8 +900,9 @@ def render(res: dict) -> str:
                   f"{paid['calls']} calls ({paid['runs']} runs of {paid['held_out']} held-out cases, {paid['new cases']} of them new).", ""]
     else:
         lines += [f"A re-collection of what the proposal touches is {paid['calls']} calls ({paid['runs']} runs of {paid['new cases']} new cases, "
-                  f"{paid['cases of the touched templates']} cases of the touched templates and {paid['cases of other templates that use them']} "
-                  "cases of other templates whose replies use them), before any sample of the untouched templates.", ""]
+                  f"{paid['cases of the touched templates']} cases of the templates whose text in the prompt changes and "
+                  f"{paid['cases of other templates that use them']} cases of other templates whose replies use them), before any sample "
+                  "of the untouched templates.", ""]
     return "\n".join(lines)
 
 
@@ -890,6 +1005,12 @@ def check(args) -> int:
         tests = None if args.no_tests else run_tests(TEMPLATES)
         prompt = {"base": _prompt_chars(base_t), "proposal": _prompt_chars(TEMPLATES)}
         manifests = {"base": _manifest_id(base_t), "proposal": _manifest_id(TEMPLATES)}
+        try:                                                 # which of the touched templates the parser reads differently
+            with open(os.path.join(base_t, "generated", "PROMPT_CATALOG.txt"), encoding="utf-8") as a, \
+                    open(os.path.join(TEMPLATES, "generated", "PROMPT_CATALOG.txt"), encoding="utf-8") as b:
+                changed_text = reworded(prompt_sections(a.read()), prompt_sections(b.read()), touched)
+        except OSError:
+            changed_text = set(touched)
 
     def gate(failures, note=None, skipped=None):
         state = "SKIPPED" if skipped else ("FAIL" if failures else "ok")
@@ -951,7 +1072,7 @@ def check(args) -> int:
            "changes": {"files": changes, "touched": sorted(sc["touched"]), "new": sorted(sc["new"]), "listed": sc["listed"],
                        "substrate": sub, "shared": shared, "prompt": prompt,
                        "tree": {p: prop_files.get(p) for p in changes["added"] + changes["changed"]}},
-           "comparison": cmp_, "targets": tg["targets"], "paid": paid_scope(prop_rows, cmp_, touched, bool(sc["shared"])),
+           "comparison": cmp_, "targets": tg["targets"], "paid": paid_scope(prop_rows, cmp_, touched, bool(sc["shared"]), changed_text),
            "counts": {"base": base_counts, "proposal": prop_counts}}
     with open(os.path.join(out_dir, "check.json"), "w", encoding="utf-8") as fh:
         json.dump(res, fh, indent=1, ensure_ascii=False, sort_keys=True, default=str)
@@ -1108,6 +1229,63 @@ def show(sentence: str) -> int:
     return 0 if n else 1
 
 
+def show_reading(path: str, which: str = "intended") -> int:
+    """What the validator and the emitter make of ONE reading written by hand: a target object — a line of a targets
+    file — in a file outside the tree; its ``intended`` reading (``which``: or its ``reported`` reply), read after its
+    ``context`` when it has one. No model is called and nothing is written: a quick look before the whole check, which
+    alone types and lowers the reading. 0: the reading passes · 1: it does not · 2: nothing to read."""
+    from . import catalog as CAT, suite as S, validate as V
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read().strip()
+        try:
+            t = json.loads(text)
+        except ValueError:
+            t = json.loads(text.splitlines()[0])             # a targets file: its first line
+    except (OSError, ValueError, IndexError) as exc:
+        print(f"error: {path} holds no target object: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+    reply = t.get(which) if isinstance(t, dict) else None
+    if not isinstance(reply, dict) or not isinstance(t.get("text"), str):
+        print(f"error: the object in {path} needs a `text` and a reading under `{which}` ({{\"instances\": […], \"unmapped\": […]}})",
+              file=sys.stderr)
+        return 2
+    catalog, ref, context = CAT.load(), t.get("reference_time"), t.get("context") or []
+    lines, what = [], "statements"
+    try:
+        if context:
+            from . import blocks as B
+            ins, _ = S._inspect_in_context({"text": t["text"], "context": context, "reference_time": ref}, reply, catalog)
+            status, findings, unmapped = ins["status"], ins["findings"], ins["unmapped"]
+            own = [i for i in reply["instances"] if isinstance(i, dict)] if status == "ok" else []
+            case = {"text": t["text"], "context": context, "reference_time": ref, "instances": own}
+            if status == "ok" and S.is_question_case(case, catalog):          # a question read after a context: what it asks
+                from . import lower_pettachainer as LP
+                lines, what = LP.question(S.case_query(case, own, catalog))["queries"], "queries"
+            elif status == "ok":
+                lines = B.sentence_record(B.context_of(context), t["text"], own, catalog, reply.get("unmapped"), ref)["statements"]
+        else:
+            res = V.validate(reply, catalog, False, ref, t["text"])
+            status, findings, unmapped, lines = res["status"], res["findings"], res["unmapped"], res["statements"] or []
+            if status == "ok" and res["question"]:
+                from . import lower_pettachainer as LP, query as Q
+                lines, what = LP.question(Q.ask(res["instances"], None, None, ref))["queries"], "queries"
+    except Exception as exc:
+        print(f"the {which} reading cannot be read: {type(exc).__name__}: {exc}")
+        return 1
+    hard = [f for f in findings if f.get("kind") not in V.ADVISORY_LINTS]
+    print(f"the {which} reading of \"{t['text']}\"" + (f", after {len(context)} sentence(s) of context" if context else "")
+          + f": {status} · {len(lines)} {what} — "
+          + ("the reply as it was received, read by this tree's validator and emitter" if which == "reported"
+             else "instances written by hand, the emitter's output; none is a parse"))
+    print("\n".join(f"    {x}" for x in lines))
+    for u in unmapped or []:
+        print(f"    unmapped {u.get('code')} «{u.get('span')}»" if isinstance(u, dict) else f"    unmapped {u}")
+    for f in findings:
+        print(f"    {'advisory' if f.get('kind') in V.ADVISORY_LINTS else 'FINDING'} {f.get('kind')}: {str(f.get('detail') or f.get('message') or '')[:300]}")
+    return 0 if status == "ok" and not hard else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1123,8 +1301,10 @@ def main(argv=None) -> int:
     a.add_argument("--handback", required=True, help="the folder handed back: change.patch, targets.jsonl, check/")
     a.add_argument("--work", required=True, help="a new folder outside this repository for the clone and the report")
     a.add_argument("--base", default=None, help="the base commit (default: the one the hand-back's check.json names)")
-    w = sub.add_parser("show", help="what the catalog's cases with this sentence emit")
-    w.add_argument("sentence")
+    w = sub.add_parser("show", help="what the catalog's cases with this sentence emit; or, with --reading, what a hand-written reading gives")
+    w.add_argument("sentence", nargs="?", default=None)
+    w.add_argument("--reading", default=None, help="a file outside the tree holding one target object: its intended reading, read after its context")
+    w.add_argument("--reported", action="store_true", help="with --reading: the reply under `reported` instead of the intended reading")
     args = ap.parse_args(argv)
     if args.cmd == "regenerate":
         steps = regenerate()
@@ -1134,6 +1314,10 @@ def main(argv=None) -> int:
                   + (f" · {step['said']}" if last or step["exit"] else ""))
         return 1 if steps[-1]["exit"] else 0
     if args.cmd == "show":
+        if args.reading:
+            return show_reading(args.reading, "reported" if args.reported else "intended")
+        if not args.sentence:
+            ap.error("show needs a case's sentence, or --reading FILE")
         return show(args.sentence)
     return accept(args) if args.cmd == "accept" else check(args)
 

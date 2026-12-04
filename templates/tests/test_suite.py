@@ -154,19 +154,32 @@ class CheckTests(unittest.TestCase):
                  {"t": "named-entity", "id": "n2", "name": "Quill"},
                  {"t": "transfer", "id": "e1", "verb": "take", "giver": "@n2", "recipient": "@n1", "object": "@x1", "tense": "past"}]
         kinds = [f["kind"] for f in S.catalog_checks(self._with_mirror(insts), freshness=False)["findings"]]
-        self.assertEqual(kinds, ["claim-conflict"])
+        self.assertEqual(kinds, ["never-fires", "claim-conflict"])     # the claim holds no instance of its own template either
+
+    def test_a_firing_case_holds_its_own_template(self):
+        """A positive, contrast, scoped or optional case passes only when its template fires: instances that hold
+        none of it make a case no reply can pass. What the template leaves to another is an abstain case."""
+        cat = copy.deepcopy(CATALOG)
+        claim = case("copular", "held_out", "The ladder is crooked.")
+        cat["transfer"]["examples"]["held_out"].append({"category": "contrast", "text": "The ladder is bent.", "instances": claim["instances"]})
+        found = [f for f in S.catalog_checks(cat, freshness=False)["findings"]]
+        self.assertEqual([f["kind"] for f in found], ["never-fires"])
+        self.assertEqual((found[0]["template"], found[0]["text"]), ("transfer", "The ladder is bent."))
+        self.assertIn("abstain", found[0]["detail"])
 
     def test_overlap_and_shared(self):
         pos = case("transfer", "held_out", "Lamine handed Teodor an envelope.")
         cat = copy.deepcopy(CATALOG)
         other = copy.deepcopy(cat["transfer"])
         other["id"] = "other"
-        other["examples"] = {"shown": [], "held_out": [{"category": "positive", "text": pos["text"], "instances": pos["instances"]}]}
+        own = copy.deepcopy(pos["instances"])
+        own[3]["t"] = "other"                                      # the copy's own instance: a firing case holds its template
+        other["examples"] = {"shown": [], "held_out": [{"category": "positive", "text": pos["text"], "instances": own}]}
         cat["other"] = other
         checks = S.catalog_checks(cat, freshness=False)
         self.assertEqual([f["kind"] for f in checks["findings"]], [])
         self.assertIn(["other", "transfer"], [sh["templates"] for sh in checks["shared"]])   # beside the catalog's own compositions
-        insts = copy.deepcopy(pos["instances"])
+        insts = copy.deepcopy(own)
         insts[3]["tense"] = "future"
         other["examples"]["held_out"][0]["instances"] = insts
         kinds = [f["kind"] for f in S.catalog_checks(cat, freshness=False)["findings"]]

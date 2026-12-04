@@ -63,19 +63,29 @@ you can, for the type check):
 It must end in `PASS` with every stored record and every example the same (`INCOMPLETE` when you leave the tests
 out with `--no-tests`, which is enough for a baseline). If it does not, stop and report that. The check works in a
 folder of its own under `--out` and removes it; `--out` lies outside the clone, so that nothing of it can end up in
-your patch.
+your patch. Whatever else you write while you work — a reading you are trying, a script of your own — lives outside
+the clone too: the check stops on any file in the tree that could be code.
 
 **1. Read.** `CONVENTIONS.md`; in `README.md` the sections *Catalog (one template per file) and the generic
 emitter*, *Parsing and validation* and *Rules of the road*;
 `catalog/_general.yaml` (the reply's contract, the gap codes); then the templates near each target. The parser sees
-only `generated/PROMPT_CATALOG.txt`: search it for the target's construction, and read the `boundary` lines of
+only `generated/PROMPT_CATALOG.txt`. Of a template that file holds the title, the `trigger` (the construction, the
+verbs, the forms, the boundary lines), the slots with their docs, the `one_of` / `any_of` lines and the shown
+examples (a shown example's `note` in its header). A template's `notes:`, its header comment, its `emits`, its
+`lexicon` and its held-out cases are NOT in it: what is written there explains the template to a maintainer and
+teaches the parser nothing. Search the prompt for the target's construction, and read the `boundary` lines of
 every template that comes close.
 
 **2. Say what the sentence states.** In words first, then as the statements it should give, in the vocabulary the
 catalog already has wherever that is possible. Compare with the reply: what is missing or wrong? Then find the
 cause in the prompt — the parser follows its instructions, so name the line of the base's
-`generated/PROMPT_CATALOG.txt` that led it there, or the absence that left it nowhere to go. When the reply carries an `issues` entry, start there: it is the parser's own account of
-what in its instructions failed it, and its `where` names the section or the template. If the reporter expects a
+`generated/PROMPT_CATALOG.txt` that led it there, or the absence that left it nowhere to go. When the reply was made
+under another commit than the base (`reported_with`), confirm that the line read the same then — `git diff <the
+reply's commit> <base> -- templates/catalog/<id>.yaml` — and say so. When the reply carries an `issues` entry, start there: it is the parser's own account of
+what in its instructions failed it, and its `where` names the section or the template. If the faithful reading
+needs something the text leaves out — a relatum, a unit, an antecedent — that is the parser's RESOLUTION and no
+part of the statement of the text: `CONVENTIONS.md` §2.2 says how it is written (a statement or a mark of its own,
+at a `certainty` the parser gives). If the reporter expects a
 conclusion downstream that a faithful parse cannot deliver — a link between two words that the text does not state,
 a rule nobody wrote — do not bend the parse toward it: say under *Noticed beyond the targets* what would deliver it.
 
@@ -84,7 +94,7 @@ a rule nobody wrote — do not bend the parse toward it: say under *Noticed beyo
 | verdict | when | what you hand back |
 |---|---|---|
 | `NOT-A-GAP` | the reply states what the sentence states, and nothing in the catalog needs to change. A reply that correctly REPORTS a gap is a correct reply and still a gap of the catalog: `EXTEND` or `NEW` | the reasoning |
-| `COVERED` | the base already WRITES the right reading: its emitter gives the intended statements for instances its templates accept, whatever the prompt's wording steers the parser to | the reading, shown to pass at the base; the wording that would lead to it: a boundary line (reversed, where it forbids the route), a trigger phrase, a note — a shown example only when nothing smaller can |
+| `COVERED` | the base already WRITES the right reading: its emitter gives the intended statements for instances its templates accept, whatever the prompt's wording steers the parser to. A value that a slot's doc does not name (a word outside the ones it lists, a filler of a kind it excludes) is not accepted, whatever the validator lets through: that is `EXTEND` | the reading, shown to pass at the base; the wording that would lead to it: a boundary line (reversed, where it forbids the route — in whichever template it stands), a trigger phrase, a slot's doc — a shown example only when nothing smaller can |
 | `EXTEND` | a template that exists needs a slot, a value or a shape | the edit, with cases |
 | `NEW` | a construction no template covers | the template, with cases |
 | `SHARED` | the cause is a line of the shared prompt text itself: the parser's `issues` entry says so, or you can quote the line and show that no change to a template reaches it | the rewording, the smallest that removes the cause; the evidence; a held-out case; the kinds of sentence it could move |
@@ -95,9 +105,16 @@ Prefer an edit under which every stored reply still passes: an optional slot wit
 shape behind a condition. A change that makes stored replies fail needs a reason a maintainer can weigh.
 
 SMALLEST is measured in this order: the stored records and examples of the base that change (none, wherever that is
-possible); then the templates touched, which is what a re-collection costs (the check counts the calls); then the
-characters added to the prompt. Where two changes trade these against each other, hand back the one you recommend
-and give the other with its numbers.
+possible); then the calls a re-collection costs — the check counts them: the cases of every template whose text in
+the prompt changes, and templates differ widely, from a dozen calls to several hundred —; then the characters
+added to the prompt. Where two changes trade these against each other, hand back the one you recommend and give
+the other with its numbers: make the other in your clone, run the check with `--no-tests` into a second `--out`
+folder, note its calls and its prompt growth, and take it out again (`git checkout -- templates`).
+
+One thing comes before SMALLEST: THE PROMPT DOES NOT CONTRADICT ITSELF. When a line of another template forbids the
+route your change opens — its boundary sends the construction elsewhere — reword that line too, although that
+template's cases are then collected again. Two lines that say opposite things leave the reading to chance, for
+every model that reads them. Give the price of the consistent change and what leaving the line would have saved.
 
 `SHARED` is the last of the fixes for a reason. The shared text is read with every sentence, by every template: no
 check that is free can show what a rewording does, so its paid test is the whole suite. Reach for it only when the
@@ -106,15 +123,22 @@ cause lies in that text; reword rather than add; and leave what a reply looks li
 **4. Write the change.**
 - Each target (or, for a sentence that must stay out, each of its stand-ins) becomes a HELD-OUT case with the
   instances the parser should give. A target is never a shown example: it is what the proposal is tested on.
-- A sentence that must stay out appears nowhere in the patch: not as a case, not inside a trigger, a note or a
-  boundary line. Its stand-ins are cases that fire, in the held-out cast.
+- A sentence that must stay out appears nowhere in the patch: not as a case, not as a case's context, not inside a
+  trigger, a note or a boundary line. Neither do the sentences of its context, nor the other sentences of its text
+  (name those under `keep_out_also`). Its stand-ins are cases that fire, in the held-out cast, each read after as
+  many context sentences as the target (invented ones), and at least one of them gives the statements of the
+  intended reading with nothing but the names changed: the check holds the two against each other.
 - Add held-out cases that vary the construction beyond the target's wording — another tense, inside a denial or a
-  belief, plural, as a question — so the fix is shown to be a construction and not a sentence. Where the catalog
-  has no precedent for a variation (no case of that kind anywhere), leave it out and say so.
-- Add at least one held-out case of the nearest thing the change must NOT claim (`abstain`, naming the template or
-  the gap code that takes it, or `contrast`). An abstain case that names a template needs that template to claim
-  the sentence among its own examples (the catalog check says so otherwise): reuse a sentence it already claims,
-  or you touch a third template.
+  belief, plural, as a question — so the fix is shown to be a construction and not a sentence. Where NO template of
+  the catalog has a case of a variation, leave it out and say so; a variation other templates are tested with (a
+  denial, a past tense, a plural) is kept even when this construction never had one.
+- Add at least one held-out case of the nearest thing the change must NOT claim. When the template must not fire
+  on it, that is an `abstain` case, naming the template or the gap code that takes the sentence. A `contrast` case
+  is one the template still FIRES on, with another reading: a case with instances that hold none of its own
+  template can never pass, and the catalog check says so. An abstain case that names a template needs that template
+  to claim the sentence among its own examples of the SAME section (a held-out case for a held-out case; the
+  catalog check says so otherwise): reuse a sentence it already claims, or add the sentence to its held-out cases —
+  which changes that template's file and nothing the parser reads.
 - A new template needs at least one shown example (with spans), three held-out cases that fire it and one
   boundary case; model it on templates of the same `shape`. A change to a template that exists needs no shown
   example by rule: if you believe the wording alone will not carry a new route, say so and say why — whether it
@@ -122,15 +146,18 @@ cause lies in that text; reword rather than add; and leave what a reply looks li
 - Look for cases that exist and now contradict the change: an abstain case that expects the target's construction
   to be reported as a gap, a case with an `unmapped` span the change now covers. Update them and say so; the check
   lists each one.
-- Keep the prompt small: every character of a trigger, a note or a shown example is sent with every sentence
+- Keep the prompt small: every character of a trigger, a slot's doc or a shown example is sent with every sentence
   anyone parses.
 
 **5. Regenerate.** `python -m tmpl.propose regenerate` rewrites the generated files in the order they need.
 
 **6. Write the targets file** (`targets.jsonl`; the format is in the module doc, `python -m tmpl.propose -h`): per
-target its sentence, verdict, the reply as reported (left out when there is none; `reporter_says` takes the
-reporter's own summary), and the INTENDED reading — the reply you mean the parser to give, in its own format, with
-spans.
+target its sentence, verdict, the reply as reported under the key `reported` (left out when there is none;
+`reporter_says` takes the reporter's own summary, `reported_with` the commit, the model and the mode), and under
+`intended` the INTENDED reading — the reply you mean the parser to give, in its own format, with spans. To try a
+reading before the whole check, put one target object into a file outside the clone:
+`python -m tmpl.propose show --reading <file>` prints in seconds what the validator and the emitter make of its
+intended reading, read after its context.
 
 **7. Run the check until it passes.**
 
@@ -141,7 +168,8 @@ package, and your report says so. Every line under *To account for* needs an ans
 covered by this run* — the model's reading, the tests that need an engine when you have none — is repeated there.
 
 **8. Make the patch**, in your clone, of `templates/` alone:
-`git add -A templates && git diff --cached <base commit> -- templates > <hand-back>/change.patch`.
+`git add -A templates && git diff --cached <base commit> -- templates > <hand-back>/change.patch`. Look at
+`git status --short` before the diff: template files, the substrate and the generated files, and nothing else.
 
 ## What you hand back
 
@@ -158,7 +186,8 @@ you were allowed parses (each run record named in the report with its model and 
 3. **The change as a whole** — files; the prompt's growth; each new head with its types and its meaning; an answer
    to each *To account for* line.
 4. **What a paid test should look at first** — the existing cases most likely to move under the new wording, and
-   why.
+   why. Name cases of templates the change does not touch as well: the check's call count covers only the templates
+   whose text changes, and the nearest neighbours often belong to none of them.
 5. **What I did not check** — what you are unsure of, what you could not measure, and any limit above you did not
    keep. Say MEASURED for what the check or a command showed, HAND-WRITTEN for what you composed, NOT CHECKED for
    the rest.
@@ -177,6 +206,7 @@ with the new version id.
 ## For whoever sends this brief
 
 Send with it: the base commit; per target the sentence (or a stand-in, marked as one), its context, the reply as
-received, the model and the mode; a sentence that comes from a dataset or from somebody's test set marked
-`keep_out`; and whether parses on the receiver's own key are welcome. One construction a
+received, the commit, the model and the mode it was made with; a sentence that comes from a dataset or from
+somebody's test set marked `keep_out`, with the other sentences of its text; and whether parses on the receiver's
+own key are welcome. One construction a
 brief works best: targets that share a cause can go together, unrelated ones apart.

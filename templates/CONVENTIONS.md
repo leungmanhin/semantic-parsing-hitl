@@ -25,7 +25,10 @@ emitter by `tests/test_propose.py`, so it shows what the code writes today.
 2. **No more than the text.** No world knowledge, no consequence the sentence does not draw, no default filled in.
    What the parser resolves rather than reads is a statement of its own, at its own certainty, and the statement of
    the text stays as written: a pronoun's antecedent is a `Coref` link (certain 0.99, likely 0.8, unsure 0.5,
-   unlikely 0.2), and a unit the text leaves out stays the reserved symbol `unspecified`.
+   unlikely 0.2); a unit the text leaves out stays the reserved symbol `unspecified`, and the unit the reader
+   understands is a link at its certainty; a relation among a group's members that the text leaves unsaid (the two
+   jugs are different) is a mark at its certainty. A template that adds a resolution gives it a `certainty` slot and
+   a `truth:` table keyed on it, as `coref`, `measure` and `reciprocal` do.
 3. **No less than the text.** Every content word is in an instance's span or in an `unmapped` span. A reading that
    leaves a condition, an exception, a restriction or a hedge out states more than the sentence does.
 4. **Never shaped for a reasoner.** What an engine cannot run is a matter for a lowering (`tmpl/lower_*.py`) or a
@@ -97,17 +100,22 @@ A question states nothing; its record is a query (`tmpl/query.py`).
   Aldmoor). A new example keeps to its section's cast.
 - **Invented sentences only.** No sentence from a dataset, a benchmark, the legacy prompt or anybody's private
   text. A private sentence that shows a gap is replaced by an invented one with the same construction.
-- **A case states its expectation.** A firing case carries the instances the parser should give (and the
-  `unmapped` spans it should report, when part of it is not covered); an abstain case names what should take the
-  sentence instead: `expected: {abstain: true, template: <id>}`, or a gap code and its span.
+- **A case states its expectation.** A firing case (`positive`, `contrast`, `scoped`, `optional`) carries the
+  instances the parser should give (and the `unmapped` spans it should report, when part of it is not covered),
+  among them at least one of its own template: a `contrast` case is a near sentence the template still fires on,
+  read differently. An abstain case is a sentence the template leaves alone, and names what should take it
+  instead: `expected: {abstain: true, template: <id>}`, or a gap code and its span.
 - **A stored run record is evidence.** `suite/raw/` holds what a model replied under a given version of the
   prompt. Records are added by a collect; they are never edited, moved or removed by hand.
 
 ## 6. The prompt is paid for
 
 The rendered catalog (`generated/PROMPT_CATALOG.txt`) is sent with every sentence anybody parses. Every line of a
-trigger, a note or a shown example costs each of those calls and competes with every other line for the model's
-attention. The smallest wording that fixes a reading is the right one; a held-out case costs nothing.
+trigger, a slot's doc or a shown example costs each of those calls and competes with every other line for the
+model's attention. The smallest wording that fixes a reading is the right one; a held-out case costs nothing, and
+neither does a template's `notes:` — it is not rendered, so it teaches the parser nothing either. And the prompt
+does not contradict itself: a line that sends a construction one way is reworded when another line sends it
+elsewhere, in whichever template it stands.
 
 The shared text at the top of the prompt (`catalog/_general.yaml`) is read with every sentence, by every template.
 Reword it only for a cause that lies in it, and never where it says what a reply looks like: other teams' code

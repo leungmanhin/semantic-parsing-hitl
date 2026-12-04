@@ -11,6 +11,9 @@ both times over the BASE's stored records. One JSON line a row:
   target <id>/<reported|intended>  a target sentence's reply as it was received, and the reading the proposal means
                                    the parser to give, each through the validator
 
+A sentence read after a CONTEXT — a case or a target with earlier sentences — is typed and lowered as its text is: the
+context's instances, then its own (the case that carries a target's construction is often such a one).
+
 No model is called and nothing but OUT is written. It has to keep running inside the trees of EARLIER commits, so it
 uses little of the package and reports what a tree lacks as an ``error`` of the row (the same text in both trees, or
 a difference the comparison shows).
@@ -68,6 +71,17 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
                 out["clerk"] = {"error": _err(exc)}
         return out
 
+    def in_context(context: list, instances, ref) -> dict:
+        """The item of a sentence read after a context, as the lowerings get a text: the context's instances, then
+        its own, qualified as the block's."""
+        from tmpl import blocks as B
+        prior = B.context_of(context)
+        own = B.qualify([i for i in instances or [] if isinstance(i, dict)], len(prior) + 1)
+        return {"id": "case", "instances": [i for p in prior for i in p["instances"]] + own, "reference_time": ref}
+
+    def whole(context: list, text: str) -> str:
+        return " ".join([str(c.get("text") or "") for c in context] + [text])
+
     def example_row(tid: str, case: dict) -> tuple[dict, dict | None]:
         """An example's row, and what the type check gets for it (None: nothing to type)."""
         row = {"id": f"example {tid}/{case['section']}/{case['key']}", "template": tid, "section": case["section"],
@@ -94,6 +108,8 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
                 ins, _ = S._inspect_in_context(case, {"instances": case["instances"], "unmapped": case.get("unmapped") or []}, catalog)
                 if ins.get("statements"):
                     typed = {"statements": ins["statements"], "declarations": ins["declarations"]}
+                row.update(lowered(in_context(case["context"], case["instances"], case.get("reference_time")),
+                                   whole(case["context"], case["text"])))
             else:
                 item = {"id": "case", "instances": case["instances"], "reference_time": case.get("reference_time")}
                 em = E.emit(item, catalog)
@@ -104,8 +120,11 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
             row["error"] = _err(exc)
         return row, typed
 
-    def target_row(t: dict, which: str) -> dict:
+    def target_row(t: dict, which: str) -> tuple[dict, dict | None]:
+        """A target's row, and what the type check gets for it (None: typed by the validator already, or nothing to
+        type)."""
         reply = t[which]
+        typed = None
         row = {"id": f"target {t['id']}/{which}", "text": t["text"], "context": len(t.get("context") or []),
                "fired": sorted(_templates(reply.get("instances") if isinstance(reply, dict) else None))}
         ref = t.get("reference_time")
@@ -116,12 +135,19 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
                 case = {"text": t["text"], "context": t["context"], "reference_time": ref}
                 ins, _ = S._inspect_in_context(case, reply, catalog)
                 row.update(status=ins["status"], findings=ins["findings"], unmapped=ins["unmapped"], issues=ins["issues"],
-                           typecheck="not run (a sentence read after a context)")
-                if ins["status"] == "ok":
-                    rec = B.sentence_record(B.context_of(t["context"]), t["text"],
-                                            [i for i in reply["instances"] if isinstance(i, dict)], catalog,
-                                            reply.get("unmapped"), ref)
+                           typecheck="not run (nothing to type)")
+                own = [i for i in reply["instances"] if isinstance(i, dict)] if ins["status"] == "ok" else []
+                if ins["status"] == "ok" and S.is_question_case({"instances": own}, catalog):
+                    asked = S.case_query(case, own, catalog)  # a question read after a context asks, as a case does
+                    row.update(statements=[], question=True, queries=LP.question(asked)["queries"],
+                               query_findings=asked["findings"], master={"queries": LP.question(asked, MASTER)["queries"]})
+                elif ins["status"] == "ok":
+                    rec = B.sentence_record(B.context_of(t["context"]), t["text"], own, catalog, reply.get("unmapped"), ref)
                     row.update(statements=rec["statements"], supersedes=rec.get("supersedes") or [])
+                    if ins.get("statements"):                 # typed with its context, as a case read after one is
+                        typed = {"statements": ins["statements"], "declarations": ins["declarations"]}
+                    if not imagine:
+                        row.update(lowered(in_context(t["context"], reply["instances"], ref), whole(t["context"], t["text"])))
             else:
                 res = V.validate(reply, catalog, True, ref, t["text"], **({"imagine": True} if imagine else {}))
                 row.update(status=res["status"], findings=res["findings"], unmapped=res["unmapped"], issues=res["issues"],
@@ -136,7 +162,7 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
                     row.update(lowered({"id": "target", "instances": res["instances"], "reference_time": ref}, t["text"]))
         except Exception as exc:
             row["error"] = _err(exc)
-        return row
+        return row, typed
 
     counts = {"records": 0, "examples": 0, "targets": 0}
     rows, to_type = [], {}
@@ -189,6 +215,7 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
         for n, i in enumerate(order):
             rows[i]["type_findings"] = typed.get(n) or []
     if targets_path:
+        after = {}                                            # the targets read after a context: typed in one session
         with open(targets_path, encoding="utf-8") as fh:
             for line in fh:
                 if not line.strip():
@@ -196,8 +223,16 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
                 t = json.loads(line)
                 for which in ("reported", "intended"):
                     if isinstance(t.get(which), dict):
-                        rows.append(target_row(t, which))
+                        row, payload = target_row(t, which)
+                        if payload is not None:
+                            after[len(rows)] = payload
+                        rows.append(row)
                 counts["targets"] += 1
+        order = sorted(after)
+        typed = V.typecheck_records([after[i] for i in order]) if order else {}
+        for n, i in enumerate(order):
+            rows[i]["typecheck"] = "ran" if typed is not None else "skipped (no petta package)"
+            rows[i]["findings"] = list(rows[i].get("findings") or []) + list((typed or {}).get(n) or [])
     with open(out_path, "w", encoding="utf-8") as out:
         for row in rows:
             out.write(json.dumps(row, ensure_ascii=False, sort_keys=True, default=str) + "\n")
