@@ -63,7 +63,7 @@ BASE = {"exact": 1.0, "relabel": 0.5, "flip": 0.5, "band": 0.5}
 TYPE_ORDER = {"e": 0, "x": 1, "t": 2, "i": 3, "p": 4, "v": 5, "r": 6}
 SIGN = {"asserted": 1, "graded": 1, "denied": -1}
 VAR = P.VAR
-RULE_TV = "(CTV (STV 1.0 0.99) (STV 0.0 0.0))"     # the seeded rules' convention: nothing follows from a failed premise
+RULE_TV = "(CTV (STV 1.0 0.99) (STV 0.0 0.001))"   # the seeded rules' convention (tmpl.rules): nothing follows from a failed premise
 
 
 # --------------------------------------------------------------------------------------------------- the sides

@@ -4,13 +4,14 @@ The emitter (``tmpl.emit``) decides WHAT a parse states. Each statement is a REC
 of heads, symbols, ``$`` variables, numbers and string literals), its truth value as numbers, and the template and
 the instance that produced it — and the symbols' types are DATA (symbol → classes; a skolem function's stem, arity
 and classes). This module decides HOW they are written for PeTTaChainer (the term syntax itself, shared with the
-other lowerings, is ``tmpl.lower``). Two targets:
+other lowerings, and the emitter's own notation are ``tmpl.lower``). One target, NAMED IN EVERY CALL: a call without
+one is refused — it used to write the text of the engine line this repository ran before, which is retired (its
+target name, ``pettachainer``, is refused too), and that text is now the notation's:
 
-    pettachainer          our engine line (the branch semantic-parsing-hitl-updates): a statement is
-                          ``(: <label> <term> (STV <strength> <confidence>))``, a symbol's type ``(: <symbol> <Type>)``,
-                          a skolem function's ``(: <stem> (-> Atom … <Type>))``, terms as MeTTa s-expressions.
-
-    pettachainer-master   upstream PeTTaChainer master, a parse's statements only. That engine takes a class as ONE
+    pettachainer-master   upstream PeTTaChainer master, a parse's statements only, written as the notation writes
+                          them — a statement ``(: <label> <term> (STV <strength> <confidence>))``, a symbol's type
+                          ``(: <symbol> <Type>)``, a skolem function's ``(: <stem> (-> Atom … <Type>))``, terms as
+                          MeTTa s-expressions — but for what follows. That engine takes a class as ONE
                           SYMBOL: it refuses a narrowed class under ``Member`` or ``Inheritance`` and a unary
                           ``(Member a)`` anywhere. So every ground narrowed class ``(Narrow N R)`` is written as one
                           class symbol (``class_symbol``: ``(Narrow report (Mod progress))`` → ``report__mod_progress``)
@@ -71,22 +72,22 @@ a knowledge base — every head of the substrate that states something of its ar
 rules themselves state (a kinship word's gender, the relations the kinship rules build) —, and the ``predicates`` of
 each lowered text — its class symbols, which are predicates on that engine (``(Member x report)`` is ``(report x)``) —,
 before that text's statements. With both declared, a question nothing derives gets no answer, and what the background
-rules derive keeps our engine line's values (``tmpl.rules``, the same target). A third list, ``specializing(target)``:
+rules derive keeps the values the rules state (``tmpl.rules``, the same target). A third list, ``specializing(target)``:
 the heads that engine must be told are SPECIALIZING, in a logic-config file, before anything is loaded — without it
 the rules over a sealed clause use a question's step budget up (``tmpl.rules``; ``tmpl.answers.chainer`` builds an
 engine with all three).
 
-    lower(emitted, target, symbols=None)   -> {"statements": [...], "declarations": [...]}; for pettachainer-master also
-                                   "definitions" (each once, in order of first use), "classes" (symbol → the class term
-                                   as written) and "kept"
+    lower(emitted, target, symbols=None)   -> {"statements": [...], "declarations": [...], "definitions": [each once,
+                                   in order of first use], "classes": {symbol → the class term as written}, "kept":
+                                   [...], "predicates": [the text's class symbols]}
     statement(record, target, symbols=None)   -> one statement's text
     class_symbol(term)          -> the one symbol of a ground narrowed class
-    predicates(target)          -> the predicates a consumer declares positive-only for a knowledge base (upstream
-                                   master); a lowered text's own are ``lower(...)["predicates"]``
-    specializing(target)        -> the heads a consumer declares specializing (upstream master), from the rules file
+    predicates(target)          -> the predicates a consumer declares positive-only for a knowledge base; a lowered
+                                   text's own are ``lower(...)["predicates"]``
+    specializing(target)        -> the heads a consumer declares specializing, from the rules file
     declarations(types, functions, target)
-    query(pattern, target, symbols=None)   -> one query's text: for pettachainer ``(: $prf <pattern> $tv)``, the proof
-                                   and the truth value left open (a question asks for both)
+    query(pattern, target, symbols=None)   -> one query's text, ``(: $prf <pattern> $tv)``: the proof and the truth
+                                   value left open (a question asks for both)
     question(asked, target, symbols=None)  -> a question (``tmpl.query.ask``) → {"queries": [one per reading],
                                    "definitions": [the statements its readings need beside the knowledge base]}
 """
@@ -97,10 +98,11 @@ import json
 import os
 import re
 
-from .lower import SUBSTRATE, Str, fmt_num, render
+from .lower import SUBSTRATE, Str, declarations as _declarations, fmt_num, render
 
-TARGETS = ("pettachainer", "pettachainer-master")
 MASTER = "pettachainer-master"
+TARGETS = (MASTER,)
+RETIRED = ("pettachainer",)          # the engine line this repository ran before: named, so that its caller is told
 #: the background rules as generated for upstream master (``tmpl.rules``): its header lists what a consumer declares
 MASTER_RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "generated", "seeded_rules.pettachainer-master.metta")
 SPECIALIZING_LINE = ";; specializing-predicates:"
@@ -117,7 +119,13 @@ _PLAIN = re.compile(r"[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*")
 _SYMBOL = re.compile(r"[^\s()\"$;][^\s()\";]*")      # what a consumer may name a symbol: one token, no variable
 
 
-def _check(target: str):
+def _check(target: str | None):
+    if target is None:
+        raise ValueError(f"name the target: {MASTER!r} — a call without one used to write the text of the engine line this "
+                         "repository ran before, now retired; the emitter's own text is tmpl.lower (statement, notation, query)")
+    if target in RETIRED:
+        raise ValueError(f"no lowering for target {target!r}: that engine line is retired (known: {', '.join(TARGETS)}; "
+                         "the emitter's own notation is tmpl.lower)")
     if target not in TARGETS:
         raise ValueError(f"no lowering for target {target!r} (known: {', '.join(TARGETS)})")
 
@@ -133,7 +141,7 @@ def _header(line: str, rules: str) -> list[str]:
     raise ValueError(f"{rules}: no line {line!r} in its header (regenerate it: python -m tmpl.rules)")
 
 
-def predicates(target: str = "pettachainer", path: str = SUBSTRATE, rules: str = MASTER_RULES) -> list[str]:
+def predicates(target: str | None = None, path: str = SUBSTRATE, rules: str = MASTER_RULES) -> list[str]:
     """The predicates a consumer declares positive-only for a knowledge base before it loads anything: for upstream
     master (``h.set_positive_only_predicate(name)`` for each) every head of the substrate that states something of
     its arguments — the roles, the relations, the time and measure heads, the discourse and scope heads, the lexicon,
@@ -143,11 +151,8 @@ def predicates(target: str = "pettachainer", path: str = SUBSTRATE, rules: str =
     engine, and these are the ones no text need mention).
     Left out: negation and the other logical links (``Member`` and
     ``Inheritance`` are no predicates on that engine at all: there the class symbol is the predicate — each text's
-    class symbols are the ``predicates`` of its lowering), the computations and the term constructors. Our engine
-    line needs none: an empty list."""
+    class symbols are the ``predicates`` of its lowering), the computations and the term constructors."""
     _check(target)
-    if target != MASTER:
-        return []
     with open(path, encoding="utf-8") as fh:
         heads = json.load(fh)["heads"]
     names = {h for h, e in heads.items() if (e.get("kind") in PREDICATE_KINDS and h != "Not") or h in ("Coref", "ImpliedUnit")}
@@ -155,22 +160,19 @@ def predicates(target: str = "pettachainer", path: str = SUBSTRATE, rules: str =
     return sorted(names | set(_header(CLASSES_LINE, rules)) | set(clause_heads(target, rules).values()))
 
 
-def specializing(target: str = "pettachainer", rules: str = MASTER_RULES) -> list[str]:
+def specializing(target: str | None = None, rules: str = MASTER_RULES) -> list[str]:
     """The heads a consumer on upstream master declares SPECIALIZING before it loads anything — in a logic-config file
     of its own, the engine's ``pln.metta`` followed by one ``!(set-specializing-predicate Head)`` line a head, passed
     as ``PeTTaChainer(logic_config=path)`` (the module doc; ``tmpl.answers.chainer``). Read from the header of the
-    generated rules file. Our engine line needs none: an empty list."""
+    generated rules file."""
     _check(target)
-    return _header(SPECIALIZING_LINE, rules) if target == MASTER else []
+    return _header(SPECIALIZING_LINE, rules)
 
 
-def clause_heads(target: str = "pettachainer", rules: str = MASTER_RULES) -> dict:
+def clause_heads(target: str | None = None, rules: str = MASTER_RULES) -> dict:
     """Role → the head under which upstream master is ALSO told a clause filler of that role (the module doc:
-    ``{"Theme": "ThemeClause"}``), read from the header of the generated rules file. Our engine line needs none: an
-    empty dict."""
+    ``{"Theme": "ThemeClause"}``), read from the header of the generated rules file."""
     _check(target)
-    if target != MASTER:
-        return {}
     return dict(item.split("=", 1) for item in _header(CLAUSE_HEADS_LINE, rules))
 
 
@@ -318,67 +320,57 @@ def _definitions(classes: _Classes) -> list[dict]:
     return out
 
 
-def _text(name: str, term, truth, target: str = "pettachainer") -> str:
+def _text(name: str, term, truth) -> str:
     s, c = truth
     tv = f"(STV {fmt_num(s)} {fmt_num(c)})"
-    if target == MASTER and isinstance(term, list) and term[:1] == ["Implication"]:
+    if isinstance(term, list) and term[:1] == ["Implication"]:
         tv = f"(CTV {tv} {MASTER_RULE_BRANCH})"            # a rule the text states: the explicit conditional (the module doc)
     return f"(: {name} {render(term)} {tv})"
 
 
-def statement(record: dict, target: str = "pettachainer", symbols: dict | None = None) -> str:
-    """One statement record ``{"name", "term", "truth": [strength, confidence], …}`` in the target's syntax (for
-    upstream master the narrowed classes as symbols; their definitions come with ``lower``), under the consumer's
-    names for its symbols when given."""
+def statement(record: dict, target: str | None = None, symbols: dict | None = None) -> str:
+    """One statement record ``{"name", "term", "truth": [strength, confidence], …}`` in the target's syntax (the
+    narrowed classes as symbols; their definitions come with ``lower``), under the consumer's names for its symbols
+    when given."""
     _check(target)
-    term = _resolved(record["term"], _check_symbols(symbols))
-    term = _Classes().term(term) if target == MASTER else term
-    return _text(record["name"], term, record["truth"], target)
+    term = _Classes().term(_resolved(record["term"], _check_symbols(symbols)))
+    return _text(record["name"], term, record["truth"])
 
 
-def declarations(types: dict, functions: list, target: str = "pettachainer") -> list[str]:
+def declarations(types: dict, functions: list, target: str | None = None) -> list[str]:
     """The type declarations of a parse's symbols (``types``: symbol → classes, in the order given) and of its
-    skolem functions (``functions``: ``{"stem", "arity", "classes"}``), in the target's syntax."""
+    skolem functions (``functions``: ``{"stem", "arity", "classes"}``), in the target's syntax: the notation's."""
     _check(target)
-    lines = []
-    for sym, classes in types.items():
-        lines += [f"(: {sym} {c})" for c in classes]
-    for f in functions:
-        args = " ".join(["Atom"] * f["arity"])
-        lines += [f"(: {f['stem']} (-> {args} {c}))" for c in f["classes"]]
-    return lines
+    return _declarations(types, functions)
 
 
-def lower(emitted: dict, target: str = "pettachainer", symbols: dict | None = None) -> dict:
+def lower(emitted: dict, target: str | None = None, symbols: dict | None = None) -> dict:
     """An emitter result (``records``, ``types``, ``functions``) in the target's syntax, under the consumer's names
-    for its symbols when ``symbols`` is given (applied first: the module doc). For upstream master the result also
-    holds ``definitions`` — the side facts of the narrowed classes, each once, to be loaded with the statements (a
-    class that several texts use states the same definition in each) — ``classes`` (symbol → the class term as
-    written), ``kept`` (the narrowed classes left as written) and ``predicates`` (the text's class symbols, to be
-    declared positive-only before its statements are loaded: the module doc); and a role statement whose filler is a
-    clause is followed by its ``clause__`` statement (the module doc)."""
+    for its symbols when ``symbols`` is given (applied first: the module doc). Beside the statements and the
+    declarations the result holds ``definitions`` — the side facts of the narrowed classes, each once, to be loaded
+    with the statements (a class that several texts use states the same definition in each) — ``classes`` (symbol →
+    the class term as written), ``kept`` (the narrowed classes left as written) and ``predicates`` (the text's class
+    symbols, to be declared positive-only before its statements are loaded: the module doc); and a role statement
+    whose filler is a clause is followed by its ``clause__`` statement (the module doc)."""
     _check(target)
     emitted = _named(emitted, symbols)
-    if target == MASTER:
-        classes = _Classes()
-        heads = clause_heads(target)
-        statements = []
-        for r in emitted["records"]:
-            term = classes.term(r["term"])
-            statements.append(_text(r["name"], term, r["truth"], target))
-            if _clause_filler(term, heads):                 # the role's clause, under its clause head as well
-                statements.append(_text(f"clause__{r['name']}", [heads[term[0]], term[1], term[2]], r["truth"], target))
-        types = dict(emitted["types"])
-        for sym in classes.terms:
-            types.setdefault(sym, ["Class"])
-        return {"statements": statements,
-                "definitions": [_text(d["name"], d["term"], d["truth"]) for d in _definitions(classes)],
-                "declarations": declarations(types, emitted["functions"], target),
-                "classes": {sym: render(term) for sym, term in classes.terms.items()},
-                "kept": list(classes.kept),
-                "predicates": sorted(sym for sym, kinds in types.items() if "Class" in kinds)}
-    return {"statements": [statement(r, target) for r in emitted["records"]],
-            "declarations": declarations(emitted["types"], emitted["functions"], target)}
+    classes = _Classes()
+    heads = clause_heads(target)
+    statements = []
+    for r in emitted["records"]:
+        term = classes.term(r["term"])
+        statements.append(_text(r["name"], term, r["truth"]))
+        if _clause_filler(term, heads):                     # the role's clause, under its clause head as well
+            statements.append(_text(f"clause__{r['name']}", [heads[term[0]], term[1], term[2]], r["truth"]))
+    types = dict(emitted["types"])
+    for sym in classes.terms:
+        types.setdefault(sym, ["Class"])
+    return {"statements": statements,
+            "definitions": [_text(d["name"], d["term"], d["truth"]) for d in _definitions(classes)],
+            "declarations": declarations(types, emitted["functions"], target),
+            "classes": {sym: render(term) for sym, term in classes.terms.items()},
+            "kept": list(classes.kept),
+            "predicates": sorted(sym for sym, kinds in types.items() if "Class" in kinds)}
 
 
 def _through_definitions(term, taken: set, conjuncts: list):
@@ -425,26 +417,23 @@ def _someone_else(pattern, roles: set) -> list:
     return out
 
 
-def query(pattern, target: str = "pettachainer", symbols: dict | None = None) -> str:
-    """A query pattern (a term with ``$`` variables) in the target's syntax: the proof and the truth value open. For
-    upstream master a ground narrowed class is its symbol, and one with a variable inside is asked through the
+def query(pattern, target: str | None = None, symbols: dict | None = None) -> str:
+    """A query pattern (a term with ``$`` variables) in the target's syntax: the proof and the truth value open. A
+    ground narrowed class is its symbol, and one with a variable inside is asked through the
     definitions: ``(Member $x (Narrow report (Mod $m)))`` → ``(And (Member $x $class_1) (Inheritance $class_1 report)
     (NarrowBy $class_1 (Mod $m)))``; and two atoms of one role on one state, one filler stated and one asked, are
     said to differ (the module doc). ``symbols``: the consumer's names, as in ``lower``."""
     _check(target)
-    pattern = _resolved(pattern, _check_symbols(symbols))
-    if target == MASTER:
-        low = _Classes().term(pattern)
-        conjuncts: list = []
-        low = _through_definitions(low, set(_symbols(low)), conjuncts)
-        conjuncts += _someone_else(low, _roles())
-        if conjuncts:
-            low = (low if isinstance(low, list) and low and low[0] == "And" else ["And", low]) + conjuncts
-        return f"(: $prf {render(low)} $tv)"
-    return f"(: $prf {render(pattern)} $tv)"
+    low = _Classes().term(_resolved(pattern, _check_symbols(symbols)))
+    conjuncts: list = []
+    low = _through_definitions(low, set(_symbols(low)), conjuncts)
+    conjuncts += _someone_else(low, _roles())
+    if conjuncts:
+        low = (low if isinstance(low, list) and low and low[0] == "And" else ["And", low]) + conjuncts
+    return f"(: $prf {render(low)} $tv)"
 
 
-def question(asked: dict, target: str = "pettachainer", symbols: dict | None = None) -> dict:
+def question(asked: dict, target: str | None = None, symbols: dict | None = None) -> dict:
     """A question's readings (``tmpl.query.ask``) in the target's syntax: one query per reading, and the definitions
     the readings need beside the knowledge base (each once). ``symbols``: the consumer's names, as in ``lower``."""
     _check(target)

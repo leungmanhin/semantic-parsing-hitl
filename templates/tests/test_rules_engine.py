@@ -1,14 +1,14 @@
 """The catalog's seeded rules on the chainer: loaded from the file beside emitted statements, they
 derive what they promise and carry a premise's truth value (the conditional form).
 
-The facts and the patterns of every test are written in the emitter's notation. The engine that is installed gets the
-rules file generated for it, and the facts and patterns in its own spelling, in an engine built as its consumer
-protocol says (``tmpl.reason.lowered``, ``tmpl.answers.chainer``): upstream PeTTaChainer master, or our engine line.
+The facts and the patterns of every test are written in the emitter's notation. The engine — upstream PeTTaChainer
+master — gets the rules file generated for it, and the facts and patterns in its own spelling, in an engine built as
+its consumer protocol says (``tmpl.reason.lowered``, ``tmpl.answers.chainer``).
 
 KNOWN GAPS OF UPSTREAM MASTER. What that engine does not do yet stays in the test that shows it, inside ``with
-self.gap("why"):``. On our engine line such a block is an ordinary part of its test. On upstream master it is
+self.gap("why"):`` — what the rules mean it to answer, written as an ordinary assertion. The block is
 EXPECTED to fail (measured on that engine's commit 33cca343): the failure is noted and the test goes on — and a block
-that passes there fails its test, saying that the gap has closed and the block should come out. The gaps met in a run
+that passes fails its test, saying that the gap has closed and the block should come out. The gaps met in a run
 are listed when the tests are done.
 
 Needs the chainer's own environment; skipped elsewhere:
@@ -32,9 +32,8 @@ try:
 except Exception:  # not the chainer's environment
     PeTTaChainer = None
 
-TARGET = A.installed_target()                     # upstream master, our engine line, or None where no chainer runs
-MASTER = TARGET == LP.MASTER
-RULES = os.path.join(HERE, os.pardir, "generated", "seeded_rules.pettachainer-master.metta" if MASTER else "seeded_rules.metta")
+TARGET = A.installed_target()                     # upstream master, or None: no chainer runs here, or another one does
+RULES = os.path.join(HERE, os.pardir, "generated", "seeded_rules.pettachainer-master.metta")
 GAPS: list = []                                   # (test, why): the known gaps of upstream master met in this run
 BAND_GAP = "a band in a question: upstream master has no band in a truth value, the query raises"
 
@@ -72,6 +71,8 @@ class SeededRulesOnTheEngine(unittest.TestCase):
                 raise RuntimeError("no answer to a stored fact")
         except Exception as exc:
             raise unittest.SkipTest(f"the chainer does not run here: {exc}")
+        if TARGET is None:
+            raise unittest.SkipTest("needs upstream PeTTaChainer master: the chainer installed here is another engine")
 
     @classmethod
     def tearDownClass(cls):
@@ -81,14 +82,9 @@ class SeededRulesOnTheEngine(unittest.TestCase):
                 print(f"   {test}: {why}")
 
     def space(self, facts):
-        """A knowledge base with the facts and the rules file. On upstream master: as its consumer protocol says —
-        the predicates and the specializing heads declared, the rules, the facts' class symbols declared, then the
+        """A knowledge base with the facts and the rules file, built as the engine's consumer protocol says: the
+        predicates and the specializing heads declared, the rules, the facts' class symbols declared, then the
         facts in that engine's spelling with the definitions of their narrowed classes."""
-        if not MASTER:
-            h = PeTTaChainer()
-            for a in facts + rules():
-                h.add_atom(a)
-            return h
         low = R.lowered(facts, [], LP.MASTER)
         h = A.chainer(LP.predicates(LP.MASTER), LP.specializing(LP.MASTER))
         for a in rules():
@@ -100,8 +96,8 @@ class SeededRulesOnTheEngine(unittest.TestCase):
         return h
 
     def pattern(self, pattern: str) -> str:
-        """A pattern in the installed engine's spelling (``tmpl.lower_pettachainer.query``)."""
-        return A.render(A.parse(LP.query(A.parse(pattern), TARGET))[2]) if MASTER else pattern
+        """A pattern in the engine's spelling (``tmpl.lower_pettachainer.query``)."""
+        return A.render(A.parse(LP.query(A.parse(pattern), LP.MASTER))[2])
 
     def query(self, h, pattern, steps=400):
         """A proof query; ``steps`` is the chainer's budget — 400 covers two derivation hops, a
@@ -118,15 +114,12 @@ class SeededRulesOnTheEngine(unittest.TestCase):
         if atom in answer:
             return True
         m = re.fullmatch(r"\(Member (\S+) (\S+)\)", atom)
-        return bool(MASTER and m and f"({m.group(2)} {m.group(1)})" in answer)
+        return bool(m and f"({m.group(2)} {m.group(1)})" in answer)
 
     @contextlib.contextmanager
     def gap(self, why: str):
-        """A known gap of upstream master (the module doc): there the block is expected to fail — an assertion, or
-        the engine's own error —, which is noted; a block that passes there fails the test."""
-        if not MASTER:
-            yield
-            return
+        """A known gap of upstream master (the module doc): the block is expected to fail — an assertion, or
+        the engine's own error —, which is noted; a block that passes fails the test."""
         try:
             yield
         except Exception as exc:  # noqa: BLE001 — the gap, as recorded
@@ -135,22 +128,20 @@ class SeededRulesOnTheEngine(unittest.TestCase):
         self.fail(f"upstream master passes what is recorded as its gap — {why}: take the gap out of this test")
 
     def test_every_rule_is_a_conditional(self):
-        """Every implication in the generated file is a conditional with a confidence-free
-        negative branch; the lexicon facts beside them are ground statements with a plain STV."""
+        """Every implication in the generated file is a conditional whose negative branch has almost no
+        confidence; the lexicon facts beside them are ground statements with a plain STV."""
         for r in rules():
-            if "(Equivalence " in r or "(BiImplication " in r:
-                self.assertIn("$", r, r)                                         # an equivalence rule: variables, and
-                if MASTER:                                                       # there a two-way conditional whose denied side denies the other
-                    self.assertTrue("(BiImplication " in r and r.rstrip().endswith("(CTV (STV 1.0 0.99) (STV 0.0 1.0)))"), r)
-                else:                                                            # here the Equivalence link with a plain STV
-                    self.assertTrue(r.rstrip().endswith("(STV 1.0 0.99))"), r)
+            self.assertNotIn("(Equivalence ", r, r)                              # no such link on this engine
+            if "(BiImplication " in r:
+                self.assertIn("$", r, r)                                         # an equivalence rule: variables, and a two-way
+                self.assertTrue(r.rstrip().endswith("(CTV (STV 1.0 0.99) (STV 0.0 1.0)))"), r)   # conditional whose denied side denies the other
                 continue
             if "(Implication " not in r:
                 self.assertNotIn("$", r, r)                                      # a fact: no variables
                 self.assertTrue(r.rstrip().endswith("(STV 1.0 0.99))"), r)
                 continue
             self.assertIn("(CTV (STV ", r, r)                                    # a negative branch that states nothing:
-            self.assertTrue(r.rstrip().endswith("(STV 0.0 0.001)))" if MASTER else "(STV 0.0 0.0)))"), r)   # no confidence; on upstream master almost none
+            self.assertTrue(r.rstrip().endswith("(STV 0.0 0.001)))"), r)        # with almost no confidence (tmpl.rules)
 
     def test_named_result_holds_afterwards(self):
         h = self.space(['(: n1 (Name sk_teodor_1 "Teodor") (STV 1.0 0.99))',
@@ -187,9 +178,8 @@ class SeededRulesOnTheEngine(unittest.TestCase):
         """An entailing event's sealed Theme is derived with the event's tense on the clause's
         event; a precluding event's is derived denied; an unmarked event derives nothing. Runs
         once the chainer projects a bound sealed term (the rules are pending until then)."""
-        if not any(r.startswith("(: theme_entailed") for r in rules()):           # listed as pending in the file's header
-            self.skipTest("not written for this engine (it cannot name the event inside a sealed clause: clause-event)"
-                          if MASTER else "the chainer does not project sealed terms yet: theme_entailed is pending")
+        if not any(r.startswith("(: theme_entailed") for r in rules()):           # listed as not written in the file's header
+            self.skipTest("not written for this engine (it cannot name the event inside a sealed clause: clause-event)")
         manage = ['(: n1 (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))',
                   '(: x1 (Member sk_shed_1 shed) (STV 1.0 0.99))',
                   '(: e1_member (Member sk_manage_1 manage) (STV 1.0 0.99))',
@@ -466,11 +456,8 @@ class SeededRulesOnTheEngine(unittest.TestCase):
         self.assertAlmostEqual(tv(no)[0], 0.0, places=2)                           # answered, as a no
         with self.gap(BAND_GAP):
             self.assertTrue(self.band(h, "(More old sk_bob_1 sk_lamine_1)", 0.0, 0.05))
-        herself = self.query(h, "(More old sk_lamine_1 sk_lamine_1)")
-        if MASTER:                                 # there the bounding rule's own instance for the member herself answers,
-            self.assertTrue(herself and tv(herself)[0] < 0.01, herself)            # as a no: nothing exceeds itself
-        else:
-            self.assertFalse(herself)                                              # guarded: nothing against herself
+        herself = self.query(h, "(More old sk_lamine_1 sk_lamine_1)")              # the bounding rule's own instance for the member
+        self.assertTrue(herself and tv(herself)[0] < 0.01, herself)                # herself answers, as a no: nothing exceeds itself
         self.assertTrue(self.query(h, "(More tall sk_lamine_1 sk_bob_1)"))        # half as tall: the reverse ordering
         self.assertFalse(self.query(h, "(More tall sk_bob_1 sk_lamine_1)"))
 
@@ -951,20 +938,17 @@ class SeededRulesOnTheEngine(unittest.TestCase):
         self.assertFalse(self.query(h, "(More old sk_yusra_1 sk_teodor_1)"))
 
     def test_an_equivalence_rule_holds_both_ways_and_carries_a_denial(self):
-        """A rule lowered to the chainer's Equivalence link (the symmetry rules) answers from
-        either side with an equivalence proof label, carries a stored denial to the other side,
+        """A rule lowered to a two-way conditional (the symmetry rules) answers from
+        either side with the rule in its proof, carries a stored denial to the other side,
         keeps a link's own strength, chains with the deductive rules, and answers nothing it
         was not given."""
-        if not any(r.startswith("(: samedegree_sym (BiImplication" if MASTER else "(: samedegree_sym (Equivalence") for r in rules()):
+        if not any(r.startswith("(: samedegree_sym (BiImplication") for r in rules()):
             self.skipTest("the equivalence lowering is pending")
         h = self.space(['(: c3 (SameDegree strong sk_yusra_1 sk_lamine_1) (STV 1.0 0.99))',
                         '(: c4 (Not (SameDegree tall sk_lamine_1 sk_yusra_1)) (STV 1.0 0.99))',
                         '(: k1 (Coref sk_she_1 sk_yusra_1) (STV 0.99 0.9))'])
         flipped = self.query(h, "(SameDegree strong sk_lamine_1 sk_yusra_1)")
-        if MASTER:                                                                            # a two-way conditional there: the rule in the proof
-            self.assertTrue(flipped and "samedegree_sym" in flipped[0], flipped)
-        else:
-            self.assertTrue(flipped and "equivalence-forward samedegree_sym" in flipped[0] or "equivalence-backward samedegree_sym" in flipped[0], flipped)
+        self.assertTrue(flipped and "samedegree_sym" in flipped[0], flipped)                  # a two-way conditional: the rule in the proof
         with self.gap("a stated relation read the other way round is merged with a proof through the coreference link "
                       "on one of its terms and comes at the link's value, (0.99 0.9), not at (1.0 0.98)"):
             self.assertAlmostEqual(tv(flipped)[0], 1.0, places=2)

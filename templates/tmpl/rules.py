@@ -2,8 +2,8 @@
 
 A rule is an inference the parse leaves out on purpose: premises and a conclusion as atom patterns
 over the substrate's heads, optional arithmetic steps, a reliability (strength, confidence) and a
-semantics. ``load`` validates the source, ``lower`` renders one rule for a consumer, ``render``
-writes the consumer's file:
+semantics. ``load`` validates the source, ``lower`` renders one rule for a consumer (``stated``: the rule
+in the emitter's notation, no consumer's), ``render`` writes the consumer's file:
 
     python -m tmpl.rules                 # validate rules.yaml, write the generated rule files
 
@@ -38,26 +38,35 @@ superlative, six questions about past comparisons took 209 s with the lexicon pr
 (``(ScaleOpposite $a $b)`` before ``(Past (More $a $x $y))``, ``(Coref $m $a)`` before ``(Past (Member $m $k))``) and
 under 5 s with the stated fact first — the same answers, the same values. The rules as written showed a milder form
 of the same cost (seventeen questions over present facts: 13.3 s there with that premise or link first in five
-rules, 0.7 s with the stated fact first; 7.8 s and 4.8 s on our line), so ``rules.yaml`` states the fact first in
+rules, 0.7 s with the stated fact first), so ``rules.yaml`` states the fact first in
 those five as well (``pole_more``, ``pole_moreby``, ``pole_samedegree``, ``coref_member``, ``coref_locatedin``).
 A rule may say ``tensed_order: as_written`` to keep its own order in its variants: the link rules for a measure and
 the rules for a unit the text leaves out state the LINK first. There the fact is a goal with a free mention, which
-the chainer searches at length, while the link fails at once in a text that has none — measured on both engines on
-2026-11-18, interleaved and three times over (the fourth rule round's notes).
+the chainer searches at length, while the link fails at once in a text that has none — measured on 2026-11-18,
+interleaved and three times over (the fourth rule round's notes).
 
-Lowering for our engine line (target ``pettachainer``): ``(: id (Implication <premises> <conclusion>)
-(CTV (STV s c) (STV 0.0 0.0)))``. The explicit conditional is the chainer's documented form for a
-conditional relationship; its negative branch, with no confidence, states the deductive semantics (nothing follows from
-a failed premise). A bare ``(STV s c)`` would make the chainer estimate that branch from base rates
-over stored facts, which collapses the confidence of any conclusion drawn from a premise below
-strength 1.0. Arithmetic steps lower to the chainer's ``(Compute op (args) -> result)`` premise; a
-boolean guard (``!=``, ``>``, ``<`` with ``result: true``) is a premise that holds only when the test does.
+LOWERING. The rules are lowered for upstream PeTTaChainer master (target ``pettachainer-master``; measured on its
+commits b6aacc68 and 33cca343) and loaded beside statements lowered for the same target (``tmpl.lower_pettachainer``):
+``(: id (Implication <premises> <conclusion>) (CTV (STV s c) (STV 0.0 0.001)))``, in
+``generated/seeded_rules.pettachainer-master.metta``. The explicit conditional is the chainer's documented form for a
+conditional relationship; its NEGATIVE BRANCH, with next to no confidence, states the deductive semantics (nothing
+follows from a failed premise). A bare ``(STV s c)`` would make the chainer estimate that branch from base rates over
+stored facts, which collapses the confidence of any conclusion drawn from a premise below strength 1.0; a branch at
+confidence 0 costs a conclusion drawn over an uncertain premise most of its confidence on that engine (a role carried
+over a coreference link of (0.99 0.9) comes out at confidence 0.56; with 0.001 it is 0.9); and a branch at (STV 0.0
+1.0) would state that the conclusion is false without the premise. Arithmetic steps lower to the chainer's ``(Compute
+op (args) -> result)`` premise; a boolean guard (``!=``, ``>``, ``<`` with ``result: true``) is a premise that holds
+only when the test does. Some rules are NOT WRITTEN and listed in the file's header instead: a rule that ``requires``
+a capability the engine lacks (``TARGET_CAPABILITIES``) — the source states it, and it is lowered once the engine can
+run it. The lexicon facts are plain statements. The engine line this repository ran before is retired: its target
+name, ``pettachainer``, is refused.
 
 EQUIVALENCES. A rule with ``semantics: equivalence`` states that its one premise and its
 conclusion hold together (a symmetric relation read from either side: ``(Coref $a $b)`` and
-``(Coref $b $a)``). It lowers to the chainer's Equivalence link, ``(: id (Equivalence P Q)
-(STV s c))``, which the chainer uses in both directions at the strength 2s/(1+s) with the
-rule's confidence, and whose denied side denies the other; it never lowers to two implications
+``(Coref $b $a)``). It lowers to a two-way conditional, ``(: id (BiImplication P Q) (CTV (STV s' c) (STV 0.0 1.0)))``
+with s' = 2s/(1+s) — the strength at which an equivalence of strength s is used in one direction — and the rule's
+confidence: a denied side denies the other. That engine has no Equivalence link (it refuses one as a fact with free
+variables), and the two-way conditional is what the link means. It never lowers to two implications
 (the chainer would count a conclusion twice). The two sides must bind the same variables, hold
 no skolem function term (a term against a bare variable makes the search explode) and need no
 computation.
@@ -66,28 +75,18 @@ CLOSURES. A ``closures`` list names a family of RECURSIVE rules by the relation 
 depth}``: kinship's ``Kin``), and each of its rules says ``closure: {name, role}``: ``input`` (feeds the closure:
 kinship's lifts), ``base`` (concludes the head from no head), ``converse`` (reads one head atom, concludes it the other
 way round) or ``compose`` (reads two head atoms, concludes a third). The source states the closure as it is meant —
-recursive, unbounded. How it is lowered is the target's: for our engine line (``pettachainer``) ``unroll`` makes it
-ACYCLIC, since that line's backward chaining loses deep proofs and its forward chaining revises an atom again and again
-around a cycle — the head gains a DEPTH slot first (0 for a base conclusion, d + 1 for a composition of a depth-d atom
-with a depth-0 one, below the closure's ``depth``), each converse rule is FOLDED into every base and compose rule (a
-variant concluding the other way round) instead of reading the head, and a rule outside the closure that reads the head
-reads it at any depth. The unrolled closure is the CLOSURE STAGE: written to its own file,
-``generated/closure_rules.metta``, forward-chained once over a text's statements before a question is asked
-(``tmpl.reason``), never beside the query-stage rules of ``seeded_rules.metta`` (a closure rule beside its own
-conclusions would count them twice). Both are workarounds for our engine line, to re-test after the switch to upstream
-PeTTaChainer (whose own gaps with recursive rules are measured in the engine checkout's repros of 2026-11-09).
+recursive, unbounded. How it is lowered is the target's: as the source states it that engine answers none of the
+kinship questions, backward or forward, so ``unroll`` makes the closure ACYCLIC — the head gains a DEPTH slot first (0
+for a base conclusion, d + 1 for a composition of a depth-d atom with a depth-0 one, below the closure's ``depth``),
+each converse rule is FOLDED into every base and compose rule (a variant concluding the other way round) instead of
+reading the head, and a rule outside the closure that reads the head reads it at any depth. The unrolled closure is the
+CLOSURE STAGE: written to its own file, ``generated/closure_rules.pettachainer-master.metta``, forward-chained once
+over a text's statements before a question is asked (``tmpl.reason``), never beside the query-stage rules of the
+seeded rules' file (a closure rule beside its own conclusions would count them twice). The forward run needs a large
+step budget since that engine's commit 24236178 (``tmpl.reason.SATURATION_STEPS``). Both are workarounds, to re-test
+when the engine answers through recursive rules (its gaps there are measured in the engine checkout's repros of
+2026-11-09).
 
-UPSTREAM MASTER (target ``pettachainer-master``; measured on its commit b6aacc68). The same rules in that engine's
-spelling, in a file of their own (``generated/seeded_rules.pettachainer-master.metta``), to be loaded beside statements
-lowered for the same target (``tmpl.lower_pettachainer``). Three things differ. (1) The NEGATIVE BRANCH of a deductive
-rule is written ``(STV 0.0 0.001)``: on that engine a branch at confidence 0 costs a conclusion drawn over an uncertain
-premise most of its confidence (a role carried over a coreference link of (0.99 0.9) comes out at confidence 0.56;
-with 0.001 it is 0.9, our line's value, and chains keep our line's numbers), while a branch at (STV 0.0 1.0) would
-state that the conclusion is false without the premise. (2) An EQUIVALENCE is ``(BiImplication P Q)`` with ``(CTV
-(STV s' c) (STV 0.0 1.0))``, s' = 2s/(1+s) as on our line: that engine has no Equivalence link (it refuses one as a
-fact with free variables), and a two-way conditional whose denied side denies the other is what the link means. (3)
-Some rules are NOT WRITTEN and listed in the file's header instead: a rule that ``requires`` a capability the engine
-lacks. The lexicon facts are the same.
 THE RULES OVER A SEALED CLAUSE that only conclude the bound term (``sealed-term-projection``: what looks so is taken
 to be so, a continued state, a counterfactual's antecedent, what one must do one may) ARE written there, and need a
 declaration to be usable: a rule whose conclusion is the variable a premise binds matches every goal, so beside a
@@ -111,8 +110,8 @@ the role's CLAUSE HEAD instead, ``(ThemeClause $m $c)`` (``target_premises``) �
 lowering states every clause filler of the role under that head as well, beside its statement
 (``tmpl.lower_pettachainer``: ``(: clause__<label> (ThemeClause e <clause>) …)``); the file's header lists the pair
 (``clause_heads``). Measured on 33cca343 with the nine heads declared: the continued state, the appearance default, the
-counterfactual's antecedent and the two-step norm answer as on our line, two rules of a text chain through a Theme, and
-no other answer of the engine tests moves.
+counterfactual's antecedent and the two-step norm are answered (the values: ``tests/test_rules_engine.py``), two rules
+of a text chain through a Theme, and no other answer of the engine tests moves.
 A tenth head is A CLOSURE'S HEAD (``Kin``): a rule of the query stage that reads the closure's relation back as a
 state concludes a class atom whose class is that relation, ``(Member (sk_kin $n $x $y) $n)`` — on that engine the
 class is the predicate, so this conclusion has no head of its own either, and with such a rule loaded unspecialized
@@ -123,19 +122,14 @@ their values. IN THE CLOSURE STAGE ITSELF THAT HEAD IS NOT DECLARED: that engine
 specializing head by the stored facts, and the stage derives the closure's atoms, so its composing rules would have
 no instance (measured: the kinship questions unanswered). ``tmpl.answers.run_job`` builds the closure stage's
 engine without the heads that stage's own rules conclude.
-A CLOSURE is UNROLLED for that engine as for our line (``unroll``), in a file of its own
-(``generated/closure_rules.pettachainer-master.metta``), forward-chained once over a text's statements before a
-question is asked (``tmpl.reason``): as the source states it — recursive — that engine answers none of the kinship
-questions, backward or forward. The forward run needs a large step budget there since its commit 24236178
-(``tmpl.reason.SATURATION_STEPS``).
 THREE LINK RULES are among the unwritten ones, for want of ``evidence-tracking``: the SECOND argument place of a part,
 of a place and of a measured gap (``coref_whole``, ``coref_place``, ``coref_moreby_second``). A link is read in both
 directions (``coref_sym``), so once the rules for both places of one relation are written, the middle term of a chain
 is resolved from either of its two facts: two proofs of one conclusion from the same statements. That engine
 conditions on the stored statements but revises the two derivations as independent, so the chain rule's own
 reliability is counted twice — "The mixer was in the booth. The booth was in the main hall." (the second booth a
-mention linked to the first) read (0.891 0.831) with both rules and reads (0.891 0.715) with one, our line's value
-with both; a chain of parts and a part with its whole's place the same; a chain of measured gaps read one of its unit
+mention linked to the first) read (0.891 0.831) with both rules and reads (0.891 0.715) with one, the value of the
+one chain; a chain of parts and a part with its whole's place the same; a chain of measured gaps read one of its unit
 forms at (0.891 0.671), in the present at (0.99 0.45) instead of (0.99 0.9). The rules for the FIRST place stay
 written there (``coref_part``, ``coref_locatedin``, ``coref_moreby_first``), so on that engine what is said of a
 mention as a whole or as a place ("his hand", "the mixer is in it") does not reach the antecedent yet; a measured gap
@@ -145,8 +139,7 @@ BEFORE LOADING, a consumer on that engine declares the PREDICATES positive-only 
 ``set_positive_only_predicate``): ``tmpl.lower_pettachainer.predicates`` once for the knowledge base, and each text's
 class symbols (the ``predicates`` of its lowering) before that text's statements. Otherwise a question that nothing
 derives is answered with a prior of low confidence — (0.92 0.001) for a role nobody has — instead of with nothing, and a
-rule is read backwards as weak evidence. With them declared, the probes of ``tests/test_rules_engine_master.py`` give
-our line's values.
+rule is read backwards as weak evidence. With them declared, the probes of ``tests/test_rules_engine_master.py`` hold.
 
 FACTS. ``rules.yaml`` may also hold a ``facts`` list: background LEXICON atoms with no variables —
 the poles of a gradable dimension (``ScaleOpposite short tall``), unit factors to a canonical unit
@@ -177,8 +170,6 @@ from tmpl import catalog as CAT  # noqa: E402
 RULES = os.path.join(TEMPLATES, "rules.yaml")
 SUBSTRATE = os.path.join(TEMPLATES, "atom-type-substrates.json")
 CATALOG_DIR = os.path.join(TEMPLATES, "catalog")
-GENERATED = os.path.join(TEMPLATES, "generated", "seeded_rules.metta")
-GENERATED_CLOSURE = os.path.join(TEMPLATES, "generated", "closure_rules.metta")
 GENERATED_MASTER = os.path.join(TEMPLATES, "generated", "seeded_rules.pettachainer-master.metta")
 GENERATED_MASTER_CLOSURE = os.path.join(TEMPLATES, "generated", "closure_rules.pettachainer-master.metta")
 
@@ -189,17 +180,17 @@ OPS = ("+", "-", "*", "/", "clause-event", "!=", ">", "<")   # arithmetic, the e
 TENSES = {"none": None, "past": "Past", "future": "Future"}
 CAPABILITIES = ("sealed-term-projection", "clause-event", "evidence-tracking")
 MASTER = "pettachainer-master"                   # upstream PeTTaChainer master (the module doc)
-TARGETS = ("pettachainer", MASTER)
+TARGETS = (MASTER,)
+RETIRED = ("pettachainer",)                      # the engine line this repository ran before: named, so that its caller is told
 #: what each consumer can run; grows with the consumer. Upstream master concludes a bound term once the binding
 #: premise's head is declared specializing (``specializing``).
-TARGET_CAPABILITIES = {"pettachainer": {"sealed-term-projection", "clause-event", "evidence-tracking"},
-                       MASTER: {"sealed-term-projection"}}
+TARGET_CAPABILITIES = {MASTER: {"sealed-term-projection"}}
 SPECIALIZING_LINE = ";; specializing-predicates:"       # the line of upstream master's file that lists them (tmpl.lower_pettachainer.specializing)
 CLASSES_LINE = ";; rule-classes:"                       # and the classes its rules state or ask of something (tmpl.lower_pettachainer.predicates)
 CLAUSE_HEADS_LINE = ";; clause-heads:"                  # and the roles whose CLAUSE filler is also stated under a head of its own (tmpl.lower_pettachainer.clause_heads)
 CLAUSE_SUFFIX = "Clause"                                # a role's clause head: Theme → ThemeClause
 CLASS_HEADS = ("Member", "GroupOf")                     # the heads whose second argument is a class
-NEGATIVE_BRANCH = {"pettachainer": "(STV 0.0 0.0)", MASTER: "(STV 0.0 0.001)"}     # a deductive rule's failed-premise branch
+NEGATIVE_BRANCH = {MASTER: "(STV 0.0 0.001)"}    # a deductive rule's failed-premise branch (the module doc)
 _VAR = re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*")
 TENSED_NOTE = " — 3 variants: as stated, and with the fact and the conclusion in the past, in the future"
 TENSED_DEFAULT_NOTE = (" — 3 variants: as stated, and — as a default at ({s} {c}) — with its facts and the conclusion "
@@ -208,6 +199,12 @@ TENSED_DEFAULT_NOTE = (" — 3 variants: as stated, and — as a default at ({s}
 
 class RulesError(Exception):
     pass
+
+
+def _check_target(target: str):
+    if target not in TARGETS:
+        raise RulesError(f"no lowering for target {target!r}" + (": that engine line is retired" if target in RETIRED else "")
+                         + f" (known: {', '.join(TARGETS)})")
 
 
 _SKOLEM = re.compile(r"sk_[a-z][a-z0-9_]*")     # a skolem function term in a conclusion: a new individual that depends on the bound ones
@@ -527,16 +524,15 @@ def load_facts(path: str = RULES, strict: bool = True, rules: list[dict] | None 
     return facts
 
 
-def lower_fact(group: dict, entry: list, target: str = "pettachainer") -> str:
-    """One lexicon entry in the consumer's form: a plain statement (the same for both targets)."""
-    if target not in TARGETS:
-        raise RulesError(f"no lowering for target {target!r}")
+def lower_fact(group: dict, entry: list, target: str = MASTER) -> str:
+    """One lexicon entry in the consumer's form: a plain statement."""
+    _check_target(target)
     args = " ".join(a if isinstance(a, str) else _num(a) for a in entry)
     s, c = group["truth"]["strength"], group["truth"]["confidence"]
     return f"(: {fact_id(group, entry)} ({group['head']} {args}) (STV {_num(s)} {_num(c)}))"
 
 
-def statements_of(facts: list[dict], target: str = "pettachainer") -> list[str]:
+def statements_of(facts: list[dict], target: str = MASTER) -> list[str]:
     return [lower_fact(g, e, target) for g in facts for e in g["entries"]]
 
 
@@ -556,20 +552,36 @@ def _num(x) -> str:
     return repr(float(x))
 
 
-def lower(rule: dict, target: str = "pettachainer") -> str:
-    """One rule in the consumer's form."""
-    if target not in TARGETS:
-        raise RulesError(f"no lowering for target {target!r}")
-    s, c = rule["truth"]["strength"], rule["truth"]["confidence"]
-    if rule.get("semantics") == "equivalence":
-        if target == MASTER:            # no Equivalence link there: the two-way conditional, a denied side denying the other
-            return (f"(: {rule['id']} (BiImplication {rule['premises'][0]} {rule['conclusion']}) "
-                    f"(CTV (STV {_num(2 * s / (1 + s))} {_num(c)}) (STV 0.0 1.0)))")
-        return f"(: {rule['id']} (Equivalence {rule['premises'][0]} {rule['conclusion']}) (STV {_num(s)} {_num(c)}))"
-    premises = target_premises(rule, target)
+def _computed(rule: dict) -> list[str]:
+    """A rule's computations as premises: ``(Compute op (args) -> result)``."""
+    out = []
     for comp in rule.get("computations") or []:
         result = "true" if comp["result"] is True else comp["result"]
-        premises.append(f"(Compute {comp['op']} ({' '.join(str(a) for a in comp['args'])}) -> {result})")
+        out.append(f"(Compute {comp['op']} ({' '.join(str(a) for a in comp['args'])}) -> {result})")
+    return out
+
+
+def stated(rule: dict) -> str:
+    """One rule in the emitter's NOTATION (``tmpl.lower``), as the source states it: its premises and computations,
+    its conclusion, an equivalence as the substrate's ``Equivalence`` link, its reliability as a plain truth value.
+    What the type check reads — the atoms are the source's, whatever a consumer's spelling makes of them. No engine
+    loads it."""
+    s, c = rule["truth"]["strength"], rule["truth"]["confidence"]
+    if rule.get("semantics") == "equivalence":
+        return f"(: {rule['id']} (Equivalence {rule['premises'][0]} {rule['conclusion']}) (STV {_num(s)} {_num(c)}))"
+    premises = list(rule["premises"]) + _computed(rule)
+    premise = premises[0] if len(premises) == 1 else "(And " + " ".join(premises) + ")"
+    return f"(: {rule['id']} (Implication {premise} {rule['conclusion']}) (STV {_num(s)} {_num(c)}))"
+
+
+def lower(rule: dict, target: str = MASTER) -> str:
+    """One rule in the consumer's form."""
+    _check_target(target)
+    s, c = rule["truth"]["strength"], rule["truth"]["confidence"]
+    if rule.get("semantics") == "equivalence":      # the two-way conditional, a denied side denying the other (the module doc)
+        return (f"(: {rule['id']} (BiImplication {rule['premises'][0]} {rule['conclusion']}) "
+                f"(CTV (STV {_num(2 * s / (1 + s))} {_num(c)}) (STV 0.0 1.0)))")
+    premises = target_premises(rule, target) + _computed(rule)
     premise = premises[0] if len(premises) == 1 else "(And " + " ".join(premises) + ")"
     tv = f"(CTV (STV {_num(s)} {_num(c)}) {NEGATIVE_BRANCH[target]})"   # deductive: nothing follows from a failed premise (the module doc)
     return f"(: {rule['id']} (Implication {premise} {rule['conclusion']}) {tv})"
@@ -580,7 +592,7 @@ def concrete(rules: list[dict]) -> list[dict]:
     return [v for r in rules for v in expand(r)]
 
 
-def runnable(rule: dict, target: str = "pettachainer") -> bool:
+def runnable(rule: dict, target: str = MASTER) -> bool:
     """Whether the target can run the rule: it requires no capability the target lacks."""
     req = rule.get("requires")
     return req is None or req in TARGET_CAPABILITIES.get(target, set())
@@ -693,7 +705,7 @@ def _at_depth(atom: str, head: str, depth) -> str:
 
 
 def unroll(rules: list[dict], closures: list[dict]) -> list[dict]:
-    """The rules for our engine line: each closure made ACYCLIC (see the module notes) and marked ``stage: closure``,
+    """The rules as the engine runs them: each closure made ACYCLIC (see the module notes) and marked ``stage: closure``,
     every other rule unchanged (``stage: query``) except that a premise on a closure's head reads any depth."""
     out = []
     by_name = {c["id"]: c for c in closures}
@@ -761,12 +773,13 @@ def _concluded_variable(rule: dict):
     return bare if isinstance(bare, str) and bare.startswith("$") else None
 
 
-def target_premises(rule: dict, target: str = "pettachainer", roles: set | None = None) -> list[str]:
-    """A rule's premises as the target writes them. For upstream master a premise on a ROLE that binds the variable
-    the rule concludes bare or denied — ``(Theme $m $c)`` of the continued-state rule — is written under the role's
-    CLAUSE HEAD, ``(ThemeClause $m $c)`` (the module doc); every other premise, and every other target, as stated."""
+def target_premises(rule: dict, target: str = MASTER, roles: set | None = None) -> list[str]:
+    """A rule's premises as the target writes them: a premise on a ROLE that binds the variable the rule concludes
+    bare or denied — ``(Theme $m $c)`` of the continued-state rule — is written under the role's CLAUSE HEAD,
+    ``(ThemeClause $m $c)`` (the module doc); every other premise as stated."""
+    _check_target(target)
     premises = list(rule["premises"])
-    bound = _concluded_variable(rule) if target == MASTER else None
+    bound = _concluded_variable(rule)
     if bound is None:
         return premises
     roles = substrate_roles() if roles is None else roles
@@ -783,10 +796,9 @@ def target_premises(rule: dict, target: str = "pettachainer", roles: set | None 
 def clause_heads(rules: list[dict], target: str = MASTER) -> dict:
     """Role → its clause head, for every role through which a rule the target runs binds the clause it concludes
     (``target_premises``): the lowering states a CLAUSE filler of such a role under that head as well
-    (``tmpl.lower_pettachainer``). In the order the rules state them; empty for a target that needs none."""
+    (``tmpl.lower_pettachainer``). In the order the rules state them."""
+    _check_target(target)
     out: dict = {}
-    if target != MASTER:
-        return out
     roles = substrate_roles()
     for rule in rules:
         if not runnable(rule, target):
@@ -798,7 +810,7 @@ def clause_heads(rules: list[dict], target: str = MASTER) -> dict:
     return out
 
 
-def unwritten(rules: list[dict], closures: list[dict] | None = None, target: str = "pettachainer") -> list[tuple[dict, str]]:
+def unwritten(rules: list[dict], closures: list[dict] | None = None, target: str = MASTER) -> list[tuple[dict, str]]:
     """The source rules a target's file leaves out, each with the reason: a capability the consumer lacks."""
     return [(r, f"requires {r['requires']}") for r in rules if not runnable(r, target)]
 
@@ -810,9 +822,8 @@ def specializing(rules: list[dict], target: str = MASTER, closures: list[dict] |
     the premise (a role under its clause head: ``target_premises`` — a role itself is never declared). (2) A rule outside a
     closure that concludes a class atom whose class is a variable — ``(Member (sk_kin $n $x $y) $n)`` — bound by a
     premise on a closure's head: that head (in the query stage its atoms are stored facts: what the closure stage
-    derived). In the order the rules state them, each once; an empty list for a target that needs none."""
-    if target != MASTER:
-        return []
+    derived). In the order the rules state them, each once."""
+    _check_target(target)
     out: list[str] = []
     closure_heads = {c["head"] for c in closures or []}
     for r in rules:
@@ -899,7 +910,7 @@ def _for_target(rules: list[dict], closures: list[dict], target: str) -> list[di
     return unroll([r for r in rules if runnable(r, target)], closures)
 
 
-def lowered(rules: list[dict], closures: list[dict] | None = None, target: str = "pettachainer") -> list[dict]:
+def lowered(rules: list[dict], closures: list[dict] | None = None, target: str = MASTER) -> list[dict]:
     """The rules as the target runs them, each ``{"id", "meaning", "reads", "stage", "text"}`` in source order: the
     closures unrolled (``unroll``), a rule pending a capability left out (``unwritten``)."""
     closures = closures if closures is not None else []
@@ -911,65 +922,40 @@ def lowered(rules: list[dict], closures: list[dict] | None = None, target: str =
     return out
 
 
-def render_closure(rules: list[dict], target: str = "pettachainer", closures: list[dict] | None = None) -> str:
+def render_closure(rules: list[dict], target: str = MASTER, closures: list[dict] | None = None) -> str:
     """The closure stage's file: the unrolled closures, forward-chained once over a text's statements with the lexicon
     facts of the seeded rules' file, before a question is asked (``tmpl.reason``)."""
+    _check_target(target)
     if closures is None:
         closures = load_closures(rules=rules)
-    if target == MASTER:
-        lines = list(MASTER_CLOSURE_HEADER)
-        for r in lowered(rules, closures, target):
-            if r["stage"] == "closure":
-                reads = f" (reads: {', '.join(r['reads'])})" if r["reads"] else ""
-                lines += [f";; {r['id']}: {r['meaning']}{reads}", r["text"]]
-        return "\n".join(lines) + "\n"
-    lines = [
-        ";; The CLOSURE stage of the catalog's background rules (rules.yaml `closures`), UNROLLED for our engine line —",
-        ";; generated by `python -m tmpl.rules`; never edited by hand. The source states each closure as recursive rules;",
-        ";; here every closure head carries a depth (0 for a base conclusion, one more per composition, below the closure's",
-        ";; bound) and each converse rule is folded into the rules it reads from, so no rule's conclusion feeds its own",
-        ";; premises. These rules are FORWARD-CHAINED ONCE over a text's statements, with the lexicon facts of",
-        ";; seeded_rules.metta, before a question is asked; what they derive is loaded beside the statements, and the",
-        ";; question is asked with seeded_rules.metta alone (a closure rule beside its own conclusions would count them",
-        ";; twice). A workaround for our engine line (tmpl.reason), to re-test after the switch to upstream PeTTaChainer.",
-        "",
-    ]
+    lines = list(MASTER_CLOSURE_HEADER)
     for r in lowered(rules, closures, target):
-        if r["stage"] != "closure":
-            continue
-        reads = f" (reads: {', '.join(r['reads'])})" if r["reads"] else ""
-        lines.append(f";; {r['id']}: {r['meaning']}{reads}")
-        lines.append(r["text"])
+        if r["stage"] == "closure":
+            reads = f" (reads: {', '.join(r['reads'])})" if r["reads"] else ""
+            lines += [f";; {r['id']}: {r['meaning']}{reads}", r["text"]]
     return "\n".join(lines) + "\n"
 
 
-def render(rules: list[dict], target: str = "pettachainer", facts: list[dict] | None = None,
+def render(rules: list[dict], target: str = MASTER, facts: list[dict] | None = None,
            closures: list[dict] | None = None) -> str:
-    """The consumer's file: the lexicon facts (loaded from the source unless given), then the
-    query-stage rules (the closure stage has its own file: ``render_closure``)."""
+    """The consumer's file: the header, what is not written and why, the lexicon facts (loaded from the source unless
+    given), then the query-stage rules (the closure stage has its own file: ``render_closure``)."""
+    _check_target(target)
     if facts is None:
         facts = load_facts(rules=rules)
     if closures is None:
         closures = load_closures(rules=rules)
-    if target == MASTER:
-        return _render_master(rules, facts, closures)
-    lines = [
-        ";; The catalog's background rules, lowered for the chainer from rules.yaml — generated by",
-        ";; `python -m tmpl.rules`; never edited by hand. Loaded beside the emitted statements by a",
-        ";; consumer, never by the parser. Each rule is a deductive implication with an explicit",
-        ";; conditional truth value: the positive branch is the rule's reliability, the negative branch",
-        ";; (STV 0.0 0.0) carries no confidence, so nothing follows from a failed or denied premise",
-        ";; (a branch at (STV 0.0 1.0) would derive the conclusion DENIED, at full confidence). An",
-        ";; equivalence (semantics: equivalence) is the chainer's Equivalence link with a plain STV: used in",
-        ";; both directions at 2s/(1+s) with the rule's confidence, its denied side denying the other.",
-    ]
-    pending = [r for r in rules if not runnable(r, target)]
-    if pending:
+    lines = list(MASTER_HEADER)
+    lines.append(";;")
+    lines.append(f"{SPECIALIZING_LINE} {' '.join(specializing(rules, target, closures))}")
+    lines.append(f"{CLASSES_LINE} {' '.join(rule_classes(rules, facts, closures, target))}")
+    lines.append(f"{CLAUSE_HEADS_LINE} {' '.join(f'{role}={head}' for role, head in clause_heads(rules, target).items())}")
+    left = unwritten(rules, closures, target)
+    if left:
         lines.append(";;")
-        lines.append(";; NOT WRITTEN, pending a capability of the chainer (the source states them; a consumer that")
-        lines.append(";; can run them lowers them):")
-        for r in pending:
-            lines.append(f";;   {r['id']} — {r['meaning']} (requires {r['requires']})")
+        lines.append(";; NOT WRITTEN for this engine (the source states them; they are lowered for it when it can run them):")
+        for r, why in left:
+            lines.append(f";;   {r['id']} — {r['meaning']} ({why})")
     lines.append("")
     if facts:
         lines.append(";; ===== Lexicon facts: background atoms with no variables, loaded with the rules (never parser output) =====")
@@ -980,14 +966,12 @@ def render(rules: list[dict], target: str = "pettachainer", facts: list[dict] | 
                 lines.append(lower_fact(g, e, target))
         lines.append("")
         lines.append(";; ===== Rules =====")
-    for src in unroll([r for r in rules if runnable(r, target)], closures):
+    for src in _for_target(rules, closures, target):
         if stage_of(src) != "query":
-            continue
+            continue                                     # the closure stage has its own file (render_closure)
         reads = f" (reads: {', '.join(src['reads'])})" if src.get("reads") else ""
-        variants = expand(src)
-        suffix = f" — {len(variants)} variants, by the matrix event's tense" if src.get("expand") else tensed_note(src)
-        lines.append(f";; {src['id']}: {src['meaning']}{reads}{suffix}")
-        for r in variants:
+        lines.append(f";; {src['id']}: {src['meaning']}{reads}{tensed_note(src)}")
+        for r in expand(src):
             lines.append(lower(r, target))
     return "\n".join(lines) + "\n"
 
@@ -1045,87 +1029,41 @@ MASTER_CLOSURE_HEADER = [
 ]
 
 
-def _render_master(rules: list[dict], facts: list[dict], closures: list[dict]) -> str:
-    """Upstream master's file: the header, what is not written and why, the lexicon facts, the rules."""
-    lines = list(MASTER_HEADER)
-    lines.append(";;")
-    lines.append(f"{SPECIALIZING_LINE} {' '.join(specializing(rules, MASTER, closures))}")
-    lines.append(f"{CLASSES_LINE} {' '.join(rule_classes(rules, facts, closures, MASTER))}")
-    lines.append(f"{CLAUSE_HEADS_LINE} {' '.join(f'{role}={head}' for role, head in clause_heads(rules, MASTER).items())}")
-    left = unwritten(rules, closures, MASTER)
-    if left:
-        lines.append(";;")
-        lines.append(";; NOT WRITTEN for this engine (the source states them; they are lowered for it when it can run them):")
-        for r, why in left:
-            lines.append(f";;   {r['id']} — {r['meaning']} ({why})")
-    lines.append("")
-    if facts:
-        lines.append(";; ===== Lexicon facts: background atoms with no variables, loaded with the rules (never parser output) =====")
-        for g in facts:
-            reads = f" (reads: {', '.join(g['reads'])})" if g.get("reads") else ""
-            lines.append(f";; {g['id']}: {g['meaning']}{reads}")
-            for e in g["entries"]:
-                lines.append(lower_fact(g, e, MASTER))
-        lines.append("")
-        lines.append(";; ===== Rules =====")
-    for src in _for_target(rules, closures, MASTER):
-        if stage_of(src) != "query":
-            continue                                     # the closure stage has its own file (render_closure)
-        reads = f" (reads: {', '.join(src['reads'])})" if src.get("reads") else ""
-        lines.append(f";; {src['id']}: {src['meaning']}{reads}{tensed_note(src)}")
-        for r in expand(src):
-            lines.append(lower(r, MASTER))
-    return "\n".join(lines) + "\n"
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="validate rules.yaml and write the chainer's rules file")
+    ap = argparse.ArgumentParser(description="validate rules.yaml and write the chainer's two rule files")
     ap.add_argument("--rules", default=RULES)
-    ap.add_argument("--out", default=GENERATED)
-    ap.add_argument("--check", action="store_true", help="validate and compare with the generated file; write nothing")
+    ap.add_argument("--out", default=GENERATED_MASTER, help="the seeded rules' file; the closure stage's file is written beside it")
+    ap.add_argument("--check", action="store_true", help="validate and compare with the generated files; write nothing")
     args = ap.parse_args(argv)
     rules = load(args.rules)
     facts = load_facts(args.rules, rules=rules)
     closures = load_closures(args.rules, rules=rules)
     text = render(rules, facts=facts, closures=closures)
     closure = render_closure(rules, closures=closures)
-    closure_out = os.path.join(os.path.dirname(args.out), os.path.basename(GENERATED_CLOSURE))
-    master = render(rules, MASTER, facts=facts, closures=closures)
-    master_out = os.path.join(os.path.dirname(args.out), os.path.basename(GENERATED_MASTER))
-    master_closure = render_closure(rules, MASTER, closures=closures)
-    master_closure_out = os.path.join(os.path.dirname(args.out), os.path.basename(GENERATED_MASTER_CLOSURE))
-    low_master = lowered(rules, closures, MASTER)
-    master_note = (f"upstream master: {sum(1 for x in low_master if x['stage'] == 'query')} lowered, "
-                   f"{sum(1 for x in low_master if x['stage'] == 'closure')} in the closure stage, "
-                   f"{len(unwritten(rules, closures, MASTER))} not written")
+    closure_out = os.path.join(os.path.dirname(args.out), os.path.basename(GENERATED_MASTER_CLOSURE))
     low = lowered(rules, closures)
     n = sum(1 for r in low if r["stage"] == "query")
     nc = sum(1 for r in low if r["stage"] == "closure")
     nf = len(statements_of(facts))
-    pending = [r["id"] for r in rules if not runnable(r)]
-    note = f", {len(pending)} pending the chainer's {', '.join(sorted({r['requires'] for r in rules if not runnable(r)}))}" if pending else ""
+    left = unwritten(rules, closures)
+    note = f"{n} lowered, {nc} in the closure stage" + (
+        f", {len(left)} not written (the engine lacks {', '.join(sorted({r['requires'] for r, _ in left}))})" if left else "")
     if args.check:
         current = open(args.out, encoding="utf-8").read() if os.path.exists(args.out) else ""
         current_c = open(closure_out, encoding="utf-8").read() if os.path.exists(closure_out) else ""
-        current_m = open(master_out, encoding="utf-8").read() if os.path.exists(master_out) else ""
-        current_mc = open(master_closure_out, encoding="utf-8").read() if os.path.exists(master_closure_out) else ""
-        fresh = current == text and current_c == closure and current_m == master and current_mc == master_closure
-        print(f"{len(rules)} rules ({n} lowered{note}; {nc} in the closure stage; {master_note}) + {nf} lexicon facts valid · "
-              f"generated files {'fresh' if fresh else 'STALE'}")
+        fresh = current == text and current_c == closure
+        print(f"{len(rules)} rules ({note}) + {nf} lexicon facts valid · generated files {'fresh' if fresh else 'STALE'}")
         return 0 if fresh else 1
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as fh:
         fh.write(text)
     with open(closure_out, "w", encoding="utf-8") as fh:
         fh.write(closure)
-    with open(master_out, "w", encoding="utf-8") as fh:
-        fh.write(master)
-    with open(master_closure_out, "w", encoding="utf-8") as fh:
-        fh.write(master_closure)
-    print(f"wrote {os.path.relpath(args.out, TEMPLATES)} ({len(rules)} rules, {n} lowered{note}; {nf} lexicon facts), "
-          f"{os.path.relpath(closure_out, TEMPLATES)} ({nc} closure rules), "
-          f"{os.path.relpath(master_out, TEMPLATES)} and {os.path.relpath(master_closure_out, TEMPLATES)} ({master_note})")
-    if args.out == GENERATED:
+    print(f"wrote {os.path.relpath(args.out, TEMPLATES)} ({len(rules)} rules: {note}; {nf} lexicon facts) and "
+          f"{os.path.relpath(closure_out, TEMPLATES)} ({nc} closure rules)")
+    if args.out == GENERATED_MASTER:
         from . import manifest as MF
         print(f"manifest {MF.write()['id']}")
     return 0

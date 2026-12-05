@@ -289,7 +289,7 @@ def _pair(pid, dataset, family, labels, role="mine"):
 
 
 def _cand(cid, a, b, reverse, pairs=(), rules=True):
-    rule = f"(: p54_{cid[-4:]} (Implication (Member $v1 {a}) (Member $v1 {b})) (CTV (STV 1.0 0.99) (STV 0.0 0.0)))"
+    rule = f"(: p54_{cid[-4:]} (Implication (Member $v1 {a}) (Member $v1 {b})) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
     return {"id": cid, "kind": "class", "key": [a, b], "reverse": reverse, "rules": [rule] if rules else [], "positions": {"Member($x,·)": 1},
             "occurrences": [{"pair": p, "dir": "x>y", "family": f, "executable": rules} for p, f in pairs]}
 
@@ -460,7 +460,8 @@ class RunTests(unittest.TestCase):
                  "sentences.jsonl": sentences}
         for name, rows in files.items():
             PA._write_jsonl(os.path.join(self.out, name), rows)
-        for name, obj in {"verdicts1.json": verdicts, "background.json": ["(: bg (Member a b) (STV 1.0 0.99))"],
+        for name, obj in {"verdicts1.json": verdicts,
+                          "background.json": {"target": "pettachainer-master", "statements": ["(: bg (Member a b) (STV 1.0 0.99))"]},
                           "align.json": {"pairs": len(self.pairs), "sentences": 2 * len(self.pairs), "missing_parse": {}, "no_graph": {},
                                          "renaming_same": len(self.pairs), "jobs": 0, "queries": 0, "background": 1, "closure_left_out": 0}}.items():
             with open(os.path.join(self.out, name), "w", encoding="utf-8") as fh:
@@ -480,6 +481,7 @@ class RunTests(unittest.TestCase):
     def test_the_admit_step_writes_the_units_the_one_way_findings_and_the_rounds_that_apply(self):
         info = PA.step_admit("t", PARAMS)
         self.assertEqual((info["admitted"], info["one_way"], info["side_admitted"], info["rounds_to_ask"]), (1, 1, 2, [3, 4, 5]))
+        self.assertEqual(info["refused_rules"], 0)                              # the engine refused no candidate rule
         units = {" & ".join(c["pattern"]["atoms"]): c for c in CD.read(os.path.join(self.out, "candidates.jsonl"))}
         self.assertEqual({k: (c["status"], c["side"]["loose_yes_counted"]) for k, c in units.items()},
                          {"kid ↔ child": ("admitted", "admitted"), "dog ↔ animal": ("rejected", "rejected"), "sofa ↔ couch": ("candidate", "admitted")})
@@ -491,8 +493,17 @@ class RunTests(unittest.TestCase):
         self.assertEqual(one[0]["evidence"]["reverse"], {"id": C[4], "violations": 2, "entailing_families": 0})
         adm = PA._json(os.path.join(self.out, "admitted.json"))
         self.assertEqual((len(adm["rules"]), len(adm["one_way_rules"]), len(adm["side"]["loose_yes_counted"]["rules"])), (2, 1, 4))
-        size = {rnd: len(PA._json(os.path.join(self.out, f"round{rnd}.background.json"))) for rnd in (3, 4, 5)}
-        self.assertEqual(size, {3: 3, 4: 4, 5: 5})                              # the background + each view's rules
+        rounds = {rnd: PA._json(os.path.join(self.out, f"round{rnd}.background.json")) for rnd in (3, 4, 5)}
+        self.assertEqual({rnd: len(bg["statements"]) for rnd, bg in rounds.items()}, {3: 3, 4: 4, 5: 5})   # the background + each view's rules
+        self.assertEqual({bg["target"] for bg in rounds.values()}, {"pettachainer-master"})                 # each names its engine
+        with open(os.path.join(self.out, "background.json"), "w", encoding="utf-8") as fh:                  # a run folder written before:
+            json.dump(["(: bg (Member a b) (STV 1.0 0.99))"], fh)                                           # the retired line's form
+        with self.assertRaisesRegex(ValueError, "names its engine"):
+            PA.step_admit("t", PARAMS)
+        with self.assertRaisesRegex(ValueError, "names its engine"):
+            PA.step_classify("t", PARAMS)
+        with open(os.path.join(self.out, "background.json"), "w", encoding="utf-8") as fh:
+            json.dump({"target": "pettachainer-master", "statements": ["(: bg (Member a b) (STV 1.0 0.99))"]}, fh)
         self.assertEqual(len(PA._jsonl(os.path.join(self.out, "round3.jobs.jsonl"))), 6)       # the six held-out sentences
         PA.step_admit("t", {**PARAMS, "loose_yes": []})                         # nothing loose: the side view is the main one
         self.assertFalse(os.path.exists(os.path.join(self.out, "round5.background.json")))

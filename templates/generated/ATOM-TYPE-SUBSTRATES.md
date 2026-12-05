@@ -1326,7 +1326,7 @@ head: Kin
 kind: derived
 arity: 3
 type-def: (: Kin (-> Class Entity Entity Proposition))
-gloss: A kinship relation in its NEUTRAL word (child, parent, sibling, spouse, grandparent, grandchild, aunt_or_uncle, niece_or_nephew, cousin, parent_in_law, child_in_law, sibling_in_law): (Kin relation x y) — x is y's relation. Built by the recursive rules of the closure `kin` (rules.yaml), never parser output. Our engine line's lowering unrolls the closure and gives the head a depth slot first, (Kin depth relation x y) (tmpl.rules `unroll`).
+gloss: A kinship relation in its NEUTRAL word (child, parent, sibling, spouse, grandparent, grandchild, aunt_or_uncle, niece_or_nephew, cousin, parent_in_law, child_in_law, sibling_in_law): (Kin relation x y) — x is y's relation. Built by the recursive rules of the closure `kin` (rules.yaml), never parser output. The lowering unrolls the closure and gives the head a depth slot first, (Kin depth relation x y) (tmpl.rules `unroll`).
 
 
 head: KinWord

@@ -1,6 +1,6 @@
 """The catalog's background rules: the neutral source (rules.yaml) validates, lowers to the chainer's
-form, the generated file is fresh, the lowered statements type-check under C9 (inference mode, as the
-goldens do: rules carry variables, not declarations), and the validator catches unsound rules.
+form (upstream PeTTaChainer master's), the generated files are fresh, the rules as stated type-check under C9
+(inference mode, as the goldens do: rules carry variables, not declarations), and the validator catches unsound rules.
 
 Run from ``templates/``: ``python tests/test_rules.py``
 """
@@ -33,28 +33,43 @@ class SourceTests(unittest.TestCase):
         for r in R.concrete(RULES):
             st = R.lower(r)
             name, atom = T.split_statement(st)
-            if r.get("semantics") == "equivalence":
-                self.assertTrue(st.startswith(f"(: {r['id']} (Equivalence "), st)
-                self.assertTrue(st.endswith(f"(STV {float(r['truth']['strength'])!r} {float(r['truth']['confidence'])!r}))"), st)
-                self.assertEqual(atom[0], "Equivalence")
+            if r.get("semantics") == "equivalence":                      # a two-way conditional, a denied side denying the other
+                s = float(r["truth"]["strength"])
+                self.assertTrue(st.startswith(f"(: {r['id']} (BiImplication "), st)
+                self.assertTrue(st.endswith(f"(CTV (STV {2 * s / (1 + s)!r} {float(r['truth']['confidence'])!r}) (STV 0.0 1.0)))"), st)
+                self.assertEqual(atom[0], "BiImplication")
                 continue
             self.assertTrue(st.startswith(f"(: {r['id']} (Implication "), st)
-            self.assertTrue(st.endswith("(STV 0.0 0.0)))"), st)
+            self.assertTrue(st.endswith("(STV 0.0 0.001)))"), st)        # nothing follows from a failed premise
             self.assertEqual(atom[0], "Implication")
-        self.assertEqual(sum(1 for r in RULES if R.runnable(r)), len(RULES))         # every rule lowers now
         days = next(r for r in RULES if r["id"] == "days_before_day")
         self.assertIn("(Compute - ($d $n) -> $e)", R.lower(days))
         single = next(r for r in RULES if r["id"] == "result_holds")
         self.assertNotIn("(And ", R.lower(single))                       # one premise, no conjunction
 
-    def test_generated_file_is_fresh(self):
-        self.assertEqual(open(R.GENERATED, encoding="utf-8").read(), R.render(RULES))
+    def test_a_rule_as_stated_is_in_the_notation(self):
+        """``stated``: the rule as the source states it, no consumer's spelling — the role as the role, an equivalence
+        as the substrate's link, a plain truth value."""
+        continued = next(r for r in RULES if r["id"] == "state_continued")
+        self.assertEqual(R.stated(continued), "(: state_continued (Implication (And (Continues $m) (Theme $m $c)) $c) (STV 1.0 0.9))")
+        sym = next(r for r in RULES if r["id"] == "samedegree_sym")
+        self.assertEqual(R.stated(sym), "(: samedegree_sym (Equivalence (SameDegree $s $x $y) (SameDegree $s $y $x)) (STV 1.0 0.99))")
+        days = next(r for r in RULES if r["id"] == "days_before_day")
+        self.assertIn("(Compute - ($d $n) -> $e)", R.stated(days))
+
+    def test_the_retired_engine_line_has_no_lowering(self):
+        rule = next(r for r in RULES if r["id"] == "coref_agent")
+        with self.assertRaisesRegex(R.RulesError, "retired"):
+            R.lower(rule, "pettachainer")
+        with self.assertRaisesRegex(ValueError, "retired"):
+            LP.predicates("pettachainer")
+        self.assertEqual((R.TARGETS, LP.TARGETS), ((R.MASTER,), (LP.MASTER,)))
 
     def test_sealed_clause_rules_expand_by_tense_and_lower_when_the_chainer_can(self):
         """A rule over a sealed clause stands for one rule per matrix tense, the tense carried
-        onto the clause's event named by the clause-event computation; it requires the chainer's
-        sealed-term projection, which the chainer has, so it lowers; for a target without the
-        capability it is listed as pending instead; a placeholder without ``expand`` is a problem."""
+        onto the clause's event named by the clause-event computation, a capability it requires: the engine
+        lacks it, so the rule is listed as not written; for a consumer with the capability it lowers; a
+        placeholder without ``expand`` is a problem."""
         src = next(r for r in RULES if r["id"] == "theme_entailed")
         variants = R.expand(src)
         self.assertEqual([v["id"] for v in variants], ["theme_entailed", "theme_entailed_past", "theme_entailed_future"])
@@ -66,32 +81,33 @@ class SourceTests(unittest.TestCase):
         self.assertIn("(Compute clause-event ($c) -> $o)", R.lower(past))
         self.assertEqual(R.expand(next(r for r in RULES if r["id"] == "theme_precluded"))[2]["conclusion"], "(Not (And $c (Future $o)))")
         self.assertNotIn("expand", past)
-        self.assertTrue(R.runnable(src))
-        rendered = R.render(RULES)
-        self.assertEqual(rendered.count("(: theme_entailed"), 3)
-        self.assertEqual(rendered.count("(: theme_precluded"), 3)
-        self.assertNotIn("NOT WRITTEN", rendered)
-        caps = R.TARGET_CAPABILITIES["pettachainer"]                    # the same consumer without the capability
-        R.TARGET_CAPABILITIES["pettachainer"] = set()
+        self.assertFalse(R.runnable(src))                                # the engine cannot name the event inside a sealed clause
+        pending = R.render(RULES)
+        self.assertNotIn("(: theme_entailed", pending)
+        self.assertIn("theme_entailed — an entailing event's sealed Theme holds", pending)
+        caps = R.TARGET_CAPABILITIES[R.MASTER]                           # the same consumer with the capability
+        R.TARGET_CAPABILITIES[R.MASTER] = caps | {"clause-event"}
         try:
-            self.assertFalse(R.runnable(src))
-            pending = R.render(RULES)
-            self.assertNotIn("(: theme_entailed", pending)
-            self.assertIn("theme_entailed — an entailing event's sealed Theme holds", pending)
+            self.assertTrue(R.runnable(src))
+            rendered = R.render(RULES)
+            self.assertEqual(rendered.count("(: theme_entailed"), 3)
+            self.assertEqual(rendered.count("(: theme_precluded"), 3)
+            self.assertNotIn("theme_entailed —", rendered.split(";; ===== ")[0])
         finally:
-            R.TARGET_CAPABILITIES["pettachainer"] = caps
+            R.TARGET_CAPABILITIES[R.MASTER] = caps
         stray = copy.deepcopy(next(r for r in RULES if r["id"] == "result_holds"))
         stray["conclusion"] = "{tensed}"
         self.assertTrue(any("placeholder" in p for p in R.check([stray], R.substrate_heads(), R.catalog_ids())))
         unknown = copy.deepcopy(src); unknown["requires"] = "telepathy"
         self.assertTrue(any("unknown capability" in p for p in R.check([unknown], R.substrate_heads(), R.catalog_ids())))
 
-    def test_equivalences_lower_to_the_link_and_validate(self):
-        """A rule with semantics equivalence lowers to the chainer's Equivalence link with a plain
-        STV; the validator wants one premise, the same variables on both sides, no computation,
+    def test_equivalences_lower_to_a_two_way_conditional_and_validate(self):
+        """A rule with semantics equivalence lowers to a two-way conditional whose denied side denies the
+        other; the validator wants one premise, the same variables on both sides, no computation,
         no skolem term."""
         sym = next(r for r in RULES if r["id"] == "samedegree_sym")
-        self.assertEqual(R.lower(sym), "(: samedegree_sym (Equivalence (SameDegree $s $x $y) (SameDegree $s $y $x)) (STV 1.0 0.99))")
+        self.assertEqual(R.lower(sym), "(: samedegree_sym (BiImplication (SameDegree $s $x $y) (SameDegree $s $y $x)) "
+                                       "(CTV (STV 1.0 0.99) (STV 0.0 1.0)))")
         self.assertGreaterEqual(sum(1 for r in RULES if r.get("semantics") == "equivalence"), 3)
         heads, ids = R.substrate_heads(), R.catalog_ids()
         bad = copy.deepcopy(sym); bad["conclusion"] = "(SameDegree $s $y $z)"
@@ -137,8 +153,8 @@ class SourceTests(unittest.TestCase):
                 self.assertEqual(sorted(re.sub(r"^\((?:Past|Future) (.*)\)$", r"\1", p) for p in variant["premises"]),
                                  sorted(src["premises"]), variant["id"])
         sym = R.expand(next(r for r in RULES if r["id"] == "samedegree_sym"))[1]  # an equivalence: both sides
-        self.assertEqual(R.lower(sym), "(: samedegree_sym_past (Equivalence (Past (SameDegree $s $x $y)) "
-                                       "(Past (SameDegree $s $y $x))) (STV 1.0 0.99))")
+        self.assertEqual(R.lower(sym), "(: samedegree_sym_past (BiImplication (Past (SameDegree $s $x $y)) "
+                                       "(Past (SameDegree $s $y $x))) (CTV (STV 1.0 0.99) (STV 0.0 1.0)))")
         text = R.render(RULES)
         for rid in ("unit_measure_past", "unit_measure_future", "coref_member_past", "most_rank_one_past"):
             self.assertIn(f"(: {rid} ", text)
@@ -174,12 +190,12 @@ class SourceTests(unittest.TestCase):
                          "(Past (LocatedIn $x $z))) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))")
         self.assertEqual(R.lower(future),
                          "(: located_trans_future (Implication (And (Future (LocatedIn $x $y)) (Future (LocatedIn $y $z))) "
-                         "(Future (LocatedIn $x $z))) (CTV (STV 0.9 0.7) (STV 0.0 0.0)))")
+                         "(Future (LocatedIn $x $z))) (CTV (STV 0.9 0.7) (STV 0.0 0.001)))")
         gap = R.expand(next(r for r in RULES if r["id"] == "measure_moreby"))[1]      # a computation and a guard as written
         self.assertEqual(R.lower(gap),
                          "(: measure_moreby_past (Implication (And (Past (Measure $x $d $a $u)) (Past (Measure $y $d $b $u)) "
                          "(Compute - ($a $b) -> $g) (Compute > ($g 0) -> true)) (Past (MoreBy $d $x $y $g $u))) "
-                         "(CTV (STV 0.9 0.7) (STV 0.0 0.0)))")
+                         "(CTV (STV 0.9 0.7) (STV 0.0 0.001)))")
         kept = R.expand(next(r for r in RULES if r["id"] == "coref_measure"))        # a rule that keeps its order: the link first
         self.assertEqual([v["premises"] for v in kept], [["(Coref $m $a)", "(Measure $m $d $n $u)"], ["(Coref $m $a)", "(Past (Measure $m $d $n $u))"],
                                                          ["(Coref $m $a)", "(Future (Measure $m $d $n $u))"]])
@@ -238,13 +254,13 @@ class SourceTests(unittest.TestCase):
 
 
 class UpstreamMasterTests(unittest.TestCase):
-    """The second target: the same rules in upstream PeTTaChainer master's spelling, in a file of their own."""
+    """The target: the rules in upstream PeTTaChainer master's spelling, in the two generated files."""
 
     def test_an_implication_keeps_its_form_with_that_engines_negative_branch(self):
         rule = next(r for r in RULES if r["id"] == "coref_agent")
         self.assertEqual(R.lower(rule, R.MASTER),
                          "(: coref_agent (Implication (And (Coref $m $a) (Agent $e $m)) (Agent $e $a)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))")
-        self.assertTrue(R.lower(rule).endswith("(CTV (STV 1.0 0.99) (STV 0.0 0.0)))"))       # our engine line: as before
+        self.assertEqual(R.lower(rule), R.lower(rule, R.MASTER))                             # the default target
         days = next(r for r in RULES if r["id"] == "days_before_day")
         self.assertIn("(Compute - ($d $n) -> $e)", R.lower(days, R.MASTER))                  # a computation is spelled the same
         with self.assertRaises(R.RulesError):
@@ -255,7 +271,7 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual(R.lower(sym, R.MASTER),
                          "(: samedegree_sym (BiImplication (SameDegree $s $x $y) (SameDegree $s $y $x)) (CTV (STV 1.0 0.99) (STV 0.0 1.0)))")
         weaker = copy.deepcopy(sym); weaker["truth"] = {"strength": 0.5, "confidence": 0.9}
-        self.assertIn("(CTV (STV 0.6666666666666666 0.9) (STV 0.0 1.0))", R.lower(weaker, R.MASTER))   # 2s / (1 + s), as our line reads the link
+        self.assertIn("(CTV (STV 0.6666666666666666 0.9) (STV 0.0 1.0))", R.lower(weaker, R.MASTER))   # 2s / (1 + s): an equivalence of strength s, in one direction
 
     def test_what_that_engine_cannot_run_is_listed_and_not_written(self):
         closures = R.load_closures(rules=RULES)
@@ -266,17 +282,16 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual({r["id"] for r, why in left if why == "requires evidence-tracking"},    # the SECOND place of a relation
                          {"coref_whole", "coref_place", "coref_moreby_second"})
         self.assertEqual({r["id"] for r, why in left if why == "requires clause-event"}, {"theme_entailed", "theme_precluded"})
-        self.assertEqual(R.unwritten(RULES, closures), [])                                    # our line runs every rule
         low = R.lowered(RULES, closures, R.MASTER)
-        ours = R.lowered(RULES, closures)
-        self.assertEqual(len(low), len(ours) - len(R.concrete([r for r in RULES if r["id"] in ids])))   # a tensed rule: three
         written = {r["id"] for r in low}
+        self.assertFalse(written & {v["id"] for v in R.concrete([r for r in RULES if r["id"] in ids])})   # none of their variants
         self.assertTrue({"coref_part", "coref_locatedin", "coref_moreby_first", "coref_part_past"} <= written)   # the first place stays
         # the rules that conclude a bound term are written (the specializing heads make them usable), and the closure
-        # is unrolled as on our line: the same stage, the same rules
+        # is unrolled whole: no rule of that stage is left out
         self.assertTrue({"look_holds", "state_continued", "counterfactual_antecedent_false", "obligation_permits",
                          "kin_state_theme"} <= written)
-        self.assertEqual([r["id"] for r in low if r["stage"] == "closure"], [r["id"] for r in ours if r["stage"] == "closure"])
+        self.assertEqual([r["id"] for r in low if r["stage"] == "closure"],
+                         [v["id"] for src in R.unroll(RULES, closures) if R.stage_of(src) == "closure" for v in R.expand(src)])
         text = R.render(RULES, R.MASTER)
         self.assertIn(";;   theme_entailed — an entailing event's sealed Theme holds, at the event's tense (requires clause-event)", text)
         self.assertNotIn("look_holds —", text.split(";; ===== ")[0])                           # no longer among the unwritten
@@ -293,8 +308,7 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual(sum("(BiImplication " in ln for ln in rules),
                          sum(1 for r in R.concrete(RULES) if r.get("semantics") == "equivalence"))
         facts = R.load_facts(rules=RULES)
-        self.assertEqual(R.statements_of(facts, R.MASTER), R.statements_of(facts))            # the lexicon: the same statements
-        self.assertEqual([ln for ln in statements if ln not in rules], R.statements_of(facts))
+        self.assertEqual([ln for ln in statements if ln not in rules], R.statements_of(facts))   # the lexicon: plain statements
 
     def test_the_generated_file_for_that_engine_is_fresh(self):
         self.assertEqual(open(R.GENERATED_MASTER, encoding="utf-8").read(), R.render(RULES, R.MASTER))
@@ -311,14 +325,11 @@ class UpstreamMasterTests(unittest.TestCase):
         # engine, and that head is the one declared (every premise on a declared head reads stored statements alone)
         self.assertFalse(set(heads) & R.substrate_roles())
         self.assertEqual(R.clause_heads(RULES, R.MASTER), {"Theme": "ThemeClause"})
-        self.assertEqual(R.clause_heads(RULES, "pettachainer"), {})
         continued = next(r for r in RULES if r["id"] == "state_continued")
+        self.assertEqual(continued["premises"], ["(Continues $m)", "(Theme $m $c)"])          # the source: the role
         self.assertEqual(R.target_premises(continued, R.MASTER), ["(Continues $m)", "(ThemeClause $m $c)"])
-        self.assertEqual(R.target_premises(continued), ["(Continues $m)", "(Theme $m $c)"])   # our line: as stated
         self.assertIn("(: state_continued (Implication (And (Continues $m) (ThemeClause $m $c)) $c) (CTV (STV 1.0 0.9) (STV 0.0 0.001)))",
                       R.render(RULES, R.MASTER).splitlines())
-        self.assertIn("(: state_continued (Implication (And (Continues $m) (Theme $m $c)) $c) (CTV (STV 1.0 0.9) (STV 0.0 0.0)))",
-                      R.render(RULES).splitlines())
         link = next(r for r in RULES if r["id"] == "coref_theme")                             # a role premise that binds no concluded clause
         self.assertEqual(R.target_premises(link, R.MASTER), link["premises"])
         self.assertIn(f"{R.CLAUSE_HEADS_LINE} Theme=ThemeClause", R.render(RULES, R.MASTER).splitlines())
@@ -328,9 +339,7 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual(R.specializing(reader, R.MASTER, closures), ["Kin"])
         for other in ("coref_member", "weekday_class", "kin_gender", "kin_state_bearer"):     # a class a text's fact binds, a closure's
             self.assertEqual(R.specializing([r for r in RULES if r["id"] == other], R.MASTER, closures), [], other)   # own rule, a role
-        self.assertEqual(R.specializing(RULES, "pettachainer", closures), [])
         self.assertEqual(LP.specializing(R.MASTER), heads)                                    # the generated file's header says the same
-        self.assertEqual(LP.specializing("pettachainer"), [])
         self.assertIn(f"{R.SPECIALIZING_LINE} {' '.join(heads)}", R.render(RULES, R.MASTER).splitlines())
         only = [r for r in RULES if r["id"] == "obligation_permits"]
         self.assertEqual(R.specializing(only, R.MASTER), [])
@@ -393,13 +402,14 @@ class FactsTests(unittest.TestCase):
 
 
 class TypecheckTests(unittest.TestCase):
-    def test_lowered_rules_typecheck(self):
+    def test_the_rules_as_stated_typecheck(self):
         try:
             import petta  # noqa: F401
         except Exception:
             self.skipTest("petta package not importable")
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as fh:
-            fh.write(json.dumps({"id": "rules", "statements": [R.lower(r) for r in R.concrete([r for r in RULES if R.runnable(r)])] + R.statements_of(R.load_facts(rules=RULES))}) + "\n")
+            # every rule as the source states it (the ones the engine cannot run included), and the lexicon
+            fh.write(json.dumps({"id": "rules", "statements": [R.stated(r) for r in R.concrete(RULES)] + R.statements_of(R.load_facts(rules=RULES))}) + "\n")
             path = fh.name
         report = path + ".report.json"
         try:

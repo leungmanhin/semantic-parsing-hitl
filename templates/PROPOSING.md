@@ -61,10 +61,13 @@ you can, for the type check):
     python -m tmpl.propose check --base <base commit> --out <a folder outside the clone>
 
 It must end in `PASS` with every stored record and every example the same (`INCOMPLETE` when you leave the tests
-out with `--no-tests`, which is enough for a baseline). If it does not, stop and report that. The check works in a
-folder of its own under `--out` and removes it; `--out` lies outside the clone, so that nothing of it can end up in
-your patch. Whatever else you write while you work — a reading you are trying, a script of your own — lives outside
-the clone too: the check stops on any file in the tree that could be code.
+out with `--no-tests`, which is enough for a baseline). If it does not, stop and report that. With its tests the
+check takes a few minutes — or about an hour where that Python has an engine installed (the `pettachainer` package,
+upstream PeTTaChainer master; measured in December 2026): four of the test files then run on the engine. Start the
+check where it can run that long (in the background, if your tool cuts a long command) and do not take it for
+hung. The check works in a folder of its own under `--out` and removes it; `--out` lies outside the clone, so that
+nothing of it can end up in your patch. Whatever else you write while you work — a reading you are trying, a script
+of your own — lives outside the clone too: the check stops on any file in the tree that could be code.
 
 **1. Read.** `CONVENTIONS.md`; in `README.md` the sections *Catalog (one template per file) and the generic
 emitter*, *Parsing and validation* and *Rules of the road*;
@@ -163,9 +166,10 @@ intended reading, read after its context.
 
     python -m tmpl.propose check --base <base commit> --targets <targets.jsonl> --out <hand-back>/check
 
-Read `CHECK.md`. `PASS` is required; `INCOMPLETE` is acceptable only for the type check when you have no `petta`
-package, and your report says so. Every line under *To account for* needs an answer in your report, and *Not
-covered by this run* — the model's reading, the tests that need an engine when you have none — is repeated there.
+Read `CHECK.md` (with an engine installed the run takes about an hour: step 0). `PASS` is required; `INCOMPLETE` is
+acceptable only for the type check when you have no `petta` package, and your report says so. Every line under *To
+account for* needs an answer in your report, and *Not covered by this run* — the model's reading, the tests that
+need an engine when you have none, a test that a file skips on the engine you have — is repeated there.
 
 **8. Make the patch**, in your clone, of `templates/` alone:
 `git add -A templates && git diff --cached <base commit> -- templates > <hand-back>/change.patch`. Look at

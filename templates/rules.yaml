@@ -8,9 +8,9 @@
 # nothing follows from their absence, forward only; `semantics: equivalence` means the one premise
 # and the conclusion hold together (a symmetric relation read from either side), so the rule is used
 # in both directions and a denied side denies the other. Nothing here names a consumer: `python -m
-# tmpl.rules` validates the rules and lowers them for one (generated/seeded_rules.metta for the
-# chainer, where the deductive semantics becomes an explicit conditional truth value and an
-# equivalence the chainer's Equivalence link).
+# tmpl.rules` validates the rules and lowers them for one (generated/seeded_rules.pettachainer-master.metta
+# for the chainer, where the deductive semantics becomes an explicit conditional truth value and an
+# equivalence a two-way conditional).
 
 rules:
   - id: result_holds
@@ -1102,7 +1102,7 @@ rules:
   # (KinWord word x y), give a gendered word's bearer its gender, state every relation in its NEUTRAL word —
   # (Kin neutral x y), x is y's neutral — read it the other way round, and compose: x is y's A and y is z's B,
   # so x is z's C. The closure is recursive as the source states it; how a target runs it is the lowering's
-  # (tmpl.rules `unroll` for our engine line). Gender comes only from the text's own words (a gendered kinship
+  # (tmpl.rules `unroll`). Gender comes only from the text's own words (a gendered kinship
   # word here, a gendered pronoun through the mention); with none, a derived relation keeps its neutral word.
   # Siblings are drawn only between two named people with different names. The default compositions hold
   # usually, not always, at a lower strength a later fact can overturn. The query rules write every derived
@@ -1234,7 +1234,7 @@ rules:
     reads: [stative-relation, mention]
 
 # Closures: families of recursive rules named by the relation they build. The rules state the closure as it is
-# meant (recursive, unbounded); a target's lowering decides how to run it — for our engine line tmpl.rules
+# meant (recursive, unbounded); a target's lowering decides how to run it — tmpl.rules
 # `unroll` gives the head a depth slot (0 stated, one more per composition, below `depth`) and folds each
 # converse rule into the rules it reads from, so that no rule's conclusion feeds its own premises.
 closures:

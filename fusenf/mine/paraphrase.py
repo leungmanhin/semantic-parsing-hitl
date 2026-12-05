@@ -349,17 +349,23 @@ def step_align(run: str, parsed: list[str], params: dict, limit: int | None = No
     used = sorted({pr["x"] for pr in out_pairs} | {pr["y"] for pr in out_pairs})
     _write_jsonl(os.path.join(out, "sentences.jsonl"),
                  ({"id": s, "text": sides[s].text, "statements": sides[s].statements, "canon": sides[s].canon} for s in used))
-    # The engine rounds of this pipeline were measured on our engine line, and the candidate rules are written in its
-    # spelling (align.RULE_TV). Its switch to upstream master — rule_sets(), a background that names its target
-    # (fusenf.mine.chainer), the candidates' negative branch — needs the rounds run again there before it is made.
-    sets = R.rule_sets(target="pettachainer")
-    background = sets["facts"] + sets["query"]
+    # The background names its engine, upstream PeTTaChainer master (fusenf.mine.chainer). NOT YET MEASURED THERE: the
+    # stored run of this pipeline (fusenf/runs/first) was computed on the engine line this repository ran before, and
+    # the verdicts and their thresholds have to be read again once the rounds have run on this engine. Two things are
+    # known from samples of the stored jobs (2026-12-04). Round 1 answers as before but for a negated conjunction,
+    # which that engine does derive from its conjuncts (pair_verdict). ROUNDS 2 TO 5 ARE NOT READY: that engine
+    # refuses a candidate rule over a narrowed class with a variable inside — (Member $v1 (Narrow $k1 (Member
+    # little))): a Member class must be a symbol there — 15 of 54 rules in the sample; such a rule has to be written
+    # for it through the class's definitions first (as tmpl.lower_pettachainer.query asks such a class). A refused
+    # rule is reported, never hidden: each result's `refused`, and the admit step's `refused_rules`.
+    sets = R.rule_sets()
+    background = {"target": sets["target"], "statements": sets["facts"] + sets["query"]}
     with open(os.path.join(out, "background.json"), "w", encoding="utf-8") as fh:
         json.dump(background, fh, ensure_ascii=False, indent=0)
     n = _write_jsonl(os.path.join(out, "round1.jobs.jsonl"),
                      ({"id": f"r1:{s}", "statements": sides[s].statements, "queries": jobs[s]} for s in used if jobs[s]))
     info = {"pairs": len(out_pairs), "missing_parse": missing, "no_graph": dict(no_graph), "sentences": len(used), "jobs": n,
-            "queries": sum(len(v) for v in jobs.values()), "renaming_same": renamed_same, "background": len(background),
+            "queries": sum(len(v) for v in jobs.values()), "renaming_same": renamed_same, "background": len(background["statements"]),
             "closure_left_out": len(sets["closure"]), "seconds": round(time.time() - t0, 1), "slow_pairs": slow, "params": params}
     with open(os.path.join(out, "align.json"), "w", encoding="utf-8") as fh:
         json.dump(info, fh, indent=1)
@@ -430,8 +436,11 @@ def judge(queries: list[dict], answers: dict, params: dict) -> dict:
 
 def pair_verdict(d: dict, core_atoms: int, exact: int, flip: bool = False) -> str:
     """The pair's verdict from its two directions; ``flip``: the aligned core flips polarity (``align.core_flip``), the
-    second criterion of a contradiction beside the chainer's — on our engine line a negated conjunction is never
-    derived from its conjuncts, so "not watching" / "watching" reaches the chainer as two directions that fail."""
+    second criterion of a contradiction beside the chainer's — on the engine line this repository ran before, a
+    negated conjunction was never derived from its conjuncts, so "not watching" / "watching" reached the chainer as two
+    directions that fail. Upstream master DOES answer a negated conjunction from its stated conjuncts (a sample of
+    2026-12-04: (0.0 0.96) where all four hold), so there the chainer's own criterion may reach such a pair as well: to
+    be read again once the rounds have run on that engine."""
     a, b = d["x>y"]["verdict"], d["y>x"]["verdict"]
     if "contradicts" in (a, b) or flip:
         return "contradiction"
@@ -466,8 +475,15 @@ def _rule_name(rule: str) -> str:
     return "p54_" + hashlib.md5(rule.encode("utf-8")).hexdigest()[:12]
 
 
+def _engine_of(out: str) -> str:
+    """The engine a run's rounds are asked on, from its background — refused when it names none (``chainer.
+    background_of``): the rounds of such a run were computed on the engine line this repository ran before."""
+    return CH.background_of(_json(os.path.join(out, "background.json")))["target"]
+
+
 def step_classify(run: str, params: dict) -> dict:
     out = _out(run)
+    _engine_of(out)
     pairs = _jsonl(os.path.join(out, "pairs.jsonl"))
     answers = _results(os.path.join(out, "round1.results.jsonl"))
     verdicts = {}
@@ -789,12 +805,12 @@ def step_admit(run: str, params: dict) -> dict:
                     per_space[premise] += [{"id": "r3:" + q["id"], "q": q["q"]} for q in pr["queries"][dr] if q["id"] in set(v["missing"])]
     n = _write_jsonl(os.path.join(out, "round3.jobs.jsonl"),
                      ({"id": f"r3:{s}", "statements": sents[s]["statements"], "queries": qs} for s, qs in sorted(per_space.items())))
-    background = _json(os.path.join(out, "background.json"))
+    background = CH.background_of(_json(os.path.join(out, "background.json")))   # refused when it names no engine
     for view, rnd in ROUNDS.items():                           # a round is asked only when its rules exist: its
         bg = os.path.join(out, f"round{rnd}.background.json")  # background file is the sign
         if sets[view]:
             with open(bg, "w", encoding="utf-8") as fh:
-                json.dump(background + sets[view], fh, ensure_ascii=False, indent=0)
+                json.dump({**background, "statements": background["statements"] + sets[view]}, fh, ensure_ascii=False, indent=0)
         else:
             for stale in (bg, os.path.join(out, f"round{rnd}.results.jsonl")):
                 if os.path.exists(stale):
@@ -807,7 +823,8 @@ def step_admit(run: str, params: dict) -> dict:
     return {"units": len(units), "status": {f"{k}/{s}": n_ for (k, s), n_ in sorted(tally.items())}, "admitted": len(admitted),
             "rules": len(sets["after"]), "one_way": len(adm["one_way"]), "side_admitted": len(side), "round3_jobs": n,
             "rounds_to_ask": [rnd for view, rnd in ROUNDS.items() if sets[view]],
-            "round2_directions": len(under), "round2_hold": sum(1 for v in under.values() if v[0])}
+            "round2_directions": len(under), "round2_hold": sum(1 for v in under.values() if v[0]),
+            "refused_rules": len(refused)}                 # candidate rules the engine refused in round 2: not tested
 
 
 # ---------------------------------------------------------------------------------------------- step 7: evaluate
@@ -939,7 +956,7 @@ def summary_md(run: str, report: dict, pairs: list[dict], verdicts: dict, cands:
     two_way = [ds for ds, v in labels.items() if v["directional"]]
     loose = [ds for ds, v in labels.items() if v["loose_yes"]]
     L = [f"# §5.4 paraphrase alignment — run `{run}` — {time.strftime('%Y-%m-%d %H:%M')}", "",
-         "The pairs of SICK and MRPC, aligned on our side and classified by the chainer (our engine line). WHAT IS MINED is the",
+         "The pairs of SICK and MRPC, aligned on our side and classified by the chainer (upstream PeTTaChainer master). WHAT IS MINED is the",
          "TWO-WAY REWRITE: a difference between the two sentences of a pair that, used in both directions, makes a paraphrase",
          "pair equivalent on its own. It is rejected when it makes a non-paraphrase pair equivalent on its own or — where the",
          "labels have a direction — when one of its directions alone makes a direction hold that the label denies. The human",

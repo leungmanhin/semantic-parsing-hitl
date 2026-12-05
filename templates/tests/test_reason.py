@@ -1,4 +1,4 @@
-"""The reasoning setup on our engine line (tmpl.reason): the resolved view, the rules split by stage, the question job.
+"""The reasoning setup (tmpl.reason): the resolved view, the rules split by stage, the question job.
 The engine side (saturation, then asking) is tests/test_query_engine.py.
 
     python -m unittest tests.test_reason        (from templates/)
@@ -57,25 +57,23 @@ class ResolvedView(unittest.TestCase):
 class Stages(unittest.TestCase):
     def test_the_closure_stage_is_apart_and_the_files_say_the_same(self):
         rules = RU.load()
-        self.assertEqual(R.rule_sets()["target"], R.MASTER)                                   # the jobs are for upstream master
-        for target, seeded, closure in ((R.MASTER, RU.GENERATED_MASTER, RU.GENERATED_MASTER_CLOSURE),
-                                        ("pettachainer", RU.GENERATED, RU.GENERATED_CLOSURE)):
-            with self.subTest(target):
-                sets = R.rule_sets(target=target)
-                self.assertEqual(len(sets["closure"]),
-                                 sum(1 for r in RU.lowered(rules, RU.load_closures(rules=rules), target) if r["stage"] == "closure"))
-                self.assertTrue(all(s.startswith("(: kin_") for s in sets["closure"]))
-                self.assertFalse(any(s.startswith("(: kin_compose") for s in sets["query"]))
-                self.assertTrue(any(s.startswith("(: kin_state_member") for s in sets["query"]))
-                self.assertTrue(any("(KinGeneral son child)" in s for s in sets["facts"]))
-                files = R.rule_sets_from_files(seeded, closure, target)
-                self.assertEqual({k: sorted(v) if isinstance(v, list) else v for k, v in files.items()},
-                                 {k: sorted(v) if isinstance(v, list) else v for k, v in sets.items()})
+        sets = R.rule_sets()
+        self.assertEqual(sets["target"], R.MASTER)                                            # the jobs are for upstream master
+        self.assertEqual(len(sets["closure"]),
+                         sum(1 for r in RU.lowered(rules, RU.load_closures(rules=rules)) if r["stage"] == "closure"))
+        self.assertTrue(all(s.startswith("(: kin_") for s in sets["closure"]))
+        self.assertFalse(any(s.startswith("(: kin_compose") for s in sets["query"]))
+        self.assertTrue(any(s.startswith("(: kin_state_member") for s in sets["query"]))
+        self.assertTrue(any("(KinGeneral son child)" in s for s in sets["facts"]))
+        files = R.rule_sets_from_files(RU.GENERATED_MASTER, RU.GENERATED_MASTER_CLOSURE)
+        self.assertEqual({k: sorted(v) if isinstance(v, list) else v for k, v in files.items()},
+                         {k: sorted(v) if isinstance(v, list) else v for k, v in sets.items()})
         told = R.rule_sets()                                                                  # what upstream master is told first
         self.assertEqual(told["specializing"], ["Counterfactual", "Look", "Sound", "Feel", "Smell", "Taste", "Seem", "Appear", "ThemeClause", "Kin"])
         self.assertIn("ThemeClause", told["predicates"])                                      # the clause head is declared with the predicates
         self.assertTrue({"Agent", "Kin", "KinWord", "male", "uncle"} <= set(told["predicates"]))
-        self.assertNotIn("predicates", R.rule_sets(target="pettachainer"))
+        with self.assertRaisesRegex(RU.RulesError, "retired"):                                # the engine line this repository ran before
+            R.rule_sets(target="pettachainer")
 
     def test_a_question_job_saturates_the_closure_and_asks_with_the_rest(self):
         sets = R.rule_sets()
@@ -88,7 +86,7 @@ class Stages(unittest.TestCase):
         self.assertNotIn("saturate", none)
         # upstream master: what its engine is told first, the text's own classes, and the forward budget it needs
         self.assertEqual((job["target"], job["predicates"], job["specializing"]), (R.MASTER, sets["predicates"], sets["specializing"]))
-        self.assertEqual(job["saturate"]["steps"], R.SATURATION_STEPS[R.MASTER])
+        self.assertEqual(job["saturate"]["steps"], R.SATURATION_STEPS)
         # the closure's head is specializing where the question is asked, never in the stage that derives it: the
         # runner builds the closure stage's engine without the heads that stage's own rules conclude
         self.assertIn("Kin", job["specializing"])
@@ -96,13 +94,10 @@ class Stages(unittest.TestCase):
         self.assertTrue({"Kin", "KinWord"} <= derived, derived)
         self.assertFalse({"Theme", "Look", "KinGeneral", "And", "Not"} & derived, derived)
         self.assertEqual(A.stage_specializing(job["specializing"], job["saturate"]["rules"]), [h for h in job["specializing"] if h != "Kin"])
-        self.assertEqual(A.stage_specializing(None, job["saturate"]["rules"]), [])              # our engine line: nothing declared
+        self.assertEqual(A.stage_specializing(None, job["saturate"]["rules"]), [])              # nothing declared: nothing to leave out
         two_way = ["(: r (BiImplication (And (P $x) (Q $x)) (Not (R $x))) (CTV (STV 1.0 0.99) (STV 0.0 1.0)))"]
         self.assertEqual(A.concluded_heads(two_way), {"P", "Q", "R"})                          # a two-way rule: both sides
         self.assertTrue({c for st in STATEMENTS for c in re.findall(r"\(Member \S+ ([a-z_]+)\)", st)} <= set(job["classes"]))
-        ours = R.question_job(STATEMENTS, ["(: $prf (Theme $s sk_stanley_2) $tv)"], R.rule_sets(target="pettachainer"))
-        self.assertEqual(ours["saturate"]["steps"], 2000)
-        self.assertFalse({"predicates", "specializing", "classes"} & set(ours))
 
     def test_a_job_for_upstream_master_is_in_that_engine_s_spelling(self):
         statements = ["(: a (Member sk_report_1 (Narrow report (Mod progress))) (STV 1.0 0.99))",
@@ -118,8 +113,6 @@ class Stages(unittest.TestCase):
                                           "(Compute != (sk_yusra_1 $who) -> true)) $tv)",
                                           "(: $prf (Member $x report__mod_progress) $tv)"])
         self.assertEqual(low["classes"], ["report", "report__mod_progress"])
-        same = R.lowered(statements, asked, "pettachainer")                                   # our engine line: as written
-        self.assertEqual((same["statements"], same["queries"], same["definitions"], same["classes"]), (statements, asked, [], []))
 
     def test_a_closure_rule_must_be_a_plain_deductive_implication_with_a_role(self):
         bad = [{"id": "x", "meaning": "m", "premises": ["(Coref $a $b)"], "conclusion": "(Coref $b $a)",

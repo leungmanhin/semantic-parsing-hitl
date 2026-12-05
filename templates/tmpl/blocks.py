@@ -81,7 +81,7 @@ from . import catalog as CAT
 from . import emit as E
 from . import imagine as IM
 from . import lower as L
-from . import lower_pettachainer as LP
+from . import lower as NOTATION
 from . import manifest as MF
 from . import suite as S
 from . import validate as V
@@ -321,7 +321,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
                 out.append(rec)
                 continue
             rec["kind"] = "question"
-            rec["question"] = {**asked, **LP.question(asked)}
+            rec["question"] = {**asked, **NOTATION.question(asked)}
             rec["findings"] = list(asked["findings"])
             if lint:
                 rec["findings"] += _lints(s, rec, catalog_k, accepted)
@@ -357,7 +357,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
             rec["supersedes"].append({"label": label, "k": issued[label]["k"], "by": here.get(issued[label]["name"])})
         for r in rec["records"]:
             stands[issued[r["name"]]["content"]] = r["name"]
-        rec["statements"] = [LP.statement(r) for r in rec["records"]]
+        rec["statements"] = [NOTATION.statement(r) for r in rec["records"]]
         if gone:
             rec["findings"].append({"kind": "revision-needed",
                                     "detail": f"{len(gone)} statement(s) of earlier sentences no longer stand as "
@@ -393,7 +393,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
 def standing(records: list[dict], upto: int | None = None) -> list[dict]:
     """What a consumer holds once it has applied the block's records up to sentence ``upto`` (all of them when ``None``)
     — each record's statements added, each statement it supersedes withdrawn: the emitter's records of exactly what the
-    text so far states, in the order they became available (``tmpl.lower_pettachainer`` writes them)."""
+    text so far states, in the order they became available (a lowering writes them: ``tmpl.lower_pettachainer``)."""
     held: dict = {}
     for rec in records:
         if upto is not None and rec["k"] > upto:

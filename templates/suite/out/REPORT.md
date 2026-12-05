@@ -1,6 +1,6 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 3acee8358ecc868c) · manifest 1fee307e2d09 · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 3acee8358ecc868c) · manifest dd9cd5428328 · type check: ran
 
 ## Catalog checks
 
@@ -477,7 +477,7 @@ Mismatches: none
 
 ## copular — held_out
 
-24 cases, 72 records (ok 72; stale prompt 69; stale manifest 27, unstamped 42) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+24 cases, 72 records (ok 72; stale prompt 69; stale manifest 30, unstamped 42) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|

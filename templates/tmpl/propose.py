@@ -60,7 +60,8 @@ A gate that could not run (no ``petta`` package, ``--no-tests``) makes the resul
 proposal does to what was there without failing a gate — an example edited or removed, a stored record that passed
 and now fails, an advisory finding on an intended reading — is listed under TO ACCOUNT FOR: each line is answered in
 the proposal's report and weighed by whoever accepts it. NOT COVERED BY THIS RUN names what a pass does not include:
-the model's reading, and the test files that need an engine when none is installed.
+the model's reading, the test files that need an engine when none is installed, and the tests that a file skipped
+while it ran its others (a test of a rule the installed engine has no means for).
 
 TARGETS.jsonl — one object a line:
 
@@ -890,7 +891,7 @@ def render(res: dict) -> str:
                 lines.append(f"- … and {len(cases) - LISTED} more cases: check.json")
     t = g["tests"]
     lines += ["", "## Tests", "", t.get("note") or t["state"]]
-    lines += [f"- {x}" for x in t.get("skipped") or []]
+    lines += [f"- {x}" for x in (t.get("skipped") or []) + (t.get("skipped_some") or [])]
     paid = res["paid"]
     lines += ["", "## What stays to be measured with parses", "",
               "Whether a model gives the intended readings under the changed prompt, and still reads the other cases as "
@@ -912,19 +913,49 @@ def render(res: dict) -> str:
 
 
 def run_tests(templates: str) -> dict:
-    out = {"files": 0, "tests": 0, "failures": [], "skipped": []}
+    """Every test file of the tree, each in a process of its own, read by its last lines. ``skipped``: the files that
+    ran no test of theirs — the ones that need an engine, where none is installed. ``skipped_some``: the files that
+    RAN tests and skipped some of them, in unittest's words — a reason of the file's own (a test of a rule the
+    installed engine has no means for), not the lack of an engine."""
+    out = {"files": 0, "tests": 0, "failures": [], "skipped": [], "skipped_some": []}
     for name in sorted(os.listdir(os.path.join(templates, "tests"))):
         if not fnmatch.fnmatch(name, "test_*.py"):
             continue
         rc, text = run([sys.executable, os.path.join("tests", name)], templates)
         ran = re.findall(r"^Ran (\d+) tests?", text, flags=re.M)
         verdict = re.findall(r"^(OK|FAILED)(.*)$", text, flags=re.M)
+        n = int(ran[-1]) if ran else 0
         out["files"] += 1
-        out["tests"] += int(ran[-1]) if ran else 0
+        out["tests"] += n
         if rc or not verdict or verdict[-1][0] != "OK":
             out["failures"].append(f"tests/{name}: exit {rc} · " + " | ".join(text.strip().splitlines()[-4:])[:400])
         elif "skipped" in verdict[-1][1]:
-            out["skipped"].append(f"tests/{name}: {verdict[-1][1].strip()} (it needs an engine)")
+            k = re.search(r"skipped=(\d+)", verdict[-1][1])
+            if k and int(k.group(1)) < n:                    # it ran tests of its own: no engine was missing
+                out["skipped_some"].append(f"tests/{name}: Ran {n} tests, OK {verdict[-1][1].strip()}")
+            else:
+                out["skipped"].append(f"tests/{name}: {verdict[-1][1].strip()} (it needs an engine)")
+    return out
+
+
+def tests_note(tests: dict) -> str:
+    """The tests gate's line."""
+    some = len(tests["skipped_some"])
+    return (f"{tests['files']} test files, {tests['tests']} tests"
+            + (f"; {len(tests['skipped'])} files skipped their tests for lack of an engine" if tests["skipped"] else "")
+            + ("" if not some else "; 1 file that ran skipped tests of its own" if some == 1
+               else f"; {some} files that ran skipped tests of their own"))
+
+
+def tests_uncovered(tests: dict) -> list:
+    """What the test files leave out of a pass (NOT COVERED BY THIS RUN)."""
+    out = []
+    if tests["skipped"]:
+        out.append(f"{len(tests['skipped'])} test files need an engine and skipped their tests ("
+                   + ", ".join(x.split(":")[0] for x in tests["skipped"]) + "): no engine loaded anything of the proposal")
+    if tests["skipped_some"]:
+        out.append("tests that a file skipped while it ran its others (" + "; ".join(tests["skipped_some"])
+                   + "): what they check is not checked here")
     return out
 
 
@@ -1041,9 +1072,9 @@ def check(args) -> int:
     if tests is None:
         gates["tests"] = gate([], "NOT RUN (--no-tests)", skipped=True)
     else:
-        gates["tests"] = gate(tests["failures"], f"{tests['files']} test files, {tests['tests']} tests"
-                              + (f"; {len(tests['skipped'])} files skipped their tests for lack of an engine" if tests["skipped"] else ""))
+        gates["tests"] = gate(tests["failures"], tests_note(tests))
         gates["tests"]["skipped"] = tests["skipped"]
+        gates["tests"]["skipped_some"] = tests["skipped_some"]
 
     def cases(rows):
         return len({r["id"].rsplit(".r", 1)[0] for r in rows})
@@ -1057,9 +1088,8 @@ def check(args) -> int:
            "here shows what the rewording does to a model's reading"] * bool(sc["shared"])
     uncovered = ["no model was called: whether a parser gives the intended readings under the changed prompt, and reads "
                  "the other cases as before, is not measured"]
-    if tests and tests["skipped"]:
-        uncovered.append(f"{len(tests['skipped'])} test files need an engine and skipped their tests ("
-                         + ", ".join(x.split(":")[0] for x in tests["skipped"]) + "): no engine loaded anything of the proposal")
+    if tests:
+        uncovered += tests_uncovered(tests)
     if any(gt["state"] == "FAIL" for gt in gates.values()):
         verdict, code = "FAIL", 1
     elif any(gt["state"] == "SKIPPED" for gt in gates.values()):
@@ -1203,7 +1233,7 @@ def accept(args) -> int:
 def show(sentence: str) -> int:
     """What the catalog's cases with this sentence emit (or expect, for an abstain case): for a report that quotes
     the statements of a case, copied instead of typed."""
-    from . import catalog as CAT, lower_pettachainer as LP, suite as S
+    from . import catalog as CAT, lower as NOTATION, suite as S
     catalog = CAT.load()
     want, n = " ".join(sentence.split()), 0
     for tid in sorted(catalog):
@@ -1218,7 +1248,7 @@ def show(sentence: str) -> int:
                 continue
             try:
                 if S.is_question_case(case, catalog):
-                    lines = LP.question(S.case_query(case, case["instances"], catalog))["queries"]
+                    lines = NOTATION.question(S.case_query(case, case["instances"], catalog))["queries"]
                 else:
                     lines = S.case_statements(case, case["instances"], catalog, case.get("unmapped"))
             except Exception as exc:
@@ -1260,16 +1290,16 @@ def show_reading(path: str, which: str = "intended") -> int:
             own = [i for i in reply["instances"] if isinstance(i, dict)] if status == "ok" else []
             case = {"text": t["text"], "context": context, "reference_time": ref, "instances": own}
             if status == "ok" and S.is_question_case(case, catalog):          # a question read after a context: what it asks
-                from . import lower_pettachainer as LP
-                lines, what = LP.question(S.case_query(case, own, catalog))["queries"], "queries"
+                from . import lower as NOTATION
+                lines, what = NOTATION.question(S.case_query(case, own, catalog))["queries"], "queries"
             elif status == "ok":
                 lines = B.sentence_record(B.context_of(context), t["text"], own, catalog, reply.get("unmapped"), ref)["statements"]
         else:
             res = V.validate(reply, catalog, False, ref, t["text"])
             status, findings, unmapped, lines = res["status"], res["findings"], res["unmapped"], res["statements"] or []
             if status == "ok" and res["question"]:
-                from . import lower_pettachainer as LP, query as Q
-                lines, what = LP.question(Q.ask(res["instances"], None, None, ref))["queries"], "queries"
+                from . import lower as NOTATION, query as Q
+                lines, what = NOTATION.question(Q.ask(res["instances"], None, None, ref))["queries"], "queries"
     except Exception as exc:
         print(f"the {which} reading cannot be read: {type(exc).__name__}: {exc}")
         return 1

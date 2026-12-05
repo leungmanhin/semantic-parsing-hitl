@@ -50,6 +50,10 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
         from tmpl import lower_clerk as LC
     except ImportError:
         LC = None
+    try:
+        from tmpl.lower import question as notation_question      # a question's queries in the emitter's notation
+    except ImportError:                                           # before the notation had a writer of its own: the
+        notation_question = LP.question                           # lowering's default target wrote it
 
     catalog = CAT.load()
     heads = T.load_substrate()["heads"]
@@ -139,7 +143,7 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
                 own = [i for i in reply["instances"] if isinstance(i, dict)] if ins["status"] == "ok" else []
                 if ins["status"] == "ok" and S.is_question_case({"instances": own}, catalog):
                     asked = S.case_query(case, own, catalog)  # a question read after a context asks, as a case does
-                    row.update(statements=[], question=True, queries=LP.question(asked)["queries"],
+                    row.update(statements=[], question=True, queries=notation_question(asked)["queries"],
                                query_findings=asked["findings"], master={"queries": LP.question(asked, MASTER)["queries"]})
                 elif ins["status"] == "ok":
                     rec = B.sentence_record(B.context_of(t["context"]), t["text"], own, catalog, reply.get("unmapped"), ref)
@@ -155,7 +159,7 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
                 if res["status"] == "ok" and res["question"]:
                     from tmpl import query as Q
                     asked = Q.ask(res["instances"], None, None, ref)
-                    row["queries"] = LP.question(asked)["queries"]
+                    row["queries"] = notation_question(asked)["queries"]
                     row["query_findings"] = asked["findings"]
                     row["master"] = {"queries": LP.question(asked, MASTER)["queries"]}
                 elif res["status"] == "ok" and not imagine:

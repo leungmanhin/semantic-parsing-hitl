@@ -2,7 +2,6 @@
 Run from the repo root: ``python -m unittest discover -s fusenf/mine/tests``."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import sys
@@ -15,7 +14,8 @@ sys.path.insert(0, REPO)
 
 from fusenf.mine import chainer as CH  # noqa: E402
 
-BACKGROUND = ["(: bg_1 (Member tabby cat) (STV 1.0 0.99))"]
+BACKGROUND = {"target": "pettachainer-master", "statements": ["(: bg_1 (Member tabby cat) (STV 1.0 0.99))"]}
+MORE = {**BACKGROUND, "statements": BACKGROUND["statements"] + ["(: bg_2 (Member rex dog) (STV 1.0 0.99))"]}
 JOBS = [{"id": "j1", "statements": ["(: a (Member sk_a_1 cat) (STV 1.0 0.99))"], "queries": [{"id": "j1|0", "q": "(: $prf (Member sk_a_1 cat) $tv)"}]},
         {"id": "j2", "statements": ["(: b (Member sk_b_1 dog) (STV 1.0 0.99))"], "extra": ["(: r (Implication (Member $x dog) (Member $x animal)) (STV 1.0 0.9))"],
          "queries": [{"id": "j2|0", "q": "(: $prf (Member sk_b_1 animal) $tv)"}]},
@@ -55,19 +55,27 @@ class SettleTests(unittest.TestCase):
         for job in changed:
             self.assertNotEqual(base, CH.fingerprint(job, bg, 400))
         self.assertNotEqual(base, CH.fingerprint(JOBS[1], bg, 800))
-        self.assertNotEqual(base, CH.fingerprint(JOBS[1], CH.background_fingerprint(BACKGROUND + ["(: bg_2 (Member rex dog) (STV 1.0 0.99))"]), 400))
+        self.assertNotEqual(base, CH.fingerprint(JOBS[1], CH.background_fingerprint(MORE), 400))
 
     def test_a_background_names_the_engine_it_is_for(self):
-        """A plain list is our engine line, with the fingerprint it always had; an object names its target, and the same
-        statements for another engine are another background."""
-        plain = CH.background_fingerprint(BACKGROUND)
-        self.assertEqual(plain, hashlib.md5(json.dumps(BACKGROUND, ensure_ascii=False).encode("utf-8")).hexdigest()[:16])
-        self.assertEqual((CH.background_target(BACKGROUND), CH.background_statements(BACKGROUND)), ("pettachainer", BACKGROUND))
-        master = {"target": CH.MASTER, "statements": BACKGROUND}
-        self.assertEqual((CH.background_target(master), CH.background_statements(master)), ("pettachainer-master", BACKGROUND))
-        self.assertNotEqual(CH.background_fingerprint(master), plain)
-        self.assertEqual(CH.background_fingerprint(master), CH.background_fingerprint({"statements": BACKGROUND, "target": CH.MASTER}))
-        self.assertNotEqual(CH.fingerprint(JOBS[0], CH.background_fingerprint(master), 400), self.fp["j1"])
+        """A background is an object that names upstream master; none at all is an empty one for it. A plain list of
+        statements — the form of the engine line this repository ran before — is refused wherever a background is
+        read, so a result stored under it is never taken for this engine's."""
+        statements = BACKGROUND["statements"]
+        self.assertEqual((CH.background_target(BACKGROUND), CH.background_statements(BACKGROUND)), ("pettachainer-master", statements))
+        self.assertEqual(CH.background_fingerprint(BACKGROUND), CH.background_fingerprint({"statements": statements, "target": CH.MASTER}))
+        for nothing in (None, [], {}):
+            self.assertEqual(CH.background_of(nothing), {"target": CH.MASTER, "statements": []})
+        self.assertNotEqual(CH.background_fingerprint(None), CH.background_fingerprint(BACKGROUND))
+        for old in (statements, {"statements": statements}, {"target": "pettachainer", "statements": statements}):
+            for read in (CH.background_of, CH.background_target, CH.background_statements, CH.background_fingerprint):
+                with self.assertRaisesRegex(ValueError, "names its engine"):
+                    read(old)
+        with open(self.bg, "w", encoding="utf-8") as fh:              # a run folder written before: its rounds are not read
+            json.dump(statements, fh)
+        with self.assertRaisesRegex(ValueError, "names its engine"):
+            CH.settle(self.jobs, self.out, self.bg, 400, dry=True)
+        self.assertEqual(CH.settle(self.jobs, self.out, None, 400, dry=True)[2:], (set(), 0))   # no background: an empty one
 
     def test_only_a_result_computed_from_the_job_as_it_stands_is_kept(self):
         _write(self.out, [{"id": "j1", "job": self.fp["j1"], "results": {"j1|0": ["kept"]}},
@@ -95,7 +103,7 @@ class SettleTests(unittest.TestCase):
         _write(self.out, [{"id": j["id"], "job": self.fp[j["id"]], "results": {}} for j in JOBS])
         self.assertEqual(CH.settle(self.jobs, self.out, self.bg, 400, dry=True)[2], {"j1", "j2", "j3"})
         with open(self.bg, "w", encoding="utf-8") as fh:
-            json.dump(BACKGROUND + ["(: bg_2 (Member rex dog) (STV 1.0 0.99))"], fh)
+            json.dump(MORE, fh)
         self.assertEqual(CH.settle(self.jobs, self.out, self.bg, 400, dry=True)[2:], (set(), 3))
 
 

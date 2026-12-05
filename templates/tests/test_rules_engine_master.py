@@ -1,9 +1,9 @@
 """The background rules lowered for upstream PeTTaChainer master, on that engine: the generated file loads whole, the
-rules derive what they derive on our engine line, at its values, and with the predicates declared a question that
+rules derive what they state, at their values, and with the predicates declared a question that
 nothing derives gets no answer.
 
-Needs upstream master's own environment (the engine that refuses a narrowed class under ``Member``); skipped on our
-engine line and where no chainer is installed:
+Needs upstream master's own environment (the engine that refuses a narrowed class under ``Member``); skipped on
+another engine and where no chainer is installed:
     cd <upstream PeTTaChainer checkout> && .venv/bin/python <this file>
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 
-from tmpl import answers as A, lower_pettachainer as LP  # noqa: E402  (pure Python: runs in the chainer's environment too)
+from tmpl import answers as A, lower as L, lower_pettachainer as LP  # noqa: E402  (pure Python: runs in the chainer's environment too)
 
 try:
     from pettachainer import PeTTaChainer
@@ -114,7 +114,7 @@ class BackgroundRulesOnUpstreamMaster(unittest.TestCase):
                           f"(: e1_theme (Theme sk_remain_1 (LocatedIn sk_ferret_1 sk_hut_1)) {TV})",
                           f"(: clause__e1_theme (ThemeClause sk_remain_1 (LocatedIn sk_ferret_1 sk_hut_1)) {TV})",   # as tmpl.lower_pettachainer writes it
                           f"(: a1 (Look (Member sk_ferret_1 tired)) {TV})"]
-        self.near(values(kb(facts), "(LocatedIn sk_ferret_1 sk_hut_1)"), 1.0, 0.884)         # the continued state, as our line
+        self.near(values(kb(facts), "(LocatedIn sk_ferret_1 sk_hut_1)"), 1.0, 0.884)         # the continued state
         self.near(values(kb(facts), "(Member sk_ferret_1 tired)"), 0.9, 0.7)                 # the appearance default
         self.near(values(kb(facts), "(LocatedIn sk_shed_1 sk_farm_1)"), 1.0, 0.884)          # a chain beside them
         self.assertEqual(values(kb(facts, specializing=False), "(LocatedIn sk_shed_1 sk_farm_1)"), [])   # the budget is used up
@@ -181,12 +181,12 @@ class BackgroundRulesOnUpstreamMaster(unittest.TestCase):
         lowered = [str(a) for a in kb(facts).query(LP.query(asked, "pettachainer-master"), steps=400, timeout_sec=0)]
         self.assertEqual(len(lowered), 1, lowered)
         self.assertIn("(Bearer sk_married_1 sk_lamine_1)", lowered[0])
-        written = [str(a) for a in kb(facts).query(LP.query(asked), steps=400, timeout_sec=0)]  # as our line asks it
+        written = [str(a) for a in kb(facts).query(L.query(asked), steps=400, timeout_sec=0)]   # asked as the notation writes it
         self.assertTrue(any("(Bearer sk_married_1 sk_yusra_1) (Bearer sk_married_1 sk_yusra_1)" in a for a in written), written)
 
     def test_a_role_and_a_class_cross_a_coreference_link_at_the_links_value(self):
         h = kb(WASH)
-        self.near(values(h, "(Agent sk_wash_1 sk_marisol_1)"), 0.99, 0.9)       # our engine line: (0.99 0.9)
+        self.near(values(h, "(Agent sk_wash_1 sk_marisol_1)"), 0.99, 0.9)       # the link's value
         self.near(values(kb(WASH), "(Member sk_marisol_1 weaver)"), 0.99, 0.9)
         self.near(values(kb(WASH), "(Agent sk_wash_1 sk_she_1)"), 1.0, 0.99)    # what was stated reads back
 

@@ -4,8 +4,8 @@
 Each case holds the text's sentences and the question as the parser writes them, and — literal — the statements
 the text's records lower to and the queries the question lowers to; ``tests/test_query.py`` checks that the program
 still produces exactly these strings from those instances, so the two stay in step. The literals are in the emitter's
-notation; the engine that is installed gets them in its own spelling, with its own rules files, built as its consumer
-protocol says (``tmpl.reason.lowered``, ``tmpl.answers.chainer``): upstream PeTTaChainer master, or our engine line.
+notation; the engine — upstream PeTTaChainer master — gets them in its own spelling, with its rules files, built as
+its consumer protocol says (``tmpl.reason.lowered``, ``tmpl.answers.chainer``).
 
 Needs the chainer's own environment; skipped elsewhere:
     cd <PeTTaChainer checkout> && .venv/bin/python <this file>
@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 GENERATED = os.path.join(HERE, os.pardir, "generated")
 
-from tmpl import answers as A, lower_pettachainer as LP, reason as R  # noqa: E402  (pure Python: runs in the chainer's environment too)
+from tmpl import answers as A, reason as R  # noqa: E402  (pure Python: runs in the chainer's environment too)
 
 try:
     from pettachainer import PeTTaChainer
@@ -31,10 +31,9 @@ except Exception:  # not the chainer's environment
     PeTTaChainer = None
 
 
-TARGET = A.installed_target()                     # upstream master, our engine line, or None where no chainer runs
-MASTER = TARGET == LP.MASTER
-RULES = os.path.join(GENERATED, "seeded_rules.pettachainer-master.metta" if MASTER else "seeded_rules.metta")
-CLOSURE = os.path.join(GENERATED, "closure_rules.pettachainer-master.metta" if MASTER else "closure_rules.metta")
+TARGET = A.installed_target()                     # upstream master, or None: no chainer runs here, or another one does
+RULES = os.path.join(GENERATED, "seeded_rules.pettachainer-master.metta")
+CLOSURE = os.path.join(GENERATED, "closure_rules.pettachainer-master.metta")
 
 
 def N(i, name):
@@ -449,7 +448,7 @@ class QuestionsOnTheEngine(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if TARGET is None:
-            raise unittest.SkipTest("no chainer runs here: run inside the chainer's environment")
+            raise unittest.SkipTest("needs upstream PeTTaChainer master: no chainer runs here, or the one installed is another engine")
         try:
             h = PeTTaChainer()
             h.add_atom("(: smoke (Member a b) (STV 1.0 0.99))")
@@ -466,9 +465,9 @@ class QuestionsOnTheEngine(unittest.TestCase):
                 low = R.lowered(case["statements"], case["queries"], TARGET)
                 statements = low["statements"] + low["definitions"]
                 out = A.run_job({"statements": statements, "rules": [RULES], "queries": low["queries"], "steps": 2000,
-                                 **told, **({"classes": low["classes"]} if MASTER else {})})
+                                 **told, "classes": low["classes"]})
                 self.assertEqual(out["refused"], [])
-                expected = case.get("master", case["expect"]) if MASTER else case["expect"]
+                expected = case.get("master", case["expect"])    # what the engine answers today, where a case records it
                 for query, expect, results in zip(low["queries"], expected, out["results"]):
                     got = A.answers(results, pattern_of(query), case["asked"], statements)
                     if expect is None:                       # the text does not say it: no proof, not a denial
@@ -508,7 +507,7 @@ class QuestionsOnTheEngine(unittest.TestCase):
                     got = A.answers(lines, pattern_of(query), ["$how"], job["statements"] + out["derived"])
                     self.assertEqual(got["unread"], 0)
                     words |= {ans["bindings"]["$how"].get("value") for ans in got["answers"]}
-                self.assertEqual(words, q.get("master", q["expect"]) if MASTER else q["expect"])
+                self.assertEqual(words, q.get("master", q["expect"]))
 
 
 if __name__ == "__main__":

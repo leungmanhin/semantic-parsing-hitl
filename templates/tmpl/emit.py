@@ -141,8 +141,8 @@ Records and lowering.  The emitter decides WHAT is stated; a LOWERING decides ho
 of ``tmpl.lower``.  ``emit`` returns the RECORDS — per statement ``{"name", "term", "truth": [s, c], "owner", "inst"}``,
 the term a tree of heads, symbols, ``$`` variables, numbers and ``Str`` literals — and the symbols' types
 as DATA (``types``: symbol → classes; ``functions``: a skolem function's stem, arity and classes), and,
-for the callers that read text, their lowering for our engine line under the keys ``statements``,
-``declarations`` and ``detail``; ``unstated`` lists the instances that reached no statement (held by a
+for the callers that read text, the same in the emitter's own NOTATION (``tmpl.lower``) under the keys
+``statements``, ``declarations`` and ``detail``; ``unstated`` lists the instances that reached no statement (held by a
 scope, a rule or a head whose shape does not render them): empty unless a shape leaves something out;
 ``dropped_truth`` lists the truth values that reached no statement (an instance with a strength of its own — a
 rule over "no …", "never", a weak norm — rendered inside a holder whose statement has another truth value:
@@ -164,7 +164,7 @@ import re
 import unicodedata
 
 from . import catalog as CAT
-from . import lower_pettachainer as LP
+from . import lower as NOTATION
 from .lower import Str, fmt_num, render  # noqa: F401  (the term syntax, shared by the lowerings; re-exported)
 
 DEFAULT_STV = (1.0, 0.99)
@@ -1667,9 +1667,9 @@ class _Emitter:
         return types, functions
 
     def declarations(self) -> list[str]:
-        """The type declarations for our engine line (``tmpl.lower_pettachainer``)."""
+        """The type declarations, in the notation (``tmpl.lower``)."""
         types, functions = self.type_table()
-        return LP.declarations(types, functions)
+        return NOTATION.declarations(types, functions)
 
     # ---------------------------------------------------------------- run
     def prepare(self):
@@ -1763,7 +1763,7 @@ class _Emitter:
         emitted = {"records": [{"name": s["name"], "term": s["term"], "truth": s["truth"], "owner": s["owner"],
                                 "inst": s["inst"]} for s in self.out],
                    "types": types, "functions": functions}
-        text = LP.lower(emitted)                                # our engine line's syntax, for the callers that read text
+        text = NOTATION.notation(emitted)                       # the records as text, for the callers that read text
         # an instance no shape was rendered for: the scope, the rule or the head that holds it left it out. Nothing
         # of a parse may vanish unseen, so the result names it (``validate``: instance-not-stated).
         unstated = [r["id"] for r in self.insts if r["id"] not in self.stated and r["id"] not in self.description_only]

@@ -2,8 +2,8 @@
 whole, and the definitions beside the statements keep a narrowed class usable — its noun follows from it, and its parts
 can be asked for.
 
-Needs upstream master's own environment (the engine that refuses a narrowed class under ``Member``); skipped on our
-engine line and where no chainer is installed:
+Needs upstream master's own environment (the engine that refuses a narrowed class under ``Member``); skipped on
+another engine and where no chainer is installed:
     cd <upstream PeTTaChainer checkout> && .venv/bin/python <this file>
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, os.pardir))
 
-from tmpl import lower_pettachainer as LP  # noqa: E402  (pure Python: runs in the chainer's environment too)
+from tmpl import lower as L, lower_pettachainer as LP  # noqa: E402  (pure Python: runs in the chainer's environment too)
 
 try:
     from pettachainer import PeTTaChainer
@@ -82,9 +82,9 @@ class UpstreamMasterEngineTests(unittest.TestCase):
         cls.low = LP.lower(EMITTED, "pettachainer-master")
         cls.kb = cls.low["statements"] + cls.low["definitions"]
 
-    def test_the_lowering_loads_whole_where_our_spelling_is_refused(self):
+    def test_the_lowering_loads_whole_where_the_notation_is_refused(self):
         self.assertEqual(_refusals(self.kb), [])
-        refused = _refusals(LP.lower(EMITTED)["statements"])
+        refused = _refusals(L.notation(EMITTED)["statements"])
         self.assertEqual(len(refused), 7)                # every statement with a narrowed class but the one inside As
 
     def test_a_things_noun_follows_from_its_narrowed_class(self):

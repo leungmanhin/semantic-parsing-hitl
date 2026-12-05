@@ -17,16 +17,16 @@ A job is ``{"statements": [...], "rules": [<file or statements>], "queries": [..
 ``saturate`` (the closure stage to forward-chain first: ``tmpl.reason``); the output lists per query the raw proof
 lines, and what saturation derived. A file of jobs (a list) gives a list of outputs.
 
-UPSTREAM MASTER'S PROTOCOL. A job for that engine (``tmpl.reason`` builds it) also names what the engine is told before
-it loads anything — ``predicates`` (declared positive-only: ``tmpl.lower_pettachainer.predicates``), ``specializing``
-(the heads declared specializing, in a logic-config file: ``tmpl.lower_pettachainer.specializing``) — and the text's own
-class symbols, ``classes`` (declared after the rules, before the text's statements). ``chainer`` builds such an engine,
-and ``run_job`` then loads in that engine's order: the rules, the text's classes, the statements. THE CLOSURE STAGE'S
-ENGINE is built without the heads its own rules conclude (``stage_specializing``): that engine grounds every premise
-on a specializing head by the STORED facts, so a head the stage derives itself (kinship's ``Kin``) would leave the
-rules that compose it without an instance. Such a head is specializing only in the engine that asks the question,
-where what the stage derived is stored. A job without ``predicates`` is loaded as before (our engine line: statements
-first, nothing declared).
+THE ENGINE'S PROTOCOL (upstream PeTTaChainer master). A job (``tmpl.reason`` builds it) also names what the engine is
+told before it loads anything — ``predicates`` (declared positive-only: ``tmpl.lower_pettachainer.predicates``),
+``specializing`` (the heads declared specializing, in a logic-config file: ``tmpl.lower_pettachainer.specializing``) —
+and the text's own class symbols, ``classes`` (declared after the rules, before the text's statements). ``chainer``
+builds such an engine, and ``run_job`` then loads in that engine's order: the rules, the text's classes, the
+statements. THE CLOSURE STAGE'S ENGINE is built without the heads its own rules conclude (``stage_specializing``):
+that engine grounds every premise on a specializing head by the STORED facts, so a head the stage derives itself
+(kinship's ``Kin``) would leave the rules that compose it without an instance. Such a head is specializing only in
+the engine that asks the question, where what the stage derived is stored. A job that names none of them is loaded in
+the same order, with nothing declared.
 """
 from __future__ import annotations
 
@@ -247,8 +247,10 @@ def derived_statements(lines: list[str], stored: set) -> list[str]:
 
 
 def installed_target() -> str | None:
-    """The lowering target (``tmpl.lower_pettachainer``) of the chainer installed here: upstream master refuses a
-    narrowed class under ``Member``, our engine line takes it; None where no chainer runs."""
+    """The lowering target (``tmpl.lower_pettachainer``) of the chainer installed here — ``pettachainer-master`` where
+    upstream master runs — or None: no chainer runs here, or the one installed is no upstream master (that engine
+    refuses a narrowed class under ``Member``; the engine line this repository ran before takes one, and nothing is
+    lowered for it any more)."""
     try:
         from pettachainer import PeTTaChainer              # noqa: PLC0415 — only inside the engine's environment
         h = PeTTaChainer()
@@ -259,15 +261,15 @@ def installed_target() -> str | None:
         h.add_atom("(: probe (Member sk_probe_1 (Narrow report (Mod progress))) (STV 1.0 0.99))")
     except Exception:
         return "pettachainer-master"
-    return "pettachainer"
+    return None
 
 
 def chainer(predicates=(), specializing=()):
-    """A fresh PeTTaChainer as a consumer on upstream master builds one, before anything is loaded: the heads of
+    """A fresh PeTTaChainer as a consumer builds one, before anything is loaded: the heads of
     ``specializing`` declared in a logic-config file of our own — that engine's ``pln.metta`` followed by one
     ``!(set-specializing-predicate Head)`` line a head; a query with a timeout runs in a fresh process that loads the
     same file, where a declaration made through a call would be lost — and every name of ``predicates`` declared
-    positive-only. With neither, a plain engine (our engine line). Needs the engine's environment."""
+    positive-only. With neither, a plain engine. Needs the engine's environment."""
     import pettachainer                                    # noqa: PLC0415 — only inside the engine's environment
     if specializing:
         base = os.path.join(os.path.dirname(pettachainer.__file__), "metta", "core", "logic_configs", "pln.metta")
@@ -321,9 +323,8 @@ def run_job(job: dict) -> dict:
     query], "refused": [statements the engine refused], "derived": [what saturation added]}``. With ``saturate``
     (``{"facts", "rules", "steps"}``: the closure stage, ``tmpl.reason``) those rules are first forward-chained over the
     statements in an engine of their own (built without the specializing heads those rules conclude), and what they
-    derive is loaded beside the statements of the asking engine, which holds the job's other rules only. A job that
-    names ``predicates`` is for upstream master: each engine is
-    built by ``chainer`` and loaded in that engine's order (the module doc). Needs the engine's environment."""
+    derive is loaded beside the statements of the asking engine, which holds the job's other rules only. Each engine
+    is built by ``chainer`` and loaded in that engine's order (the module doc). Needs the engine's environment."""
     refused = []
 
     def load(h, items):
@@ -333,13 +334,8 @@ def run_job(job: dict) -> dict:
             except Exception as exc:                        # an engine refusal is reported, never hidden
                 refused.append({"statement": st, "error": str(exc).splitlines()[0][:200]})
 
-    protocol = "predicates" in job
-
     def build(rules, statements, specializing=None):
         h = chainer(job.get("predicates") or (), (job.get("specializing") if specializing is None else specializing) or ())
-        if not protocol:
-            load(h, statements + rules)
-            return h
         load(h, rules)
         for name in job.get("classes") or []:
             h.set_positive_only_predicate(name)

@@ -463,6 +463,47 @@ class RowsTests(unittest.TestCase):
         self.assertEqual(counts["targets"], 2)
 
 
+class TestFilesTests(unittest.TestCase):
+    """What the check says of the test files it ran, read from each file's own last lines."""
+    PLAIN = "class T(unittest.TestCase):\n    def test_a(self):\n        pass\n\n    def test_b(self):\n        pass\n"
+    WHOLE_CLASS_SKIPS = '@unittest.skipUnless(False, "needs an engine")\n' + PLAIN + "\n    def test_c(self):\n        pass\n"
+    SET_UP_SKIPS = ('class T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n'
+                    '        raise unittest.SkipTest("no engine runs here")\n\n    def test_a(self):\n        pass\n')
+    ONE_TEST_SKIPS = PLAIN + '\n    def test_c(self):\n        self.skipTest("not written for this engine")\n'
+
+    def tree(self, **files):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        os.makedirs(os.path.join(root, "tests"))
+        for name, body in files.items():
+            with open(os.path.join(root, "tests", name + ".py"), "w", encoding="utf-8") as fh:
+                fh.write("import unittest\n\n\n" + body + "\n\nunittest.main()\n")
+        return root
+
+    def test_a_file_that_ran_tests_and_skipped_one_did_not_lack_an_engine(self):
+        got = P.run_tests(self.tree(test_plain=self.PLAIN, test_rules=self.ONE_TEST_SKIPS))
+        self.assertEqual((got["files"], got["tests"], got["failures"], got["skipped"]), (2, 5, [], []))
+        self.assertEqual(got["skipped_some"], ["tests/test_rules.py: Ran 3 tests, OK (skipped=1)"])
+        self.assertEqual(P.tests_note(got), "2 test files, 5 tests; 1 file that ran skipped tests of its own")
+        self.assertEqual(P.tests_uncovered(got), ["tests that a file skipped while it ran its others (tests/test_rules.py: Ran 3 tests, "
+                                                  "OK (skipped=1)): what they check is not checked here"])
+
+    def test_a_file_that_ran_none_of_its_tests_needs_an_engine(self):
+        got = P.run_tests(self.tree(test_plain=self.PLAIN, test_on_engine=self.WHOLE_CLASS_SKIPS, test_on_engine_too=self.SET_UP_SKIPS))
+        self.assertEqual((got["files"], got["tests"], got["failures"], got["skipped_some"]), (3, 5, [], []))
+        self.assertEqual(got["skipped"], ["tests/test_on_engine.py: (skipped=3) (it needs an engine)",
+                                          "tests/test_on_engine_too.py: (skipped=1) (it needs an engine)"])
+        self.assertEqual(P.tests_note(got), "3 test files, 5 tests; 2 files skipped their tests for lack of an engine")
+        self.assertEqual(P.tests_uncovered(got), ["2 test files need an engine and skipped their tests (tests/test_on_engine.py, "
+                                                  "tests/test_on_engine_too.py): no engine loaded anything of the proposal"])
+
+    def test_two_such_files_and_none(self):
+        self.assertEqual(P.tests_note({"files": 4, "tests": 9, "skipped": [], "skipped_some": ["tests/a.py: …", "tests/b.py: …"]}),
+                         "4 test files, 9 tests; 2 files that ran skipped tests of their own")
+        plain = {"files": 4, "tests": 9, "skipped": [], "skipped_some": []}
+        self.assertEqual((P.tests_note(plain), P.tests_uncovered(plain)), ("4 test files, 9 tests", []))
+
+
 class AcceptTests(unittest.TestCase):
     CHANGE = "diff --git a/{0} b/{0}\nindex 1..2 100644\n--- a/{0}\n+++ b/{0}\n@@ -1 +1 @@\n-a\n+b\n"
 

@@ -1,31 +1,30 @@
-"""REASONING SETUP — two WORKAROUNDS, written for our engine line and kept on upstream PeTTaChainer master, where the
-second is still needed (the kinship closure answers nothing there as the source states it; ``tmpl.rules``) and the
-first has not been measured without. Neither changes a record: what NESS receives is the emitter's records as they
-are. The jobs are built for upstream master unless a target says otherwise: the statements and the queries in that
-engine's spelling (``tmpl.lower_pettachainer``, applied to the view's texts), and what the engine is told before it
-loads them (``tmpl.answers``, "upstream master's protocol").
+"""REASONING SETUP — two WORKAROUNDS for the engine, upstream PeTTaChainer master: the second is needed there (the
+kinship closure answers nothing as the source states it; ``tmpl.rules``), the first has not been measured without.
+Neither changes a record: what NESS receives is the emitter's records as they are. A job holds the statements and the
+queries in that engine's spelling (``tmpl.lower_pettachainer``, applied to the view's texts), and what the engine is
+told before it loads them (``tmpl.answers``, "the engine's protocol").
 
 1. THE RESOLVED VIEW (a lowering for reasoning). Every CERTAIN coref link (strength ≥ 0.99: the parser's "certain")
    and every stated identity at that strength ((Same x y): the identity template) merges its first symbol into its
    second, chains followed; the merged Coref statements and the duplicate atoms are
    dropped; a weaker link (likely, unsure) stays a link for the coref rules. Why: each mention is its own symbol and the
-   coref rules copy every role across the links, so a chain of compositions multiplies its search per mention; on our
-   line the chainer then runs out of memory or loses the nested proofs (2026-11-09 probes on the CLUTRR trial). The
-   question's query is read on the same view (its symbols merged the same way).
+   coref rules copy every role across the links, so a chain of compositions multiplies its search per mention (on the
+   engine line this repository ran before, the chainer then ran out of memory or lost the nested proofs: 2026-11-09
+   probes on the CLUTRR trial). The question's query is read on the same view (its symbols merged the same way).
 
 2. SATURATION (a runner step). The rules of the CLOSURE stage (rules.yaml `stage: closure`: the kinship layers) are
    forward-chained once over the view, before the question is asked; what they derive is loaded beside the statements,
    and the question is asked with the other rules only — a closure rule left beside its own conclusions would count them
-   twice. Why: backward chaining alone loses valid proofs three or more compositions deep on our line. The closure is
-   acyclic by construction (each layer reads only the layers below it): forward chaining revises an atom again and again
-   around a cycle, and one uncertain link then drags every connected truth value down (story 2 of the trial: 0.06–0.31).
-   The coref rules stay in the query stage, where backward chaining is cycle-safe. On upstream master the forward run
-   needs a far larger step budget since that engine's commit 24236178 (``SATURATION_STEPS``: measured on 33cca343,
+   twice. Why: as the source states it — recursive — the engine answers none of the kinship questions, backward or
+   forward. The closure is acyclic by construction (each layer reads only the layers below it): forward chaining
+   revises an atom again and again around a cycle, and one uncertain link then drags every connected truth value down.
+   The coref rules stay in the query stage, where backward chaining is cycle-safe. The forward run
+   needs a large step budget since that engine's commit 24236178 (``SATURATION_STEPS``: measured on 33cca343,
    the three-sentence kinship story of ``tests/test_query_engine.py`` derives nothing beyond the stated relations
    with 20,000 steps and everything with 50,000, in about 35 s; its commit b6aacc68 needed 2,000 steps and 1.2 s;
    a four-sentence story of the same test is beyond 50,000 steps there and needs 200,000, about seven minutes),
-   and the relations it composes come at about half our line's confidence (two rules reach each of them from the
-   same statements, and that engine halves what two such proofs give when their rules hold a computation).
+   and the relations it composes come at about half the confidence one proof gives (two rules reach each of them from
+   the same statements, and that engine halves what two such proofs give when their rules hold a computation).
 
     view(statements, threshold) -> {"statements", "canon"}
     on_view(text, canon)        -> a statement or a query with the merged symbols replaced
@@ -44,12 +43,13 @@ import json
 import sys
 
 from . import answers as A
+from . import lower as NOTATION
 from . import lower_pettachainer as LP
 
 CERTAIN = 0.99
 MASTER = LP.MASTER
-#: the forward-chaining budget of the closure stage, per target (the module doc)
-SATURATION_STEPS = {"pettachainer": 2000, MASTER: 50000}
+#: the forward-chaining budget of the closure stage (the module doc)
+SATURATION_STEPS = 50000
 
 
 def view(statements: list[str], threshold: float = CERTAIN) -> dict:
@@ -109,18 +109,15 @@ def on_view(text: str, canon: dict) -> str:
 
 
 def _told(target: str, seeded: str | None = None) -> dict:
-    """What the target's engine is told before it loads anything (upstream master: ``tmpl.lower_pettachainer``);
-    nothing for our line."""
-    if target != MASTER:
-        return {"target": target}
+    """What the target's engine is told before it loads anything (``tmpl.lower_pettachainer``)."""
     kw = {"rules": seeded} if seeded else {}
     return {"target": target, "predicates": LP.predicates(target, **kw), "specializing": LP.specializing(target, **kw)}
 
 
 def rule_sets(path: str | None = None, target: str = MASTER) -> dict:
     """The catalog's background, lowered for the target and split by stage: the lexicon ``facts`` (both stages), the
-    ``closure`` rules (forward-chained once) and the ``query`` rules (beside the question); with them the ``target``
-    and, for upstream master, the ``predicates`` and the ``specializing`` heads its engine is told first."""
+    ``closure`` rules (forward-chained once) and the ``query`` rules (beside the question); with them the ``target``,
+    and the ``predicates`` and the ``specializing`` heads its engine is told first."""
     from . import rules as R                                # noqa: PLC0415 (needs the rules source: our side only)
     rules = R.load(path or R.RULES)
     facts = R.load_facts(path or R.RULES, rules=rules)
@@ -128,12 +125,11 @@ def rule_sets(path: str | None = None, target: str = MASTER) -> dict:
     out = {"facts": R.statements_of(facts, target), "closure": [], "query": []}
     for r in R.lowered(rules, closures, target):              # the closures unrolled for the target (tmpl.rules)
         out[r["stage"]].append(r["text"])
-    told = _told(target)
-    if target == MASTER:                                    # from the source, not from a generated file that may be stale
-        stale = set(LP._header(LP.CLASSES_LINE, LP.MASTER_RULES)) | set(LP.clause_heads(target).values())
-        told["predicates"] = sorted((set(told["predicates"]) - stale) | set(R.rule_classes(rules, facts, closures, target))
-                                    | set(R.clause_heads(rules, target).values()))
-        told["specializing"] = R.specializing(rules, target, closures)
+    told = _told(target)                                    # from the source, not from a generated file that may be stale:
+    stale = set(LP._header(LP.CLASSES_LINE, LP.MASTER_RULES)) | set(LP.clause_heads(target).values())
+    told["predicates"] = sorted((set(told["predicates"]) - stale) | set(R.rule_classes(rules, facts, closures, target))
+                                | set(R.clause_heads(rules, target).values()))
+    told["specializing"] = R.specializing(rules, target, closures)
     return {**out, **told}
 
 
@@ -144,7 +140,7 @@ def rule_sets_from_files(seeded: str, closure: str, target: str = MASTER) -> dic
         stmts = A.statements_of(fh.read())
     with open(closure, encoding="utf-8") as fh:
         closure_rules = A.statements_of(fh.read())
-    rule = [s for s in stmts if "(Implication " in s or "(Equivalence " in s or "(BiImplication " in s]
+    rule = [s for s in stmts if "(Implication " in s or "(BiImplication " in s]
     return {"facts": [s for s in stmts if s not in rule], "query": rule, "closure": closure_rules, **_told(target, seeded)}
 
 
@@ -163,12 +159,10 @@ def _classes(tree, out: set):
 
 def lowered(statements: list[str], queries: list[str], target: str = MASTER) -> dict:
     """Statement texts and query texts (the emitter's notation) in the target's spelling: ``{"statements",
-    "definitions", "queries", "classes"}``. For upstream master a narrowed class is one symbol with its definitions
+    "definitions", "queries", "classes"}``. A narrowed class is one symbol with its definitions
     beside the statements (``tmpl.lower_pettachainer``, here applied to the texts' own trees: a string literal keeps its
     quotes, so the spelling is the records'), and ``classes`` are the text's class symbols, to be declared before its
-    statements are loaded. For our engine line the texts are returned as they are."""
-    if target != MASTER:
-        return {"statements": list(statements), "definitions": [], "queries": list(queries), "classes": []}
+    statements are loaded."""
     records, plain = [], []
     for st in statements:
         p = A.statement_parts(st)
@@ -192,16 +186,15 @@ def question_job(statements: list[str], queries: list[str], sets: dict | None = 
     rule sets' target (``statements`` and ``queries`` are given in the emitter's notation), with what that target's
     engine is told first."""
     sets = sets if sets is not None else rule_sets()
-    target = sets.get("target", "pettachainer")
+    target = sets.get("target", MASTER)
     v = view(statements, threshold)
     low = lowered(v["statements"], [on_view(q, v["canon"]) for q in queries], target)
     job = {"statements": low["statements"] + low["definitions"], "canon": v["canon"], "queries": low["queries"],
-           "rules": sets["facts"] + sets["query"], "steps": steps}
-    if target == MASTER:
-        job.update({"target": target, "predicates": sets["predicates"], "specializing": sets["specializing"],
-                    "classes": low["classes"]})
+           "rules": sets["facts"] + sets["query"], "steps": steps, "target": target,
+           "predicates": sets.get("predicates") or [], "specializing": sets.get("specializing") or [],
+           "classes": low["classes"]}
     if sets["closure"]:
-        job["saturate"] = {"facts": sets["facts"], "rules": sets["closure"], "steps": SATURATION_STEPS.get(target, steps)}
+        job["saturate"] = {"facts": sets["facts"], "rules": sets["closure"], "steps": SATURATION_STEPS}
     return job
 
 
@@ -229,7 +222,7 @@ def jobs_of(sample: str, parsed: str, steps: int = 2000) -> list[dict]:
         last = recs[-1]
         if last.get("kind") != "question" or last["status"] != "ok":
             continue
-        statements = [LP.statement(r) for r in B.standing(recs[:-1])]
+        statements = [NOTATION.statement(r) for r in B.standing(recs[:-1])]
         asked = last["question"]
         job = question_job(statements, asked["queries"], sets, steps)
         job.update({"doc": block[0].get("doc"), "question": last["text"], "form": asked["form"],
