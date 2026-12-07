@@ -1,0 +1,134 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "s81d56c830a",
+    "text": "Nobody packed a lantern or a kettle."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135701,
+    "output": 312,
+    "thinking": 699,
+    "total": 136712,
+    "cached": 133652,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135701,
+    "candidatesTokenCount": 312,
+    "totalTokenCount": 136712,
+    "cachedContentTokenCount": 133652,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135701
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133652
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 312
+      }
+    ],
+    "thoughtsTokenCount": 699,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s81d56c830a\",\n  \"instances\": [\n    {\"t\": \"range\", \"id\": \"q1\", \"class\": \"person\", \"quantifier\": \"no\", \"span\": \"Nobody\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"lantern\", \"span\": \"a lantern\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"kettle\", \"span\": \"a kettle\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"pack\", \"actor\": \"@q1\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"Nobody packed a lantern\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"pack\", \"actor\": \"@q1\", \"patient\": \"@x2\", \"tense\": \"past\", \"span\": [\"Nobody packed\", \"a kettle\"]},\n    {\"t\": \"alternative\", \"id\": \"s1\", \"options\": [\"@v1\", \"@v2\"], \"span\": \"or\"},\n    {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@s1\"], \"span\": \"Nobody packed a lantern or a kettle\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s81d56c830a",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "person",
+        "quantifier": "no",
+        "span": "Nobody"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "lantern",
+        "span": "a lantern"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "kettle",
+        "span": "a kettle"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "pack",
+        "actor": "@q1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Nobody packed a lantern"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "pack",
+        "actor": "@q1",
+        "patient": "@x2",
+        "tense": "past",
+        "span": [
+          "Nobody packed",
+          "a kettle"
+        ]
+      },
+      {
+        "t": "alternative",
+        "id": "s1",
+        "options": [
+          "@v1",
+          "@v2"
+        ],
+        "span": "or"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@s1"
+        ],
+        "span": "Nobody packed a lantern or a kettle"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 2,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 9,
+    "category": "scoped",
+    "text": "Nobody packed a lantern or a kettle.",
+    "key": "81d56c830a"
+  }
+}

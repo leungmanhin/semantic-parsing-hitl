@@ -55,12 +55,22 @@ THE PARSER'S MODE. ``parse --mode improvise`` sends the improvise instruction wi
 MODES); a stored reply is reused only when it was made in the mode the command runs in, and each sentence's record
 carries ``mode`` — and, in the improvise mode, ``improvised``: the parser's notes on the instances it stretched,
 ``[{"id", "t", "note"}]`` with the sentence's local ids (the labels of such an instance's statements start with
-``s<k>_<id>_``). The statements themselves carry no mark. A reply of that mode may declare templates of its own
+``s<k>_<id>_``). The statements themselves carry no mark: the record's ``marks`` says, for each of its statements by
+its label, the notes and the own templates of the instances it is written from (``tmpl.marks``; ids as the block
+names them, ``s<k>.<id>``; an earlier record's statement that this sentence is written into is listed too), and
+``notes_without_statement`` a note of the sentence whose instance is in no statement. A reply of that mode may
+declare templates of its own
 (``tmpl.imagine``): in a block such a template has the id ``s<k>.<id>`` — qualified as an instance id is, so two
 sentences may each declare one of the same name and a later sentence never touches an earlier one's —, the
 sentence's instances name it so (the next sentence's CONTEXT shows them so, and a later sentence may use it by that
 id), the prefix is read with the catalog and the templates of the accepted sentences, and the record holds
-``imagined``, the declarations as read.
+``imagined``, the declarations as read (one that cannot be read is not read, and is a ``template`` finding).
+A PIECE OF AN IMPROVISE SENTENCE THE EMITTER CANNOT WRITE is left out and the rest stated (``tmpl.partial``: that
+piece alone where the claim still follows, else the whole claim): the record lists it under ``left_out`` with a
+``left-out`` finding, only the kept instances join the prefix, and a later sentence's reference to a left-out
+instance is itself such a piece (the CONTEXT a later sentence is parsed under still shows it: the context is the
+stored reply). Only the sentence's OWN instances are ever left out: a piece that would take an earlier sentence's
+instance, or move one into another scope, leaves the sentence refused whole, as a default-mode sentence always is.
 
     python -m tmpl.blocks parse --sample SEL.jsonl --out OUT.parsed.jsonl [provider flags]   # walk the blocks in order
     python -m tmpl.blocks records --parsed OUT.parsed.jsonl [--doc DOC]                      # the per-sentence records
@@ -80,6 +90,8 @@ from concurrent.futures import ThreadPoolExecutor
 from . import catalog as CAT
 from . import emit as E
 from . import imagine as IM
+from . import marks as MK
+from . import partial as P
 from . import lower as L
 from . import lower as NOTATION
 from . import manifest as MF
@@ -159,6 +171,11 @@ def qualify_templates(instances: list, k: int, templates) -> list:
     own = own_templates(templates, k)
     return [{**i, "t": own[i["t"]]} if isinstance(i, dict) and isinstance(i.get("t"), str) and i["t"] in own else i
             for i in instances or []]
+
+
+def _block_id(iid, k: int):
+    """An instance id of sentence k as the block names it (``qualify``): ``s<k>.<id>``, unless it is so already."""
+    return iid if not isinstance(iid, str) or iid in RESERVED or QUALIFIED.match(iid) else f"s{k}.{iid}"
 
 
 def _refs(v):
@@ -256,14 +273,18 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
     record holds (the module doc: RECORDS), with the emitter's records of those statements, the declarations and the
     types of the symbols the sentence adds and its skolem functions: what ``tmpl.lower_pettachainer.lower`` takes, so a
     sentence's record lowers on its own for another consumer (``lower({"records": rec["records"], "types": rec["types"],
-    "functions": rec["functions"]}, target)``); ``supersedes``, the earlier statements that no longer stand as written
-    (REVISIONS); the sentence's ``unmapped`` spans and ``issues`` as reported, and with ``lint`` the validator's lints
-    of the sentence among the findings (WHAT WAS NOT READ).
+    "functions": rec["functions"], "heads": rec.get("heads")}, target)``); ``supersedes``, the earlier statements that no longer stand as written
+    (REVISIONS); for a sentence parsed in the improvise mode ``left_out``, what the emitter could not write and the
+    record does not state (THE PARSER'S MODE; a list, empty when nothing went); the sentence's ``unmapped`` spans and
+    ``issues`` as reported, and with ``lint`` the validator's lints of the sentence among the findings (WHAT WAS NOT
+    READ).
     A sentence that breaks prefix causality or that the emitter refuses is ``malformed`` and left out of the later
     prefixes. A sentence may bring ``templates``, the templates its reply declared itself (the improvise mode): they
     are read as ``tmpl.imagine`` reads them, named ``s<k>.<id>`` in the block, and stay in the catalog the later
-    prefixes are read with; one that cannot be read makes its sentence ``malformed``. The record then holds
-    ``imagined`` and, for a head the reply coined, ``heads`` with its type declaration."""
+    prefixes are read with; one that cannot be read is a ``template`` finding, and its instances are left out. The
+    record then holds ``imagined`` and, for a head the reply coined, ``heads`` with its type declaration. The record
+    of a sentence parsed in the improvise mode also holds ``marks`` and ``notes_without_statement`` (THE PARSER'S
+    MODE), to hand to a lowering with the records (``"marks": rec.get("marks")``)."""
     from . import query as Q                             # noqa: PLC0415 (query imports nothing of this module)
     catalog = catalog or CAT.load()
     out = []
@@ -274,6 +295,8 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
     prev_declarations: list[str] = []
     prev_types: dict = {}
     prev_functions: list = []
+    noted: list = []                                     # the parser's notes of the accepted sentences, ids as the block names them
+    declared: list = []                                  # … and the templates their replies declared (tmpl.marks)
     unstated_before: set = set()                         # instances already reported as in no statement
     dropped_before: set = set()                          # (instance, holder): truth values already reported as in no statement
     cat = catalog                                        # what a prefix is read with: + the templates the accepted sentences declared
@@ -286,59 +309,69 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
         for key in ("mode", "improvised"):               # how the sentence was parsed, when the caller says (``walk``)
             if key in s:
                 rec[key] = s[key]
+        partial = s.get("mode") == "improvise"           # goes on without a piece it cannot write (tmpl.partial)
+        mine: list = []                                  # this sentence's notes, under the block's ids
+        if partial:
+            rec["left_out"] = []
+            mine = [{**n, "id": _block_id(n["id"], k)} for n in MK.notes_of(None, s.get("improvised"))]
+            rec["marks"], rec["notes_without_statement"] = {}, list(mine)   # (while it states nothing)
         own, imagined = {}, []                           # the templates this sentence's reply declared itself
         if s.get("templates"):
             read, problems, imagined = IM.catalog_for({"templates": s["templates"]}, catalog)
-            if problems:
-                rec["status"] = "malformed"
-                rec["findings"] = [{"kind": "template", "detail": p} for p in problems]
-                out.append(rec)
-                continue
-            names = own_templates(s["templates"], k)
+            rec["findings"] += [{"kind": "template", "detail": p} for p in problems]   # not read: its instances are left out
+            readable = [d for d in s["templates"] if isinstance(d, dict) and d.get("id") in {t["id"] for t in imagined}]
+            names = own_templates(readable, k)
             own = {names[tid]: {**read[tid], "id": names[tid]} for tid in names}
-            s = {**s, "instances": qualify_templates(s["instances"], k, s["templates"])}
+            s = {**s, "instances": qualify_templates(s["instances"], k, readable)}
             rec["imagined"] = [{**t, "id": names[t["id"]]} for t in IM.public(imagined)]
         catalog_k = {**cat, **own} if own else cat       # (`here`, further down, is the labels of this record)
         problems = prefix_problems(s["instances"], k, earlier_ids, catalog_k)
-        if problems:
+        dangling = bool(problems) and all(" refers to @" in p for p in problems)      # prefix_problems' wording for a reference
+        if problems and not (partial and dangling and Q.question_of(s["instances"], catalog_k) is None):   # … which is such a piece
             rec["status"] = "malformed"
-            rec["findings"] = [{"kind": "prefix", "detail": p} for p in problems]
+            rec["findings"] += [{"kind": "prefix", "detail": p} for p in problems]
             out.append(rec)
             continue
         if Q.question_of(s["instances"], catalog_k) is not None:   # it asks: a query, and nothing joins the prefix
-            if imagined:                                 # whatever a question holds, its answer must match
-                rec["status"] = "malformed"
-                rec["findings"] = [{"kind": "template", "detail": "a TEXT that asks is parsed with the catalog's templates alone: "
-                                                                  f"it declares {', '.join(t['id'] for t in imagined)}"}]
-                out.append(rec)
-                continue
+            if imagined:                                 # whatever a question holds, its answer must match: said, not refused
+                rec["findings"].append({"kind": "template", "detail": "a TEXT that asks declares templates of its own ("
+                                        + ", ".join(t["id"] for t in imagined) + "): whatever its question holds, the answer must match"})
             try:
                 asked = Q.ask(s["instances"], catalog_k, accepted, reference_time)
             except E.EmitError as exc:
                 rec["status"] = "malformed"
                 details = exc.args[0] if exc.args and isinstance(exc.args[0], list) else [str(exc)]
-                rec["findings"] = [{"kind": "instance", "detail": d} for d in details]
+                rec["findings"] += [{"kind": "instance", "detail": d} for d in details]
                 out.append(rec)
                 continue
             rec["kind"] = "question"
             rec["question"] = {**asked, **NOTATION.question(asked)}
-            rec["findings"] = list(asked["findings"])
+            rec["findings"] += list(asked["findings"])
             if lint:
                 rec["findings"] += _lints(s, rec, catalog_k, accepted)
             out.append(rec)
             continue
         prefix = accepted + list(s["instances"])
+        left: list = []
         try:
             item = {"id": "block", "instances": prefix, "unmapped": rec["unmapped"]}
             if reference_time is not None:
                 item["reference_time"] = reference_time
-            em = E.emit(item, catalog_k)
+            if partial:                                  # only this sentence's own instances may be left out
+                em, left, prefix = P.emit(item, catalog_k, {i.get("id") for i in s["instances"] if isinstance(i, dict)},
+                                          P.unread_templates(s.get("templates"), imagined))
+            else:
+                em = E.emit(item, catalog_k)
         except E.EmitError as exc:
             rec["status"] = "malformed"
             details = exc.args[0] if exc.args and isinstance(exc.args[0], list) else [str(exc)]
-            rec["findings"] = [{"kind": "instance", "detail": d} for d in details]
+            rec["findings"] += [{"kind": "instance", "detail": d} for d in details]
             out.append(rec)
             continue
+        kept = prefix[len(accepted):]                    # the sentence's instances the statements are made of
+        if left:
+            rec["left_out"] = left
+            rec["findings"] += [{"kind": "left-out", "detail": P.describe(x)} for x in left]
         stated = {_content(r) for r in em["records"]}
         gone = [(label, content) for content, label in stands.items() if content not in stated]
         here: dict = {}                                  # the emitter's name -> the label of its new statement in this record
@@ -358,6 +391,17 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
         for r in rec["records"]:
             stands[issued[r["name"]]["content"]] = r["name"]
         rec["statements"] = [NOTATION.statement(r) for r in rec["records"]]
+        if partial:                                      # the mode's marks, on this record's statements (tmpl.marks)
+            marks, loose = MK.of_statements(em["records"], em.get("holds"), prefix, noted + mine,
+                                            declared + (rec.get("imagined") or []))
+            own_ids = {i.get("id") for i in kept if isinstance(i, dict)}
+            for r in em["records"]:                      # … and on an earlier statement this sentence is written into
+                mark = marks.get(r["name"])
+                if mark and (r["name"] in here or any(n["id"] in own_ids for n in mark.get("improvised") or [])):
+                    rec["marks"][stands[_content(r)]] = mark
+            rec["left_out"], rec["notes_without_statement"] = MK.on_left_out(rec["left_out"], [n for n in loose if n in mine])
+            noted += mine
+            declared += rec.get("imagined") or []
         if gone:
             rec["findings"].append({"kind": "revision-needed",
                                     "detail": f"{len(gone)} statement(s) of earlier sentences no longer stand as "
@@ -375,7 +419,8 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
                 rec["declarations"] = rec["declarations"] + IM.head_declarations(imagined, IM.known_heads())
             rec["findings"] += IM.notes(imagined)        # advisory: a slot that no shape renders
         if lint:
-            rec["findings"] += _lints(s, rec, catalog_k, accepted)
+            reported = rec["unmapped"] + [{"span": span, "left_out": True} for x in left for span in x["spans"]]
+            rec["findings"] += _lints({**s, "instances": kept}, {**rec, "unmapped": reported}, catalog_k, accepted)
             rec["findings"] += V.unstated_lints([i for i in em.get("unstated") or [] if i not in unstated_before], prefix)
             unstated_before |= set(em.get("unstated") or [])
             dropped = [d for d in em.get("dropped_truth") or [] if (d["inst"], d["holder"]) not in dropped_before]
@@ -384,7 +429,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
         out.append(rec)
         accepted = prefix
         cat = catalog_k
-        earlier_ids |= {i.get("id") for i in s["instances"] if isinstance(i, dict)}
+        earlier_ids |= {i.get("id") for i in kept if isinstance(i, dict)}
         prev_declarations = em["declarations"]
         prev_types, prev_functions = em["types"], em["functions"]
     return out
@@ -614,6 +659,8 @@ def records(args, catalog: dict) -> int:
                 print(f"    IMPROVISED {n.get('id')} ({n.get('t')}): {n.get('note')}")
             for t in rec.get("imagined") or []:
                 print(f"    TEMPLATE {t['id']} ({t['kind']}): {'; '.join(t['renders'])}")
+            for x in rec.get("left_out") or []:
+                print("    LEFT OUT", P.describe(x)[len("left out "):])
             for line in (rec.get("question") or {}).get("queries") or []:
                 print("    ASKS", line)
             for gone in rec["supersedes"]:

@@ -302,6 +302,24 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual(low["predicates"], sorted(d[3:-1].split(" ")[0] for d in low["declarations"] if d.endswith(" Class)")))
         self.assertNotIn("predicates", L.notation(_emit(REPORT)))                           # the notation declares nothing
 
+    def test_a_head_a_replys_own_template_coined_is_declared_with_the_texts_classes(self):
+        from tmpl import imagine as IM                       # noqa: PLC0415
+        instead = {"id": "replaced-action", "kind": "attachment", "title": "the event happens in place of another action",
+                   "slots": {"event": "event", "replaced": "clauses"}, "attaches": "event", "renders": ["(InsteadOf {event} {replaced})"]}
+        reply = {"templates": [instead], "instances": [
+            {"t": "named-entity", "id": "n1", "name": "Femke"},
+            {"t": "activity", "id": "v1", "verb": "walk", "actor": "@n1", "tense": "past"},
+            {"t": "activity", "id": "v2", "verb": "row", "actor": "@n1", "tense": "present"},
+            {"t": "replaced-action", "id": "a1", "event": "@v1", "replaced": ["@v2"]}]}
+        from tmpl import validate as V                       # noqa: PLC0415
+        res = V.inspect(reply, CATALOG, imagine=True)        # the validator's result says the heads the reply coined
+        self.assertEqual(sorted(res["heads"]), ["InsteadOf"])
+        low = LP.lower(res, LP.MASTER)
+        self.assertEqual(low["predicates"], ["InsteadOf", "row", "walk"])       # the classes, and the head no substrate has
+        self.assertTrue(any("(InsteadOf sk_walk_1 (And " in s for s in low["statements"]), low["statements"])
+        bare = LP.lower({k: res[k] for k in ("records", "types", "functions")}, LP.MASTER)     # a caller that leaves them out
+        self.assertEqual(bare["predicates"], ["row", "walk"])
+
     def test_a_narrowed_class_is_interned_wherever_it_stands_and_one_with_a_variable_is_kept(self):
         records = [{"name": "a", "term": ["GroupOf", "sk_group_1", ["Narrow", "man", ["Member", "young"]]], "truth": [1.0, 0.99]},
                    {"name": "b", "term": ["Directive", ["And", ["Member", "sk_post_1", "post"], ["As", "sk_post_1", ["Narrow", "report", ["Mod", "progress"]]]]],

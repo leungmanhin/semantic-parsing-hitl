@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 548d4d295e52695a · 64 templates
+catalog sha256 53afa78fbd414d63 · 65 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -4938,6 +4938,117 @@ speech", "code": "G00"}.
 Not this template. TEXT: Henrike took the envelope from Odile. — use `acquisition`.
 
 ## Scope operators — negation, modality, sealed content
+
+### alternative — Alternatives joined by or — at least one holds, the text does not say which
+
+When: A STATEMENT whose parts are joined by or / either … or: the text says that at least one of
+the alternatives holds, and not which. Write each alternative exactly as it would be written
+alone and ONE alternative instance that lists them in `options`, in the order written; what the
+alternatives share is written once (Either Pieter or Odile will feed the stork: two activities,
+one stork). Alternative times, places or other attached phrases of ONE clause (rested on Monday
+or on Tuesday; came by barge or on foot) are that clause written once and one attachment
+instance per alternative, the attachments listed in `options`. Two properties of one thing (a
+torn or stained blanket) are one copular per property on the thing, in the present tense, and no
+entry in its props. An alternative is stated nowhere else: under a negation, a modal, a report
+or a rule, list the alternative instance where the clause would be listed (did not see Pieter or
+Odile: the negation over the alternative instance).
+
+Forms:
+- either <A> or <B> <V> …
+- <S> <V> <X> or <Y>
+- <clause> or <clause>
+- <S> is <A> or <B>
+- <clause> <on X> or <on Y>
+- a <A> or <B> <N>
+
+Not this template:
+- a QUESTION — Is the badger asleep or awake?; asked whether it rained or snowed: the question
+  template (its options for a direct question, its boundary for an embedded one); no alternative
+  instance
+- a second phrase that says the first again — rose 12 points, or 3 percent; the mallow, or marsh
+  herb: one thing said twice, not two alternatives; parse the first and report the second phrase
+  as unmapped (G00)
+- two names of one thing — known as Nell or Nelly: both in the name's aliases
+- an amount with a bound or a margin — ten days or more, three or four barrels, an hour or so:
+  an amount, as the measure and the group's count write it; report what they cannot carry as
+  unmapped (G00)
+- or else, or meaning otherwise after a command — Leave now, or Henrike will wake: a warning,
+  not two alternatives; parse the command and report the or-clause as unmapped (G00)
+
+Slots:
+
+- `t` (required): "alternative"
+- `id` (required; your label for this instance): your label for the alternative (s1).
+- `options` (required; a list of "@id" of the instances this one scopes over): the alternatives
+  in the order written, two or more: each the id of the predication (or of the scope operator
+  over it) that states it — or, for alternative phrases of ONE clause, the ids of its attachment
+  instances.
+
+Example (two subjects — one clause each, the stork written once; the program states what they share and puts the two agents in the Or). TEXT: Either Pieter or Odile will feed the stork.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Pieter", "span": "Pieter"},
+      {"t": "named-entity", "id": "n2", "name": "Odile", "span": "Odile"},
+      {"t": "witness", "id": "x1", "class": "stork", "definite": true, "span": "the stork"},
+      {"t": "activity", "id": "e1", "verb": "feed", "actor": "@n1", "patient": "@x1", "tense": "future", "span": ["Pieter", "will feed the stork"]},
+      {"t": "activity", "id": "e2", "verb": "feed", "actor": "@n2", "patient": "@x1", "tense": "future", "span": "Odile will feed the stork"},
+      {"t": "alternative", "id": "s1", "options": ["@e1", "@e2"], "span": ["Either", "or"]}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_pieter_1 "Pieter")
+    (Name sk_odile_1 "Odile")
+    (Member sk_stork_1 stork)
+    (Member sk_feed_1 feed)
+    (Patient sk_feed_1 sk_stork_1)
+    (Future sk_feed_1)
+    (Or (Agent sk_feed_1 sk_pieter_1) (Agent sk_feed_1 sk_odile_1))
+
+Example (alternative times of one clause — the clause once, its two times listed). TEXT: Femke rested on Monday or on Tuesday.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Femke", "span": "Femke"},
+      {"t": "activity", "id": "e1", "verb": "rest", "actor": "@n1", "tense": "past", "span": "Femke rested"},
+      {"t": "time", "id": "t1", "event": "@e1", "weekday": "monday", "span": "on Monday"},
+      {"t": "time", "id": "t2", "event": "@e1", "weekday": "tuesday", "span": "on Tuesday"},
+      {"t": "alternative", "id": "s1", "options": ["@t1", "@t2"], "span": "or"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_femke_1 "Femke")
+    (Member sk_rest_1 rest)
+    (Agent sk_rest_1 sk_femke_1)
+    (Past sk_rest_1)
+    (Or (And (Time sk_rest_1 sk_time_1) (Weekday sk_time_1 monday) (Member sk_time_1 day)) (And (Time sk_rest_1 sk_time_2) (Weekday sk_time_2 tuesday) (Member sk_time_2 day)))
+
+Example (two properties of one thing — one copular each, nothing in the witness's props). TEXT: Joost sold a torn or stained blanket.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Joost", "span": "Joost"},
+      {"t": "witness", "id": "x1", "class": "blanket", "span": "a torn or stained blanket"},
+      {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@n1", "object": "@x1", "tense": "past", "span": "Joost sold a torn or stained blanket"},
+      {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "torn", "form": "adjective", "tense": "present", "span": "torn"},
+      {"t": "copular", "id": "c2", "subject": "@x1", "predicate": "stained", "form": "adjective", "tense": "present", "span": "stained"},
+      {"t": "alternative", "id": "s1", "options": ["@c1", "@c2"], "span": "or"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_joost_1 "Joost")
+    (Member sk_blanket_1 blanket)
+    (Member sk_sell_1 sell)
+    (Agent sk_sell_1 sk_joost_1)
+    (Theme sk_sell_1 sk_blanket_1)
+    (Past sk_sell_1)
+    (Or (Member sk_blanket_1 torn) (Member sk_blanket_1 stained))
 
 ### counterfactual — A subjunctive conditional
 

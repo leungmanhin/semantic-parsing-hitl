@@ -1391,5 +1391,168 @@ class EmitTests(unittest.TestCase):
             E.emit({"id": "bad2", "instances": bad2}, CATALOG)
 
 
+def _stated(instances) -> dict:
+    return E.emit({"id": "a", "instances": instances}, CATALOG)
+
+
+class Alternatives(unittest.TestCase):
+    """A refs slot of alternatives (the alternative template's ``options``): one term each; one predication but for
+    one participant is one event, its shared atoms stated once; or the attachments of one head."""
+    SWEEP = [{"t": "named-entity", "id": "n1", "name": "Ines"}, {"t": "named-entity", "id": "n2", "name": "Wren"},
+             {"t": "witness", "id": "x1", "class": "yard", "definite": True},
+             {"t": "activity", "id": "v1", "verb": "sweep", "actor": "@n1", "patient": "@x1", "tense": "future"},
+             {"t": "activity", "id": "v2", "verb": "sweep", "actor": "@n2", "patient": "@x1", "tense": "future"},
+             {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]}]
+
+    def test_one_predication_but_for_one_participant_is_one_event_and_the_or_holds_what_differs(self):
+        res = _stated(self.SWEEP)                                 # Either Ines or Wren will sweep the yard.
+        self.assertEqual(atoms_of(res["statements"])[3:], [
+            "(Member sk_sweep_1 sweep)", "(Patient sk_sweep_1 sk_yard_1)", "(Future sk_sweep_1)",
+            "(Or (Agent sk_sweep_1 sk_ines_1) (Agent sk_sweep_1 sk_wren_1))"])
+        self.assertEqual([r["name"] for r in res["records"]][3:], ["s1_member", "s1_patient", "s1_future", "s1_or"])
+        self.assertEqual({r["truth"][0] for r in res["records"]}, {1.0})
+        self.assertEqual((res["unstated"], res["holds"]["s1_or"], res["holds"]["s1_member"]), ([], ["v1", "v2"], ["v1", "v2"]))
+        self.assertNotIn("sk_sweep_2", json.dumps(res["types"]))  # no second event was minted …
+        later = self.SWEEP + [{"t": "named-entity", "id": "n3", "name": "Bram"},
+                              {"t": "activity", "id": "v3", "verb": "sweep", "actor": "@n3", "tense": "past"}]
+        self.assertIn("(Agent sk_sweep_2 sk_bram_1)", atoms_of(_stated(later)["statements"]))   # … so the next one is the second
+
+    def test_three_alternatives_are_three_parts_of_one_or(self):
+        three = self.SWEEP[:5] + [{"t": "named-entity", "id": "n3", "name": "Bram"},
+                                  {"t": "activity", "id": "v3", "verb": "sweep", "actor": "@n3", "patient": "@x1", "tense": "future"},
+                                  {"t": "alternative", "id": "s1", "options": ["@v1", "@v2", "@v3"]}]
+        self.assertIn("(Or (Agent sk_sweep_1 sk_ines_1) (Agent sk_sweep_1 sk_wren_1) (Agent sk_sweep_1 sk_bram_1))",
+                      atoms_of(_stated(three)["statements"]))
+
+    def test_other_clauses_stay_whole_and_neither_is_stated_on_its_own(self):
+        hum = [{"t": "named-entity", "id": "n1", "name": "Bram"}, {"t": "named-entity", "id": "n2", "name": "Ilse"},
+               {"t": "activity", "id": "v1", "verb": "whistle", "actor": "@n1", "tense": "past"},
+               {"t": "activity", "id": "v2", "verb": "hum", "actor": "@n2", "tense": "past"},
+               {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]}]
+        self.assertEqual(atoms_of(_stated(hum)["statements"])[2:], [
+            "(Or (And (Member sk_whistle_1 whistle) (Agent sk_whistle_1 sk_bram_1) (Past sk_whistle_1)) "
+            "(And (Member sk_hum_1 hum) (Agent sk_hum_1 sk_ilse_1) (Past sk_hum_1)))"])
+
+    def test_an_indefinite_that_one_alternative_alone_mentions_is_stated_inside_it(self):
+        rinse = [{"t": "named-entity", "id": "n1", "name": "Teodor"},
+                 {"t": "witness", "id": "x1", "class": "pan"}, {"t": "witness", "id": "x2", "class": "pot"},
+                 {"t": "activity", "id": "v1", "verb": "rinse", "actor": "@n1", "patient": "@x1", "tense": "past"},
+                 {"t": "activity", "id": "v2", "verb": "rinse", "actor": "@n1", "patient": "@x2", "tense": "past"},
+                 {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]}]
+        atoms = atoms_of(_stated(rinse)["statements"])
+        self.assertEqual(atoms[1:], ["(Member sk_rinse_1 rinse)", "(Agent sk_rinse_1 sk_teodor_1)", "(Past sk_rinse_1)",
+                                     "(Or (And (Patient sk_rinse_1 sk_pan_1) (Member sk_pan_1 pan)) (And (Patient sk_rinse_1 sk_pot_1) (Member sk_pot_1 pot)))"])
+
+    WAIT = [{"t": "named-entity", "id": "n1", "name": "Corvin"},
+            {"t": "witness", "id": "x1", "class": "loft"}, {"t": "witness", "id": "x2", "class": "cellar"},
+            {"t": "activity", "id": "v1", "verb": "wait", "actor": "@n1", "tense": "past"},
+            {"t": "location", "id": "l1", "event": "@v1", "place": "@x1", "head": "Location", "preposition": "in"},
+            {"t": "location", "id": "l2", "event": "@v1", "place": "@x2", "head": "Location", "preposition": "in"},
+            {"t": "alternative", "id": "s1", "options": ["@l1", "@l2"]}]
+
+    def test_the_attachments_of_one_head_as_alternatives_leave_the_head_as_it_is(self):
+        res = _stated(self.WAIT)                                  # Corvin waited in a loft or in a cellar.
+        self.assertEqual(atoms_of(res["statements"])[1:], [
+            "(Member sk_wait_1 wait)", "(Agent sk_wait_1 sk_corvin_1)", "(Past sk_wait_1)",
+            "(Or (And (Location sk_wait_1 sk_loft_1) (Member sk_loft_1 loft)) (And (Location sk_wait_1 sk_cellar_1) (Member sk_cellar_1 cellar)))"])
+        self.assertEqual([r["name"] for r in res["records"]][1:], ["v1_member", "v1_agent", "v1_past", "s1_or"])
+        self.assertEqual(res["unstated"], [])
+
+    def test_the_same_sentence_written_as_two_clauses_states_the_same(self):
+        twice = [dict(x) for x in self.WAIT[:4]] + [
+            {"t": "activity", "id": "v2", "verb": "wait", "actor": "@n1", "tense": "past"},
+            {"t": "location", "id": "l1", "event": "@v1", "place": "@x1", "head": "Location", "preposition": "in"},
+            {"t": "location", "id": "l2", "event": "@v2", "place": "@x2", "head": "Location", "preposition": "in"},
+            {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]}]
+        self.assertEqual(atoms_of(_stated(twice)["statements"]), atoms_of(_stated(self.WAIT)["statements"]))
+
+    def test_an_alternative_under_a_denial_a_report_and_a_rule_is_sealed_with_what_it_shares(self):
+        greet = [{"t": "named-entity", "id": "n1", "name": "Teodor"}, {"t": "named-entity", "id": "n2", "name": "Yusra"},
+                 {"t": "named-entity", "id": "n3", "name": "Lamine"},
+                 {"t": "activity", "id": "v1", "verb": "greet", "actor": "@n1", "patient": "@n2", "tense": "past"},
+                 {"t": "activity", "id": "v2", "verb": "greet", "actor": "@n1", "patient": "@n3", "tense": "past"},
+                 {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]}]
+        inside = "(And (Member sk_greet_1 greet) (Agent sk_greet_1 sk_teodor_1) (Past sk_greet_1) " \
+                 "(Or (Patient sk_greet_1 sk_yusra_1) (Patient sk_greet_1 sk_lamine_1)))"
+        denied = atoms_of(_stated(greet + [{"t": "negation", "id": "s2", "over": ["@s1"]}])["statements"])
+        self.assertEqual(denied[3:], [f"(Not {inside})"])         # neither: nothing of the greeting is stated outside the denial
+        said = greet + [{"t": "named-entity", "id": "n4", "name": "Ottoline"},
+                        {"t": "attitude", "id": "a1", "verb": "say", "holder": "@n4", "content": ["@s1"], "factive": False, "tense": "past"}]
+        self.assertIn(f"(Theme sk_say_1 {inside})", atoms_of(_stated(said)["statements"]))
+        nobody = [{"t": "range", "id": "q1", "class": "person", "quantifier": "no"},
+                  {"t": "witness", "id": "x1", "class": "pan"}, {"t": "witness", "id": "x2", "class": "pot"},
+                  {"t": "activity", "id": "v1", "verb": "rinse", "actor": "@q1", "patient": "@x1", "tense": "past"},
+                  {"t": "activity", "id": "v2", "verb": "rinse", "actor": "@q1", "patient": "@x2", "tense": "past"},
+                  {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]},
+                  {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@s1"]}]
+        res = _stated(nobody)                                     # one event per member, the same function in both alternatives
+        self.assertEqual(atoms_of(res["statements"]), [
+            "(Implication (Member $x person) (And (Member (sk_rinse $x) rinse) (Agent (sk_rinse $x) $x) (Past (sk_rinse $x)) "
+            "(Or (And (Patient (sk_rinse $x) (sk_pan $x)) (Member (sk_pan $x) pan)) (And (Patient (sk_rinse $x) (sk_pot $x)) (Member (sk_pot $x) pot)))))"])
+        self.assertEqual(res["records"][0]["truth"][0], 0.0)
+
+    def test_a_scope_over_the_alternative_puts_its_own_atoms_with_what_is_shared_or_with_the_first(self):
+        chime = [dict(x) for x in self.SWEEP[:5]] + [{"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]},
+                                  {"t": "range", "id": "q1", "class": "morning", "quantifier": "every"},
+                                  {"t": "frequency", "id": "f1", "occasion": ["@q1"], "over": ["@s1"], "every": 1, "word": "every morning"}]
+        for i in chime[3:5]:
+            i["tense"] = "present"                              # Ines or Wren sweeps the yard every morning.
+        self.assertEqual(atoms_of(_stated(chime)["statements"])[3:], [
+            "(Implication (Member $x morning) (And (Member (sk_sweep $x) sweep) (Patient (sk_sweep $x) sk_yard_1) (Time (sk_sweep $x) $x) "
+            "(Or (Agent (sk_sweep $x) sk_ines_1) (Agent (sk_sweep $x) sk_wren_1))))"])   # one event each morning: its time is shared
+        hum = [{"t": "named-entity", "id": "n1", "name": "Bram"},
+               {"t": "activity", "id": "v1", "verb": "whistle", "actor": "@n1", "tense": "present"},
+               {"t": "activity", "id": "v2", "verb": "hum", "actor": "@n1", "tense": "present"},
+               {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]},
+               {"t": "range", "id": "q1", "class": "occasion"},
+               {"t": "frequency", "id": "f1", "occasion": ["@q1"], "over": ["@s1"], "level": "often", "word": "often"}]
+        self.assertEqual(atoms_of(_stated(hum)["statements"])[1:], [    # two events: the time is written once, with the first — never lost
+            "(Implication (Member $x occasion) (Or (And (Member (sk_whistle $x) whistle) (Agent (sk_whistle $x) sk_bram_1) (Time (sk_whistle $x) $x)) "
+            "(And (Member (sk_hum $x) hum) (Agent (sk_hum $x) sk_bram_1))))"])
+
+    def test_two_properties_of_one_thing_are_two_copulars(self):
+        pail = [{"t": "witness", "id": "x1", "class": "pail", "definite": True},
+                {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "dented", "form": "adjective", "tense": "present"},
+                {"t": "copular", "id": "c2", "subject": "@x1", "predicate": "rusted", "form": "adjective", "tense": "present"},
+                {"t": "alternative", "id": "s1", "options": ["@c1", "@c2"]}]
+        self.assertEqual(atoms_of(_stated(pail)["statements"]), ["(Member sk_pail_1 pail)", "(Or (Member sk_pail_1 dented) (Member sk_pail_1 rusted))"])
+
+    def test_alternatives_that_are_not_alternatives_are_refused_with_the_reason(self):
+        def why(instances):
+            with self.assertRaises(E.EmitError) as cm:
+                _stated(instances)
+            return " | ".join(cm.exception.args[0])
+        base = self.SWEEP[:5]
+        self.assertIn("lists one alternative", why(base + [{"t": "alternative", "id": "s1", "options": ["@v1"]}]))
+        self.assertIn("the same instance twice", why(base + [{"t": "alternative", "id": "s1", "options": ["@v1", "@v1"]}]))
+        same = base[:4] + [{"t": "activity", "id": "v2", "verb": "sweep", "actor": "@n1", "patient": "@x1", "tense": "future"},
+                           {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]}]
+        self.assertIn("which say the same", why(same))
+        both = base + [{"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]}, {"t": "negation", "id": "s2", "over": ["@v1", "@v2"]}]
+        self.assertIn("which negation @s2 lists too", why(both))
+        unknown = base[:3] + [{"t": "zorp", "id": "v1"}, {"t": "zorp", "id": "v2"}, {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"]}]
+        self.assertIn("unknown template", why(unknown))             # two options of a template nobody knows: refused, never a crash
+        mixed = [dict(x) for x in self.WAIT[:6]] + [{"t": "alternative", "id": "s1", "options": ["@l1", "@v1"]}]
+        self.assertIn("the attachments of ONE head", why(mixed))
+        two_heads = [dict(x) for x in self.WAIT[:5]] + [
+            {"t": "activity", "id": "v2", "verb": "nap", "actor": "@n1", "tense": "past"},
+            {"t": "location", "id": "l2", "event": "@v2", "place": "@x2", "head": "Location", "preposition": "in"},
+            {"t": "alternative", "id": "s1", "options": ["@l1", "@l2"]}]
+        self.assertIn("the attachments of ONE head", why(two_heads))
+
+    def test_the_catalog_check_holds_the_two_parts_to_a_slot_of_alternatives(self):
+        t = json.loads(json.dumps(CATALOG["alternative"]))
+        self.assertEqual(CAT.check_template(t, "catalog/alternative.yaml"), [])
+        t["slots"]["options"].pop("alternatives")
+        problems = " | ".join(CAT.check_template(t, "catalog/alternative.yaml"))
+        self.assertIn("{options|shared} needs the slot's alternatives: true", problems)
+        self.assertIn("{options|apart} needs the slot's alternatives: true", problems)
+        t = json.loads(json.dumps(CATALOG["alternative"]))
+        t["emits"] = [{"atom": "{options|shared}"}, {"atom": "(Or {options|apart})", "each": "options"}]
+        problems = " | ".join(CAT.check_template(t, "catalog/alternative.yaml"))
+        self.assertIn("it needs each: options", problems)
+        self.assertIn("not under each: options", problems)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

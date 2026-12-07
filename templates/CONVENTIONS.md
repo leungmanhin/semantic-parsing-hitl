@@ -60,6 +60,16 @@ scope and nowhere else, so nothing reads it as a fact:
 <!-- case: attitude "Lamine decided to leave." -->
     (: a1_theme (Theme sk_decide_1 (And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_lamine_1))) (STV 1.0 0.99))
 
+What the text leaves open between alternatives (or, either … or) is ONE statement, an `Or` over them, and neither
+alternative is stated on its own. Where they are one predication but for one participant, the event is one, and what
+the sentence is sure of is stated beside the `Or`:
+
+<!-- case: alternative "Either Teodor or Yusra will ring the bell." -->
+    (: s1_member (Member sk_ring_1 ring) (STV 1.0 0.99))
+    (: s1_patient (Patient sk_ring_1 sk_bell_1) (STV 1.0 0.99))
+    (: s1_future (Future sk_ring_1) (STV 1.0 0.99))
+    (: s1_or (Or (Agent sk_ring_1 sk_teodor_1) (Agent sk_ring_1 sk_yusra_1)) (STV 1.0 0.99))
+
 A hedge adds no statement: it sets the truth value of the clause it hedges.
 
 <!-- case: hedge "Yusra probably left." -->

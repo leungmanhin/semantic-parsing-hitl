@@ -54,6 +54,20 @@ every bundle but ``|own`` and ``|attachments`` — what the attachments bring in
 own, an indefinite place or instrument) is a variable like an indefinite participant: a singing
 in a barn is a singing in any barn; a name, a definite and a named time stay constants.
 
+Alternatives.  A ``refs`` slot with ``alternatives: true`` lists ALTERNATIVES (… or …): each instance it names is a
+bundle of its own, never one conjunction with the others, and ``{slot|apart}`` renders one term per alternative,
+spliced into its shape — ``(Or {options|apart})``.  When the alternatives are ONE PREDICATION BUT FOR ONE FILLER (the
+same template, every slot equal but at most one participant: either Yusra or Lamine will mend the net; or nothing but
+what is attached to each: paid by cheque or paid in coin) their event is ONE symbol, and what they share is one part: ``{slot|shared}``, under ``each``, states it — one statement per atom — and
+``|apart`` is then what differs: ``(Member sk_mend_1 mend)``, ``(Patient sk_mend_1 sk_net_1)`` and ``(Future
+sk_mend_1)`` beside ``(Or (Agent sk_mend_1 sk_yusra_1) (Agent sk_mend_1 sk_lamine_1))``.  The two writings say the same
+— the event is a witness of this text alone, so a mending by Yusra or a mending by Lamine is one mending whose agent
+is Yusra or Lamine — and the factored one states outright what the sentence is sure of.  Alternatives that are other
+clauses stay whole, ``(Or (And …) (And …))``, and ``|shared`` is empty.  The slot may instead list the ATTACHMENTS OF
+ONE HEAD (on Friday or on Saturday; by barge or by cart), the one place where a refs slot lists an attachment: the
+instance that holds them then stands where they stood — rendered wherever the head is, inside a scope too — and none
+of them is rendered with the head itself.  An indefinite that only one alternative mentions is stated inside it.
+
 Narrowing.  A template may declare ``narrowing: {class, scale, subject, props, within}`` (slot
 names): the class an instance compares its subject within is narrowed by the description its
 noun phrase gives — the subject witness's own ``props`` and ``possessor``, the instance's
@@ -146,8 +160,14 @@ for the callers that read text, the same in the emitter's own NOTATION (``tmpl.l
 scope, a rule or a head whose shape does not render them): empty unless a shape leaves something out;
 ``dropped_truth`` lists the truth values that reached no statement (an instance with a strength of its own — a
 rule over "no …", "never", a weak norm — rendered inside a holder whose statement has another truth value:
-``dropped_truth`` below).  Another consumer's syntax is a lowering of its own, never a
-branch here.
+``dropped_truth`` below); ``holds`` says, for a statement written from more instances than its own (``inst``),
+which (statement name → their ids; a statement of one instance is not listed): the instances rendered INSIDE it — a
+scope's clauses, a rule's range, an attachment under its head; a hedged clause, whose conjuncts are each a statement —,
+a time written as the description of a noun or of a comparison class, an instance that states the same statement
+again, and an instance no statement is written from, in the statements that name its symbol (a pronoun without
+gender, a time named by a word). A negation, a modal and a rule have no symbol, so no statement names the one written
+inside it: whoever says something of an INSTANCE (the parser's note on one, ``tmpl.marks``) finds its statements
+here.  Another consumer's syntax is a lowering of its own, never a branch here.
 
 Truth values inside a term.  A truth value exists on a statement only, and a statement's is its own instance's. So a
 RULE whose strength is a denial (below ``DENIAL_BELOW``: no, few, never) is written, inside a statement that does not
@@ -179,7 +199,29 @@ _TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|[()]|[^\s()]+')
 
 
 class EmitError(Exception):
-    pass
+    """A reply the emitter cannot write. ``args[0]``: the problems, as text. ``pieces``: for each problem the piece
+    of the reply it is about, as far as the emitter knows it — ``{"index", "id", "slot", "entry", "detail"}``: the
+    instance's place in the list and its id, the slot, the entry of a list slot or the slot's value — for a caller
+    that goes on without that piece (``tmpl.partial``, the improvise mode). A problem of no single piece (a scope
+    cycle) has ``detail`` alone."""
+
+    def __init__(self, problems, pieces=None):
+        super().__init__(problems)
+        first = problems[0] if isinstance(problems, list) and problems else str(problems)
+        self.pieces = [{**p, "detail": p.get("detail", first)} for p in (pieces or [])]
+
+
+class _Problems(list):
+    """The problems a check finds, each with the piece the check was on (``at``) when it found it."""
+
+    def __init__(self):
+        super().__init__()
+        self.at: dict = {}
+        self.pieces: dict = {}                               # problem text -> the piece
+
+    def append(self, text):
+        super().append(text)
+        self.pieces.setdefault(text, dict(self.at))
 
 
 # --------------------------------------------------------------------------
@@ -251,6 +293,10 @@ def holds(cond: str, inst: dict, lists: dict | None = None) -> bool:
 
 OMIT = object()          # an empty {slot|opt}: the position is dropped from its term
 
+
+class _Splice(list):
+    """The terms of a ``{slot|apart}``: each becomes a part of the term the placeholder stands in."""
+
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
@@ -306,10 +352,17 @@ class _Emitter:
         self._written: set[tuple] = set()               # (statement, strength, confidence) already in the output
         self.head_of: dict[str, str] = {}               # attachment instance -> the instance it attaches to
         self.attachments_of: dict[str, list[str]] = {}  # head instance -> its attachments, in order
+        self.alias: dict[str, str] = {}                 # an alternative that is the same predication as the first -> the first (one event)
+        self.option_of: dict[str, str] = {}             # an attachment listed as an alternative -> the instance that lists it
+        self._within_of: dict[str, list] = {}           # an instance of alternatives -> the outer scope's within terms it took, while its shapes render
         self.narrow: dict[str, dict] = {}               # instance -> its comparison class: {"term": …, "body": …}
         self.asked_parts: dict[str, tuple] = {}         # a part of an asked word answered apart (a measure's unit) -> (wh, part)
         self.stated: set = set()                        # the instances some shape was rendered for (run() starts it afresh)
         self._outer = None                              # the statement being rendered: (its instance, its shape), set by the outermost shapes_of
+        self._inside = None                             # … and the instances rendered inside its term so far (``holds``)
+        self._holds: dict = {}                          # id(a statement's term) -> those instances, until ``add`` takes the term
+        self._record_of: dict = {}                      # (statement, strength, confidence) -> its record in ``out``
+        self.narrowed_from: dict = {}                   # instance -> the periods its comparison class is described by
         self.denial_written: set = set()                # the rules written with their denial in the term (stated_term)
         self.clause_truth: dict = {}                    # (a projecting instance, a rendered term) -> the truth value of the clause the term states
 
@@ -355,7 +408,7 @@ class _Emitter:
 
     # ---------------------------------------------------------------- checks
     def check(self) -> list[str]:
-        problems = []
+        problems = _Problems()                               # each problem with its piece: ``problems.at`` as the check moves
         seen = set()
         questions = [r for r in self.insts if isinstance(r, dict) and (self.cat.get(r.get("t")) or {}).get("family") == "question"]
         if len(questions) > 1:
@@ -363,6 +416,8 @@ class _Emitter:
         for i, r in enumerate(self.insts):
             t = self.cat.get(r.get("t"))
             where = f"instance {i} ({r.get('t')})"
+            piece = {"index": i, "id": r.get("id")}
+            problems.at = piece
             if t is None:
                 problems.append(f"{where}: unknown template")
                 continue
@@ -376,6 +431,7 @@ class _Emitter:
                 problems.append(f"{where}: an asked word belongs to a question, and this item has no question instance")
             for sname, spec in (t.get("slots") or {}).items():
                 v = r.get(sname)
+                problems.at = {**piece, "slot": sname}
                 if v is None or v == [] or v == "":
                     if spec.get("required"):
                         problems.append(f"{where}: missing required slot {sname}")
@@ -396,6 +452,7 @@ class _Emitter:
                     problems.append(f"{where}: {sname} must be a list of references")
                     refs = []
                 for ref in refs:
+                    problems.at = {**piece, "slot": sname, "entry": ref}
                     if not is_ref(ref):
                         if spec["type"] == "refs":
                             problems.append(f"{where}: {sname} holds {ref!r}, not a reference")
@@ -406,7 +463,8 @@ class _Emitter:
                     elif spec["type"] == "filler" and not (self.cat.get(target.get("t")) or {}).get("mints"):
                         problems.append(f"{where}: {sname} references {ref}, which mints no symbol")
                     elif spec["type"] == "refs" and self.is_attachment(target):
-                        problems.append(f"{where}: {sname} lists {ref}, an attachment, which follows its head into a scope and is never listed in one")
+                        if not spec.get("alternatives"):         # (alternatives may be the attachments of one head: below)
+                            problems.append(f"{where}: {sname} lists {ref}, an attachment, which follows its head into a scope and is never listed in one")
                     elif spec["type"] == "refs" and "Proposition" in str(spec.get("class", "")) \
                             and (self.cat.get(target.get("t")) or {}).get("family") == "referent" and not target.get("eventive") \
                             and not ((self.cat.get(target.get("t")) or {}).get("mints") or {}).get("variable") \
@@ -415,8 +473,37 @@ class _Emitter:
                                         f"an eventive witness whose place and time state the clause, or an indefinite witness whose existence is the claim")
             for sname, spec in (t.get("slots") or {}).items():
                 v = r.get(sname)
+                if spec["type"] == "refs" and spec.get("alternatives") and isinstance(v, list) and v:
+                    problems.at = {**piece, "slot": sname}
+                    listed = [x for x in v if is_ref(x)]
+                    known = [self.by_id[x[1:]] for x in listed if x[1:] in self.by_id]
+                    if len(v) < 2:
+                        problems.append(f"{where}: {sname} lists one alternative: an alternative is between two or more")
+                    elif len(set(listed)) != len(listed):
+                        problems.append(f"{where}: {sname} lists the same instance twice: each alternative is an instance of its own")
+                    attached = [x for x in known if self.is_attachment(x)]
+                    if attached and (len(attached) != len(known) or len({self.attach_head(x) for x in attached}) != 1):
+                        problems.append(f"{where}: {sname} lists attachments of different heads, or attachments beside clauses: "
+                                        f"the alternatives are clauses, or the attachments of ONE head")
+                    heads = {self.attach_head(x) for x in self.insts if isinstance(x, dict) and self.is_attachment(x)}
+                    for k, one in enumerate(known):          # two that say the same: one template, every slot equal, nothing attached to either
+                        for other in known[k + 1:]:
+                            slots = (self.cat.get(one.get("t")) or {}).get("slots")   # (a template nobody knows: this check's other finding)
+                            if slots and one.get("t") == other.get("t") and one["id"] != other["id"] and not {one["id"], other["id"]} & heads \
+                                    and all(one.get(s) == other.get(s) for s, sp in slots.items() if sp["type"] != "id"):
+                                problems.append(f"{where}: {sname} lists @{one['id']} and @{other['id']}, which say the same: "
+                                                f"each alternative differs from the others")
+                    for x in known:                          # stated nowhere else: another scope lists the alternative instance, not its options
+                        for holder in self.insts:
+                            if not isinstance(holder, dict) or holder is r or holder.get("id") is None:
+                                continue
+                            for s2, sp2 in ((self.cat.get(holder.get("t")) or {}).get("slots") or {}).items():
+                                if sp2["type"] == "refs" and sp2.get("consumes", True) and "@" + x["id"] in (holder.get(s2) or []):
+                                    problems.append(f"{where}: {sname} lists @{x['id']}, which {holder.get('t')} @{holder['id']} lists too: "
+                                                    f"an alternative is stated nowhere else — list @{r.get('id')} there")
                 if spec["type"] == "list" and spec.get("ids") and isinstance(v, list):   # a name or a year before a noun
                     for x in v:
+                        problems.at = {**piece, "slot": sname, "entry": x}
                         if not is_ref(x):
                             continue
                         target = self.by_id.get(x[1:])
@@ -425,6 +512,7 @@ class _Emitter:
                         elif target.get("t") not in spec["ids"]:
                             problems.append(f"{where}: {sname} names {x}, a {target.get('t')} instance — a noun is its lemma; "
                                             f"an instance only of {', '.join(spec['ids'])}")
+                problems.at = {**piece, "slot": sname}
                 if spec.get("only_when") and v not in (None, "", []) and not holds(spec["only_when"], r, self.lexicon_of(r, t)):
                     problems.append(f"{where}: {sname} is filled only when {spec['only_when']}")
                 nb = spec.get("narrowed_by")
@@ -437,8 +525,10 @@ class _Emitter:
                         elif is_ref(v):
                             problems.append(f"{where}: {lname} narrows {sname}, which names {v} — a referent's words go on its own instance")
             for sname in r:
+                problems.at = {**piece, "slot": sname}
                 if sname not in ("t", "id", "span") and sname not in (t.get("slots") or {}):
                     problems.append(f"{where}: unknown slot {sname}")
+            problems.at = piece
             for group in t.get("one_of") or []:
                 filled = [s for s in group if r.get(s) not in (None, [], "")]
                 if len(filled) != 1:
@@ -450,7 +540,8 @@ class _Emitter:
                 filled = [s for s in group if r.get(s) not in (None, [], "")]
                 if len(filled) > 1:
                     problems.append(f"{where}: at most one of {', '.join(group)} may be filled ({len(filled)} are)")
-        problems.extend(self.scope_cycles())
+        self.problem_pieces = problems.pieces
+        problems.extend(self.scope_cycles())                 # of no single piece
         return list(dict.fromkeys(problems))
 
     def scope_cycles(self) -> list[str]:
@@ -531,6 +622,53 @@ class _Emitter:
                 if sp["type"] == "refs" and (sp.get("as_variable") or sp.get("state_variable"))
                 for x in (r.get(sn) or []) if is_ref(x) and x[1:] in self.by_id and self.is_on_demand(x[1:])]
 
+    def attach_head(self, r: dict) -> str | None:
+        """The id of the instance an attachment attaches to (its filled ``attaches: true`` slot)."""
+        t = self.cat.get(r.get("t")) or {}
+        return next((r[sname][1:] for sname, spec in (t.get("slots") or {}).items()
+                     if spec["type"] == "filler" and spec.get("attaches") and is_ref(r.get(sname))), None)
+
+    def alternative_slots(self):
+        """``(instance, slot name, the ids it lists)`` for every filled refs slot of alternatives, in instance order."""
+        for r in self.insts:
+            for sname, spec in (self.cat[r["t"]].get("slots") or {}).items():
+                if spec["type"] == "refs" and spec.get("alternatives") and r.get(sname):
+                    yield r, sname, [x[1:] for x in r[sname] if is_ref(x)]
+
+    def one_predication(self) -> dict:
+        """ALTERNATIVES THAT ARE ONE PREDICATION BUT FOR ONE FILLER — the same template, every slot equal but at most
+        one participant slot, which each fills with something else (either Yusra or Lamine will mend the net; with
+        every slot equal they differ by what is attached to them: paid by cheque or paid in coin) — mapped, each after
+        the first, to the first: their event is ONE, and the later ones take the first one's symbol. The event is a
+        witness of this text alone, so "a mending by Yusra, or a mending by Lamine" and "a mending whose agent is
+        Yusra or Lamine" say the same; with one symbol the emitter can state once what the alternatives share
+        (``alternatives``). A predication that mints its state only on demand (a copular), a variable or a named
+        thing is never merged, and neither are attachments (they share their head already)."""
+        out: dict[str, str] = {}
+        for _r, _sname, ids in self.alternative_slots():
+            options = [self.by_id[i] for i in ids if i in self.by_id]
+            if len(options) < 2 or len(options) != len(ids) or any(o["id"] in out for o in options):
+                continue
+            first = options[0]
+            t = self.cat[first["t"]]
+            m = t.get("mints") or {}
+            if not m or m.get("variable") or m.get("on_demand") or m.get("symbol") or m.get("asked") \
+                    or t.get("family") == "referent" or any(o["t"] != first["t"] or self.is_attachment(o) for o in options):
+                continue
+            slots = {s: sp for s, sp in (t.get("slots") or {}).items() if sp["type"] != "id"}
+            differing = {s for s in slots for o in options[1:] if o.get(s) != first.get(s)}
+            if len(differing) > 1:
+                continue
+            for slot in differing:                        # the one participant: each alternative its own
+                fillers = [o.get(slot) for o in options]
+                if slots[slot]["type"] != "filler" or slots[slot].get("attaches") or any(v in (None, "", []) for v in fillers) \
+                        or len({str(v) for v in fillers}) != len(fillers):
+                    break
+            else:
+                for o in options[1:]:
+                    out[o["id"]] = first["id"]
+        return out
+
     def assign_symbols(self):
         named: dict[str, list[str]] = {}
         counters: dict[str, int] = {}
@@ -538,11 +676,14 @@ class _Emitter:
         if any(sp.get("bind") for r in self.insts for sp in (self.cat[r["t"]].get("slots") or {}).values()):
             n_vars = 1          # a distribution binds its member to $x in its own shape: the ranges start at $y (a generic under a distribution)
         demanded = self.demanded()
+        self.alias = self.one_predication()
         for r in self.insts:
             t = self.cat[r["t"]]
             m = t.get("mints")
             if not m:
                 continue
+            if r["id"] in self.alias:
+                continue                                  # the same event as the first alternative: its symbol, below
             if m.get("on_demand") and r["id"] not in demanded:
                 continue                                  # a flat predication nothing attaches to: no state symbol
             if m.get("variable"):
@@ -561,6 +702,9 @@ class _Emitter:
         for base, ids in named.items():
             for k, i in enumerate(ids, 1):
                 self.sym[i] = base if len(ids) == 1 else f"{base}_{k}"
+        for i, first in self.alias.items():
+            if first in self.sym:
+                self.sym[i] = self.sym[first]
 
     def is_attachment(self, r: dict) -> bool:
         """An instance whose template attaches it to a head (a filled slot with ``attaches: true``)."""
@@ -624,6 +768,23 @@ class _Emitter:
             self.attachments_of.setdefault(h, []).append(a)
         self.sealed_attachments: set = {a for a, h in self.head_of.items()
                                         if (h in self.referent_content or h in self.referent_over) and self.attaches_as_event(a)}
+        # ALTERNATIVES THAT ARE THE ATTACHMENTS OF ONE HEAD (on Friday or on Saturday): the instance that lists them
+        # stands where they stood — it follows the head wherever the head is rendered — and none of them is rendered
+        # with the head itself. Each stays enclosed by that instance (``scope_of``, above) and through it by whatever
+        # encloses the head, so an indefinite that one alternative alone mentions is stated inside that alternative.
+        self.option_of = {}
+        for r, _sname, ids in self.alternative_slots():
+            if not ids or any(i not in self.head_of for i in ids) or len({self.head_of[i] for i in ids}) != 1:
+                continue
+            head = self.head_of[ids[0]]
+            siblings = self.attachments_of.get(head, [])
+            at = min(siblings.index(i) for i in ids)
+            self.attachments_of[head] = [x for x in siblings[:at] if x not in ids] + [r["id"]] + [x for x in siblings[at:] if x not in ids]
+            self.head_of[r["id"]] = head
+            if any(i in self.sealed_attachments for i in ids):   # sealed with a presupposed referent: the alternative is, in their place
+                self.sealed_attachments = (self.sealed_attachments - set(ids)) | {r["id"]}
+            for i in ids:
+                self.option_of[i] = r["id"]
 
         def enclosing(iid):
             chain = []
@@ -778,14 +939,17 @@ class _Emitter:
             own_modifiers(r, spec["class"])               # the predicative form's adjectives and nouns on the class noun
             for n_ref, ref in enumerate(r.get(spec.get("within", ""), None) or []):
                 if not is_ref(ref) or ref[1:] not in self.by_id:
-                    raise EmitError([f"{r['t']} {r['id']}: within names {ref!r}, not an instance"])
+                    raise EmitError([f"{r['t']} {r['id']}: within names {ref!r}, not an instance"],
+                                    [{"id": r["id"], "slot": spec.get("within"), "entry": ref}])
                 rid, rr = ref[1:], self.by_id[ref[1:]]
                 period = self.cat[rr["t"]].get("period")
                 if period:                                # a dated period: named by its description, shown by no atom of a member
                     desc = next(([head, rr[slot]] for slot, head in period.items() if rr.get(slot) not in (None, "")), None)
                     if desc is None:
-                        raise EmitError([f"{r['t']} {r['id']}: within names {ref}, a time that names no {', '.join(period)}"])
+                        raise EmitError([f"{r['t']} {r['id']}: within names {ref}, a time that names no {', '.join(period)}"],
+                                        [{"id": r["id"], "slot": spec.get("within"), "entry": ref}])
                     restrict(["Within", desc], None)
+                    self.narrowed_from.setdefault(r["id"], []).append(rid)   # (written wherever that class is: ``holds``)
                     opaque = True
                     continue
                 rel = self.relation_of(rid, subj_sym)
@@ -809,7 +973,8 @@ class _Emitter:
                 if event is not None:                     # an eventive relative clause: its verb and its participants
                     restrict(*event)
                     continue
-                raise EmitError([f"{r['t']} {r['id']}: within names {ref}, whose atoms say nothing of the subject"])
+                raise EmitError([f"{r['t']} {r['id']}: within names {ref}, whose atoms say nothing of the subject"],
+                                [{"id": r["id"], "slot": spec.get("within"), "entry": ref}])
             if not pats:
                 continue
             pats = [p for _k, p in sorted({render(p): p for p in pats}.items())]
@@ -936,18 +1101,23 @@ class _Emitter:
         rid = value[1:]
         rr = self.by_id.get(rid)
         if rr is None:
-            raise EmitError([f"{inst['t']} {inst['id']}: a modifier names {value}, not an instance"])
+            raise EmitError([f"{inst['t']} {inst['id']}: a modifier names {value}, not an instance"],
+                            [{"id": inst["id"], "entry": value}])
         period = self.cat[rr["t"]].get("period")
         if period:
             desc = next(([head, rr[s]] for s, head in period.items() if rr.get(s) not in (None, "")), None)
             if desc is not None:
+                if self._inside is not None:             # the time is written HERE, as its description (``holds``)
+                    self._inside.append(rid)
                 return desc
             mints = self.cat[rr["t"]].get("mints") or {}
             if mints.get("constant") and rr.get(mints.get("symbol", "")) not in (None, ""):
                 return self.sym[rid]
-            raise EmitError([f"{inst['t']} {inst['id']}: a modifier names {value}, a time with no {', '.join(period)} and no name"])
+            raise EmitError([f"{inst['t']} {inst['id']}: a modifier names {value}, a time with no {', '.join(period)} and no name"],
+                            [{"id": inst["id"], "entry": value}])
         if rid not in self.sym:
-            raise EmitError([f"{inst['t']} {inst['id']}: a modifier names {value}, which mints no symbol"])
+            raise EmitError([f"{inst['t']} {inst['id']}: a modifier names {value}, which mints no symbol"],
+                            [{"id": inst["id"], "entry": value}])
         sym = self.sym[rid]
         return self.antecedent.get(sym, sym)
 
@@ -991,6 +1161,8 @@ class _Emitter:
             return OMIT
         v = element if element is not None else inst.get(slot)
         if spec["type"] == "refs":
+            if part == "apart":                          # alternatives: one term each (what differs, when they share a part)
+                return _Splice(self.alternatives(inst["id"], slot)[1])
             if within:                                   # inside a bundle: the first referenced instance's symbol, through any scope over it
                 first = next((x for x in ([element] if element is not None else (v or [])) if is_ref(x)), None)
                 return self.content_symbol(first[1:], inst, slot) if first else None
@@ -1001,7 +1173,8 @@ class _Emitter:
         if is_ref(v):
             if v[1:] not in self.sym:
                 raise EmitError([f"{inst['t']} {inst['id']}: slot {slot} names {v}, which mints no symbol of its own "
-                                 f"(a flat predication is named only by an Event filler, which mints its state)"])
+                                 f"(a flat predication is named only by an Event filler, which mints its state)"],
+                                [{"id": inst["id"], "slot": slot, "entry": v}])
             return self.sym[v[1:]]
         if spec["type"] == "string":
             return Str(str(v))
@@ -1039,7 +1212,12 @@ class _Emitter:
 
     def substitute(self, expr, inst: dict, slots: dict, element_slot=None, element=None, within: bool = False):
         if isinstance(expr, list):
-            out = [y for y in (self.substitute(x, inst, slots, element_slot, element, within) for x in expr) if y is not OMIT]
+            out = []
+            for y in (self.substitute(x, inst, slots, element_slot, element, within) for x in expr):
+                if isinstance(y, _Splice):               # one term per alternative: each a part of this term
+                    out.extend(y)
+                elif y is not OMIT:
+                    out.append(y)
             if out and out[0] == "And":                 # a shape's own conjunction absorbs a bundle that is one
                 flat = ["And"]
                 for x in out[1:]:
@@ -1082,8 +1260,11 @@ class _Emitter:
         r = self.by_id[iid]
         t = self.cat[r["t"]]
         terms = []
+        self._within_of.pop(iid, None)                   # (alternatives: what this rendering takes from the scope over it)
         if not projecting:
             self.stated.add(iid)
+            if self._inside is not None:                 # … inside the statement that is being written (``holds``)
+                self._inside.append(iid)
         if iid in getattr(self, "description_only", ()):   # a time that is only a modifier's description
             return terms
         on_demand = self.state_mode and self.is_on_demand(iid)
@@ -1146,8 +1327,15 @@ class _Emitter:
                     try:
                         if "each" in e:
                             slot = e["each"]
-                            if t["slots"][slot]["type"] == "refs":
+                            bundled = []                  # what the bundle is written from: each element's statement is, too
+                            if t["slots"][slot]["type"] == "refs" and "{%s|shared}" % slot in e["atom"]:
+                                self._open(outermost)                # what alternatives that are one predication share
+                                elements = self.alternatives(iid, slot)[0]
+                                bundled = self._taken(outermost)
+                            elif t["slots"][slot]["type"] == "refs":
+                                self._open(outermost)
                                 b = self.bundle(r.get(slot) or [], iid)
+                                bundled = self._taken(outermost)
                                 elements = b[1:] if isinstance(b, list) and b and b[0] == "And" else [b]
                             else:
                                 elements = r.get(slot) or []
@@ -1155,12 +1343,16 @@ class _Emitter:
                                 for sname, rhead in narrowing_lists.items():
                                     self.mod_pick[(iid, sname)] = (rhead, element)
                                 try:
-                                    terms.append((self.stated_term(iid, e, self.substitute(shape, r, t["slots"], slot, element)), e))
+                                    self._open(outermost)
+                                    term = self.stated_term(iid, e, self.substitute(shape, r, t["slots"], slot, element))
+                                    terms.append((self._close(outermost, iid, term, bundled), e))
                                 finally:
                                     for sname in narrowing_lists:
                                         self.mod_pick.pop((iid, sname), None)
                         else:
-                            terms.append((self.stated_term(iid, e, self.substitute(shape, r, t["slots"])), e))
+                            self._open(outermost)
+                            term = self.stated_term(iid, e, self.substitute(shape, r, t["slots"]))
+                            terms.append((self._close(outermost, iid, term), e))
                     finally:
                         self.bare.discard((iid, head))
                         if kind == "pick":
@@ -1168,9 +1360,32 @@ class _Emitter:
             finally:
                 if outermost:
                     self._outer = None
+                    self._inside = None
                 if e.get("states"):
                     self.state_mode -= 1
         return terms
+
+    def _open(self, outermost: bool):
+        """The outermost shape starts the term of a statement: what is rendered inside it is noted afresh."""
+        if outermost:
+            self._inside = []
+
+    def _taken(self, outermost: bool) -> list:
+        """… what has been rendered since (a bundle whose elements each become a statement), the noting closed."""
+        inside, self._inside = (self._inside or [], None) if outermost else ([], self._inside)
+        return inside
+
+    def _close(self, outermost: bool, iid: str, term, also=()):
+        """… and that term is done: the instances rendered inside it, beside its own, wait for ``add`` (``holds``) —
+        with ``also`` (the bundle one of whose elements it is) and the periods that describe its comparison class,
+        when the term holds that class."""
+        if outermost:
+            inside = [*also, *self._taken(True)]
+            narrowed = self.narrow.get(iid)
+            if self.narrowed_from.get(iid) and narrowed and render(narrowed["term"]) in render(term):
+                inside += self.narrowed_from[iid]
+            self._holds[id(term)] = [i for i in dict.fromkeys(inside) if i != iid]
+        return term
 
     def within_terms(self, iid: str, slot: str) -> list:
         """The instance's ``within: <slot>`` shapes, rendered while that slot's bundle is being
@@ -1368,6 +1583,9 @@ class _Emitter:
                     m = self.cat[self.by_id[iid]["t"]].get("mints") or {}
                     if not m or self.is_rigid(iid) or iid in mapping or not variables:
                         continue                              # no variable in scope: the constant stays
+                    if self.alias.get(iid) in overlay and iid in self.sym:
+                        overlay[iid] = overlay[self.alias[iid]]   # the same event as the first alternative: the same function
+                        continue
                     outer: list = []
                     if iid in self.sym and isinstance(self.sym[iid], list):   # already a function of an outer scope's variables
                         stem, outer = self.sym[iid][0], list(self.sym[iid][1:])   # (a distribution over a conditional over the same event)
@@ -1433,6 +1651,39 @@ class _Emitter:
             if pushed and self.pending_within:
                 self.pending_within.pop()                            # never consumed (no content bundle under the operator)
         return terms[0] if len(terms) == 1 else ["And"] + terms
+
+    def alternatives(self, iid: str, slot: str) -> tuple[list, list]:
+        """``(shared, apart)`` for a refs slot of alternatives (the module doc): ``apart`` one term per alternative —
+        its own bundle: its atoms, its attachments', and the indefinites homed here that it alone mentions —, and
+        ``shared`` the atoms every alternative holds, taken out of ``apart``, when the alternatives are one predication
+        (``one_predication``: one event symbol) and each still differs from the others by something. Otherwise
+        ``shared`` is empty and the alternatives are whole. Rendered afresh at every call, under whatever symbols the
+        enclosing bundle has put in place: nothing here is kept between two shapes."""
+        r = self.by_id[iid]
+        spec = self.cat[r["t"]]["slots"][slot]
+        refs = [x for x in (r.get(slot) or []) if is_ref(x)]
+        merged = any(x[1:] in self.alias for x in refs)
+        # the within shapes of a scope over this instance (a frequency's time of each occasion) name the act: with one
+        # event they are part of what the alternatives share, otherwise the first alternative's, whose event they name.
+        # Taken once a rendering of the instance (``shapes_of`` starts it afresh): its shapes all read the same.
+        if iid not in self._within_of:
+            self._within_of[iid] = self.pending_within.pop() if self.pending_within else []
+        outer = self._within_of[iid]
+        lists = []
+        for k, ref in enumerate(refs):
+            b = self.bundle([ref], iid, spec)
+            atoms = list(b[1:]) if isinstance(b, list) and b and b[0] == "And" else [b]
+            lists.append(atoms + (outer if merged or k == 0 else []))
+        whole = [atoms[0] if len(atoms) == 1 else ["And"] + atoms for atoms in lists]
+        if not merged:
+            return [], whole
+        keys = [{render(a) for a in atoms} for atoms in lists]
+        shared = [a for a in lists[0] if all(render(a) in k for k in keys[1:])]
+        held = {render(a) for a in shared}
+        rest = [[a for a in atoms if render(a) not in held] for atoms in lists]
+        if not shared or not all(rest):
+            return [], whole
+        return shared, [atoms[0] if len(atoms) == 1 else ["And"] + atoms for atoms in rest]
 
     def truth_of(self, inst: str, rule: dict | None = None) -> tuple:
         """The instance's truth value from its template's layered ``truth`` rules — or from ``rule``, a shape's
@@ -1603,18 +1854,41 @@ class _Emitter:
         """One statement of the output, named after the instance that states it. A statement the text has already
         stated at the same truth value is written ONCE: two names for one statement would reach a reasoner as two
         pieces of evidence (Joost's town is the largest walled town says once that the thing is a town, although
-        the noun phrase and the predicate both hold the word). At another truth value it is another claim: kept."""
+        the noun phrase and the predicate both hold the word). At another truth value it is another claim: kept.
+        The record keeps ``holds``: the instances rendered inside the statement (``shapes_of``), and the instance of
+        a second writing of it — the one statement is written from that instance too."""
         head = term[0] if isinstance(term, list) else str(term)
         stv = (float(stv[0]), float(stv[1])) if stv else self.truth_of(inst)
         key = (render(term), stv[0], stv[1])
+        holds = self._holds.pop(id(term), [])
         if key in self._written:
+            first = self._record_of[key]
+            first["holds"] += [i for i in dict.fromkeys([inst, *holds]) if i != first["inst"] and i not in first["holds"]]
             return
         self._written.add(key)
         base = slug(f"{inst}_{head}")
         n = self._names.get(base, 0) + 1
         self._names[base] = n
         name = base if n == 1 else f"{base}_{n}"
-        self.out.append({"name": name, "term": term, "truth": [stv[0], stv[1]], "owner": owner, "inst": inst})
+        self._record_of[key] = {"name": name, "term": term, "truth": [stv[0], stv[1]], "owner": owner, "inst": inst,
+                                "holds": holds}
+        self.out.append(self._record_of[key])
+
+    def held(self) -> dict:
+        """``holds`` (the module doc): statement name → the instances it is written from beside its own. An instance
+        that no statement is written from — it has no shape of its own to state and nothing renders it — is held by
+        the statements that name its symbol: nowhere else does it show."""
+        reached = {s["inst"] for s in self.out} | {i for s in self.out for i in s["holds"]}
+        def names(term, sym) -> bool:
+            return term == sym or (isinstance(term, list) and any(names(x, sym) for x in term))
+        for r in self.insts:
+            iid = r.get("id")
+            if iid in reached or iid not in self.stated or iid not in self.sym:
+                continue
+            for s in self.out:
+                if names(s["term"], self.sym[iid]):
+                    s["holds"].append(iid)
+        return {s["name"]: list(s["holds"]) for s in self.out if s["holds"]}
 
     # ---------------------------------------------------------------- declarations
     def declare(self, sym, cls):
@@ -1731,7 +2005,7 @@ class _Emitter:
         self.prepare()
         problems = self.check()
         if problems:
-            raise EmitError(problems)
+            raise EmitError(problems, [{**self.problem_pieces.get(p, {}), "detail": p} for p in problems])
         self.assign_symbols()
         self.compute_homes()
         self.compute_description_only()
@@ -1768,6 +2042,7 @@ class _Emitter:
         # of a parse may vanish unseen, so the result names it (``validate``: instance-not-stated).
         unstated = [r["id"] for r in self.insts if r["id"] not in self.stated and r["id"] not in self.description_only]
         return {"id": self.item.get("id"), **emitted, "unstated": unstated, "dropped_truth": self.dropped_truth(),
+                "holds": self.held(),
                 "statements": text["statements"],
                 "detail": [{"name": s["name"], "term": render(s["term"]), "owner": s["owner"], "inst": s["inst"]}
                            for s in self.out],
@@ -1790,3 +2065,32 @@ def run_emitter(item: dict, catalog: dict | None = None, unknown_lexicon: bool |
         catalog = CAT.load()
     em = _Emitter(item, catalog, unknown_lexicon)
     return em.run(), em
+
+
+def truth_value(inst_id: str, instances: list, catalog: dict) -> tuple:
+    """The truth value the statement of one instance gets — its template's layered ``truth`` rules, a scope
+    operator's from the clause it scopes — read without emitting anything (``tmpl.partial`` asks whether a rule or
+    a hedge is a negative one)."""
+    return _Emitter({"instances": instances}, catalog).truth_of(inst_id)
+
+
+def placement(instances: list, catalog: dict) -> dict | None:
+    """Where the emitter would write each instance — ``{id: (the scope that holds it, the instance it follows, the
+    scope a referent is homed in, the rule it is a function of, the referent a tying instance follows, stated by
+    its rule alone, a presupposed referent's sealing scope, the same under a distribution, sealed with it, a time
+    that is only a description, a flat predication whose state something asks for)}`` — read without emitting
+    anything; None when the instances cannot be placed at all (an unknown template, an instance with no id).
+    ``tmpl.partial`` compares it before and after leaving a piece out: nothing that is kept may be written
+    anywhere else, or otherwise, than the whole reply would have written it."""
+    em = _Emitter({"instances": instances}, catalog)
+    try:
+        em.prepare()
+        em.compute_homes()
+        em.compute_description_only()
+        asked_for = {i for i in em.demanded() if i in em.by_id and (em.cat[em.by_id[i]["t"]].get("mints") or {}).get("on_demand")}
+    except (KeyError, TypeError, AttributeError):
+        return None
+    return {i: (em.scope_of.get(i), em.head_of.get(i), em.home.get(i), em.dependent.get(i), em.ties.get(i),
+                i in em.members_only, em.referent_content.get(i), em.referent_over.get(i), i in em.sealed_attachments,
+                i in em.description_only, i in asked_for)
+            for i in em.by_id}

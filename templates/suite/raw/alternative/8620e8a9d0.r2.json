@@ -1,0 +1,122 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "s8620e8a9d0",
+    "text": "Ottoline bought a cracked or chipped jug."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135702,
+    "output": 267,
+    "thinking": 397,
+    "total": 136366,
+    "cached": 133653,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135702,
+    "candidatesTokenCount": 267,
+    "totalTokenCount": 136366,
+    "cachedContentTokenCount": 133653,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135702
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133653
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 267
+      }
+    ],
+    "thoughtsTokenCount": 397,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s8620e8a9d0\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"jug\", \"span\": \"a cracked or chipped jug\"}, {\"t\": \"acquisition\", \"id\": \"q1\", \"verb\": \"buy\", \"acquirer\": \"@n1\", \"object\": \"@x1\", \"tense\": \"past\", \"span\": \"Ottoline bought a cracked or chipped jug\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"cracked\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"cracked\"}, {\"t\": \"copular\", \"id\": \"c2\", \"subject\": \"@x1\", \"predicate\": \"chipped\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"chipped\"}, {\"t\": \"alternative\", \"id\": \"s1\", \"options\": [\"@c1\", \"@c2\"], \"span\": \"or\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s8620e8a9d0",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "jug",
+        "span": "a cracked or chipped jug"
+      },
+      {
+        "t": "acquisition",
+        "id": "q1",
+        "verb": "buy",
+        "acquirer": "@n1",
+        "object": "@x1",
+        "tense": "past",
+        "span": "Ottoline bought a cracked or chipped jug"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "cracked",
+        "form": "adjective",
+        "tense": "present",
+        "span": "cracked"
+      },
+      {
+        "t": "copular",
+        "id": "c2",
+        "subject": "@x1",
+        "predicate": "chipped",
+        "form": "adjective",
+        "tense": "present",
+        "span": "chipped"
+      },
+      {
+        "t": "alternative",
+        "id": "s1",
+        "options": [
+          "@c1",
+          "@c2"
+        ],
+        "span": "or"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 2,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 6,
+    "category": "positive",
+    "text": "Ottoline bought a cracked or chipped jug.",
+    "key": "8620e8a9d0"
+  }
+}

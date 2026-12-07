@@ -82,13 +82,18 @@ class ASentencesOwnTemplates(unittest.TestCase):
         self.assertTrue(any(t.startswith("(AsIf sk_laugh_1 (And (Member sk_leak_1 leak)") for t in terms(recs[2])), terms(recs[2]))
         self.assertNotIn("imagined", recs[2])
 
-    def test_a_declaration_that_cannot_be_read_refuses_its_sentence_alone(self):
+    def test_a_declaration_that_cannot_be_read_costs_its_sentence_only_what_names_it(self):
         bad = {**AS_IF, "kind": "adverbial"}
         recs = B.block_records(block(("Ottoline left.", LEFT), ("Teodor whistled as if Lamine had won.", WHISTLED, [bad]),
                                      ("Yusra laughed as if the roof leaked.", LAUGHED, [AS_IF_2])), CATALOG)
-        self.assertEqual([r["status"] for r in recs], ["ok", "malformed", "ok"])
-        self.assertEqual({f["kind"] for f in recs[1]["findings"]}, {"template"})         # tmpl.imagine's reasons, one a problem
+        self.assertEqual([r["status"] for r in recs], ["ok", "ok", "ok"])
+        self.assertEqual({f["kind"] for f in recs[1]["findings"]}, {"template", "left-out"})   # tmpl.imagine's reasons, and what went
         self.assertTrue(any("kind" in f["detail"] for f in recs[1]["findings"]), recs[1]["findings"])
+        self.assertEqual(recs[1]["imagined"], [])
+        (left,) = recs[1]["left_out"]                        # the instance of no template, and the two clauses it named
+        self.assertEqual((left["kind"], left["ids"]), ("claim", ["s2.a1", "s2.v1", "s2.v2"]))
+        self.assertEqual([s.split(" ", 2)[2] for s in recs[1]["statements"]],
+                         ['(Name sk_teodor_1 "Teodor") (STV 1.0 0.99))', '(Name sk_lamine_1 "Lamine") (STV 1.0 0.99))'])
         self.assertEqual(recs[2]["imagined"][0]["id"], "s3.as-if")
 
     def test_without_a_declaration_the_template_is_unknown_as_before(self):

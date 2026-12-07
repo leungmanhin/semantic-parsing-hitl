@@ -1,0 +1,125 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "s22ad07bf23",
+    "text": "Ines baked a loaf or Bram borrowed a cart."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135702,
+    "output": 288,
+    "thinking": 307,
+    "total": 136297,
+    "cached": 133652,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135702,
+    "candidatesTokenCount": 288,
+    "totalTokenCount": 136297,
+    "cachedContentTokenCount": 133652,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135702
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133652
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 288
+      }
+    ],
+    "thoughtsTokenCount": 307,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s22ad07bf23\",\n \"instances\": [\n   {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"},\n   {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"loaf\", \"span\": \"a loaf\"},\n   {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Bram\", \"span\": \"Bram\"},\n   {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"cart\", \"span\": \"a cart\"},\n   {\"t\": \"creation\", \"id\": \"e1\", \"verb\": \"bake\", \"creator\": \"@n1\", \"product\": \"@x1\", \"tense\": \"past\", \"span\": \"Ines baked a loaf\"},\n   {\"t\": \"acquisition\", \"id\": \"e2\", \"verb\": \"borrow\", \"acquirer\": \"@n2\", \"object\": \"@x2\", \"tense\": \"past\", \"span\": \"Bram borrowed a cart\"},\n   {\"t\": \"alternative\", \"id\": \"s1\", \"options\": [\"@e1\", \"@e2\"], \"span\": \"or\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "s22ad07bf23",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "loaf",
+        "span": "a loaf"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "cart",
+        "span": "a cart"
+      },
+      {
+        "t": "creation",
+        "id": "e1",
+        "verb": "bake",
+        "creator": "@n1",
+        "product": "@x1",
+        "tense": "past",
+        "span": "Ines baked a loaf"
+      },
+      {
+        "t": "acquisition",
+        "id": "e2",
+        "verb": "borrow",
+        "acquirer": "@n2",
+        "object": "@x2",
+        "tense": "past",
+        "span": "Bram borrowed a cart"
+      },
+      {
+        "t": "alternative",
+        "id": "s1",
+        "options": [
+          "@e1",
+          "@e2"
+        ],
+        "span": "or"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 1,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 2,
+    "category": "positive",
+    "text": "Ines baked a loaf or Bram borrowed a cart.",
+    "key": "22ad07bf23"
+  }
+}

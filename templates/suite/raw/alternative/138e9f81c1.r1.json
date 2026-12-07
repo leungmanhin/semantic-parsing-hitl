@@ -1,0 +1,141 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "s138e9f81c1",
+    "text": "Ottoline said that Bram or Corvin took the ledger."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135705,
+    "output": 343,
+    "thinking": 471,
+    "total": 136519,
+    "cached": 133651,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135705,
+    "candidatesTokenCount": 343,
+    "totalTokenCount": 136519,
+    "cachedContentTokenCount": 133651,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135705
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133651
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 343
+      }
+    ],
+    "thoughtsTokenCount": 471,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s138e9f81c1\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Bram\", \"span\": \"Bram\"}, {\"t\": \"named-entity\", \"id\": \"n3\", \"name\": \"Corvin\", \"span\": \"Corvin\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ledger\", \"definite\": true, \"span\": \"the ledger\"}, {\"t\": \"acquisition\", \"id\": \"q1\", \"verb\": \"take\", \"acquirer\": \"@n2\", \"object\": \"@x1\", \"tense\": \"past\", \"span\": [\"Bram\", \"took the ledger\"]}, {\"t\": \"acquisition\", \"id\": \"q2\", \"verb\": \"take\", \"acquirer\": \"@n3\", \"object\": \"@x1\", \"tense\": \"past\", \"span\": \"Corvin took the ledger\"}, {\"t\": \"alternative\", \"id\": \"s1\", \"options\": [\"@q1\", \"@q2\"], \"span\": \"or\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"say\", \"holder\": \"@n1\", \"content\": [\"@s1\"], \"factive\": false, \"tense\": \"past\", \"span\": \"Ottoline said that Bram or Corvin took the ledger\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s138e9f81c1",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "named-entity",
+        "id": "n3",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ledger",
+        "definite": true,
+        "span": "the ledger"
+      },
+      {
+        "t": "acquisition",
+        "id": "q1",
+        "verb": "take",
+        "acquirer": "@n2",
+        "object": "@x1",
+        "tense": "past",
+        "span": [
+          "Bram",
+          "took the ledger"
+        ]
+      },
+      {
+        "t": "acquisition",
+        "id": "q2",
+        "verb": "take",
+        "acquirer": "@n3",
+        "object": "@x1",
+        "tense": "past",
+        "span": "Corvin took the ledger"
+      },
+      {
+        "t": "alternative",
+        "id": "s1",
+        "options": [
+          "@q1",
+          "@q2"
+        ],
+        "span": "or"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "say",
+        "holder": "@n1",
+        "content": [
+          "@s1"
+        ],
+        "factive": false,
+        "tense": "past",
+        "span": "Ottoline said that Bram or Corvin took the ledger"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 1,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 8,
+    "category": "scoped",
+    "text": "Ottoline said that Bram or Corvin took the ledger.",
+    "key": "138e9f81c1"
+  }
+}

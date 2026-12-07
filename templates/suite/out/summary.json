@@ -1,21 +1,21 @@
 {
   "prompt": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_body_sha256": "3acee8358ecc868c9f90e4ccf70b390577a13eb014a9715abaa571505795d8f4",
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
   "manifest": {
-    "id": "dd9cd5428328",
+    "id": "5eb2a7b480eb",
     "parts": {
-      "catalog": "548d4d295e52695a7bb2fe1d242e88383b075248b01f8bcdb24f7e499643a2bc",
-      "prompt": "dd440f34d89b88d7286ce9bedd26e93bb9a1c6a353aa73aee120dcbb01bf17a8",
+      "catalog": "53afa78fbd414d63b94978630050a51aad552421dc5848e7648484efa26a8f52",
+      "prompt": "9eb615199be1154ed35bd2b9164887f738caedd0b9a13178a791e5f8f075761f",
       "substrate": "8b6d77916227215b36e1757e69d9329998384e5a02920f3f6097e9902fac6751",
       "atom_types": "255b3bafff23c6ef4940c88a99accc47f5da4f3c79a8aa258d5141b39c3fe80a",
       "rules": "40adcd969f1b142fac011399a39bc88d5cf897939cbdcc322c6dc4fb132d0c54",
       "seeded_rules": "28c222f07765150c5111ed480a7148ffa1a18b1e9877255131498ad1cf9c1519",
-      "emitter": "9c5a58d8d55ca947778eee848cc54273d1d97c3a272221b40a9c4bd7f0b04ab8"
+      "emitter": "5a84afa4c3fbdc4229769632014f400e83319cbf2d44bfb25984b679261ebe5d"
     }
   },
   "typecheck": "ran",
   "checks": {
-    "examples": 1550,
+    "examples": 1565,
     "findings": [],
     "pending": {},
     "shared": [
@@ -450,6 +450,89 @@
         },
         "models": [
           "gemini-4-argon effort=low"
+        ]
+      }
+    },
+    "alternative": {
+      "held_out": {
+        "records": 24,
+        "cases": 12,
+        "status": {
+          "ok": 24
+        },
+        "stale_prompt": 0,
+        "stale_manifest": 24,
+        "unstamped": 0,
+        "by_category": {
+          "positive": {
+            "cases": 7,
+            "runs": 14,
+            "pass": 14,
+            "fired": 14,
+            "exact": 14
+          },
+          "scoped": {
+            "cases": 3,
+            "runs": 6,
+            "pass": 6,
+            "fired": 6,
+            "exact": 6
+          },
+          "abstain": {
+            "cases": 2,
+            "runs": 4,
+            "pass": 4,
+            "false_fires": 0,
+            "outcomes": {
+              "target_fired": 2,
+              "gap_reported": 2
+            }
+          }
+        },
+        "pass": 24,
+        "selection": {
+          "fire_runs": 20,
+          "fired": 20,
+          "abstain_runs": 4,
+          "false_fires": 0
+        },
+        "fill": {
+          "fired": 20,
+          "exact": 20,
+          "rate": 1.0
+        },
+        "stability": {
+          "cases": 12,
+          "pairs": 12,
+          "pairwise_agreement": 1.0,
+          "unanimous": 12
+        },
+        "typecheck": {
+          "checked": 24,
+          "passed": 24
+        },
+        "usage": {
+          "input": 3256854,
+          "output": 6705,
+          "thinking": 10594,
+          "total": 3274153,
+          "cached": 3181803,
+          "calls": 24,
+          "thinking_calls": 24
+        },
+        "issues": [],
+        "null_slots": 0,
+        "lints": {},
+        "advisory": {},
+        "spans": {
+          "instances": 152,
+          "with_span": 152,
+          "missing": 0,
+          "not_verbatim": 0,
+          "malformed": 0
+        },
+        "models": [
+          "gemini-4-hydrogen effort=low"
         ]
       }
     },
@@ -1526,7 +1609,7 @@
         "status": {
           "ok": 72
         },
-        "stale_prompt": 69,
+        "stale_prompt": 72,
         "stale_manifest": 30,
         "unstamped": 42,
         "by_category": {
@@ -4752,7 +4835,7 @@
         "status": {
           "ok": 27
         },
-        "stale_prompt": 12,
+        "stale_prompt": 27,
         "stale_manifest": 27,
         "unstamped": 0,
         "by_category": {

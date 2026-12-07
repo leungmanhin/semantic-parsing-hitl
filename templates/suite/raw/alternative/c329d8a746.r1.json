@@ -1,0 +1,106 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "sc329d8a746",
+    "text": "The rent increased by nine crowns, or a fifth."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135703,
+    "output": 200,
+    "thinking": 500,
+    "total": 136403,
+    "cached": 133651,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135703,
+    "candidatesTokenCount": 200,
+    "totalTokenCount": 136403,
+    "cachedContentTokenCount": 133651,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135703
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133651
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 200
+      }
+    ],
+    "thoughtsTokenCount": 500,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sc329d8a746\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"rent\", \"definite\": true, \"span\": \"The rent\"}, {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"increase\", \"undergoer\": \"@x1\", \"tense\": \"past\", \"span\": \"The rent increased\"}, {\"t\": \"measure\", \"id\": \"m1\", \"event\": \"@c1\", \"head\": \"MeasureBy\", \"dimension\": \"unspecified\", \"magnitude\": 9, \"unit\": \"crown\", \"word\": \"by\", \"span\": \"by nine crowns\"}], \"unmapped\": [{\"span\": \"or a fifth\", \"code\": \"G00\", \"construction\": \"An appositive or-phrase restating the amount in another form.\"}], \"issues\": []}",
+  "response": {
+    "id": "sc329d8a746",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "rent",
+        "definite": true,
+        "span": "The rent"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "increase",
+        "undergoer": "@x1",
+        "tense": "past",
+        "span": "The rent increased"
+      },
+      {
+        "t": "measure",
+        "id": "m1",
+        "event": "@c1",
+        "head": "MeasureBy",
+        "dimension": "unspecified",
+        "magnitude": 9,
+        "unit": "crown",
+        "word": "by",
+        "span": "by nine crowns"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "or a fifth",
+        "code": "G00",
+        "construction": "An appositive or-phrase restating the amount in another form."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 1,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 11,
+    "category": "abstain",
+    "text": "The rent increased by nine crowns, or a fifth.",
+    "key": "c329d8a746"
+  }
+}

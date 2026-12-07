@@ -16,7 +16,7 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
 | `tmpl/emit.py` | generic emitter: instances → statement RECORDS (label, term tree, truth as numbers, template, instance) + the symbols' types as data, and the same as text, in the emitter's own notation (`tmpl/lower.py`), under `statements` / `declarations` / `detail`; a statement the text already stated at the same truth value is written once, under the first name (two names for one statement reach a reasoner as two pieces of evidence) |
 | `tmpl/lower.py` | what the LOWERINGS share — a term as text: `Str` (a string literal among a term's leaves), `render(term)` (the term as a MeTTa s-expression), `fmt_num`, `leaves(term)` (the term as an s-expression reader sees its text: for consumers that work on token trees) — and where the typed substrate is (`SUBSTRATE`) —, and THE NOTATION: the emitter's records as text with nothing of a consumer in it (`statement(record)`: `(: label term (STV s c))`; `declarations(types, functions)`: `(: symbol Type)`, `(: stem (-> Atom … Type))`; `notation(emitted)`; `query(pattern)`: `(: $prf pattern $tv)`; `question(asked)`), which the emitter's callers, the stored suite records, the type check and the tests read, and which no consumer loads as it stands. A lowering writes the emitter's records for ONE kind of consumer and is a module of its own: `tmpl/lower_pettachainer.py`, `tmpl/lower_clerk.py` |
 | `tmpl/lower_pettachainer.py` | the LOWERING FOR PETTACHAINER: records → that engine's syntax (the term syntax and the emitter's notation are `tmpl/lower.py`). One target, named in every call: `pettachainer-master` (upstream PeTTaChainer master, a parse's statements). A call without a target is refused — it used to write the text of the engine line this repository ran before, which is retired (its target name, `pettachainer`, is refused too), and that text is now the notation's. That engine takes a class as one symbol, so each narrowed class `(Narrow report (Mod progress))` is written as one class symbol (`report__mod_progress`) and what its term said comes beside the statements as `definitions` — `(Inheritance report__mod_progress report)` (a kind of its noun) and `(NarrowBy report__mod_progress (Mod progress))` (one per restriction) — to be loaded with them: `lower(emitted, "pettachainer-master")`, where `emitted` holds the `records`, `types` and `functions` that `tmpl.validate.inspect` returns. A consumer's own names for a parse's symbols (one symbol for a name across its texts, a per-text suffix) go in as `symbols={"sk_brackenford_1": "brackenford"}` and are applied before the classes are named, so a class narrowed by that individual is `report__mod_brackenford` in every text; a class's restrictions come in one canonical order (an adjective before a noun, each alphabetical). A rule the TEXT states (an `Implication` record: a generic, a conditional, a default) is written there with an explicit conditional truth value, `(CTV (STV s c) (STV 0.0 0.001))`, as the background rules are: given the emitter's plain `(STV s c)` that engine answers nothing when a question joins the rule's conclusion with a stored fact. A role whose filler is a CLAUSE (the Theme of "The mill remained closed") is stated a second time there under the role's clause head, directly after its statement — `(: clause__<label> (ThemeClause sk_remain_1 (Past (Member sk_mill_1 closed))) (STV 1.0 0.99))` —, for the one rule that derives the clause: a declared head is read from the stored statements alone by every rule of that engine, so the role itself is never declared (two rules of a text would no longer chain through an object), and a consumer that withdraws a superseded statement withdraws its `clause__` statement with it. A query is lowered the same way, and two atoms of one role on one state — one filler stated, one asked: "who is Yusra married to" — are said to differ there (that engine lets both bind to one stored atom). The background rules for that target are `generated/seeded_rules.pettachainer-master.metta` (`tmpl/rules.py`); `predicates("pettachainer-master")` lists what the consumer declares positive-only before loading — the heads that state something, and the classes the rules themselves state — and `specializing("pettachainer-master")` the heads it declares specializing. Another spelling for that engine is a new target here, and another kind of consumer a lowering module of its own (`tmpl/lower_clerk.py`): never a branch in the emitter |
-| `tmpl/lower_clerk.py` | the CLAIM FORMS: a parse's records → the claim proposals of a consumer of another kind — an intake whose "Clerk" keys, prices and records claims by who said them. `proposals(item, catalog, speaker=…, utterance_time=…, text=…, bindings=…)` → that consumer's records — ONE term a claim, the words of the text it came from (`parsed_region`, from the instances' spans) and one number, how firmly the text asserts it (a flat statement 0.93, a denial the positive term below one half, a hedge in between; how much — every, most, no — goes into the term; our confidence is not carried) — and beside them `detail`, `folded`, `kept`, `not_carried`: every record of the parse is in exactly one place. An event with its roles, its time and its place is one claim, `(exists ($e) (and (laugh $e) (agent $e marisol-1) …))`, a state a predicate, a rule a `forall`; a claim is written whole or kept whole, and a text's other claims go out without it. A form that notation does not teach is written with a predicate of ours and marked (`own_heads`) |
+| `tmpl/lower_clerk.py` | the CLAIM FORMS: a parse's records → the claim proposals of a consumer of another kind — an intake whose "Clerk" keys, prices and records claims by who said them. `proposals(item, catalog, speaker=…, utterance_time=…, text=…, bindings=…)` → that consumer's records — ONE term a claim, the words of the text it came from (`parsed_region`, from the instances' spans) and one number, how firmly the text asserts it (a flat statement 0.93, a denial the positive term below one half, a hedge in between; how much — every, most, no — goes into the term; our confidence is not carried) — and beside them `detail`, `folded`, `kept`, `not_carried`: every record of the parse is in exactly one place. An event with its roles, its time and its place is one claim, `(exists ($e) (and (laugh $e) (agent $e marisol-1) …))`, a state a predicate, a rule a `forall`; a claim is written whole or kept whole, and a text's other claims go out without it. A form that notation does not teach is written with a predicate of ours and marked (`own_heads`); a word of that notation's own (a degree, a habit, equal; a coined `OnlyIf`) never stands as one — its admission refuses a whole submission for one such term, so that claim is kept with the reason and the others go out; an alternative (our `Or`) is that notation's own `or`, inside the one claim of what the alternatives are about |
 | `tmpl/blocks.py` | the SENTENCE-BY-SENTENCE MODE (prefix causality): a text's sentences parsed in order, each call given the earlier sentences and their instances (qualified ids `s<k>.<id>`) as CONTEXT (a reference is read only where a slot can hold one: a name that starts with `@` stays a name); one symbol table per block (each prefix emitted as one item), each sentence's record = what its prefix states that no earlier record holds (a statement is what it states — a rule's variables under any names — at its truth value), `available_from` its index; when a sentence changes or drops an earlier statement the earlier record keeps what it said and the sentence's record lists it under `supersedes` (`{label, k, by}`), the statement that takes its place comes under a label of its own (`<label>__r<k>`: a label names one statement of its block) and a `revision-needed` finding counts them — `standing(records, k)` is what a consumer that withdraws holds, exactly the text so far; each record carries its sentence's `unmapped` spans and `issues` and, unless `lint=False`, the validator's lints of the sentence among its findings; a QUESTION sentence's record its query (no statement; its instances never join the prefix); `python -m tmpl.blocks parse --sample … --out …` walks the blocks (resumable; blocks in parallel, never the sentences of one), `records` prints the per-sentence records |
 | `tmpl/query.py` | the QUESTION FORM (literal parsing): a question's instances — the `wh` template's asked words in the slots they ask about, one `question` instance — → its QUERY: the asked words as answer variables (`$who`), the events, indefinites and unresolved names as variables bound by their own atoms, a context's referent named by its symbol through the question's coref; one reading per option of a choice question and per outcome of a lexicon test on an asked word; a comparison class's definition carried beside the pattern |
 | `tmpl/reason.py` | the reasoning setup (two workarounds for the engine, upstream PeTTaChainer master): the RESOLVED VIEW (certain coref links merged into one symbol per person, for reasoning only; the records unchanged), the rules split by stage (lexicon facts, the closure stage, the query stage), a question's engine job (saturate the closure, then ask) — the view's statements and the queries in that engine's spelling, what the engine is told before it loads them, and the forward budget its closure stage needs (`SATURATION_STEPS`) —, `python -m tmpl.reason jobs` / `report` for blocks that end with a question |
@@ -24,6 +24,9 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
 | `tmpl/render_prompt.py` | catalog → instruction set |
 | `tmpl/typecheck.py` | C9: statements type-checked against the substrate with PeTTa |
 | `tmpl/validate.py` | post-parse validator: contract, emitter checks, graph lints, C9 |
+| `tmpl/marks.py` | THE IMPROVISE MODE'S MARKS ON THE STATEMENTS: for each statement the parser's notes (an instance it stretched) and the reply's own templates of the instances it is written from — its own and those written inside it (the emitter's `holds`: a negation has no symbol, so no statement names the one inside it). Fields beside the statements, for a consumer's own checks: nothing is stated differently for a mark. The default mode has none |
+| `tmpl/partial.py` | THE IMPROVISE MODE'S EMISSION: it goes on without what the emitter cannot write and reports it (`left_out`) — the smallest piece where the claim still follows without it, else the whole claim; an instance of no template with everything it names — so that what is stated never says more than the whole reply would have said. The default mode does not use it |
+| `tmpl/tally.py` | THE TALLY of a set of parse records: what the catalog could not carry, counted — the templates the parser declared of its own (the improvise mode), by SHAPE (its kind and the catalog heads it writes with: twelve names for one construction are one line), the catalog templates it says it stretched, the words reported unmapped by gap code, the pieces left out, the remarks on the instructions by the place they name. `python -m tmpl.tally RECORDS… [--json] [--names] [--top N]` (run records as the parse command writes them, `.json` or `.jsonl`). NOTHING OF A TEXT IS PRINTED — every key is a word of the catalog — so a team with private texts can pass the result on; `--names` adds the parser's own names (its templates' ids and titles, the heads it coined), which may echo the texts |
 | `tmpl/suite.py` | suite runner: `check` · `collect` · `score` |
 | `PROPOSING.md` | the BRIEF for a proposed catalog change, to hand to whoever works one out — a person or an agent — with the target sentences: what is given, the limits, the work in order, and the hand-back (a patch, the targets file, the check's report, a report in a fixed shape). It covers the half that needs no model call; the parses under the changed prompt and the decision are the maintainer's |
 | `CONVENTIONS.md` | what decides whether a representation belongs in the catalog: what a parse is, what a statement may say, how the constructions are written, what a template is, examples and cases, the prompt's cost; its `case:` blocks are checked against the emitter by `tests/test_propose.py` |
@@ -65,6 +68,7 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
 
 - `catalog/<id>.yaml` is a whole template: trigger (construction, boundary), slots with their
   substrate class (`attaches: true` on a filler makes the instance an attachment rendered wherever its head is, never listed in a scope's `over`;
+  `alternatives: true` on a refs slot makes each instance it lists an ALTERNATIVE, a bundle of its own — `{slot|apart}` renders one term each, spliced into the shape, and where the alternatives are one predication but for one participant their event is one symbol and `{slot|shared}`, under `each`, states what they share — and lets the slot list the attachments of ONE head in place of clauses, as the alternative template's `options` (`(Or {options|apart})`);
   `bare_content: true` on a refs slot lets the clause under it fill no participant, as under an imperative;
   `participant: false` on an optional filler keeps it out of the bare-predication lint, as class-property's restriction, and `participant: true` on a refs slot lets a filled clause count as the participant, as adjective-complement's quality of an action),
   `mints` (`stem` / `literal` / `symbol: <slot>` with `constant` / `variable`; `also` for extra classes; `on_demand: true` mints the symbol only when another instance names this one as its event, and a shape with `if_minted: true` renders only then — the state of an anchored copular, locative, degree, comparative, class-statement, part-whole or measure clause), `emits` shapes
@@ -82,7 +86,14 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
   them. `from tmpl import lower_clerk; lower_clerk.proposals(item, speaker="narrator",
   utterance_time="2026-12-02T09:00:00+08:00", text=…)` → that consumer's claim records and an account of every record of
   the parse: in a claim, inside a claim's term (`folded`), kept for lack of a form with the reason (`kept`), or not
-  carried by design (`not_carried`). The module doc lists the forms. Whether that consumer's own checker admits the claims
+  carried by design (`not_carried`). The module doc lists the forms. A parse made in the improvise mode goes in as the
+  reply is, `lower_clerk.proposals(reply_with_its_text, speaker=…, utterance_time=…, mode="improvise")`: the templates it
+  declares are read, what the emitter cannot write is left out (`left_out`), and a head this module has no form for goes
+  out under its own name, marked as ours (`own_heads`) — in the default mode such a head is kept with its claim, as ever.
+  In that mode each claim's `detail` also says `improvised` and `own_templates`: the parser's notes and the reply's own
+  templates of the instances the claim's records are written from (`tmpl/marks.py`; pass the run record's notes as
+  `notes=record["improvised"]`); an entry of the other buckets says the same of its record when there is any.
+  Whether that consumer's own checker admits the claims
   is measured with its code, outside this repository. Tests: `python tests/test_lower_clerk.py`.
 - A consumer on PeTTaChainer (upstream master) loads a parse in this order; the order matters,
   since a predicate declared after the statements about it changes nothing there:
@@ -92,11 +103,14 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
           lower_pettachainer.specializing("pettachainer-master"))
       for st in rules:                                              # the "(: …" lines of generated/seeded_rules.pettachainer-master.metta
           h.add_atom(st)
-      res = validate.inspect(reply, catalog, text=text)             # one parsed text
+      res = validate.inspect(reply, catalog, text=text)             # one parsed text (for an improvise parse:
+                                                                    # imagine=True, notes=record["improvised"])
       low = lower_pettachainer.lower(                               # names: its own symbols for the parse's, or None
-          {"records": res["records"], "types": res["types"], "functions": res["functions"]},
+          {"records": res["records"], "types": res["types"], "functions": res["functions"], "heads": res.get("heads"),
+           "marks": res.get("marks")},                              # an improvise parse's marks: back under low["marks"]
           "pettachainer-master", symbols=names)
-      for name in low["predicates"]:                                # the text's class symbols, BEFORE its statements
+      for name in low["predicates"]:                                # the text's class symbols (and the heads an improvise
+                                                                    # parse coined: `heads`), BEFORE its statements
           h.set_positive_only_predicate(name)
       for st in low["statements"] + low["definitions"]:
           h.add_atom(st)
@@ -125,7 +139,8 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
           if rec["status"] != "ok" or rec.get("kind") == "question":
               continue                                              # malformed: rec["findings"] say why; a question: rec["question"]
           low = lower_pettachainer.lower(
-              {"records": rec["records"], "types": rec["types"], "functions": rec["functions"]},
+              {"records": rec["records"], "types": rec["types"], "functions": rec["functions"], "heads": rec.get("heads"),
+               "marks": rec.get("marks")},
               "pettachainer-master", symbols=names)
           for name in low["predicates"]:
               h.set_positive_only_predicate(name)
@@ -220,20 +235,50 @@ The legacy parser line (`prompt.txt`, `seeded_rules.metta`, the regression harne
   a head the substrate lacks, typed from the template's slots for C9 and known to no rule), never to write a
   clause without a part
   its claim depends on (a condition, an exception, an amount), never to write an alternative as both (A or B is
-  carried as an alternative, or its words are reported and the rest is written), to read a text that asks as the
-  default mode does, and to note on each instance what it stretched. One call a sentence. The run record and
+  carried as an alternative, or its words are reported and the rest is written), to keep a clause the text asserts a
+  statement of its own (a template of the reply's own never holds it, a denied one included: a link of the reply's
+  names its event), to read a text that asks as the default mode does, and to note on each instance what it stretched. One call a sentence. The run record and
   each sentence's record (`blocks.block_records`) say `"mode"`; the notes are moved out of the instances into
   `improvised` (`[{"id", "t", "note"}]`) before anything reads the reply, so no statement carries a mark and the
-  validator, the emitter, the rules and the lowerings are the same in both modes; the validation's `imagined`
+  rules are the same in both modes. THE MARKS ARE FIELDS BESIDE THE STATEMENTS (`tmpl/marks.py`): `marks`, in the
+  validation result and in the sentence's record, says for each statement by its name the notes and the own templates
+  of the instances it is written from — its own instance, and what is written inside it (a negation inside a
+  condition has no statement and no symbol of its own: only the emitter knows where it went, its `holds`); the engine
+  lowering hands them on under `marks` when it is given them, the claim lowering says them in each claim's `detail`;
+  a note whose instance is in no statement is listed under `notes_without_statement`, never dropped. What to do with
+  a marked statement is the consumer's: nothing is stated, priced or failed differently for a mark. The validation's `imagined`
   lists the reply's own templates (id, kind, title, slots, shapes, the heads they coin) — each one a note on
   what the catalog lacks. `tmpl.blocks` (a text read sentence by sentence) reads them sentence by sentence: in a
   block a template of sentence k's reply has the id `s<k>.<id>` (two sentences may each declare one of the same
   name, and no record of an earlier sentence changes), the sentence's instances name it so in the next sentence's
-  CONTEXT, and the sentence's record lists it under `imagined`. What a consumer accepts with
-  it: a stretched template may state what the default mode would have left unstated, two parses of one sentence
-  agree less often, and a reply the validator refuses gives nothing for that sentence (there is no second,
-  default call). The suite and the coverage runs measure the default mode only. Tests: `python tests/test_mode.py`,
-  `python tests/test_imagine.py`, `python tests/test_blocks_imagine.py`.
+  CONTEXT, and the sentence's record lists it under `imagined`.
+  THAT MODE NEVER WITHHOLDS WHAT IT COULD WRITE, AND ITS CHECKS REPORT. (1) A piece the emitter cannot write — a
+  phrase hung on something that has no symbol, an instance that does not fill its template's slots, an instance of a
+  template nobody declared in a form that can be read — is LEFT OUT and the rest is stated (`tmpl/partial.py`):
+  `left_out` in the validation result and in the sentence's record says what went and why, with one `left-out`
+  finding each. What goes is decided mechanically, by the rule the prompt gives for unmapped words (entailment):
+  THE SMALLEST PIECE — an entry of a noun's word list, or an attachment or a link that only adds a circumstance —
+  where the claim it sits in still follows without it (at the top level, in the body of a rule, under a verb of
+  appearance or a hedge that is not a negative one; an entry also inside the phrase of a particular thing); THE
+  WHOLE CLAIM everywhere else (under a negation, in a condition or the class a rule ranges over, under a no or a
+  few, in what someone says, wants or may do, under "only") and when the piece is a participant, a predication, a
+  scope, an instance of the reply's own template (what it adds to its claim is not known) or says how far the claim
+  holds; an instance of NO template goes with everything it names and whatever refers to that, a named thing
+  excepted. A scope's content never stands without its scope and nothing that is kept is written in another scope:
+  WHAT IS STATED SAYS NO MORE THAN THE WHOLE REPLY WOULD HAVE SAID. (2) A declaration that cannot be read costs the
+  reply nothing but its own instances (a `template` finding says why), and a reply declares as many templates as it
+  needs. (3) Every lint and the type check run as in the default mode and are DATA — `findings`: kind, instance,
+  detail — for whoever wants to act on them: in this mode none is a verdict, and the command's exit status is 0
+  whenever the reply could be read. (4) Both lowerings take such a parse (`tmpl/lower_pettachainer.py`: the heads
+  its own templates coined are among the predicates to declare; `tmpl/lower_clerk.py`, `mode="improvise"`: the
+  reply's templates are read, and a head with no claim form goes out under its own name, marked). STILL NOTHING
+  for: a reply that is no JSON object; a question the emitter cannot write (whatever a question holds, its answer
+  must match, so a question is never cut); a scope cycle; and, sentence by sentence, a piece that would take or
+  move an earlier sentence's instance. What a consumer accepts with it: a stretched template may state what the
+  default mode would have left unstated, two parses of one sentence agree less often, and a statement may use a
+  head no rule knows. The suite and the coverage runs measure the default mode only, which stays strict. Tests:
+  `python tests/test_mode.py`, `python tests/test_imagine.py`, `python tests/test_blocks_imagine.py`,
+  `python tests/test_partial.py`, `python tests/test_marks.py`.
 - Request layout and caching (Google): the catalog goes as the first user turn, a fixed model
   acknowledgement follows, then the item (`--layout turns`, the default; `--layout system` is the old
   system-instruction layout). Gemini's implicit cache discounts a request only when an EARLIER request's

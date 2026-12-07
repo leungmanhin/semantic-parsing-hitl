@@ -1,0 +1,130 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "sbcbd8f097f",
+    "text": "Lamine did not hear Corvin or Wren."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135700,
+    "output": 279,
+    "thinking": 430,
+    "total": 136409,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135700,
+    "candidatesTokenCount": 279,
+    "totalTokenCount": 136409,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135700
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 279
+      }
+    ],
+    "thoughtsTokenCount": 430,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sbcbd8f097f\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Corvin\", \"span\": \"Corvin\"}, {\"t\": \"named-entity\", \"id\": \"n3\", \"name\": \"Wren\", \"span\": \"Wren\"}, {\"t\": \"perception\", \"id\": \"e1\", \"verb\": \"hear\", \"perceiver\": \"@n1\", \"stimulus\": \"@n2\", \"tense\": \"past\", \"span\": \"Lamine did not hear Corvin\"}, {\"t\": \"perception\", \"id\": \"e2\", \"verb\": \"hear\", \"perceiver\": \"@n1\", \"stimulus\": \"@n3\", \"tense\": \"past\", \"span\": [\"Lamine did not hear\", \"Wren\"]}, {\"t\": \"alternative\", \"id\": \"s1\", \"options\": [\"@e1\", \"@e2\"], \"span\": \"or\"}, {\"t\": \"negation\", \"id\": \"s2\", \"over\": [\"@s1\"], \"span\": \"did not\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sbcbd8f097f",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "named-entity",
+        "id": "n3",
+        "name": "Wren",
+        "span": "Wren"
+      },
+      {
+        "t": "perception",
+        "id": "e1",
+        "verb": "hear",
+        "perceiver": "@n1",
+        "stimulus": "@n2",
+        "tense": "past",
+        "span": "Lamine did not hear Corvin"
+      },
+      {
+        "t": "perception",
+        "id": "e2",
+        "verb": "hear",
+        "perceiver": "@n1",
+        "stimulus": "@n3",
+        "tense": "past",
+        "span": [
+          "Lamine did not hear",
+          "Wren"
+        ]
+      },
+      {
+        "t": "alternative",
+        "id": "s1",
+        "options": [
+          "@e1",
+          "@e2"
+        ],
+        "span": "or"
+      },
+      {
+        "t": "negation",
+        "id": "s2",
+        "over": [
+          "@s1"
+        ],
+        "span": "did not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 2,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 7,
+    "category": "scoped",
+    "text": "Lamine did not hear Corvin or Wren.",
+    "key": "bcbd8f097f"
+  }
+}

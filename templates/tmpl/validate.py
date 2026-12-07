@@ -9,9 +9,13 @@ Checks, in order:
   ``unmapped`` / ``issues``, when present, are lists; a null slot value (the contract says omit,
   never null) is counted and stripped before emission;
 * templates of the reply's own, with ``imagine`` (the improvise mode; ``tmpl.imagine``): each declaration under
-  ``templates`` is checked and joins the catalog for this reply; a declaration that cannot be read stops the record
-  (status ``malformed``, finding ``template``), and so does one in a reply that asks. Everything below then reads an
+  ``templates`` is checked and joins the catalog for this reply; a declaration that cannot be read is not read and
+  is reported (finding ``template``), and so is a declaration in a reply that asks. Everything below then reads an
   instance of such a template as it reads any other. Without ``imagine`` the key is not read;
+* THE IMPROVISE MODE NEVER WITHHOLDS WHAT IT COULD WRITE: with ``imagine`` the emission goes through
+  ``tmpl.partial`` — an instance or an entry the emitter cannot write is LEFT OUT, that piece alone where the claim
+  still follows without it, else the whole claim, and the rest is stated: ``left_out`` holds what went, with one
+  ``left-out`` finding each. Only a question, and a problem of no single piece, still stop such a record;
 * instances — the emitter's own checks: unknown template, missing or duplicate id, missing
   required slot, bad enum value, unknown slot, dangling reference, a filler pointing at an
   instance that mints no symbol, a scope cycle.  Any of these stops the record here
@@ -82,7 +86,7 @@ import os
 import re
 import tempfile
 
-from . import catalog as CAT, emit as E, imagine as IM, typecheck as T
+from . import catalog as CAT, emit as E, imagine as IM, marks as MK, partial as P, typecheck as T
 
 HARD_TYPE_FINDINGS = ("type", "type-conflict", "parse-error")
 
@@ -92,10 +96,16 @@ def _is_list(x) -> bool:
 
 
 def inspect(reply, catalog: dict | None = None, reference_time=None, text: str | None = None,
-            imagine: bool = False) -> dict:
+            imagine: bool = False, notes: list | None = None) -> dict:
     """Contract + emission + lints for one reply; never raises on a malformed reply. ``imagine`` (the improvise
-    mode): the reply may declare templates of its own, read with the catalog (``tmpl.imagine``); the result then
-    holds ``imagined``, the declarations as read."""
+    mode): the reply may declare templates of its own, read with the catalog (``tmpl.imagine``) — the result then
+    holds ``imagined``, the declarations as read —, and what the emitter cannot write is left out while the rest is
+    stated (``tmpl.partial``): ``left_out`` holds what went, ``instances`` the kept ones, and the lints count the
+    left-out words as reported. In that mode the result also holds the MARKS (``tmpl.marks``): ``marks``, for each
+    statement the parser's notes and the reply's own templates of the instances it is written from, and
+    ``notes_without_statement``; a left-out piece holds the notes that went with it. ``notes``: the parser's notes
+    when the caller has taken them out of the instances (a record's ``improvised``); a note still on an instance is
+    read there. Without ``imagine`` the result is what it always was."""
     if catalog is None:
         catalog = CAT.load()
     res = {"status": "ok", "findings": [], "instances": [], "unmapped": [], "issues": [], "fired": {},
@@ -110,14 +120,14 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
         res["status"] = "malformed"
         res["findings"].append({"kind": "contract", "detail": "`instances` is missing or not a list"})
         return res
-    imagined = []
+    imagined, noted = [], []
     if imagine:                                           # the reply's own templates join the catalog, for this reply
+        res["left_out"] = []
+        noted = MK.notes_of(insts, notes)                 # what the parser says it stretched (on the instances, or taken out)
+        res["marks"], res["notes_without_statement"] = {}, list(noted)   # … while nothing is stated
         catalog, problems, imagined = IM.catalog_for(reply, catalog)
         res["imagined"] = IM.public(imagined)
-        if problems:
-            res["findings"].extend({"kind": "template", "detail": p} for p in problems)
-            res["status"] = "malformed"
-            return res
+        res["findings"].extend({"kind": "template", "detail": p} for p in problems)   # not read: its instances are left out below
         res["findings"].extend(IM.notes(imagined))        # advisory: a slot that no shape renders
     for key in ("unmapped", "issues"):
         v = reply.get(key)
@@ -138,18 +148,23 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
             continue
         c = {k: v for k, v in r.items() if v is not None}
         res["null_slots"] += len(r) - len(c)
+        if imagine:                                       # the parser's note on an instance it stretched is no slot
+            c.pop("improvised", None)
         cleaned.append(c)
     res["instances"] = cleaned
     res["fired"] = dict(collections.Counter(str(r.get("t")) for r in cleaned))
     res["question"] = any((catalog.get(r.get("t")) or {}).get("family") == "question" for r in cleaned)
-    if imagined and res["question"]:                      # whatever a question holds, its answer must match
-        res["findings"].append({"kind": "template", "detail": "a TEXT that asks is parsed with the catalog's templates alone: "
-                                                              f"it declares {', '.join(t['id'] for t in imagined)}"})
-        res["status"] = "malformed"
-        return res
+    if imagined and res["question"]:                      # whatever a question holds, its answer must match: said, not refused
+        res["findings"].append({"kind": "template", "detail": "a TEXT that asks declares templates of its own ("
+                                + ", ".join(t["id"] for t in imagined) + "): whatever its question holds, the answer must match"})
     try:
-        out = E.emit({"id": reply.get("id") or "parse", "instances": cleaned, "unmapped": res["unmapped"],
-                      "reference_time": reference_time}, catalog)
+        item = {"id": reply.get("id") or "parse", "instances": cleaned, "unmapped": res["unmapped"],
+                "reference_time": reference_time}
+        if imagine:                                       # the improvise mode goes on without what it cannot write
+            out, res["left_out"], cleaned = P.emit(item, catalog, unread=P.unread_templates(reply.get("templates"), imagined))
+            res["instances"] = cleaned                    # what the statements are made of
+        else:
+            out = E.emit(item, catalog)
     except E.EmitError as exc:
         problems = exc.args[0] if exc.args and isinstance(exc.args[0], list) else [str(exc)]
         res["findings"].extend({"kind": "instance", "detail": p} for p in problems)
@@ -161,14 +176,21 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
         res["heads"] = coined
         res["declarations"] = res["declarations"] + IM.head_declarations(imagined, IM.known_heads())
     res["records"], res["types"], res["functions"] = out["records"], out["types"], out["functions"]   # the same, as data
-    res["findings"].extend(lints(cleaned, catalog, res["unmapped"], text))
+    left_out = res.get("left_out") or []
+    if imagine:                                           # the mode's marks, where the statements are (tmpl.marks)
+        res["marks"], loose = MK.of_statements(out["records"], out.get("holds"), cleaned, noted, res["imagined"])
+        left_out, res["notes_without_statement"] = MK.on_left_out(left_out, loose)
+        res["left_out"] = left_out
+    res["findings"].extend({"kind": "left-out", "detail": P.describe(left)} for left in left_out)
+    reported = res["unmapped"] + [{"span": span, "left_out": True} for left in left_out for span in left["spans"]]
+    res["findings"].extend(lints(cleaned, catalog, reported, text))
     res["findings"].extend(unstated_lints(out.get("unstated"), cleaned))
     res["findings"].extend(truth_lints(out.get("dropped_truth"), cleaned))
     res["findings"].extend(statement_lints(res["statements"], res["detail"]))
     if text is not None:
         res["findings"].extend(span_lints(cleaned, text))
         res["findings"].extend(verbatim_lints(cleaned, catalog, text))
-        res["findings"].extend(content_lints(cleaned, catalog, res["unmapped"], text))
+        res["findings"].extend(content_lints(cleaned, catalog, reported, text))
         res["findings"].extend(part_lints(res["records"], cleaned, catalog, res["unmapped"], text))
     return res
 
@@ -455,7 +477,11 @@ CONTENT_LINTS = ("content-unaccounted", "quotation-content-missing")
 #: strength-not-stated is advisory: a strength the emitter wrote into no statement that is no denial (``truth_lints``).
 #: rule-part-unmapped and denial-part-unmapped are advisory: whether the unmapped part narrows the statement (a
 #: restriction, a condition) or not (a degree word, an added example) is a reader's judgment (``part_lints``).
-ADVISORY_LINTS = ("content-unaccounted", "slot-not-rendered", "strength-not-stated", "rule-part-unmapped", "denial-part-unmapped")
+#: left-out is the improvise mode's (``inspect(imagine=True)``, ``tmpl.partial``): a piece the emitter could not
+#: write, left out and reported while the rest is stated — information, never a failure. (In that mode NO finding
+#: is a verdict: ``semantic-parse.py`` reports them all and fails on none.)
+ADVISORY_LINTS = ("content-unaccounted", "slot-not-rendered", "strength-not-stated", "rule-part-unmapped", "denial-part-unmapped",
+                  "left-out")
 
 #: FUNCTION WORDS, for the content lints. A WORD is a run of letters and digits, joined by an inner apostrophe, hyphen,
 #: period, comma, colon, slash or ampersand (AtStake's, 18-year-old, U.S, 10,557, 2:05, AT&T): punctuation and
@@ -782,10 +808,10 @@ def typecheck_records(records: list[dict]):
 
 
 def validate(reply, catalog: dict | None = None, typecheck: bool = True, reference_time=None,
-             text: str | None = None, imagine: bool = False) -> dict:
+             text: str | None = None, imagine: bool = False, notes: list | None = None) -> dict:
     """Everything for one reply: contract, emission, lints (span lints when the text is given) and C9. ``imagine``:
-    the improvise mode's templates of the reply's own (``inspect``)."""
-    res = inspect(reply, catalog, reference_time, text, imagine)
+    the improvise mode's templates of the reply's own, and with ``notes`` its marks (``inspect``)."""
+    res = inspect(reply, catalog, reference_time, text, imagine, notes)
     if res["question"]:
         res["typecheck"] = "skipped (a question: its records are a query's content, not facts)"
     elif typecheck and res["statements"]:

@@ -31,17 +31,29 @@ MODES.  ``--mode improvise`` asks for full coverage: an instruction sent with th
 the parser to carry what it would report as unmapped with the nearest template, in the same format,
 and, where no template is near enough, with a TEMPLATE OF ITS OWN that the reply declares under
 ``templates`` (templates/tmpl/imagine.py: a name, a kind, its slots and the statements an instance
-stands for; the program reads its instances as it reads any other, so every check applies to them);
-a text that asks is read as in the default mode (whatever a question holds, its answer must match).
-The run record says ``"mode": "improvise"`` (``"default"`` otherwise), and the note the parser writes
-on each instance it stretched (``"improvised": "…"``) is moved out of the instance into the record's
-``improvised`` list before validation: no statement carries a mark; the validation holds ``imagined``,
-the reply's own templates as read.  Such a parse is less strict than a default one — a statement may
-use a head no rule knows —, and a reply the validator refuses gives nothing, as in the default mode;
-the default mode stays the reference for regression and for finding what the catalog does not cover.
+stands for; the program reads its instances as it reads any other); a text that asks is read as in
+the default mode (whatever a question holds, its answer must match).  The run record says
+``"mode": "improvise"`` (``"default"`` otherwise), and the note the parser writes on each instance
+it stretched (``"improvised": "…"``) is moved out of the instance into the record's ``improvised``
+list before validation: no statement carries a mark; the validation holds ``imagined``, the reply's
+own templates as read, and ``marks``: for each statement by its name, the notes and the own
+templates of the instances it is written from — its own, and what is written inside it
+(templates/tmpl/marks.py; a field for whoever wants to act on it: nothing is stated differently
+for it), with ``notes_without_statement`` for a note whose instance is in no statement.  THAT MODE
+NEVER WITHHOLDS WHAT IT COULD WRITE.  A piece the emitter cannot
+write (a phrase hung on something that has no symbol, an instance of a template nobody declared in
+a form that can be read) is LEFT OUT and reported — that piece alone where the claim still follows
+without it, else the whole claim (templates/tmpl/partial.py): what is stated never says more than
+the whole reply would have said — and the rest is stated: ``validation.left_out`` and one
+``left-out`` finding each.  And every check REPORTS there and none is a verdict: the findings are
+data in the run record for whoever wants to act on them (``validation.findings``: kind, instance,
+detail), and they do not change the exit status.  Only a question the emitter refuses, and a
+problem of no single piece, still give nothing.  The default mode stays strict: the reference for
+regression and for finding what the catalog does not cover.
 
 Exit status: 0 the reply is a JSON object that validates; 3 it has validation findings (a finding
-that only advises — a content word no span reaches — is printed and does not count); 2 it is not
+that only advises — a content word no span reaches — is printed and does not count; in the improvise
+mode: 3 only when nothing of the reply could be read, whatever the findings); 2 it is not
 valid JSON (the raw text is printed); 1 a request failed.
 """
 from __future__ import annotations
@@ -702,7 +714,9 @@ def add_mode_arg(ap: argparse.ArgumentParser) -> None:
     coverage runs measure the default mode and do not take it."""
     ap.add_argument("--mode", choices=MODES, default="default",
                     help="improvise: ask for full coverage — what the default mode reports as unmapped is carried with the "
-                         "nearest template, in the same format (less strict; the run record says which mode made it)")
+                         "nearest template or one of the reply's own, in the same format; nothing that can be written is "
+                         "withheld (what cannot is left out and reported), and the checks report without failing the "
+                         "command (the run record says which mode made it)")
 
 
 def add_provider_args(ap: argparse.ArgumentParser) -> None:
@@ -751,18 +765,24 @@ def add_provider_args(ap: argparse.ArgumentParser) -> None:
                          "for minutes (give it --timeout 1200; OpenAI's flex --timeout 900)")
 
 
-def validate_reply(reply: dict, reference_time=None, text: str | None = None, imagine: bool = False) -> dict:
+def validate_reply(reply: dict, reference_time=None, text: str | None = None, imagine: bool = False,
+                   notes: list | None = None) -> dict:
     """Run the catalog's validator on the parsed reply and return its result (report only). ``imagine``: the reply
-    was made in the improvise mode and may declare templates of its own (the result then holds ``imagined``)."""
+    was made in the improvise mode — it may declare templates of its own (the result then holds ``imagined``), what
+    the emitter cannot write is left out while the rest is stated (``left_out``), and with the parser's ``notes``
+    (``take_notes``) each statement's marks are listed (``marks``, ``notes_without_statement``)."""
     sys.path.insert(0, os.path.join(ROOT, "templates"))
     try:
         from tmpl import validate as V
     except Exception as exc:  # no pyyaml, or the templates tree is missing
         return {"status": "skipped", "summary": f"validation skipped: {exc}", "findings": [], "typecheck": "not run"}
-    res = V.validate(reply, reference_time=reference_time, text=text, **({"imagine": True} if imagine else {}))
+    res = V.validate(reply, reference_time=reference_time, text=text, **({"imagine": True, "notes": notes} if imagine else {}))
     keep = {k: res.get(k) for k in ("status", "findings", "typecheck", "statements", "declarations", "fired", "null_slots", "question")}
     if imagine:
         keep["imagined"] = res.get("imagined") or []
+        keep["left_out"] = res.get("left_out") or []          # what the emitter could not write and the statements do not hold
+        keep["marks"] = res.get("marks") or {}                # per statement: the notes and own templates it is written from
+        keep["notes_without_statement"] = res.get("notes_without_statement") or []
     keep["summary"] = V.summary(res)
     keep["advisory"] = sorted(getattr(V, "ADVISORY_LINTS", ()))   # the kinds that are printed and never fail the command
     if res.get("question") and res.get("status") == "ok":   # a question states nothing: what the chainer gets is its query
@@ -802,7 +822,7 @@ def main(argv=None) -> int:
         return 1
     if not args.dry_run and not args.no_validate and record.get("response") is not None:
         record["validation"] = validate_reply(record["response"], args.reference_time, args.text,
-                                              imagine=record.get("mode") == "improvise")
+                                              imagine=record.get("mode") == "improvise", notes=record.get(NOTE_KEY))
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             json.dump(record, fh, indent=2, ensure_ascii=False)
@@ -848,8 +868,10 @@ def main(argv=None) -> int:
     if record.get("error"):
         print(f"error: {record['error']}", file=sys.stderr)
         return 2
-    if v and (v["status"] not in ("ok", "skipped") or [f for f in v["findings"] if f["kind"] not in (v.get("advisory") or ())]):
+    if v and v["status"] not in ("ok", "skipped"):
         return 3
+    if v and record.get("mode") != "improvise" and [f for f in v["findings"] if f["kind"] not in (v.get("advisory") or ())]:
+        return 3                                              # (the improvise mode's findings are a report, never a verdict)
     return 0
 
 

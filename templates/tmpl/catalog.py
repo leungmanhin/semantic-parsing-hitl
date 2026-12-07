@@ -16,7 +16,10 @@ Structural invariants checked here (content is reviewed by people, not checked h
   ``within`` names a refs slot (the shape is rendered inside that slot's bundle); a refs
   placeholder may carry ``|own`` or ``|attachments`` (the referenced predication's own atoms,
   or its attachments' — the two halves of a rule restricted to the clause's events) or ``|whole``
-  (both, as the antecedent of a rule whose consequent is another clause);
+  (both, as the antecedent of a rule whose consequent is another clause); the placeholder of a refs
+  slot with ``alternatives: true`` (each instance it lists is an alternative, a bundle of its own)
+  may carry ``|apart`` (one term per alternative, spliced into the shape) or, under ``each`` over
+  that slot, ``|shared`` (what alternatives that are one predication share);
 * ``one_of`` (exactly one filled), ``any_of`` (at least one filled) and ``at_most_one`` groups list two or more
   slots each; ``truth`` gives ``strength`` / ``confidence``
   clause lists (numbers, or ``{slot, values}`` / ``{from, slot, values}``); a shape's ``stv`` is a
@@ -39,7 +42,7 @@ CATALOG_DIR = os.path.abspath(os.path.join(HERE, os.pardir, "catalog"))
 SLOT_TYPES = {"id", "lemma", "filler", "refs", "enum", "bool", "string", "number", "int", "list"}
 CLASSED = {"lemma", "filler", "refs"}
 CATEGORIES = {"positive", "contrast", "scoped", "optional", "abstain"}
-SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "only_when", "emit_as", "asked_apart", "verbatim"}
+SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives"}
 #: The trigger fields render_prompt renders: text under any other key would never reach the parser.
 TRIGGER_KEYS = {"construction", "verbs", "verbs_note", "surface_forms", "boundary"}
 #: A template's sections. The prompt renders title, trigger, slots, one_of, any_of and the shown
@@ -48,7 +51,7 @@ TEMPLATE_KEYS = {"id", "title", "family", "shape", "status", "trigger", "slots",
                  "examples", "depends_on", "composes_with", "notes", "truth", "presupposed", "lexicon",
                  "narrowing", "period", "distributed"}   # the last three: emitter configuration (superlative, time, measure)
 
-_PLACEHOLDER = re.compile(r"\{([a-z_0-9]+)(?:\|(own|attachments|whole|narrowed|narrowing|mod|opt))?\}")   # {slot}, or {slot|own} / {slot|attachments} / {slot|whole} for a refs slot, {slot|narrowed} / {slot|narrowing} under a narrowing, {slot|mod} for a class its nouns narrow
+_PLACEHOLDER = re.compile(r"\{([a-z_0-9]+)(?:\|(own|attachments|whole|shared|apart|narrowed|narrowing|mod|opt))?\}")   # {slot}, or {slot|own} / {slot|attachments} / {slot|whole} for a refs slot, {slot|shared} / {slot|apart} for one of alternatives, {slot|narrowed} / {slot|narrowing} under a narrowing, {slot|mod} for a class its nouns narrow
 
 
 class CatalogError(Exception):
@@ -165,9 +168,12 @@ def check_template(t: dict, path: str) -> list[str]:
             if spec["type"] != "enum" or not isinstance(ea, dict) or not ea \
                     or any(k not in (spec.get("values") or []) or not isinstance(v, str) or not v for k, v in ea.items()):
                 problems.append(f"slot {sname}: emit_as maps values of an enum slot to the symbols they are emitted as")
-        for key in ("consumes", "bind", "skolemize", "bare_content", "as_variable"):
+        for key in ("consumes", "bind", "skolemize", "bare_content", "as_variable", "alternatives"):
             if key in spec and spec["type"] != "refs":
                 problems.append(f"slot {sname}: {key} applies to refs slots only")
+        if "alternatives" in spec and (not isinstance(spec["alternatives"], bool) or spec.get("consumes", True) is False
+                                       or any(spec.get(k) for k in ("bind", "skolemize", "as_variable", "state_variable"))):
+            problems.append(f"slot {sname}: alternatives is true or false, on a refs slot that holds its content and binds nothing")
         if spec.get("bind") and (slots.get(spec["bind"]) or {}).get("type") != "filler":
             problems.append(f"slot {sname}: bind must name a filler slot of the template")
         if spec.get("attaches") and spec["type"] != "filler":
@@ -274,6 +280,12 @@ def check_template(t: dict, path: str) -> list[str]:
                 problems.append(f"emits[{i}]: {{{m.group(1)}|mod}} needs the slot's narrowed_by")
             if m.group(2) == "opt" and (slots.get(m.group(1)) or {}).get("required"):
                 problems.append(f"emits[{i}]: {{{m.group(1)}|opt}} on a required slot")
+            if m.group(2) in ("shared", "apart") and not (slots.get(m.group(1)) or {}).get("alternatives"):
+                problems.append(f"emits[{i}]: {{{m.group(1)}|{m.group(2)}}} needs the slot's alternatives: true")
+            if m.group(2) == "shared" and e.get("each") != m.group(1):
+                problems.append(f"emits[{i}]: {{{m.group(1)}|shared}} is one statement per shared atom: it needs each: {m.group(1)}")
+            if m.group(2) == "apart" and e.get("each") == m.group(1):
+                problems.append(f"emits[{i}]: {{{m.group(1)}|apart}} is every alternative in one term: not under each: {m.group(1)}")
         for key in ("with_head", "mod_each"):
             if key in e and "{" + str(e[key]) + "|mod}" not in atom:
                 problems.append(f"emits[{i}]: {key} must name a slot the atom renders as {{slot|mod}}")

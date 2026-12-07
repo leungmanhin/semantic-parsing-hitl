@@ -45,7 +45,8 @@ meaning and its type stay what they are) or a NEW one, named in CamelCase for wh
 
 What comes back from ``catalog_for``:
   the catalog to read the reply with (the catalog itself when the reply declares nothing);
-  the problems, each a sentence — any of them makes the reply malformed, as a malformed instance does;
+  the problems, each a sentence — a declaration with a problem is NOT READ (the others are): an instance of it is
+  then an instance of no template, which the improvise mode leaves out and reports (``tmpl.partial``);
   the declarations as read (``imagined``: id, kind, title, the new heads) — the run record keeps them: every
   imagined template is a note on what the catalog lacks, and a candidate for it.
 A key of a declaration that is none of the six is not read (a note the parser added is no fault of the template); an
@@ -79,7 +80,6 @@ SLOT_KINDS = {
 ARG_TYPES = {"event": "Event", "thing": "Instance", "clauses": "Proposition", "word": "Class", "text": "String",
              "number": "Number"}
 RESERVED = ("t", "id", "span", "improvised")
-MAX_TEMPLATES = 8                                         # in one reply
 
 _ID = re.compile(r"[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*")
 _SLOT = re.compile(r"[a-z][a-z0-9_]*")
@@ -254,17 +254,13 @@ def catalog_for(reply, catalog: dict) -> tuple[dict, list[str], list[dict]]:
     if not isinstance(declared, list):
         return catalog, ["`templates` is not a list"], []
     problems, imagined, own = [], [], {}
-    if len(declared) > MAX_TEMPLATES:
-        problems.append(f"templates: {len(declared)} templates of the reply's own (at most {MAX_TEMPLATES}): the catalog's templates come first")
     for entry in declared:
         t, p, read = declare(entry, catalog, set(own))
         problems += p
         if t is not None:
             own[t["id"]] = t
             imagined.append(read)
-    if problems:
-        return catalog, problems, []
-    return {**catalog, **own}, [], imagined
+    return {**catalog, **own}, problems, imagined             # what could be read is read, whatever the rest is
 
 
 def new_heads(imagined: list, known) -> dict:

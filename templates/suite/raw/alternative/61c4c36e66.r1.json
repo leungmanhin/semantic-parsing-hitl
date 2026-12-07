@@ -1,0 +1,127 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "s61c4c36e66",
+    "text": "Ilse slept in a barn or in a shed."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135704,
+    "output": 277,
+    "thinking": 553,
+    "total": 136534,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135704,
+    "candidatesTokenCount": 277,
+    "totalTokenCount": 136534,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135704
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 277
+      }
+    ],
+    "thoughtsTokenCount": 553,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s61c4c36e66\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"barn\", \"span\": \"a barn\"}, {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"shed\", \"span\": \"a shed\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"sleep\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Ilse slept\"}, {\"t\": \"alternative\", \"id\": \"s1\", \"options\": [\"@l1\", \"@l2\"], \"span\": \"or\"}, {\"t\": \"location\", \"id\": \"l1\", \"event\": \"@v1\", \"place\": \"@x1\", \"head\": \"Location\", \"preposition\": \"in\", \"span\": \"in a barn\"}, {\"t\": \"location\", \"id\": \"l2\", \"event\": \"@v1\", \"place\": \"@x2\", \"head\": \"Location\", \"preposition\": \"in\", \"span\": \"in a shed\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s61c4c36e66",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "barn",
+        "span": "a barn"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "shed",
+        "span": "a shed"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "sleep",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Ilse slept"
+      },
+      {
+        "t": "alternative",
+        "id": "s1",
+        "options": [
+          "@l1",
+          "@l2"
+        ],
+        "span": "or"
+      },
+      {
+        "t": "location",
+        "id": "l1",
+        "event": "@v1",
+        "place": "@x1",
+        "head": "Location",
+        "preposition": "in",
+        "span": "in a barn"
+      },
+      {
+        "t": "location",
+        "id": "l2",
+        "event": "@v1",
+        "place": "@x2",
+        "head": "Location",
+        "preposition": "in",
+        "span": "in a shed"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 1,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 4,
+    "category": "positive",
+    "text": "Ilse slept in a barn or in a shed.",
+    "key": "61c4c36e66"
+  }
+}

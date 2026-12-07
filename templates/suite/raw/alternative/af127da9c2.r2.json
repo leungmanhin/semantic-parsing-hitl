@@ -1,0 +1,123 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "saf127da9c2",
+    "text": "Did Teodor or Yusra feed the ferret?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135700,
+    "output": 261,
+    "thinking": 261,
+    "total": 136222,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135700,
+    "candidatesTokenCount": 261,
+    "totalTokenCount": 136222,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135700
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 261
+      }
+    ],
+    "thoughtsTokenCount": 261,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"saf127da9c2\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"the ferret\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"feed\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": [\"Did Teodor\", \"feed the ferret\"]}, {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"feed\", \"actor\": \"@n2\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"Yusra feed the ferret\"}, {\"t\": \"question\", \"id\": \"a1\", \"options\": [\"@e1\", \"@e2\"], \"span\": \"Did Teodor or Yusra feed the ferret?\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "saf127da9c2",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "definite": true,
+        "span": "the ferret"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "feed",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": [
+          "Did Teodor",
+          "feed the ferret"
+        ]
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "feed",
+        "actor": "@n2",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Yusra feed the ferret"
+      },
+      {
+        "t": "question",
+        "id": "a1",
+        "options": [
+          "@e1",
+          "@e2"
+        ],
+        "span": "Did Teodor or Yusra feed the ferret?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 2,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 10,
+    "category": "abstain",
+    "text": "Did Teodor or Yusra feed the ferret?",
+    "key": "af127da9c2"
+  }
+}

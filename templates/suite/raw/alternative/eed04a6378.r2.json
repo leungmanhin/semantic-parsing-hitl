@@ -1,0 +1,126 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "seed04a6378",
+    "text": "Either Teodor or Yusra will ring the bell."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135701,
+    "output": 256,
+    "thinking": 302,
+    "total": 136259,
+    "cached": 133652,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135701,
+    "candidatesTokenCount": 256,
+    "totalTokenCount": 136259,
+    "cachedContentTokenCount": 133652,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135701
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133652
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 256
+      }
+    ],
+    "thoughtsTokenCount": 302,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"seed04a6378\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"bell\", \"definite\": true, \"span\": \"the bell\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"ring\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"future\", \"span\": [\"Teodor\", \"will ring the bell\"]}, {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"ring\", \"actor\": \"@n2\", \"patient\": \"@x1\", \"tense\": \"future\", \"span\": \"Yusra will ring the bell\"}, {\"t\": \"alternative\", \"id\": \"s1\", \"options\": [\"@e1\", \"@e2\"], \"span\": [\"Either\", \"or\"]}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "seed04a6378",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "bell",
+        "definite": true,
+        "span": "the bell"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "ring",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "future",
+        "span": [
+          "Teodor",
+          "will ring the bell"
+        ]
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "ring",
+        "actor": "@n2",
+        "patient": "@x1",
+        "tense": "future",
+        "span": "Yusra will ring the bell"
+      },
+      {
+        "t": "alternative",
+        "id": "s1",
+        "options": [
+          "@e1",
+          "@e2"
+        ],
+        "span": [
+          "Either",
+          "or"
+        ]
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 2,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 0,
+    "category": "positive",
+    "text": "Either Teodor or Yusra will ring the bell.",
+    "key": "eed04a6378"
+  }
+}

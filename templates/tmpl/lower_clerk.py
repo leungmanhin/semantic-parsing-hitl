@@ -13,9 +13,29 @@ WHAT CHANGES SHAPE. Our statements are small atoms over the symbols of one text;
     an event      the atoms of one event — its class, its roles, its place, time and manner — are ONE claim, the
                   event a bound variable:  (exists ($e) (and (run $e) (agent $e mirela-1) (patient $e $a) (bakery $a)))
                   An indefinite participant is bound beside the event with its kind; events that share an indefinite
-                  are one claim, so that the sharing is not lost.
+                  are one claim, so that the sharing is not lost — and so is whatever a clause says MORE of a thing
+                  the text has brought in, under a tense, a denial or an alternative: a crate was damaged,
+                  ``(exists ($a) (and (crate $a) (truth-scope (damaged $a) …)))``; its kind binds it, once.
+    alternatives  our ``Or`` is that notation's ``or``, each alternative a clause inside the claim of what the
+                  alternatives are about (the catalog's alternative template states what they share beside it):
+                  ``(exists ($e) (and (ring $e) (patient $e (unresolved "the bell")) (or (agent $e teodor-1) (agent
+                  $e yusra-1))))``. An indefinite that one alternative alone brings in is bound inside it; whole
+                  clauses are ``(or (exists …) (exists …))``.
     a state       ``(Member x k)`` is the one-place predicate ``(k x)``; a relation keeps its two places,
-                  ``(near a b)``; having is ``(has owner thing)``.
+                  ``(near a b)``; having is ``(has owner thing)``. Where it holds is said of its subject beside
+                  it, ``(and (happy x) (in x calderwick))``, and so is a NOUN predicate's own of-phrase — the
+                  subject is that noun: a maze of stalls, ``(and (maze x) (of x $a))``. A state that an EVENT
+                  names (saw the lantern lit, sang while the kiln was hot) keeps its own claim, and stands in the
+                  event's claim as what holds, tenseless as an aim is: ``(stimulus $e (lit x))``,
+                  ``(during $e (hot x))``. Whatever else our statements say of a state's symbol is said of what
+                  holds: its span from a date, the truth-scope's bounds (until 1900: ``(truth-scope P (interval
+                  (unresolved) "1900-12-31T23:59:59+08:00"))``), from words, OURS, ``(end P (unresolved "noon"))``;
+                  a measure of it, the dimension applied to what holds, ``(equal (duration P) (quantity 6 week))``;
+                  a particle, a focus word, a time relation, OURS, ``(still P)``, ``(only P ladder)``, ``(during P
+                  $e)``. A direction from a place is OURS, ``(direction-from x y north)``. A state that holds MORE
+                  THAN ONE THING — a graded property holds the property and its degree — is, wherever something
+                  names it, all of them: ``(and (worn x) (so (worn x)))``. What holds may name what the same
+                  claim binds by its kind (a rope the text brings in): it is bound around every writing of it.
     a name        an individual has an id, and its name is a fact about it: ``(called mirela-1 "mirela")``.
     a description a definite phrase that nothing here resolves stays in its words, ``(unresolved "the harbour")``; a
                   possessed thing is the relation applied to its owner, ``(blanket-of marisol-1)``. A consumer that
@@ -26,14 +46,20 @@ WHAT CHANGES SHAPE. Our statements are small atoms over the symbols of one text;
     tense         a past event has ``(time $e (prior-to "<utterance time>"))`` unless the text dates it; a past state
                   is ``(truth-scope P (interval (unresolved) (prior-to "<utterance time>")))``; the future is
                   ``(will P)``; a habit is ``(habit S A (usually) none (interval unspecified))``.
-    a rule        the variables are bound: ``(forall ($x) (implies (badger $x) (exists ($e) (and (sleep $e) …))))``.
+    a rule        the variables are bound: ``(forall ($x) (implies (badger $x) (exists ($e) (and (sleep $e) …))))``;
+                  a rule held inside a report, a belief, a modal or a tense is written there in the same forms.
+                  A habit held there is written as a habit; a habit DENIED there sits low on its scale and is kept,
+                  its position not ours to give. "Might" inside a clause is no hedge on the claim: the content of a
+                  belief, the holder's degree, ``(degree teodor-1 P (interval 0.5 0.5) (phrase "might"))`` (inside a
+                  saying or another attitude, that degree is the content); elsewhere ``(possibly P)``.
     what someone  a saying or an attitude with its content is ``(says x P)``, ``(believes x P)`` — the notation's own
     says or holds two heads — or, OURS, the attitude word as parsed, ``(know x P)``, ``(aware x P)``; a saying with an
                   addressee, a time or a manner keeps the event form, the clause as its ``content``. A question is
                   the asking, ``(asks <speaker> P)`` (the asked word a bound variable, a choice an ``or``), a command
                   the requesting, ``(requests <speaker> P)``, the act the addressee's. A kind that is asked for is
                   the variable in the predicate's place: what is he, ``(exists ($q) ($q lamine-1))``; what did she
-                  do, ``(exists ($e $q) (and ($q $e) (agent $e yusra-1)))``.
+                  do, ``(exists ($e $q) (and ($q $e) (agent $e yusra-1)))``. What is LIKED or PERCEIVED, when it
+                  is a clause, fills the role the parse gives it (OURS): ``(stimulus $e (exists ($e2) …))``.
     two clauses   a reason or a contrast the text states between two clauses is a claim of its own beside theirs,
                   each part written as it stands alone and a denied part under ``not``:
                   ``(because REASON RESULT)``, ``(although CONCESSION MAIN)``; an aim is the action's ``purpose``,
@@ -47,18 +73,87 @@ WHAT CHANGES SHAPE. Our statements are small atoms over the symbols of one text;
                   ``(quantity 20 (unresolved "the students"))``, ``(quantity half (unresolved "the loaf"))``; an
                   amount the text gives in several words keeps them, ``(quantity (unresolved "a lot") water)``; a
                   definite or possessed plural stays in its words. A bound (at least, at most) is OURS:
-                  ``(at-least (quantity 90 weaver))``.
+                  ``(at-least (quantity 90 weaver))``. A plural with NO count, no quantity word and no article
+                  (lanterns, paper lanterns) is that rulebook's "things said to exist, with no count": bound
+                  like one thing of its kind, ``(exists ($a) (and (lantern $a) …))`` — how many is not carried,
+                  and the claim's detail says so. A percentage is the share as that notation spells one, OF its
+                  whole: ``(quantity (quantity 60 percent) (unresolved "the hives"))``; the whole may be a kind
+                  the text names by a word, ``(quantity (quantity 41 percent) population)``.
+    amounts       a unit the text leaves out is the one our link supplies when the parse is sure of it (as a sure
+    and counts    pronoun is written as its antecedent), else the bare number, ``(equal (capacity x) 6)``; an
+                  asked amount ``(quantity $q $u)``; a change, OURS, ``(measure-by $e price (quantity 8 percent))``,
+                  ``measure-from``, ``measure-to``. A count given as a range, OURS, ``(quantity (range 400 500)
+                  pilgrim)``; an asked count ``(quantity $q quilt)``; a hedge word other than about, OURS, ``(nearly
+                  (quantity 14000 household))``; a described counted plural ``(quantity 3 $k)``, its kind a kind
+                  variable defined by the description; a share as a fraction, OURS, ``(quantity (fraction 1 3) W)``,
+                  the rest ``(quantity rest W)``; how many times an event happened ``(quantity $e (quantity 2
+                  knock))``. A tag after a name (a code, a title), OURS, ``(tag x "IATA: CDF")``.
+    particles     again, already, still on an event, OURS, ``(again $e)``. A property of a kind ``(common crane)``;
+                  with where or when it holds, as ``(reliable X DOMAIN)`` takes a domain, ``(rare crane winter)``;
+                  a degree for a class, OURS, ``(for-class (short x) glazier)``. An event's span whose end the
+                  text gives in words: the notation's relations, ``(until $e (unresolved "dawn"))``, ``after``.
     a noun that   names an event (the delay) is bound as an event of its class, with its tense and its roles. A noun
     names         before a noun (a river guide) is the head noun and, OURS, the compound as one kind: ``(guide x)
-                  (river-guide x)``.
+                  (river-guide x)`` — of an event's class as of a thing's (a morning rehearsal: ``(rehearsal $e)
+                  (morning-rehearsal $e)``), and an adjective on it is its own predicate.
+    a narrowed    a class the noun phrase narrows has no symbol there. Said OF A THING it is the thing's kind and
+    class         what each restriction says of the thing: a name or a date before the noun, OURS, ``(mod x
+                  aldmoor-1)``, ``(mod x (year-of "1923"))``; a period, OURS, ``(within x (century 17))``; an owner
+                  ``(has o x)``; a relation ``(in x calderwick-1)``; a relational noun ``(exists ($s) (and (mayor
+                  $s) (bearer $s x) (theme $s calderwick-1)))``; a relative clause ``(exists ($e) (and (weave $e)
+                  (patient $e x) (agent $e lamine-1)))``. IN A KIND'S PLACE — the class of a superlative or an
+                  ordinal, a class word as a filler — it is a KIND VARIABLE the claim binds and defines by its
+                  members, a variable in the predicate's place as an asked kind is: ``(exists ($k) (and (forall
+                  ($y) (implies ($k $y) (and (album $y) (has ottoline-1 $y)))) (forall ($y) (implies (and (album
+                  $y) (has ottoline-1 $y)) ($k $y))) (ordinal x 2 $k $k)))``. The rule that defines such a class
+                  in our statements says nothing more there: not carried.
     how often     a frequency word makes the clause a habit whose recurrence is the word itself, as the text has
-                  it: ``(habit S A (often) none (interval unspecified))``, ``(every morning)``, ``(twice a week)``;
-                  "never" is the habit low on its scale, ``(degree S (habit S A (usually) …) (interval 0.03 0.03)
+                  it: ``(habit S A (often) none (interval unspecified))``, ``(every morning)``, ``(twice a week)``,
+                  at a clock time ``(usually (at "12:00"))``, a state's habit its predicate; "never" and "hardly
+                  ever" are the habit low on its scale, ``(degree S (habit S A (usually) …) (interval 0.03 0.03)
                   (phrase "never"))`` — that rulebook's own example and number; seldom and rarely need a position
-                  of their own and are kept. "Seems" and "appears" are the speaker's hedge: the clause at the
+                  of their own and are kept. A recurrence that holds on every occasion over a when-clause or a
+                  class (whenever Yusra sang …; every shop … on Mondays) is the rule it states; on some occasions
+                  only, it is the habit — of the when-clause's event with what the text adds to it, of another
+                  event with the recurrence ``(usually (when P))``, of each member of a class, ``(forall ($x)
+                  (implies (ferret $x) (habit $x … (often) none (interval unspecified))))``. A state at a time the
+                  text gives in words or by an occasion is OURS, ``(holds-at P T)``; a counted group of former
+                  members counts a kind variable, those who were and are not; a preposition over a clause is OURS,
+                  ``(except P x)``; a focus word over a modal's event is over the possibility. "Seems" and "appears" are the speaker's hedge: the clause at the
                   strength of our hedge word "apparently".
+    focus         a focus word (only, even, also) is OURS, on its event, ``(only $e lamine-1)``; over an event only
+                  a denial states (not even Teodor laughed) it is over the denied clause, ``(even (not P) teodor-1)``.
     ours          an obligation, a permission, an ability and a comparison have no form there: they are written
-                  with our own head, ``(obligated P)``, ``(can P)``, ``(more hard basalt chalk)``, and marked.
+                  with our own head, ``(obligated P)``, ``(can P)``, ``(more hard basalt chalk)``, and marked; so are
+                  a weak obligation (should, ought to, supposed to), ``(should P)`` — its strength on our dial is
+                  how strong the obligation is, never the speaker's doubt, so the claim is plain —, what would be,
+                  ``(would P)``, and a counterfactual, ``(counterfactual A B)``, each part as it would stand alone.
+    evidence      what a perception verb gives as evidence (looks, sounds, smells, feels, tastes) is the notation's
+                  manner of knowing around the claim, ``(manner-of-knowing (cold x) feel)``; a denied seeming is
+                  what seems, leaned against at the strength of an appearance.
+    improvised    A PARSE MADE IN THE IMPROVISE MODE (``mode="improvise"``) may hold a head this module has no form
+                  for — one a template of the reply's own writes, or one of ours in a shape that mode stretched it
+                  into. It goes out UNDER ITS OWN NAME, marked as ours (``own_heads``), each argument written as
+                  that kind of argument is written everywhere — a symbol as the consumer's term, a clause as a
+                  clause, a word, a number and words as they are: ``(InsteadOf sk_walk_1 (And …take the ferry…))`` is
+                  one more conjunct of the walking, ``(instead-of $e (exists ($e2) (and (take $e2) …)))``, as a
+                  preposition is; said of no event it is a term of its own, ``(as-if P Q)``. In the default mode
+                  such a head is kept, as ever: there a head with no form shows what this module lacks.
+                  A head the reply COINED (none of the substrate's) takes a clause in any place, so a STATE it names
+                  after its first place is read there as what holds: ``(follows-from $e (worn x))``.
+                  AN EVENT THAT A DENIAL OR A POSSIBILITY HOLDS, NAMED FROM OUTSIDE IT (a link of the reply's own
+                  to the event of a denied clause): the denial is a claim of its own, as ever, and the statement
+                  that names the event is written with the event as what it is — its clause, as a state that
+                  another event names is —, ``(let-alone (exists ($e) (and (open $e) …)) (exists ($e2) …))``;
+                  never one claim with the event bound outside its denial, which would deny next to nothing.
+                  WHAT THE PARSER SAID OF ITS OWN PARSE goes with the claims as fields (``tmpl.marks``): each
+                  claim's ``detail`` says ``improvised``, the notes on the instances its records are written
+                  from — one it stretched, also one written INSIDE a record, as a negation is —, and
+                  ``own_templates``, the templates of the reply's own among them (id and title: the one place
+                  that says what a coined head means); an entry of ``folded`` / ``kept`` / ``not_carried`` says the
+                  same of its record when there is any, a ``left_out`` piece the notes that went with it, and
+                  ``notes_without_statement`` a note whose instance is in no record. No claim is written or
+                  priced differently for a mark.
     what a verb   a verb that implies its complement (managed to open, continued to wait) or its denial (failed to,
     implies       forgot to) is its own event with the complement as its ``content``, and the complement is a
                   claim of its own, at the verb's tense: asserted, or below one half when the verb precludes it.
@@ -78,8 +173,10 @@ A claim's number is the FIRMNESS alone, and how much is part of the term:
                   who said the claim.
 
 NOTHING ATTACHED TO A CLAIM IS LEFT BEHIND. A parse's records are grouped into claims by what they are about: the
-records of one event or state, of the indefinites they share, and whatever else mentions an event that another record
-holds inside itself (a focus word on an event under a modal, on an event inside a report). A group is written as a
+records of one event or state, of the indefinites they share (what a clause inside a statement says of one that the
+text types elsewhere included: only a clause that holds a symbol's own typing is closed over it), and whatever else
+mentions an event that another record holds inside itself (a focus word on an event under a modal, on an event inside
+a report). A group is written as a
 whole or kept as a whole: a claim never goes out without its tense, its time, its place or a word that qualifies it.
 What a text states in SEVERAL claims is written claim by claim, and a claim with no form yet does not hold the others
 back.
@@ -91,6 +188,23 @@ form for it; or under ``not_carried`` — what the other notation has no place f
 default of a narrowed class, our per-member rule beside a group's own claim), each with its reason. A claim is written
 only when every record of it has a form: a claim with a part left out would say less than the text.
 
+THAT NOTATION'S OWN WORDS ARE NEVER OURS. Its connectives, its forms with a fixed number of parts, its binders and its
+role names (``RESERVED``, ``TAUGHT_ROLES``) mean there what its rulebook says, and its admission refuses a WHOLE
+submission for one term that uses one of them in another shape, or that stands under a connective it takes in no
+shape (unless, only-if, iff, xor, nand, nor). So a word of ours never stands under such a name. A kind, a property or
+an event class spelled so (a degree, a habit, equal, a patient) is kept with that reason (``predicate``); so is a
+head with no form of its own here — one the reply coined (OnlyIf, Equal), one of ours in a shape no branch knows —,
+except our ``And`` / ``Or`` over two parts or more, which ARE its connectives, and a role name said of an event with
+what fills it (``own_form``). ``refused_there`` is the last look at every claim before it is proposed, whatever wrote
+it: a claim that still holds such a term is kept, and the text's other claims go out without it.
+
+THE WORDS A CLAIM QUOTES (``parsed_region``) are stretches of the text as that consumer matches them: in the text's
+order, none reaching into the next, each found exactly once — counted as a search by bytes counts, so a stretch that
+overlaps itself is two (no no, in "no no no"). A span found more than once is quoted with its neighbours, and
+stretches that then meet are one. A span that is not in the text word for word cannot be quoted: the claim's notes
+name it; and a claim with nothing to quote quotes the whole text, never nothing. One stretch that consumer cannot
+match and its admission refuses the whole submission.
+
     proposals(item, catalog=None, *, speaker, utterance_time, text=None, addressee=None, bindings=None)
         -> {"proposals": [{"term", "parsed_region", "parsed_strength", "rests_on", "rival_interpretations",
                            "revises"}, …],                                  the consumer's record, nothing else in it
@@ -99,6 +213,9 @@ only when every record of it has a form: a claim with a part left out would say 
             "folded":    [{"record", "term", "why"}, …]
             "kept":      [{"record", "term", "why"}, …]
             "not_carried": [{"record", "term", "why"}, …]}
+           and, with ``mode="improvise"``, "left_out": what the emitter could not write (``tmpl.partial``) — the
+           parse's own templates (``item["templates"]``) are read first (``tmpl.imagine``) —, in each ``detail``
+           "improvised" and "own_templates" (the module doc: improvised), and "notes_without_statement"
 
 ``speaker`` is the consumer's id for whoever the text comes from, ``utterance_time`` when it was said, as an ISO date
 and clock time with its UTC offset ("2026-12-02T09:00:00+08:00").
@@ -110,6 +227,9 @@ import re
 
 from . import catalog as CAT
 from . import emit as E
+from . import imagine as IM
+from . import marks as MK
+from . import partial as P
 from .lower import Str, render
 
 PLAIN = 0.93            # a flat assertion (the consumer's declared convention)
@@ -126,13 +246,21 @@ TAUGHT_ROLES = {"agent", "patient", "theme", "recipient", "instrument", "time", 
 #: our other heads that attach a participant to an event: carried under their own name (the rulebook leaves such a
 #: predicate to the parser), listed as ``own_roles`` in a proposal's detail
 EVENT_HEADS = {"Experiencer", "Stimulus", "Holder", "Bearer", "Beneficiary", "CoAgent", "Path", "Direction", "DirectionFrom", "Extent"}
+#: the roles whose filler may be a CLAUSE (our head → the role's name): what is held or said is the notation's own
+#: ``content``; what is liked or perceived keeps the role the parse gives it
+CLAUSE_ROLES = {"Theme": "content", "Stimulus": "stimulus"}
+#: what a term may name and still stand in ANOTHER claim than the one that binds things: nothing an ``exists`` binds
+CLOSED_KINDS = {"named", "definite", "mention", "word", "literal", "time", "group", "amount"}
 #: NO TAUGHT FORM (ours, marked): a focus word on an event, ``(only $e lamine-1)``; the top of a class on a scale and a
 #: rank in it, ``(superlative tall yusra-1 weaver)``, ``(ordinal teodor-1 2 tall locksmith)``; each other, ``(reciprocal $e)``
 FOCUS = {"Only", "Also", "Even", "Cleft"}
 SUPERLATIVES = {"Most": "superlative", "AmongMost": "among-superlative"}
 #: frequency words that put a habit LOW on its scale: the notation writes them as a degree with a position, which is
 #: not ours to give — except "never", whose position its own rulebook states (0.03)
-SELDOM = {"seldom", "rarely", "hardly_ever"}
+SELDOM = {"seldom", "rarely"}
+LOW_AS_NEVER = {"never", "hardly_ever"}                         # the rulebook's own examples of 0.03
+#: a particle on an event (the particle template): OURS, ``(again $e)``
+PARTICLES = {"Again", "Still", "Already"}
 NEVER_AT = 0.03
 #: an appearance that names no way of knowing (seems, appears) is the speaker's hedge: the strength of our own
 #: hedge words "apparently" and "seemingly" on our dial
@@ -159,7 +287,21 @@ AIM_WRAPPERS = {"Can", "Would", "Might", "Past", "Future"}       # what is inten
 REASONS = {"BecauseOf", "DueTo", "OnAccountOf", "OwingTo", "ThanksTo"}
 #: NO TAUGHT FORM: a norm or an ability over a clause, and a comparison, are written under a predicate of OURS — our
 #: head in the notation's spelling — and every claim that uses one says so in its detail (``own_heads``)
-WRAPPERS = {"Obligated", "Permitted", "Can", "Must"}
+WRAPPERS = {"Obligated", "Permitted", "Can", "Must", "Would"}
+#: THAT NOTATION'S OWN WORDS (its rulebook; the module doc) and how many parts each takes there — ``None``: a connective
+#: it refuses in any shape (it wants such a clause written out with implies, not, and, or). No word of ours stands
+#: under one of these names: the notation would read its own form, or refuse the claim and every claim sent with it
+RESERVED = {"not": 1, "possibly": 1, "before-reference": 1, "implies": 2, "exists": 2, "forall": 2, "says": 2, "believes": 2,
+            "asks": 2, "requests": 2, "equal": 2, "under": 2, "in-context": 2, "before": 2, "probability": 2, "quantity": 2,
+            "most": 3, "degree": 4, "habit": 5, "at-stake": 5, "truth-scope": 2, "manner-of-knowing": 2, "hypothesis": 2,
+            "unless": None, "only-if": None, "iff": None, "xor": None, "nand": None, "nor": None}
+CONNECTIVES = {"and", "or"}                                      # … its two connectives of two parts or more (our And, Or)
+BINDERS = {"exists", "forall", "most"}                           # … whose first part is the list of what they bind
+#: the heads of that notation's time values: what may stand as a part of ``before`` beside an event or a thing
+TIME_FORMS = {"prior-to", "interval", "unresolved", "quantity", "morning-of", "afternoon-of", "evening-of", "night-of",
+              "week-of", "month-of", "year-of"}
+#: what a perception verb gives as evidence: the notation's manner of knowing, the way named by our head's word
+PERCEPTION = {"Look", "Sound", "Smell", "Feel", "Taste"}
 COMPARISONS = {"More", "MoreBy", "SameDegree", "TimesAs"}
 #: the templates whose strength says HOW MUCH or how generally (a quantity word, a generic, a comparison between
 #: kinds), never how firmly: in a claim that is no rule such a strength is not carried, and the claim says so
@@ -194,10 +336,14 @@ def head_word(head: str) -> str:
 
 def predicate(sym: str) -> str:
     """A kind, a property or an event class as a one-place predicate. A word that is one of the notation's ROLE names
-    (patient, agent, time, place, result …) is refused there as a predicate of one thing: nothing is written for it."""
+    (patient, agent, time, place, result …) is refused there as a predicate of one thing, and one of its other words
+    (``RESERVED``: a degree, a habit, equal, a hypothesis, nor) is read there as its own form, or refused: nothing is
+    written for either."""
     w = word(sym)
     if w in TAUGHT_ROLES:
         raise Kept(f"'{w}' is a role name in the claim notation: a kind, a property or an event class of that name is refused there")
+    if w in RESERVED or w in CONNECTIVES:
+        raise Kept(f"'{w}' is one of the claim notation's own words: a kind, a property or an event class of that name is read there as its form, or refused")
     return w
 
 
@@ -219,6 +365,20 @@ def _symbols(term):
         yield term
 
 
+def _in_place(term, named: dict):
+    """A term with each named symbol replaced by what stands for it (an event by its clause)."""
+    if isinstance(term, list):
+        return [_in_place(x, named) for x in term]
+    return named[term] if isinstance(term, str) and not isinstance(term, Str) and term in named else term
+
+
+def _state_read(atom: list, s, whole) -> list:
+    """An atom that names a state after its first place, with what holds read in the state's place (in an atom
+    already written as said OF another state, ``(OfState head s1 P1 …)``, after those four)."""
+    k = 4 if atom[0] == "OfState" else 2
+    return atom[:k] + [whole if not _is_clause(y) and _key(y) == _key(s) else y for y in atom[k:]]
+
+
 def _is_skolem(term) -> bool:
     """A skolem function applied to a rule's variables: ``(sk_sleep $x)``."""
     return isinstance(term, list) and bool(term) and isinstance(term[0], str) and term[0].startswith("sk_")
@@ -229,6 +389,68 @@ def _is_clause(term) -> bool:
     return isinstance(term, list) and bool(term) and isinstance(term[0], str) and term[0][:1].isupper() and term[0] != "Narrow"
 
 
+def _of_ours(term) -> bool:
+    """Does a claim's term still hold something of OUR notation — one of our heads (a CamelCase word at the head of
+    an expression) or a symbol of the emitter's (``sk_…``)? A claim is written in the consumer's words throughout."""
+    if isinstance(term, list):
+        head = term[0] if term else None
+        if isinstance(head, str) and not isinstance(head, Str) and head[:1].isupper():
+            return True
+        return any(_of_ours(x) for x in term)
+    return isinstance(term, str) and not isinstance(term, Str) and term.startswith("sk_")
+
+
+def refused_there(term, root: bool = True) -> str | None:
+    """THE LAST LOOK AT A CLAIM: why that notation refuses a term by its own words alone, whatever the term says — a
+    connective it takes in no shape; a form of its own with another number of parts; a binder with no list of what it
+    binds; a role with nothing that fills it; its proposal wrapper inside a term; ``before`` over what is no event,
+    thing or time; a degree with no position on its scale —, or None. Its admission refuses a WHOLE submission for
+    one such term, so a claim that holds one is kept with this reason and the text's other claims go out. This
+    follows that notation's rulebook for the words in ``RESERVED``; what a term SAYS (how a time is spelled, whether
+    a key is held) is not looked at here."""
+    if not isinstance(term, list) or not term:
+        return None
+    head, args = term[0], term[1:]
+    if not isinstance(head, str) or isinstance(head, Str) or head.startswith("$"):
+        return next((why for why in (refused_there(x, False) for x in term) if why), None)
+    n = len(args)
+    if head in RESERVED and RESERVED[head] is None:
+        return f"'{head}' is a connective the claim notation refuses in any shape"
+    if head == "hypothesis":
+        if not (root and n == 2 and args[0] == PROPOSER and isinstance(args[1], list)):
+            return "'hypothesis' is the claim notation's wrapper around a proposal of the parser's own: inside a term, or in another shape, it is refused there"
+    elif head in CONNECTIVES:
+        if n < 2:
+            return f"'{head}' over fewer than two parts is refused in the claim notation"
+    elif head in RESERVED and RESERVED[head] != n:
+        return f"'{head}' with {n} part(s) is one of the claim notation's own forms in another shape"
+    if head in BINDERS and args and not (isinstance(args[0], list) and args[0] and all(
+            isinstance(v, str) and not isinstance(v, Str) and v.startswith("$") for v in args[0]) and len(set(args[0])) == len(args[0])):
+        return f"'{head}' binds in the claim notation: with no list of what it binds it is refused there"
+    if head in TAUGHT_ROLES and n == 1:
+        return f"'{head}' is a role name in the claim notation: with nothing that fills it, it is refused there"
+    if head == "before" and n == 2 and any(_number(x) or (isinstance(x, list) and (not x or x[0] not in TIME_FORMS)) for x in args):
+        return "'before' orders events, things and times in the claim notation: over a clause or a number it is refused there"
+    if head == "degree" and n == 4 and not (
+            isinstance(args[2], list) and len(args[2]) == 3 and args[2][0] == "interval" and all(_number(x) for x in args[2][1:])
+            and isinstance(args[3], list) and len(args[3]) == 2 and args[3][0] == "phrase" and isinstance(args[3][1], Str)):
+        return "'degree' is the claim notation's own form (a position on a scale and the words that give it): another shape is refused there"
+    return next((why for why in (refused_there(x, False) for x in (args[1:] if head in BINDERS else args)) if why), None)
+
+
+def _occurs(text: str, stretch: str) -> int:
+    """How many times a stretch is found in a text by a search that moves on one place at a time, as a search by
+    bytes does: an occurrence may overlap the one before — "no no" is found twice in "no no no"."""
+    n, at = 0, text.find(stretch)
+    while at != -1:
+        n, at = n + 1, text.find(stretch, at + 1)
+    return n
+
+
+def _number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
 def _key(term):
     if isinstance(term, tuple):
         return "raw:" + render(term[1])
@@ -237,8 +459,9 @@ def _key(term):
 
 class _Clerk:
     def __init__(self, res: dict, em, *, speaker: str, utterance_time: str, text: str | None, addressee: str | None,
-                 bindings: dict | None):
+                 bindings: dict | None, improvise: bool = False):
         self.res, self.em, self.cat = res, em, em.cat
+        self.improvise = improvise                    # a head with no form goes out under its own name (``own_form``)
         self.speaker, self.addressee, self.text = speaker, addressee, text
         self.bindings = dict(bindings or {})
         self.at = _dt.datetime.fromisoformat(utterance_time)
@@ -246,9 +469,12 @@ class _Clerk:
             raise ValueError("utterance_time needs its UTC offset: 2026-12-02T09:00:00+08:00")
         self.now = self.at.isoformat(timespec="seconds")
         self.iid_of = {s: i for i, s in em.sym.items() if isinstance(s, str)}
+        #: a narrowed class (rendered) -> the body over $y of the emitter's rule that defines its members, when it has one
+        self.narrow_def = {render(n["term"]): n["body"] for n in (getattr(em, "narrow", None) or {}).values() if n.get("body") is not None}
         self.types = res["types"]
         self.resolved: dict[str, tuple] = {}          # a mention's symbol -> (its antecedent's symbol, the link's strength)
         self.time_of: dict[str, list] = {}            # an event or state symbol -> the time instances attached to it
+        self.units: dict = {}                         # (bearer, dimension) -> the unit our link is sure of (ImpliedUnit)
         self.proposals, self.detail, self.kept, self.not_carried, self.folded = [], [], [], [], []
         self.twins: dict[str, list] = {}              # a state record with a time -> the flat records it covers
         self.weak: list = []                          # the coreference links below RESOLVED: the parser's own proposals
@@ -267,8 +493,8 @@ class _Clerk:
         return self.em.by_id.get(self.iid_of.get(sym)) if isinstance(sym, str) else None
 
     def kind(self, sym) -> str:
-        """event, state, named, definite, indefinite, mention, group, time, asked, var, word or literal; a skolem term
-        is what its instance is, and never rigid."""
+        """event, state, named, definite, indefinite, mention, group, plural (a group the text gives no count for:
+        ``bare``), time, asked, var, word or literal; a skolem term is what its instance is, and never rigid."""
         if isinstance(sym, tuple):
             return "raw"
         if not _is_skolem(sym):
@@ -276,6 +502,8 @@ class _Clerk:
                 return "literal"
             if sym.startswith("$"):
                 return "var"
+            if sym.endswith("_unit") and sym[:-5] in self.iid_of and self.kind(sym[:-5]) == "asked":
+                return "asked"                                    # the unit of an asked amount (how old: sk_how_old_1_unit)
         r = self.inst(sym)
         if r is None:
             return "indefinite" if _is_skolem(sym) else "word"
@@ -288,7 +516,7 @@ class _Clerk:
         if r["t"] == "mention":
             return "mention"
         if r["t"] in ("group", "portion"):
-            return "group"
+            return "plural" if r["t"] == "group" and self.bare(r) else "group"
         if "TimeTerm" in str(m.get("id")) or r["t"] in ("time", "reference-time"):
             return "time"
         if m.get("id") == "Event":
@@ -299,6 +527,12 @@ class _Clerk:
             return "amount"                                       # an amount of a kind (a lot of water): a quantity term
         return "definite" if self.em.is_rigid(r["id"]) and not _is_skolem(sym) else "indefinite"
 
+    def bare(self, r: dict) -> bool:
+        """A plural the text gives with no count, no quantity word and no article (lanterns, paper lanterns): nothing
+        says how many and nothing points back. Bound like one thing of its kind (the module doc: how many)."""
+        return not any(r.get(k) not in (None, "", [], False)
+                       for k in ("count", "count_min", "count_max", "quantity", "hedge", "definite", "possessor", "former", "tags"))
+
     def target(self, sym):
         """What a mention stands for: its antecedent, through every link the parse is sure of."""
         seen = set()
@@ -308,8 +542,9 @@ class _Clerk:
         return sym
 
     def bound_here(self, sym) -> bool:
-        """A symbol a claim binds with ``exists``: an event, a state on demand, an indefinite, an asked referent."""
-        return self.kind(sym) in ("event", "state", "indefinite", "asked")
+        """A symbol a claim binds with ``exists``: an event, a state on demand, an indefinite, a plural with no
+        count, an asked referent."""
+        return self.kind(sym) in ("event", "state", "indefinite", "plural", "asked")
 
     # ------------------------------------------------------------------ the words of an instance
     def span(self, r: dict | None):
@@ -339,6 +574,8 @@ class _Clerk:
         return word(sym[3:] if sym.startswith("sk_") else sym)
 
     def ref(self, sym, env: dict):
+        if isinstance(sym, list) and sym and sym[0] == "Narrow":     # a narrowed class in a thing's place: a kind variable
+            return self.defined_kind(sym, env)
         sym = self.target(sym)
         k = self.kind(sym)
         if k == "raw":
@@ -349,12 +586,12 @@ class _Clerk:
             if sym not in env["bound"]:
                 raise Kept(f"{sym} is used outside the rule that binds it")
             return sym
-        if k in ("event", "state", "indefinite", "asked"):
+        if k in ("event", "state", "indefinite", "plural", "asked"):
             v = env["vars"].get(_key(sym))
             if v is None:
                 raise Kept(f"{render(sym)} is used where nothing binds it")
             return v
-        if sym in self.bindings:
+        if isinstance(sym, str) and sym in self.bindings:          # (a skolem term is no key of the consumer's)
             return self.bindings[sym]
         r = self.inst(sym)
         if k == "word":
@@ -378,32 +615,55 @@ class _Clerk:
         if k == "group":
             if r["t"] == "portion":
                 return self.portion(r, env)
-            if any(r.get(x) not in (None, "", [], False) for x in ("former", "tags")):
-                raise Kept(f"a former or tagged group ({r['id']}) has no form yet")
             if r.get("definite") or E.is_ref(r.get("possessor")):   # the ferrets, Yusra's ferrets: in their own words
                 return ["unresolved", self.phrase(r)]
-            if r.get("mods") or r.get("props"):
-                raise Kept(f"a described plural with no article ({r['id']}) has no form yet")
-            lo, hi, kind = r.get("count_min"), r.get("count_max"), word(r["class"])
-            if isinstance(r.get("count"), (int, float)):
-                amount = ["quantity", r["count"], kind]
+            if r.get("tags"):
+                raise Kept(f"a counted group with a tag ({r['id']}) has no form yet")
+            lo, hi = r.get("count_min"), r.get("count_max")
+            if r.get("former"):                               # two former potters: those who were potters and are not
+                cls = self.group_class(r)
+                def former(y, inner):
+                    was = self.membership(y, cls, inner)
+                    was = was[0] if len(was) == 1 else ["and", *was]
+                    return [["truth-scope", was, ["interval", ["unresolved"], ["prior-to", Str(self.now)]]], ["not", was]]
+                kind = self.defined_kind(["Former", cls], env, cond_of=former)
+            else:
+                kind = self.kind_term(self.group_class(r), env)   # three paper lanterns: (quantity 3 $k)
+            count = r.get("count")
+            if isinstance(count, (int, float)) and not isinstance(count, bool):
+                amount = ["quantity", count, kind]
+            elif E.is_ref(count) and self.kind(self.em.sym.get(count[1:])) == "asked":
+                amount = ["quantity", self.ref(self.em.sym[count[1:]], env), kind]   # how many quilts: the count asked
             elif r.get("quantity"):
                 amount = ["quantity", self.quantity_word(r["quantity"]), kind]
+            elif isinstance(lo, (int, float)) and isinstance(hi, (int, float)):
+                amount = ["quantity", [self.ours("range", env), lo, hi], kind]
             elif isinstance(lo, (int, float)) and hi is None:
                 amount = [self.ours("at-least", env), ["quantity", lo, kind]]
             elif isinstance(hi, (int, float)) and lo is None:
                 amount = [self.ours("at-most", env), ["quantity", hi, kind]]
-            else:
-                raise Kept(f"a plural with no count and no article ({r['id']}) has no form yet")
-            hedge = str(r.get("hedge") or "").lower()
-            if hedge in ABOUT:
-                amount = ["about", amount]
-            elif hedge:
-                raise Kept(f"a count given as '{hedge}' has no form yet")
-            return amount
+            else:                                             # (a plural with no count at all is bound: ``bare``)
+                raise Kept(f"the count of a plural ({r['id']}) has no form yet: a hedge with no number")
+            return self.hedged(amount, r.get("hedge"), env)
         if k == "time":
             return self.time_value(r)
         raise Kept(f"no term for {sym}")
+
+    def hedged(self, amount, hedge, env):
+        """An amount with the hedge word the instance records: about (the notation's own), else OURS, ``(nearly …)``."""
+        hedge = str(hedge or "").strip().lower()
+        if not hedge:
+            return amount
+        return ["about", amount] if hedge in ABOUT else [self.ours(word(hedge.replace(" ", "_")), env), amount]
+
+    def group_class(self, r: dict):
+        """A group's class with what its phrase says of its members, as the emitter's GroupOf states it: the class
+        narrowed the most (three paper lanterns: (Narrow lantern (Mod paper)))."""
+        found = [t[2] for t in (x["term"] for x in self.res["records"]) if t[0] == "GroupOf" and len(t) == 3
+                 and t[1] == self.em.sym.get(r["id"]) and isinstance(t[2], list) and t[2][:1] == ["Narrow"]]
+        def size(k):
+            return len(k[2]) - 1 if isinstance(k[2], list) and k[2][:1] == ["And"] else 1
+        return max(found, key=size) if found else r["class"]
 
     def quantity_word(self, q):
         """A count the text gives in words: one word as it is (several, many), more than one kept as words."""
@@ -411,17 +671,30 @@ class _Clerk:
         return word(q) if re.fullmatch(r"[A-Za-z]+", q) else ["unresolved", Str(q)]
 
     def portion(self, r: dict, env: dict):
-        """A part of a definite whole: a quantity OF the whole (twenty of the students, half of the loaf)."""
+        """A part of a whole: a quantity OF the whole (twenty of the students, half of the loaf) — the whole a thing
+        the text points to, or a kind it names by a word; a percentage is the share as the notation spells one,
+        ``(quantity 41 percent)``, of that whole."""
         ref = r.get("whole")
-        if not (E.is_ref(ref) and ref[1:] in self.em.sym):
+        if E.is_ref(ref) and ref[1:] in self.em.sym:
+            whole = self.ref(self.em.sym[ref[1:]], env)
+        elif isinstance(ref, str) and ref.strip() and not E.is_ref(ref):
+            whole = word(ref)                                     # a kind named by a word (41 % of population)
+        else:
             raise Kept(f"a portion with no whole ({r['id']}) has no form")
-        whole = self.ref(self.em.sym[ref[1:]], env)
         if isinstance(r.get("count"), (int, float)):
             return ["quantity", r["count"], whole]
         if r.get("quantity"):
             return ["quantity", self.quantity_word(r["quantity"]), whole]
         if isinstance(r.get("word"), str) and r["word"].lower() not in ("no", "none"):
             return ["quantity", word(r["word"]), whole]
+        n, d = r.get("numerator"), r.get("denominator")
+        if r.get("rest") is True:                                 # the rest of the loaf
+            return ["quantity", "rest", whole]
+        if all(isinstance(x, int) and not isinstance(x, bool) for x in (n, d)) and d not in (0, 100):
+            return ["quantity", [self.ours("fraction", env), n, d], whole]   # a third: a fraction of ours
+        if isinstance(r.get("numerator"), (int, float)) and not isinstance(r.get("numerator"), bool) and r.get("denominator") == 100 \
+                and not r.get("rest"):
+            return ["quantity", ["quantity", r["numerator"], "percent"], whole]      # a share: so many percent OF the whole
         raise Kept(f"a portion given as a fraction, as the rest or as none ({r['id']}) has no form yet")
 
     # ------------------------------------------------------------------ times
@@ -496,19 +769,29 @@ class _Clerk:
         base = "e" if k == "event" else "s" if k == "state" else "q" if k == "asked" else "a"
         env["vars"][key] = self.fresh(base, env)
         local.append(env["vars"][key])
+        if k == "plural":                                         # nothing in the term says how many: the detail does
+            note = f"a plural with no count ({(self.inst(sym) or {}).get('id')}) is bound as something of its kind: how many is not carried"
+            if note not in env["notes"]:
+                env["notes"].append(note)
 
     def clause(self, atoms: list, env: dict, top: bool = False):
         """The atoms of one level as one term: what is typed at this level is bound here; each event's atoms are
         gathered; tense and habit wrap the whole."""
-        env = {**env, "vars": dict(env["vars"]), "top": top}
+        env = {**env, "vars": dict(env["vars"]), "top": top, "kinds": {}, "defs": []}
         flat = []
         for a in atoms:
             flat.extend(a[1:] if isinstance(a, list) and a and a[0] == "And" else [a])
+        flat = [["Member", a[1], a[2]] if isinstance(a, list) and len(a) == 3 and a[0] == "GroupOf" and self.kind(a[1]) == "plural" else a
+                for a in flat]                                    # a plural with no count: its kind, as an indefinite's
         flat = self.fold(flat)
+        flat = self.focus_over_denials(flat)
         local: list = []
         for a in flat:                                           # what this level types, it binds
             if isinstance(a, list) and len(a) == 3 and a[0] == "Member" and self.bound_here(a[1]):
                 self.bind(a[1], env, local)
+            if isinstance(a, list) and len(a) == 2 and a[0] in ("Past", "Future") and isinstance(a[1], list) and len(a[1]) == 3 \
+                    and a[1][0] == "Member" and self.kind(a[1][1]) in ("indefinite", "plural"):
+                self.bind(a[1][1], env, local)                  # a former miller: typed only under a tense, it is here
             if isinstance(a, list) and len(a) == 3 and a[0] == "Holds" and self.bound_here(a[1]):
                 self.bind(a[1], env, local)
         for a in flat:                                           # an asked word or an event typed nowhere: bound here too
@@ -519,9 +802,14 @@ class _Clerk:
             for s in (a[2:] if isinstance(a, list) else []):
                 if self.kind(s) == "asked" and _key(s) not in env["vars"]:
                     self.bind(s, env, local)
+            for s in (a[1:] if isinstance(a, list) else []):     # an asked owner (whose quilt): the asking binds it
+                owner = self.asked_owner(s)
+                if owner is not None and _key(owner) not in env["vars"]:
+                    self.bind(owner, env, local)
         out, events, order = [], {}, []
         for a in flat:
             self.atom(a, env, out, events, order)
+        local += list(env["kinds"].values())                     # the kind variables its atoms use (``defined_kind``)
         flags = set()
         for v in order:
             flags |= events[v]["flags"]
@@ -530,6 +818,7 @@ class _Clerk:
             ev = events[v]
             body += ev["type"] + ev["roles"] + self.times(v, ev)
         body += [c for c in out if not isinstance(c, tuple)]     # … then what is said of the participants
+        body += env["defs"]                                      # … and what defines its kind variables
         local.sort(key=lambda v: v not in events)
         if not body:
             raise Kept("nothing of this clause has a form")
@@ -548,6 +837,34 @@ class _Clerk:
                 term = ["truth-scope", term, ["interval", ["unresolved"], ["prior-to", Str(self.now)]]]
         return term
 
+    def asked_owner(self, s):
+        """The asked symbol a phrase holds — the owner of a definite (whose quilt), the count of a group (how many
+        quilts) — else None."""
+        if not (isinstance(s, str) and not isinstance(s, Str)) or self.kind(s) not in ("definite", "group"):
+            return None
+        r = self.inst(s) or {}
+        ref = r.get("possessor") if self.kind(s) == "definite" else r.get("count")
+        sym = self.em.sym.get(ref[1:]) if E.is_ref(ref) else None
+        return sym if sym is not None and self.kind(sym) == "asked" else None
+
+    def focus_over_denials(self, flat: list) -> list:
+        """A focus word on an event that only a denial at this level states (not even Teodor laughed, only Lamine did
+        not wait): one atom of ours over the denied clause, ``(FocusOver Even (Not …) teodor)``."""
+        denied = {}
+        for i, a in enumerate(flat):
+            if isinstance(a, list) and len(a) == 2 and a[0] in ("Not", "Might") and _is_clause(a[1]):
+                for s in self.typed(a[1], set()):
+                    denied.setdefault(_key(s), i)
+        here = {_key(a[1]) for a in flat if isinstance(a, list) and len(a) == 3 and a[0] in ("Member", "Holds")}
+        out, taken = list(flat), set()
+        for j, a in enumerate(flat):
+            if isinstance(a, list) and len(a) == 3 and a[0] in FOCUS and not _is_clause(a[1]) and not _is_clause(a[2]) \
+                    and _key(a[2]) in denied and _key(a[2]) not in here and denied[_key(a[2])] not in taken:
+                i = denied[_key(a[2])]
+                out[i], out[j] = ["FocusOver", a[0], flat[i], a[1]], None
+                taken.add(i)
+        return [a for a in out if a is not None]
+
     def intended(self, term):
         """An aim as the act alone: what is intended carries no modal and no tense of its own."""
         while isinstance(term, list) and len(term) == 2 and term[0] in AIM_WRAPPERS and _is_clause(term[1]):
@@ -561,7 +878,8 @@ class _Clerk:
         """The atoms of one level with three shapes of ours rewritten as ONE atom each, before anything is bound: a
         state our catalog writes as an event of its own — having: ``(Member s have) (Holder s x) (Theme s y)`` — as
         the relation the notation has for it, ``(Possession y x)``, under its tense; a state held by a symbol of
-        its own, ``(Holds s P)`` with its tense and time, as ``(HoldsAt P flags times)``; and an attitude or a plain
+        its own, ``(Holds s P)`` with its tense and time, as ``(HoldsAt P flags times)`` — and an event's atom that
+        NAMES that state, ``(Stimulus e s)``, with what holds in the state's place (``state_content``); and an attitude or a plain
         saying with nothing but its holder and its content, as ``(Attitude verb holder content)`` — written
         ``(believes x P)``, ``(says x P)``, ``(know x P)``; a felt state (a sensation) is the one-place predicate of who feels it. Having ONE thing no words name ("has a trowel") is a count there: the
         thing is written ``(quantity 1 trowel)``, its kind atom with it."""
@@ -581,6 +899,9 @@ class _Clerk:
             for x in (a[1:] if isinstance(a, list) else []):
                 count(x)
         gone, new = set(), {}
+        read: set = set()                                         # the states whose naming is written (once a state)
+        here = {_key(a[1]) for a in flat                          # what this level binds by its kind (``clause``)
+                if isinstance(a, list) and len(a) == 3 and a[0] == "Member" and self.bound_here(a[1])}
         for a in flat:
             if not (isinstance(a, list) and len(a) == 3):
                 continue
@@ -638,18 +959,102 @@ class _Clerk:
                 new[id(a)] = atom
             elif a[0] == "Holds" and self.kind(s) == "state":
                 mine = about[_key(s)]
-                extra = [x for x in mine if x[0] not in ("Holds", "Past", "Future", "Time")]
-                held = a[2]
-                if extra:                                         # a place: said of the state's subject, beside the state
-                    subject = held[1] if isinstance(held, list) and len(held) == 3 and held[0] == "Member" else None
-                    if subject is None or not all(len(x) == 3 and (x[0] == "Location" or x[0] in SPATIAL) and not _is_clause(x[2]) for x in extra):
-                        raise Kept(f"a state with more than a tense, a time and a place on it has no form yet ({render(s)})")
-                    held = ["And", held] + [["LocatedIn" if x[0] == "Location" else x[0], subject, x[2]] for x in extra]
-                if mentions[_key(s)] != len(mine):
-                    raise Kept(f"a state that something else refers to has no form yet ({render(s)})")
-                gone.update(id(x) for x in mine)
-                new[id(a)] = ["HoldsAt", held, sorted(x[0] for x in mine if x[0] in ("Past", "Future")), [x[2] for x in mine if x[0] == "Time"]]
+                held, said, span = self.state_parts(s, mine, a[2])
+                if _key(s) not in read:                           # once a state: whoever names it reads ALL that holds in it
+                    read.add(_key(s))
+                    whole = self.state_whole(s, mine)
+                    named = [x for x in flat if self.names_state(x, s) and not any(x is m for m in mine)]   # the atoms that name the state
+                    focused = [x for x in flat if isinstance(x, list) and len(x) == 3 and x[0] in FOCUS
+                               and not _is_clause(x[1]) and not _is_clause(x[2]) and _key(x[2]) == _key(s)]
+                    copied = named or focused or said             # what holds, written there too: it must bind nothing NEW
+                    if mentions[_key(s)] != len(mine) + len(named) + len(focused) or (copied and not self.settled(whole, here)):
+                        raise Kept(f"a state that something else refers to has no form yet ({render(s)})")
+                    for x in named:                               # (an atom two states are named in is read for each)
+                        new[id(x)] = _state_read(new.get(id(x), x), s, whole)
+                    for x in focused:                             # only the ladder is crooked: the focus over what holds
+                        new[id(x)] = ["FocusOver", x[0], whole, x[1]]
+                    gone.update(id(x) for x in mine)
+                    for x in said:                                # what our statements say of the state, said of what holds
+                        new[id(x)] = ["OfState", x[0], s, whole, *new.get(id(x), x)[2:]]
+                for x in flat:                                    # what holds, said again flat in the same clause: its twin
+                    if x is not a and isinstance(x, list) and (render(x) == render(a[2]) or (
+                            len(x) == 2 and x[0] in ("Past", "Future") and render(x[1]) == render(a[2]))):
+                        gone.add(id(x))
+                new[id(a)] = ["HoldsAt", held, sorted(x[0] for x in mine if x[0] in ("Past", "Future")), [x[2] for x in mine if x[0] == "Time"], span]
         return [new.get(id(a), a) for a in flat if id(a) in new or id(a) not in gone]
+
+    def state_parts(self, s, mine: list, held):
+        """A state, from the atoms said of its symbol (``mine``) and what one ``Holds`` atom of it says holds:
+        (what holds — with where, said of its SUBJECT, and a noun predicate's own of-phrase —, the atoms said of the
+        state that stay to be said of what holds, the span its dated start and end give: [start, end] bounds)."""
+        r = self.inst(s) or {}
+        noun = r.get("t") == "copular" and r.get("form") == "noun"
+        subject = self.held_subject(held)
+        placed, said, span = [], [], [None, None]
+        for x in mine:
+            if x[0] in ("Holds", "Past", "Future", "Time"):
+                continue
+            if len(x) == 3 and subject is not None and not _is_clause(x[2]) and (x[0] == "Location" or x[0] in SPATIAL or (x[0] == "Of" and noun)):
+                placed.append(["LocatedIn" if x[0] == "Location" else x[0], subject, x[2]])
+                continue
+            if x[0] in SPANS and len(x) == 3 and self.kind(x[2]) == "time" and span[SPANS[x[0]]] is None:
+                ends = self.bounds(self.time_value(self.inst(x[2])))
+                if ends is not None:                              # until 1900: a bound of its truth-scope
+                    span[SPANS[x[0]]] = ends[SPANS[x[0]]]
+                    continue
+            said.append(x)
+        return (["And", held, *placed] if placed else held), said, (span if any(span) else None)
+
+    def state_whole(self, s, mine: list):
+        """ALL that holds in a state, for whoever names it: what its ``Holds`` atom says (``state_parts``: with where)
+        — and when it holds more than one thing (a graded property: the property and its degree, one ``Holds`` per
+        atom the text asserts), their conjunction."""
+        parts: list = []
+        for x in mine:
+            if x[0] == "Holds":
+                held = self.state_parts(s, mine, x[2])[0]
+                for p in (held[1:] if isinstance(held, list) and held[:1] == ["And"] else [held]):
+                    if not any(render(p) == render(q) for q in parts):
+                        parts.append(p)
+        return parts[0] if len(parts) == 1 else ["And", *parts]
+
+    def held_subject(self, held):
+        """Whom a state is about: the first argument of what holds, the first thing compared in a comparison."""
+        if not (isinstance(held, list) and len(held) >= 3 and isinstance(held[0], str)):
+            return None
+        subject = held[2] if held[0] in COMPARISONS else held[1]
+        return None if _is_clause(subject) else subject
+
+    def closed(self, term) -> bool:
+        """Does a term of ours name nothing a claim would have to BIND — no indefinite, no plural without a count, no
+        event, no variable of a rule? Only such a term can stand in two claims and say the same in both."""
+        return all(self.kind(self.target(x)) in CLOSED_KINDS for x in _symbols(term))
+
+    def settled(self, term, here) -> bool:
+        """``closed``, or whatever it names that a claim binds is bound at this level by its kind (``here``): written
+        a second time inside this claim, the term binds nothing new."""
+        return all(self.kind(self.target(x)) in CLOSED_KINDS or _key(self.target(x)) in here for x in _symbols(term))
+
+    def coined(self, head) -> bool:
+        """A head the reply coined (the improvise mode): none of the substrate's. ``own_form`` writes it, with a
+        clause in any place."""
+        return self.improvise and isinstance(head, str) and not isinstance(head, Str) and head[:1].isupper() \
+            and head not in IM.known_heads()
+
+    def names_state(self, x, s=None) -> bool:
+        """``(Role e s)`` / ``(Preposition e s)``: an event's atom whose filler is a STATE (``s``, when given) in a
+        place where a clause has a form — the state is written there as what holds. A head the reply coined has that
+        form in every place: it names a state in any place after its first, whatever its first is. (Asked of a
+        statement of ours as the emitter wrote it, never of an atom this module has rewritten.)"""
+        if not (isinstance(x, list) and len(x) >= 3 and isinstance(x[0], str) and not _is_clause(x[1])):
+            return False
+
+        def state(y):
+            return not _is_clause(y) and self.kind(y) == "state" and (s is None or _key(y) == _key(s))
+        if self.coined(x[0]):
+            return any(state(y) for y in x[2:])
+        return len(x) == 3 and state(x[2]) and self.kind(x[1]) == "event" \
+            and (x[0] in CLAUSE_ROLES or (x[0] in self.prepositions() and x[0] not in REASONS))
 
     def times(self, v: str, ev: dict) -> list:
         """An event's time roles: the times the text gives, and ``prior-to`` the utterance for a past event that no
@@ -673,17 +1078,41 @@ class _Clerk:
             raise Kept("a habit of more than one event has no form yet")
         v = order[0]
         ev = events[v]
-        if ev["times"] or "Future" in flags:
-            raise Kept("a habit with a time of its own, or a future habit, has no form yet")
+        if "Future" in flags:
+            raise Kept("a future habit has no form yet")
+        when = self.recurrence_times(ev.get("time_syms") or [], ev["times"])   # at noon, at night: part of the recurrence
         whose = next((c[2] for c in ev["roles"] if c[0] in ("agent", "experiencer", "holder", "bearer", "theme", "patient")), None)
         if whose is None or (isinstance(whose, str) and whose.startswith("$") and whose in local):
             raise Kept("a habit needs someone or something whose habit it is")
         act = [c for c in body if not (c[0] in ("time", "ongoing") and c[1] == v)]
         act = ["and", *act] if len(act) > 1 else act[0]
-        habit = ["habit", whose, ["exists", list(local), act], ev.get("recurrence") or ["usually"], "none", ["interval", "unspecified"]]
+        recurrence = list(ev.get("recurrence") or ["usually"]) + when
+        habit = ["habit", whose, ["exists", list(local), act], recurrence, "none", ["interval", "unspecified"]]
         if "Past" in flags:
             return ["truth-scope", habit, ["interval", ["unresolved"], ["prior-to", Str(self.now)]]]
         return habit
+
+    def recurrence_times(self, syms: list, values: list) -> list:
+        """The times of a habit's act, as its recurrence says them: a clock time ``(at "12:00")``, a time in words
+        ``(at (unresolved "at night"))``; a dated one, which no habit has, is kept."""
+        clock = self.clock(syms)
+        if clock is not None:
+            return [["at", Str(clock)]]
+        if any(not (isinstance(v, list) and v[:1] == ["unresolved"]) for v in values):
+            raise Kept("a habit at a dated time has no form: a habit is no dated event")
+        return [["at", v] for v in values]
+
+    def clock(self, syms: list):
+        """One time that is a clock time and nothing else (at noon: hour 12) as the notation writes it, "12:00"; else None."""
+        if len(syms) != 1:
+            return None
+        r = self.inst(syms[0]) or {}
+        rest = [k for k in ("year", "month", "day", "weekday", "week", "decade", "century", "noun", "props", "relative",
+                            "offset", "deictic") if r.get(k) not in (None, "", [], False)]
+        hour, minute = r.get("hour"), r.get("minute") or 0
+        if rest or not (isinstance(hour, int) and 0 <= hour <= 23 and isinstance(minute, int) and 0 <= minute <= 59):
+            return None
+        return f"{hour:02d}:{minute:02d}"
 
     def event(self, sym, env, out, events, order):
         v = self.ref(sym, env)
@@ -695,29 +1124,152 @@ class _Clerk:
             out.append(("event", v))
         return v, events[v]
 
+    def amount(self, h, bearer, dim, n, unit, *, env):
+        """A measure's amount: ``(quantity n unit)``, a bound of ours on it (at least, at most), ``about`` when the
+        measure instance records that word."""
+        if self.kind(n) == "asked":                               # how old, how long: the amount asked, its unit too
+            amount = ["quantity", self.ref(n, env), self.ref(unit, env)]
+        elif isinstance(n, (int, float)) and not isinstance(n, bool) and unit == "unspecified":
+            sure = self.units.get((_key(bearer), dim))            # a unit our link supplies, when the parse is sure of it
+            amount = ["quantity", n, word(sure)] if sure else n
+        elif isinstance(n, (int, float)) and not isinstance(n, bool) and isinstance(unit, str) and not isinstance(unit, Str):
+            amount = ["quantity", n, word(unit)]
+        else:
+            raise Kept(f"no form yet for a measure of {n} {unit}")
+        if h != "Measure":                                        # at least / at most: a bound of ours on the amount
+            amount = [self.ours("at-least" if h == "MeasureAtLeast" else "at-most", env), amount]
+        said = [r for r in self.em.insts if r.get("t") == "measure" and r.get("dimension") == dim and r.get("magnitude") == n
+                and r.get("unit") == unit and any(E.is_ref(r.get(k)) and self.em.sym.get(r[k][1:]) == bearer for k in ("bearer", "event"))]
+        return self.hedged(amount, said[0].get("hedge") if len(said) == 1 else None, env)
+
     def kinds(self, x, k, env, head: bool = True) -> list:
         """``(Member x k)`` for a thing: its kind as a one-place predicate; a class narrowed by adjectives is the
-        noun and each adjective."""
+        noun and each adjective, and every other restriction says what it says of x (``narrowed_by``)."""
         if isinstance(k, list) and k and k[0] == "Narrow":
             parts = k[2][1:] if isinstance(k[2], list) and k[2][0] == "And" else [k[2]]
             if not isinstance(k[1], str) or isinstance(k[1], Str):
                 raise Kept(f"no form yet for the class {render(k)}")
             out = [[predicate(k[1]), x]] if head else []
             for p in parts:
-                if isinstance(p, list) and len(p) == 2 and p[0] == "Member" and isinstance(p[1], str):
-                    out.append([predicate(p[1]), x])              # an adjective: its own predicate
-                elif isinstance(p, list) and len(p) == 2 and p[0] == "Mod" and isinstance(p[1], str) and not isinstance(p[1], Str) \
+                if isinstance(p, list) and len(p) == 2 and p[0] == "Mod" and isinstance(p[1], str) and not isinstance(p[1], Str) \
                         and self.kind(p[1]) == "word":
                     self.ours("noun-compound", env)               # a noun before the noun: the compound, as the words arrived
                     out.append([f"{word(p[1])}-{word(k[1])}", x])
                 else:
-                    raise Kept(f"a class narrowed by a name, a date or a relation has no form yet: {render(k)}")
+                    out += [c for c in self.narrowed_by(x, p, env) if c not in out]
             return out
         if self.kind(k) == "asked":                               # what is it: the thing's kind is what is asked
             return [[self.ref(k, env), x]]
         if not isinstance(k, str) or isinstance(k, Str):
             raise Kept(f"no form yet for the class {render(k)}")
         return [[predicate(k), x]]
+
+    def narrowed_by(self, x, part, env) -> list:
+        """What ONE restriction of a narrowed class says of a member ``x`` (the module doc: a narrowed class)."""
+        if not (isinstance(part, list) and part and isinstance(part[0], str)):
+            raise Kept(f"no form yet for a restriction {render(part)}")
+        h = part[0]
+        if h == "Member" and len(part) == 2 and isinstance(part[1], str) and not isinstance(part[1], Str):
+            return [[predicate(part[1]), x]]                      # an adjective; a copular relative clause's property
+        if h in ("Mod", "Within") and len(part) == 2:             # a name or a date before the noun; a period
+            v = part[1]
+            value = self.period_value(v, env) if isinstance(v, list) else self.ref(v, env)
+            return [[self.ours(head_word(h), env), x, value]]
+        if h == "Possession" and len(part) == 2:                  # an owner: having, as everywhere
+            return [["has", self.ref(part[1], env), x]]
+        if h == "Relation" and len(part) == 3 and isinstance(part[1], str):
+            s = self.fresh("s", env)                              # a relational noun's relatum: the state x bears
+            return [["exists", [s], ["and", [predicate(part[1]), s], [self.role_name("Bearer", env), s, x],
+                                      ["theme", s, self.ref(part[2], env)]]]]
+        if h == "Event" and len(part) >= 3 and isinstance(part[1], str) and isinstance(part[2], str):
+            e = self.fresh("e", env)                              # a relative clause: its verb, x's role, the others
+            bound, conj = [e], [[predicate(part[1]), e], [self.role_name(part[2], env), e, x]]
+            for pair in part[3:]:
+                if not (isinstance(pair, list) and len(pair) == 2 and isinstance(pair[0], str)):
+                    raise Kept(f"no form yet for a relative clause {render(part)}")
+                filler = pair[1]
+                if isinstance(filler, list) and len(filler) == 2 and filler[0] == "Some":
+                    z = self.fresh("a", env)                      # an indefinite: something of its kind
+                    bound.append(z)
+                    conj.append([self.role_name(pair[0], env), e, z])
+                    conj += self.membership(z, filler[1], env)
+                else:
+                    conj.append([self.role_name(pair[0], env), e, self.ref(filler, env)])
+            return [["exists", bound, ["and", *conj]]]
+        if len(part) == 2 and not _is_clause(part[1]):           # a relation x bears to another: in, part of, by …
+            return [[RELATIONS.get(h) or head_word(h), x, self.ref(part[1], env)]]
+        raise Kept(f"no form yet for a restriction {render(part)}")
+
+    def role_name(self, h: str, env: dict) -> str:
+        """One of our role heads as the notation's role (``ROLES``), else ours under its own name, listed."""
+        name = ROLES.get(h) or head_word(h)
+        if name not in TAUGHT_ROLES and name not in env["own_roles"]:
+            env["own_roles"].append(name)
+        return name
+
+    def period_value(self, desc, env):
+        """A period as a class names it — ``(Year 1923)`` is the notation's ``(year-of "1923")``; a century or a
+        decade has no time value there: OURS, ``(century 17)``."""
+        if isinstance(desc, list) and len(desc) == 2 and desc[0] == "Year" and isinstance(desc[1], int) and not isinstance(desc[1], bool):
+            return ["year-of", Str(f"{desc[1]:04d}")]
+        if isinstance(desc, list) and len(desc) == 2 and isinstance(desc[0], str) and isinstance(desc[1], (int, str)):
+            return [self.ours(head_word(desc[0]), env), desc[1] if isinstance(desc[1], int) else word(desc[1])]
+        raise Kept(f"no form yet for the period {render(desc)}")
+
+    def membership(self, x, k, env) -> list:
+        """What it is for ``x`` to be of the class ``k``: its predicate; for a narrowed class the emitter's own
+        definition of its members when it has one (``definition``), else what each restriction says (``kinds``)."""
+        if isinstance(k, list) and k and k[0] == "Narrow":
+            body = self.narrow_def.get(render(k))
+            return [self.definition(x, body, env)] if body is not None else self.kinds(x, k, env)
+        if isinstance(k, str) and not isinstance(k, Str) and self.kind(k) == "word":
+            return [[predicate(k), x]]
+        raise Kept(f"no form yet for the class {render(k)}")
+
+    def definition(self, x, body, env):
+        """The emitter's definition of a narrowed class's members (atoms over ``$y``) said of ``x``: its own
+        variables renamed fresh and bound here, the atoms written as a clause."""
+        names = sorted({s for s in _symbols(body) if s.startswith("$") and s != "$y"})
+        fresh = {v: self.fresh(v[1:2] if v[1:2] in ("e", "s") else "a", env) for v in names}
+        def put(t):
+            if isinstance(t, list):
+                return [put(u) for u in t]
+            if isinstance(t, str) and not isinstance(t, Str):
+                return x if t == "$y" else fresh.get(t, t)
+            return t
+        atoms = put(body)
+        inner = self.clause([atoms], {**env, "bound": set(env["bound"]) | set(fresh.values()) | ({x} if str(x).startswith("$") else set()),
+                                      "event_vars": set(env["event_vars"]) | set(fresh.values())})
+        if isinstance(inner, list) and inner and inner[0] == "and":   # what each variable is, before what relates them
+            inner = ["and", *sorted(inner[1:], key=lambda c: not (isinstance(c, list) and len(c) == 2))]
+        return ["exists", [fresh[v] for v in names], inner] if names else inner
+
+    def kind_term(self, k, env):
+        """A class in a KIND's place (a superlative's, an ordinal's): its word, or the kind variable a narrowed class is."""
+        if isinstance(k, str) and not isinstance(k, Str) and self.kind(k) == "word":
+            return word(k)
+        if isinstance(k, list) and k and k[0] == "Narrow":
+            return self.defined_kind(k, env)
+        raise Kept(f"no form yet for the class {render(k)}")
+
+    def defined_kind(self, k, env, cond_of=None):
+        """A narrowed class where a kind stands: a variable the clause binds, defined by its members both ways —
+        what membership is, ``cond_of(y, env)`` when given (a former group's kind), else ``membership``."""
+        if "kinds" not in env:
+            raise Kept(f"a narrowed class in a kind's place outside a clause has no form yet: {render(k)}")
+        key = render(k)
+        if key in env["kinds"]:
+            return env["kinds"][key]
+        kv, y = self.fresh("k", env), self.fresh("y", env)
+        inner = {**env, "bound": set(env["bound"]) | {y}}
+        cond = cond_of(y, inner) if cond_of is not None else self.membership(y, k, inner)
+        cond = cond[0] if len(cond) == 1 else ["and", *cond]
+        env["kinds"][key] = kv
+        env["defs"] += [["forall", [y], ["implies", [kv, y], cond]], ["forall", [y], ["implies", cond, [kv, y]]]]
+        note = "a narrowed class in a kind's place is a kind variable the claim binds and defines by its members"
+        if note not in env["notes"]:
+            env["notes"].append(note)
+        return kv
 
     def atom(self, a, env, out, events, order):
         """One of our atoms as conjuncts of the clause being built (``out``), an event's atoms into its entry."""
@@ -731,20 +1283,73 @@ class _Clerk:
             ev["flags"].add("Habitual")
             ev["recurrence"] = list(a[2])
             return
+        if h == "OfState":                                        # what our statements say of a state, said of what holds
+            head, s, held, args = a[1], a[2], a[3], a[4:]
+            what = self.clause([held], env)
+            if head in ("Measure", "MeasureAtLeast", "MeasureAtMost") and len(args) == 3 and isinstance(args[0], str):
+                self.ours("equal-to-an-amount", env)
+                out.append(["equal", [predicate(args[0]), what], self.amount(head, s, *args, env=env)])
+            else:                                                 # (a clause among them: another state, read as what holds)
+                out.append([self.ours(head_word(head), env), what,
+                            *[self.clause([x], env) if _is_clause(x) else self.ref(x, env) for x in args]])
+            return
+        if h == "DirectionFrom" and len(a) == 4 and isinstance(a[3], str) and not _is_clause(a[1]) and not _is_clause(a[2]):
+            name = self.ours("direction-from", env)              # west of the river: a direction from a place
+            if self.kind(a[1]) in ("event", "state") or (self.kind(a[1]) == "var" and a[1] in env["event_vars"]):
+                v, ev = self.event(a[1], env, out, events, order)
+                ev["roles"].append([name, v, self.ref(a[2], env), word(a[3])])
+            else:
+                out.append([name, self.ref(a[1], env), self.ref(a[2], env), word(a[3])])
+            return
+        if h == "FocusOver":                                      # a focus word over a denied clause (``focus_over_denials``)
+            out.append([self.ours(head_word(a[1]), env), self.clause([a[2]], env), self.ref(a[3], env)])
+            return
+        if h in ("Implication", "Inheritance") and len(a) == 3:  # a rule held inside another clause
+            inner = {**env, "bound": set(env["bound"]), "event_vars": set(env["event_vars"])}
+            r = self.frequency_of(a)
+            if r is None:
+                out.append(self.rule_term(a, None, 1.0, inner))
+            elif env.get("denied"):
+                raise Kept("a habit denied sits low on its scale: the notation writes a position for it, which is not ours to give")
+            else:
+                out.append(self.frequency_term(r, a, inner))
+            return
+        if h == "Might" and len(a) == 2 and _is_clause(a[1]):   # might inside a clause: a possibility that is content
+            out.append(["possibly", self.clause([a[1]], env)])
+            return
         if h in FOCUS and len(a) == 3 and self.kind(a[2]) == "event" and not _is_clause(a[1]):
             v, ev = self.event(a[2], env, out, events, order)
             ev["roles"].append([self.ours(head_word(h), env), v, self.ref(a[1], env)])
+            return
+        if h in PARTICLES and len(a) == 2 and self.kind(a[1]) == "event":
+            v, ev = self.event(a[1], env, out, events, order)    # again, already: ours, on the event
+            ev["roles"].append([self.ours(head_word(h), env), v])
+            return
+        if h == "Times" and len(a) == 3 and isinstance(a[2], (int, float)) and self.kind(a[1]) == "event":
+            v, ev = self.event(a[1], env, out, events, order)    # knocked twice: how many such events, as the notation counts
+            verb = (self.inst(a[1]) or {}).get("verb")
+            if not isinstance(verb, str) or E.is_ref(verb):
+                raise Kept("how many times an event happened, with no verb to count it by, has no form yet")
+            ev["roles"].append(["quantity", v, ["quantity", a[2], word(verb)]])
+            return
+        if h == "Tag" and len(a) == 3 and isinstance(a[2], str) and not _is_clause(a[1]):
+            out.append([self.ours("tag", env), self.ref(a[1], env), Str(str(a[2]))])   # a code or a title, in its words
+            return
+        if h == "ClassProperty" and len(a) == 3 and isinstance(a[2], str) and not isinstance(a[2], Str):
+            out.append([predicate(a[2]), self.kind_term(a[1], env)])   # what holds of a kind, said of the kind
+            return
+        if h == "ConditionalProperty" and len(a) == 4 and isinstance(a[2], str) and not isinstance(a[2], Str):
+            out.append([predicate(a[2]), self.kind_term(a[1], env), self.ref(a[3], env)])   # (rare crane winter)
             return
         if h == "Reciprocal" and len(a) == 2 and self.kind(a[1]) == "event":
             v, ev = self.event(a[1], env, out, events, order)
             ev["roles"].append([self.ours("reciprocal", env), v])
             return
-        if h in SUPERLATIVES and len(a) == 4 and all(isinstance(x, str) and not isinstance(x, Str) for x in (a[1], a[3])) and self.kind(a[3]) == "word":
-            out.append([self.ours(SUPERLATIVES[h], env), predicate(a[1]), self.ref(a[2], env), word(a[3])])
+        if h in SUPERLATIVES and len(a) == 4 and isinstance(a[1], str) and not isinstance(a[1], Str):
+            out.append([self.ours(SUPERLATIVES[h], env), predicate(a[1]), self.ref(a[2], env), self.kind_term(a[3], env)])
             return
-        if h == "Ordinal" and len(a) == 5 and all(isinstance(x, str) and not isinstance(x, Str) for x in a[3:]) \
-                and (isinstance(a[2], int) or a[2] == "last") and self.kind(a[4]) == "word":
-            out.append([self.ours("ordinal", env), self.ref(a[1], env), a[2], word(a[3]), word(a[4])])
+        if h == "Ordinal" and len(a) in (4, 5) and ((isinstance(a[2], int) and not isinstance(a[2], bool)) or a[2] == "last"):
+            out.append([self.ours("ordinal", env), self.ref(a[1], env), a[2], *[self.kind_term(c, env) for c in a[3:]]])
             return
         if h == "Requested":
             out.append(["requests", self.ref(a[1], env), self.clause([a[2]], env)])
@@ -764,6 +1369,12 @@ class _Clerk:
                 if self.kind(k) == "asked":                       # what did she do, what is she to him: the kind is asked
                     ev["type"].append([self.ref(k, env), v])
                     return
+                if isinstance(k, list) and k and k[0] == "Narrow":   # a narrowed class: the noun and what narrows it, as a thing's
+                    twin = isinstance(x, str) and isinstance(k[1], str) and (x, k[1]) in self.plain and bool(env.get("top"))
+                    for c in self.kinds(v, k, env, head=not twin):
+                        if c not in ev["type"]:
+                            ev["type"].append(c)
+                    return
                 if not isinstance(k, str) or isinstance(k, Str):
                     raise Kept(f"no form yet for the event class {render(k)}")
                 ev["type"].append([predicate(k), v])
@@ -778,8 +1389,11 @@ class _Clerk:
             ev["flags"].add(h)
             return
         if h in IMPLIED and len(a) == 2 and not _is_clause(a[1]):
-            if not env.get("top"):                                # under a scope or inside a report nothing is implied
-                raise Kept(f"what a verb implies ({h}) inside another clause has no form yet")
+            if not env.get("top"):                                # under a scope or inside a report nothing is implied:
+                note = f"what a verb implies ({h}) inside another clause is not asserted: the verb's event says it"
+                if note not in env["notes"]:                      # the verb's event with its content stands for it
+                    env["notes"].append(note)
+                return
             _, ev = self.event(a[1], env, out, events, order)
             ev["flags"].add(h)
             return
@@ -792,24 +1406,21 @@ class _Clerk:
             ev["roles"].append(["reason", v, self.ref(a[2], env)])
             return
         if h in SPANS and len(a) == 3 and self.kind(a[2]) == "time":
-            _, ev = self.event(a[1], env, out, events, order)
-            ends = self.bounds(self.ref(a[2], env))
-            if ends is None:
-                raise Kept("a span of time whose end the text gives in words has no form yet")
+            v, ev = self.event(a[1], env, out, events, order)
+            value = self.ref(a[2], env)
+            ends = self.bounds(value)
+            if ends is None:                                      # until dawn: the notation's relation, the time in words
+                ev["roles"].append([self.role_name("Until" if SPANS[h] else "After", env), v, value])
+                return
             ev.setdefault("span", [None, None])[SPANS[h]] = ends[SPANS[h]]
             return
-        if h in ("Measure", "MeasureAtLeast", "MeasureAtMost") and len(a) == 5 and isinstance(a[2], str) and isinstance(a[3], (int, float)) \
-                and isinstance(a[4], str) and not isinstance(a[4], Str) and a[4] != "unspecified":
-            amount = ["quantity", a[3], word(a[4])]
-            if h != "Measure":                                    # at least / at most: a bound of ours on the amount
-                amount = [self.ours("at-least" if h == "MeasureAtLeast" else "at-most", env), amount]
-            said = [r for r in self.em.insts if r.get("t") == "measure" and r.get("dimension") == a[2] and r.get("magnitude") == a[3]
-                    and r.get("unit") == a[4] and any(E.is_ref(r.get(k)) and self.em.sym.get(r[k][1:]) == a[1] for k in ("bearer", "event"))]
-            hedge = str(said[0].get("hedge") or "").lower() if len(said) == 1 else ""
-            if hedge in ABOUT:                                    # "about 40 years": the instance records the word
-                amount = ["about", amount]
-            elif hedge:
-                raise Kept(f"an amount given as '{hedge}' has no form yet")
+        if h in ("MeasureBy", "MeasureFrom", "MeasureTo") and len(a) == 5 and isinstance(a[2], str) and self.kind(a[1]) in ("event", "state"):
+            v, ev = self.event(a[1], env, out, events, order)    # a change by, from, to an amount: ours, on the event
+            ev["roles"].append([self.role_name(h, env), v, word(a[2]), self.amount("Measure", *a[1:], env=env)])
+            return
+        if h in ("Measure", "MeasureAtLeast", "MeasureAtMost") and len(a) == 5 and isinstance(a[2], str) \
+                and (isinstance(a[3], (int, float)) or self.kind(a[3]) == "asked") and isinstance(a[4], str) and not isinstance(a[4], Str):
+            amount = self.amount(h, *a[1:], env=env)
             if self.kind(a[1]) in ("event", "state"):             # an amount of the event itself: its quantity role
                 v, ev = self.event(a[1], env, out, events, order)
                 ev["roles"].append(["quantity", v, amount])
@@ -823,7 +1434,14 @@ class _Clerk:
             ev["recurrence"] = ["every", word(a[3])] if a[2] == 1 else ["every", ["quantity", a[2], word(a[3])]]
             return
         if h in WRAPPERS and len(a) == 2 and _is_clause(a[1]):
-            out.append([self.ours(head_word(h), env), self.clause([a[1]], env)])
+            name = "should" if h == "Obligated" and self.weak_norm(a) else head_word(h)
+            out.append([self.ours(name, env), self.clause([a[1]], env)])
+            return
+        if h == "Counterfactual" and len(a) == 3 and _is_clause(a[1]) and _is_clause(a[2]):
+            out.append([self.ours("counterfactual", env), self.clause([a[1]], env), self.clause([a[2]], env)])
+            return
+        if h in PERCEPTION and len(a) == 2 and _is_clause(a[1]):   # looks pale: perceived, the manner of knowing
+            out.append(["manner-of-knowing", self.clause([a[1]], env), head_word(h)])
             return
         if h in COMPARISONS and len(a) >= 4 and isinstance(a[1], str) and not any(_is_clause(x) for x in a[2:4]):
             term = [self.ours(head_word(h), env), predicate(a[1]), self.ref(a[2], env), self.ref(a[3], env)]
@@ -835,6 +1453,10 @@ class _Clerk:
                 raise Kept(f"no form yet for {render(a)}")
             out.append(term)
             return
+        if h == "Degree" and len(a) == 4 and isinstance(a[2], str) and isinstance(a[3], list) and len(a[3]) == 2 \
+                and a[3][0] == "forClass":                        # short for a glazier: the degree for a class, ours
+            out.append([self.ours("for-class", env), [predicate(a[2]), self.ref(a[1], env)], self.kind_term(a[3][1], env)])
+            return
         if h == "Degree" and len(a) == 4 and all(isinstance(x, str) and not isinstance(x, Str) for x in a[2:]):
             out.append([word(a[3]), [predicate(a[2]), self.ref(a[1], env)]])     # how much a state holds: (very (tall x))
             return
@@ -843,26 +1465,48 @@ class _Clerk:
             if self.kind(a[2]) == "asked":                        # when …?: the time is what is asked
                 ev["times"].append(self.ref(a[2], env))
                 return
+            if self.kind(a[2]) == "var" and a[2] in env["bound"]:   # on Sundays, in a rule over them: the occasion itself
+                if a[2] not in ev["times"]:
+                    ev["times"].append(a[2])
+                return
             if self.kind(a[2]) != "time":
                 raise Kept(f"a time that is no time instance has no form yet: {render(a)}")
             value = self.ref(a[2], env)
             if value not in ev["times"]:
                 ev["times"].append(value)
+                ev.setdefault("time_syms", []).append(a[2])
             return
         if h == "Attitude":
             head = ATTITUDES.get(a[1])
             if head is None:
                 self.ours("attitude-word", env)
                 head = predicate(a[1])
-            out.append([head, self.ref(a[2], env), self.clause([a[3]], env)])
+            holder, content = self.ref(a[2], env), a[3]
+            if isinstance(content, list) and len(content) == 2 and content[0] == "Might" and _is_clause(content[1]):
+                degree = ["degree", holder, self.clause([content[1]], env), ["interval", MIDDLE, MIDDLE], ["phrase", Str(self.modal_words(content))]]
+                out.append(degree if head == "believes" else [head, holder, degree])   # how firmly the holder holds it
+                return
+            out.append([head, holder, self.clause([content], env)])
             return
         if h == "HoldsAt":
-            held, flags, times = self.clause([a[1]], env), a[2], [self.ref(t, env) for t in a[3]]
-            if times:
-                fixed = self.bounds(times[0]) if len(times) == 1 else None
-                if fixed is None:
-                    raise Kept("a state at a time the text gives in words has no form yet")
-                out.append(["truth-scope", held, ["interval", fixed[0], fixed[1]]])
+            held, flags = self.clause([a[1]], env), a[2]
+            times = [t if self.kind(t) == "var" and t in env["bound"] else self.ref(t, env) for t in a[3]]   # an occasion as it is
+            span = a[4] if len(a) > 4 else None
+            if span:                                              # until 1900, since 1947: the truth-scope's bounds
+                if times or "Future" in flags:
+                    raise Kept("a state with a span and a time of its own, or a future one, has no form yet")
+                end = span[1] or (["prior-to", Str(self.now)] if "Past" in flags else ["unresolved"])
+                out.append(["truth-scope", held, ["interval", span[0] or ["unresolved"], end]])
+            elif times:
+                if len(times) != 1:
+                    raise Kept("a state at more than one time has no form yet")
+                fixed = self.bounds(times[0])
+                if fixed is not None:
+                    out.append(["truth-scope", held, ["interval", fixed[0], fixed[1]]])
+                elif "Past" in flags:                             # a time in words or an occasion: ours, the tense around it
+                    out.append(["truth-scope", [self.ours("holds-at", env), held, times[0]], ["interval", ["unresolved"], ["prior-to", Str(self.now)]]])
+                else:
+                    out.append([self.ours("holds-at", env), held, times[0]])
             elif "Past" in flags:
                 out.append(["truth-scope", held, ["interval", ["unresolved"], ["prior-to", Str(self.now)]]])
             elif "Future" in flags:
@@ -873,10 +1517,21 @@ class _Clerk:
         if (h in ROLES or h in EVENT_HEADS) and len(a) == 3:
             v, ev = self.event(a[1], env, out, events, order)
             if _is_clause(a[2]):
-                if h != "Theme":
+                name = CLAUSE_ROLES.get(h)                        # what is held or said; what is liked or perceived
+                if name is None:
                     raise Kept(f"a clause under {h} has no form yet")
-                ev["roles"].append(["content", v, self.clause([a[2]], env)])
-                ev["content_src"] = a[2]
+                if name not in TAUGHT_ROLES and name not in env["own_roles"]:
+                    env["own_roles"].append(name)
+                said = a[2]
+                holder = self.holder_of(a[1]) if h == "Theme" else None
+                if holder is not None and isinstance(said, list) and len(said) == 2 and said[0] == "Might" and _is_clause(said[1]):
+                    said = ["degree", self.ref(holder, env), self.clause([said[1]], env), ["interval", MIDDLE, MIDDLE],
+                            ["phrase", Str(self.modal_words(said))]]   # might, as what someone says: their degree
+                    ev["roles"].append([name, v, said])
+                else:
+                    ev["roles"].append([name, v, self.clause([a[2]], env)])
+                if h == "Theme":
+                    ev["content_src"] = a[2]
                 return
             name = ROLES.get(h) or head_word(h)
             if name not in TAUGHT_ROLES and name not in env["own_roles"]:
@@ -897,13 +1552,16 @@ class _Clerk:
             out.append(["will", self.clause([a[1]], env)])
             return
         if h == "Not" and len(a) == 2:
-            out.append(["not", self.clause([a[1]], env)])
+            out.append(["not", self.clause([a[1]], {**env, "denied": True})])
             return
         if h == "Possession" and len(a) == 3:
             out.append(["has", self.ref(a[2], env), self.ref(a[1], env)])
             return
         if h in RELATIONS and len(a) == 3 and not any(_is_clause(x) for x in a[1:]):
             out.append([RELATIONS[h], self.ref(a[1], env), self.ref(a[2], env)])
+            return
+        if h in self.prepositions() and len(a) == 3 and _is_clause(a[1]) and not _is_clause(a[2]):
+            out.append([self.ours(head_word(h), env), self.clause([a[1]], env), self.ref(a[2], env)])   # except, of a rule
             return
         if h in self.prepositions() and len(a) == 3 and not _is_clause(a[2]):
             if self.kind(a[1]) in ("event", "state") or (self.kind(a[1]) == "var" and a[1] in env["event_vars"]):
@@ -915,6 +1573,10 @@ class _Clerk:
             else:
                 out.append([head_word(h), self.ref(a[1], env), self.ref(a[2], env)])
             return
+        if h in self.prepositions() and len(a) == 3 and _is_clause(a[2]) and not _is_clause(a[1]) \
+                and self.kind(a[1]) not in ("event", "state", "var"):   # a plan to mend the mill: a thing and a clause, ours
+            out.append([self.ours(head_word(h), env), self.ref(a[1], env), self.clause([a[2]], env)])
+            return
         if h in self.prepositions() and len(a) == 3 and _is_clause(a[2]) and self.kind(a[1]) in ("event", "state"):
             v, ev = self.event(a[1], env, out, events, order)    # a clause after a preposition (by pressing the lever)
             name = head_word(h)
@@ -922,7 +1584,47 @@ class _Clerk:
                 env["own_roles"].append(name)
             ev["roles"].append([name, v, self.clause([a[2]], env)])
             return
+        if h == "Or" and len(a) >= 3 and all(_is_clause(x) for x in a[1:]):
+            out.append(["or", *[self.clause([x], env) for x in a[1:]]])   # alternatives: that notation's own connective
+            return
+        if self.improvise:
+            return self.own_form(a, env, out, events, order)
         raise Kept(f"no form yet for {h}")
+
+    def own_form(self, a, env, out, events, order):
+        """THE IMPROVISE MODE: an atom whose head has no form here goes out under its own name, marked as ours, each
+        argument written as that kind of argument is written everywhere (the module doc: improvised). Said of an
+        event or a state it is one more conjunct of that event, as a preposition is; else a term of its own. Never
+        under one of that notation's own words (the module doc), but our And / Or and a role with what fills it."""
+        h, args = a[0], a[1:]
+        if not args:
+            raise Kept(f"no form yet for {h}")
+
+        def arg(x):
+            return self.clause([x], env) if _is_clause(x) else self.ref(x, env)
+
+        first = args[0]
+        on_event = not _is_clause(first) and (self.kind(first) in ("event", "state")
+                                              or (self.kind(first) == "var" and first in env["event_vars"]))
+        name = head_word(h)
+        if name in CONNECTIVES:                               # our And / Or ARE that notation's connectives: two parts or more
+            if len(args) < 2:
+                raise Kept(f"{h} over one part has no form")
+        elif name in RESERVED:                                # any other word of that notation's own is never a head of ours:
+            if RESERVED[name] is None:                        # a connective it refuses in any shape (OnlyIf, Unless, Nor), …
+                raise Kept(f"{h} is a connective the claim notation refuses in any shape (it wants such a clause written out): no form")
+            if RESERVED[name] != len(args):                   # … a form of its own in another shape (degree x increased), …
+                raise Kept(f"{h} with {len(args)} parts is one of that notation's own forms in another shape: no form")
+            raise Kept(f"{h} is one of that notation's own forms: a head with no form of its own here would be read there as that form")
+        elif name in TAUGHT_ROLES and not (on_event and len(args) >= 2):   # … and a role with no event, or nothing that fills it
+            raise Kept(f"{h} is a role name in the claim notation: with no event of its own, or nothing that fills it, it has no form")
+        if on_event:
+            v, ev = self.event(first, env, out, events, order)
+            rest = [arg(x) for x in args[1:]]
+            ev["roles"].append([self.ours(name, env), v, *rest])
+        else:
+            written = [arg(x) for x in args]
+            out.append([self.ours(name, env), *written])
 
     _PREPOSITIONS = None
 
@@ -950,13 +1652,17 @@ class _Clerk:
     def rule(self, rec: dict, env: dict):
         """A rule the text states. Its range's variables are bound by ``forall`` (or ``most``); the events of its
         consequent exist for each member. A conditional with no range is ``(implies A B)``, each part closed."""
-        t = rec["term"]
         q = self.quantifier(rec)
         if rec["owner"] == "frequency":
             return self.frequency(rec, env)
+        return self.rule_term(rec["term"], q, rec["truth"][0], env)
+
+    def rule_term(self, t, q, s, env: dict):
+        """A rule as a term: ``q`` its quantity word, ``s`` our strength (a rule held inside another clause has the
+        default); the variables bound here are added to what ``env`` already binds."""
         if t[0] == "Inheritance":
             v = self.fresh("x", env)
-            env["bound"] = {v}
+            env["bound"] = set(env["bound"]) | {v}
             sides = [self.kinds(v, side, env) for side in (t[1], t[2])]
             ante, cons = (c[0] if len(c) == 1 else ["and", *c] for c in sides)
             variables = [v]
@@ -966,20 +1672,24 @@ class _Clerk:
             variables = sorted({s for s in _symbols(t[1]) if s.startswith("$")})
             env["used"].update(s for s in _symbols(t) if s.startswith("$"))
             ranges = [v for v in variables if self.var_is_range(v)]
-            env["event_vars"] = set(variables) - set(ranges)
+            env["event_vars"] = set(env["event_vars"]) | (set(variables) - set(ranges))
             if not ranges:                                        # a condition on events alone: each part closed
-                if rec["truth"][0] < 0.9:
-                    raise Kept(f"a conditional at strength {rec['truth'][0]} has no form yet")
+                if s < 0.9:
+                    raise Kept(f"a conditional at strength {s} has no form yet")
                 if self.outside_skolems(t[2], set(variables)):    # the result is tied to the condition's own event
-                    env["bound"] = set(variables)                 # (during it): a rule over that event
+                    env["bound"] = set(env["bound"]) | set(variables)   # (during it): a rule over that event
                     return ["forall", variables, ["implies", self.clause([t[1]], env), self.clause([t[2]], env)]]
-                ante = self.clause([t[1]], {**env, "bound": set(variables)})
-                ante = ["exists", variables + ante[1], ante[2]] if ante[0] == "exists" else ["exists", variables, ante]
-                return ["implies", ante, self.clause([t[2]], env)] if variables else ["implies", ante[2], self.clause([t[2]], env)]
-            env["bound"] = set(variables)
+                ante = self.clause([t[1]], {**env, "bound": set(env["bound"]) | set(variables)})
+                if ante[0] == "exists":                           # what the condition's own clause binds, with the rule's
+                    ante = ["exists", variables + ante[1], ante[2]]
+                elif variables:
+                    ante = ["exists", variables, ante]
+                return ["implies", ante, self.clause([t[2]], env)]
+            env["bound"] = set(env["bound"]) | set(variables)
             ante = self.clause([t[1]], env)
             cons = self.clause([t[2]], env)
-        s = rec["truth"][0]
+        if q is None and s < 0.9 and self.weak_norm(t[2]):        # couriers should wear a badge: the norm's weakness
+            s = 1.0                                               # is in the term (should), the rule is the generic's
         if q in UNIVERSAL and s >= 0.9:
             return ["forall", variables, ["implies", ante, cons]]
         if q == "most":
@@ -992,31 +1702,152 @@ class _Clerk:
 
     def frequency(self, rec: dict, env: dict):
         """How often: the clause as a habit whose recurrence is the frequency expression in the text's own words."""
-        r, t = self.em.by_id.get(rec["inst"]) or {}, rec["term"]
+        return self.frequency_term(self.em.by_id.get(rec["inst"]) or {}, rec["term"], env)
+
+    def denied_rule(self, t) -> bool:
+        """A rule a denial holds whole — a class's inclusion, or a rule over a range: what our engine reads as no member
+        being so (the inclusion at strength 0), which the notation writes as the rule over the denied consequent."""
+        if not (isinstance(t, list) and len(t) == 3 and t[0] in ("Inheritance", "Implication")) or self.frequency_of(t) is not None:
+            return False
+        return t[0] == "Inheritance" or any(self.var_is_range(v) for v in {s for s in _symbols(t[1]) if s.startswith("$")})
+
+    def frequency_of(self, t):
+        """The frequency instance whose occasions a rule ranges over ((Implication (Member $x day) …): every day), or None."""
+        if not (t[0] == "Implication" and isinstance(t[1], list) and len(t[1]) == 3 and t[1][0] == "Member"
+                and isinstance(t[1][1], str) and t[1][1].startswith("$")):
+            return None
+        ranges = {"@" + i for i, s in self.em.sym.items() if s == t[1][1]}
+        found = [r for r in self.em.insts if r.get("t") == "frequency" and ranges & set(r.get("occasion") or [])]
+        return found[0] if len(found) == 1 else None
+
+    def modal_words(self, term) -> str:
+        """The words of the one modal instance a (Might P) term states — the instance whose clauses it holds — or might."""
+        inside = set(_symbols(term))
+        found = [r for r in self.em.insts if r.get("t") == "modal" and r.get("head") == "Might" and r.get("over")
+                 and all(E.is_ref(x) and self.em.sym.get(x[1:]) in inside for x in r["over"] if self.em.sym.get(x[1:]))]
+        words = [str(r.get("surface") or "").strip() for r in found]
+        return words[0] if len(found) == 1 and words[0] else "might"
+
+    def frequency_term(self, r: dict, t, env: dict):
+        """``frequency`` for the frequency instance ``r`` and its rule ``t`` (a record's term, or a rule held inside a clause)."""
         simple = t[0] == "Implication" and not r.get("restrictor") and not r.get("ranges") and r.get("over") and isinstance(t[1], list) \
             and len(t[1]) == 3 and t[1][0] == "Member" and isinstance(t[1][1], str) and t[1][1].startswith("$")
         if not simple:
-            raise Kept("how often, over a when-clause or over a class, is a habit there too: not written yet")
+            if r.get("every") == 1 or str(r.get("level") or "").lower() == "always":   # on every occasion: the rule it states
+                return self.rule_term(t, None, 1.0, env)
+            return self.habit_over(r, t, env)
         occasion = t[1][1]
         acts = [x for x in (t[2][1:] if t[2][0] == "And" else [t[2]])
                 if not (isinstance(x, list) and len(x) == 3 and x[0] in ("Time", "Times") and (x[2] == occasion or x[0] == "Times"))]
         if self.outside_skolems(["And", *acts], {occasion}):
+            if r.get("every") == 1 or str(r.get("level") or "").lower() == "always":   # on Sundays, inside a modal: the rule
+                return self.rule_term(t, None, 1.0, env)
             raise Kept("how often, with the occasion used inside the clause, has no form yet")
         level = str(r.get("level") or "").lower()
         if level in SELDOM:
             raise Kept(f"a habit low on its scale ({level}): the notation writes a position for it, which is not ours to give")
         words = re.findall(r"[a-z0-9]+", str(r.get("word") or level.replace("_", " ")).lower())
         first = next((x[1] for x in acts if isinstance(x, list) and len(x) == 3 and x[0] == "Member" and self.kind(x[1]) == "event"), None)
+        held = [x for x in acts if isinstance(x, list) and len(x) == 3 and x[0] == "Holds" and _is_skolem(x[1])]
+        if words and first is None and len(held) == 1:            # a state's habit (often in the forge): its predicate
+            return self.state_habit(held[0], acts, words, level, r, env)
         if not words or first is None:
             raise Kept("how often, with no word for it or no event, has no form yet")
         tenses = [x[0] for x in acts if isinstance(x, list) and len(x) == 2 and x[0] in TENSES and x[1] == first]
         acts = [x for x in acts if not (isinstance(x, list) and len(x) == 2 and x[0] in TENSES and x[1] == first)]
-        if level == "never":                                      # the habit low on its scale, at the rulebook's own position
+        if level in LOW_AS_NEVER:                                 # the habit low on its scale, at the rulebook's own position
             if tenses:
                 raise Kept("a past or future 'never' has no form yet")
             habit = self.clause(acts + [["Recurrence", first, ("usually",)]], env)
             return ["degree", habit[1], habit, ["interval", NEVER_AT, NEVER_AT], ["phrase", Str(str(r.get("word") or "never"))]]
         return self.clause(acts + [["Recurrence", first, tuple(words)]] + [[x, first] for x in tenses if x == "Past"], env)
+
+    def habit_over(self, r: dict, t, env):
+        """How often, on some occasions only, over a when-clause or a class: the habit the rulebook writes (the module
+        doc: how often) — of the when-clause's event with what the text adds to it; of another event, its recurrence
+        ``(WORDS (when P))``; of each member of a class, a rule whose consequent is that habit."""
+        level = str(r.get("level") or "").lower()
+        words = tuple(re.findall(r"[a-z0-9]+", str(r.get("word") or level.replace("_", " ")).lower()))
+        if not words or level in SELDOM or level in LOW_AS_NEVER or t[0] != "Implication":
+            raise Kept("how often, over a when-clause or over a class, low on its scale or with no word for it, has no form yet")
+        ante = t[1][1:] if isinstance(t[1], list) and t[1][:1] == ["And"] else [t[1]]
+        cons = t[2][1:] if isinstance(t[2], list) and t[2][:1] == ["And"] else [t[2]]
+        variables = sorted({s for s in _symbols(t[1]) if s.startswith("$")})
+        ranges = [v for v in variables if self.var_is_range(v)]
+        occasions = {v for v in ranges if any(isinstance(x, list) and len(x) == 3 and x[0] == "Member" and x[1] == v and x[2] == "occasion" for x in ante)}
+        members = [v for v in ranges if v not in occasions]
+        env = {**env, "bound": set(env["bound"]) | set(variables), "event_vars": set(env["event_vars"]) | (set(variables) - set(ranges))}
+        env["used"].update(s for s in _symbols(t) if s.startswith("$"))
+        def without_occasion(atoms):
+            return [x for x in atoms if not (isinstance(x, list) and len(x) == 3 and x[0] in ("Time", "Times") and x[2] in occasions)]
+        if members:                                               # ferrets often bite: each member's habit
+            if not all(isinstance(x, list) and len(x) == 3 and x[0] == "Member" and x[1] in ranges for x in ante):
+                raise Kept("how often, over a class narrowed by more than its kind, has no form yet")
+            restriction = self.clause([x for x in ante if x[1] in members], env)
+            act = without_occasion(cons)
+            first = next((x[1] for x in act if isinstance(x, list) and len(x) == 3 and x[0] == "Member" and self.kind(x[1]) == "event"), None)
+            if first is None:
+                raise Kept("how often each member does something, with no event, has no form yet")
+            habit = self.clause(act + [["Recurrence", first, words]], env)
+            return ["forall", members, ["implies", restriction, habit]]
+        events = [v for v in variables if v not in ranges]
+        if len(events) != 1:
+            raise Kept("how often, over a when-clause of more than one event, has no form yet")
+        e = events[0]
+        def whose(atoms, ev):
+            return next((x[2] for x in atoms if isinstance(x, list) and len(x) == 3 and x[0] in ("Agent", "Experiencer", "Holder", "Bearer")
+                         and render(x[1]) == render(ev)), None)
+        def untimed(atoms):                                       # a habit's activity has no time role: its tense goes around it,
+            return [x for x in atoms if not (isinstance(x, list) and len(x) == 2 and x[0] in ("Past", "Future") and not _is_clause(x[1]))
+                    and not (isinstance(x, list) and len(x) == 3 and x[0] == "Time" and not _is_clause(x[1]))]   # its times the recurrence
+        def when_of(atoms, ev):
+            syms = [x[2] for x in atoms if isinstance(x, list) and len(x) == 3 and x[0] == "Time" and render(x[1]) == render(ev)]
+            if any(self.kind(s) != "time" for s in syms):
+                raise Kept("a habit at a time that is no time instance has no form yet")
+            return self.recurrence_times(syms, [self.ref(s, env) for s in syms])
+        def act_of(atoms, ev, inner):
+            body = self.clause(untimed(atoms), inner)
+            if isinstance(ev, str) and ev.startswith("$"):        # the restrictor's own event, bound here
+                return ["exists", [ev] + body[1], body[2]] if body[0] == "exists" else ["exists", [ev], body]
+            return body
+        tense = {x[0] for x in ante + cons if isinstance(x, list) and len(x) == 2 and x[0] in ("Past", "Future")}
+        others = {render(x[1]) for x in cons if isinstance(x, list) and len(x) == 3 and x[0] == "Member" and _is_skolem(x[1])}
+        if not others:                                            # Ottoline sometimes waits at the gate: one event
+            subject = whose(ante + cons, e)
+            if subject is None:
+                raise Kept("a habit needs someone or something whose habit it is")
+            habit = ["habit", self.ref(subject, env), act_of(ante + cons, e, env), [*words, *when_of(ante + cons, e)], "none", ["interval", "unspecified"]]
+        else:                                                     # when Lamine sings, Yusra usually leaves
+            if len(others) != 1:
+                raise Kept("how often, of more than one event after a when-clause, has no form yet")
+            ev = next(x[1] for x in cons if isinstance(x, list) and len(x) == 3 and x[0] == "Member" and _is_skolem(x[1]))
+            subject = whose(cons, ev)
+            if subject is None or render(subject) == render(e):
+                raise Kept("a habit needs someone or something whose habit it is")
+            act = [x for x in cons if not (isinstance(x, list) and len(x) == 3 and x[0] in ("During", "Time") and render(x[1]) == render(ev) and x[2] == e)]
+            when = act_of(ante, e, env)
+            habit = ["habit", self.ref(subject, env), self.clause(untimed(act), env), [*words, *when_of(act, ev), ["when", when]], "none", ["interval", "unspecified"]]
+        if "Future" in tense:
+            raise Kept("a future habit has no form yet")
+        if "Past" in tense:
+            return ["truth-scope", habit, ["interval", ["unresolved"], ["prior-to", Str(self.now)]]]
+        return habit
+
+    def state_habit(self, held, acts, words, level, r, env):
+        """A habit of a state (often in the forge): the state's predicate is the activity, whom it is about whose
+        habit it is; a past one in its truth-scope."""
+        what = held[2]
+        def tense_of(x, of):                                      # (Past s) of the state, (Past P) of what holds
+            return isinstance(x, list) and len(x) == 2 and x[0] in ("Past", "Future") and render(x[1]) == render(of)
+        tenses = {x[0] for x in acts if tense_of(x, held[1])}
+        others = [x for x in acts if x is not held and not tense_of(x, held[1]) and not tense_of(x, what)]
+        whose = self.held_subject(what)
+        if others or whose is None or "Future" in tenses or level in SELDOM | LOW_AS_NEVER:
+            raise Kept("how often a state holds, with more than the state, has no form yet")
+        habit = ["habit", self.ref(whose, env), self.clause([what], env), list(words), "none", ["interval", "unspecified"]]
+        if "Past" in tenses:
+            return ["truth-scope", habit, ["interval", ["unresolved"], ["prior-to", Str(self.now)]]]
+        return habit
 
     def outside_skolems(self, term, names: set) -> bool:
         """Whether a term mentions one of the variables other than as the argument of a skolem function."""
@@ -1032,33 +1863,43 @@ class _Clerk:
 
     # ------------------------------------------------------------------ the parse → claims
     def region(self, insts: list) -> tuple[list, list]:
-        """The words a claim came from: the spans of its instances, in the text's order, a span inside another left
-        out and overlapping ones joined."""
-        notes, spans = [], []
+        """The words a claim came from, as that consumer matches them (the module doc): the spans of its instances as
+        stretches of the text, in the text's order — a span inside another left out, stretches that meet joined, a
+        stretch found more than once quoted with its neighbours until it is found once."""
+        notes, spans, missing = [], [], []
         for r in insts:
             s = self.span(r)
             if s is None:
                 continue
             at = self.text.find(s) if self.text else -1
+            if self.text and at < 0:
+                if s not in missing:
+                    missing.append(s)                             # not the text's words: nothing of it can be quoted
+                continue
             spans.append((at, at + len(s), s))
-        if not spans or (self.text and any(a < 0 for a, _, _ in spans)):
-            if self.text is None or not spans:
+        if not self.text:                                         # no text to match the spans to: as they are
+            if not spans:
                 notes.append("no span to quote: the whole text is given as the region")
-                return ([self.text] if self.text else []), notes
-            spans = [x for x in spans if x[0] >= 0]
-        if self.text is None:
             return [s for _, _, s in spans], notes
-        spans.sort()
-        merged = []
-        for a, b, _ in spans:
-            if merged and a <= merged[-1][1]:
-                merged[-1][1] = max(merged[-1][1], b)
-            else:
-                merged.append([a, b])
-        out = []
-        for a, b in merged:
+        if missing:
+            notes.append("not in the text word for word, so not quoted: " + ", ".join(repr(s) for s in missing))
+        if not spans:                                             # nothing to quote: the whole text, never an empty region
+            notes.append("no span to quote: the whole text is given as the region")
+            return [self.text], notes
+
+        def joined(stretches) -> list:
+            """Stretches in the text's order, those that meet or overlap as one."""
+            out = []
+            for a, b in sorted(stretches):
+                if out and a <= out[-1][1]:
+                    out[-1][1] = max(out[-1][1], b)
+                else:
+                    out.append([a, b])
+            return out
+        wide = []
+        for a, b in joined((a, b) for a, b, _ in spans):
             a0, b0 = a, b
-            while self.text.count(self.text[a:b]) > 1 and (b < len(self.text) or a > 0):
+            while _occurs(self.text, self.text[a:b]) > 1 and (b < len(self.text) or a > 0):
                 if b < len(self.text):                            # one more word to the right, then to the left
                     m = re.match(r"\W*\w+", self.text[b:])
                     b = b + m.end() if m else len(self.text)
@@ -1067,13 +1908,13 @@ class _Clerk:
                     a = m.start() if m else 0
             if (a, b) != (a0, b0):
                 notes.append(f"the stretch {self.text[a0:b0]!r} occurs more than once: quoted with its neighbours")
-            out.append(self.text[a:b])
-        return out, notes
+            wide.append((a, b))
+        return [self.text[a:b] for a, b in joined(wide)], notes   # (quoted with its neighbours, a stretch may reach the next)
 
     def instances_of(self, recs: list) -> list:
         ids = []
         for r in recs:
-            for i in [r["inst"]] + [self.iid_of[s] for s in _symbols(r["term"]) if s in self.iid_of]:
+            for i in [r["inst"]] + [self.iid_of[s] for s in [*_symbols(r["term"]), *(r.get("stands") or [])] if s in self.iid_of]:
                 if i in self.em.by_id and i not in ids:
                     ids.append(i)
         for i in list(ids):                                       # what a scope or a rule holds, and what attaches
@@ -1085,7 +1926,11 @@ class _Clerk:
 
     def propose(self, term, recs: list, strength, env: dict, words=None):
         """One claim. ``recs``: the records it is made of; ``words``: the records whose words it quotes, when they
-        are more than its own (a claim a verb implies quotes the verb's clause)."""
+        are more than its own (a claim a verb implies quotes the verb's clause). A term that notation refuses by its
+        own words is never proposed (``refused_there``): ``Kept``, for whoever builds the claim to keep its records."""
+        why = refused_there(term)
+        if why:
+            raise Kept(why)
         region, notes = self.region(self.instances_of(words if words is not None else recs))
         text = render(term)
         if any(p["term"] == text for p in self.proposals):       # each claim is proposed once
@@ -1107,14 +1952,14 @@ class _Clerk:
         return name
 
     def fold_away(self, r: dict, why: str):
-        self.folded.append({"record": r["name"], "term": render(r["term"]), "why": why})
+        self.folded.append({"record": r["name"], "term": render(r.get("said", r["term"])), "why": why})
 
     def keep(self, recs: list, why: str):
         for r in recs:
-            self.kept.append({"record": r["name"], "term": render(r["term"]), "why": why})
+            self.kept.append({"record": r["name"], "term": render(r.get("said", r["term"])), "why": why})
 
     def leave(self, r: dict, why: str):
-        self.not_carried.append({"record": r["name"], "term": render(r["term"]), "why": why})
+        self.not_carried.append({"record": r["name"], "term": render(r.get("said", r["term"])), "why": why})
 
     def run(self) -> dict:
         recs = list(self.res["records"])
@@ -1149,6 +1994,13 @@ class _Clerk:
             elif r["owner"] == "portion" and self.kind(first) == "group" and \
                     t[0] in ("SubsetOf", "PartOf", "ProportionOf", "GroupOf", "Cardinality", "CardinalityPhrase", "RestOf"):
                 self.fold_away(r, "a portion's whole and size: written as (quantity … <the whole>) where the portion is mentioned")
+            elif t[0] == "GroupOf" and len(t) == 3 and self.kind(first) == "plural":
+                rest.append({**r, "term": ["Member", first, t[2]], "said": t})   # a plural with no count: its kind, as an indefinite's
+                if all(isinstance(x, str) and not isinstance(x, Str) for x in t[1:]):
+                    self.plain.add((first, t[2]))
+            elif t[0] in ("Past", "Not") and len(t) == 2 and isinstance(t[1], list) and len(t[1]) == 3 and t[1][0] == "GroupOf" \
+                    and self.kind(t[1][1]) == "group" and (self.inst(t[1][1]) or {}).get("former"):
+                self.fold_away(r, "what a group of former members was: written as the kind its count counts")
             elif t[0] in ("GroupOf", "Cardinality", "CardinalityPhrase", "CardinalityAtLeast", "CardinalityAtMost") and self.kind(first) == "group":
                 self.fold_away(r, "a group's kind and count: written as (quantity …) where the group is mentioned")
             elif t[0] == "Possession" and r["owner"] == "group" and self.kind(first) == "group":
@@ -1159,6 +2011,8 @@ class _Clerk:
                 self.fold_away(r, "the kind a definite phrase names: the phrase is kept in its own words")
             elif t[0] == "Possession" and r["owner"] == "witness" and self.kind(first) == "definite" and first not in self.bindings:
                 self.fold_away(r, "the owner in a possessive phrase: written as the relation applied to the owner")
+            elif t[0] == "Implication" and self.defines_narrow(r):
+                self.leave(r, "the definition of a narrowed class: the claims write such a class as what narrows it, so it adds nothing")
             elif t[0] == "Implication" and "Holds" in set(_symbols(t[1])) and any(
                     x is not r and x["inst"] == r["inst"] and x["term"][0] == "Implication" and "Holds" not in set(_symbols(x["term"][1])) for x in recs):
                 self.leave(r, "the twin of a rule that our engine reads over the states themselves: the claim states the rule")
@@ -1168,6 +2022,11 @@ class _Clerk:
                 self.leave(r, "our per-member rule beside a group's own claim: the notation states the group's claim alone")
             elif r["owner"] == "coref":
                 self.keep([r], "a plural pronoun's antecedents as parts have no form yet")
+            elif t[0] == "ImpliedUnit" and len(t) == 4 and r["truth"][0] >= RESOLVED:
+                self.units[(_key(t[1]), t[2])] = t[3]             # a unit the parse is sure of: written in the amount
+                self.fold_away(r, "a unit our link is sure of: written in the amount, as a sure pronoun is written as its antecedent")
+            elif t[0] == "ImpliedUnit" and len(t) == 4:
+                self.weak.append(r)                               # an unsure unit: the parser's own proposal
             else:
                 rest.append(r)
         recs = [({**r, "term": ["Purpose"] + r["term"][1:]} if r["owner"] == "purpose" and r["term"][0] == "To" else r) for r in rest]
@@ -1180,11 +2039,47 @@ class _Clerk:
         # 2. the records that share something a claim binds are one claim
         def scope(r):
             return r["term"][0] in ("Not", "Implication", "Inheritance", "ClassProperty", "Might", "Directive", "Seeming")
-        typed_top = set()
+        # an event that NAMES a state the text states on its own (saw the lantern lit, sang while the kiln was hot):
+        # the state keeps its own claim, and wherever an event names it — in a record, under a scope, inside a clause
+        # — what holds is read in the state's place, when that names nothing a claim would have to bind
+        said: dict = {}
+        for r in recs:
+            t = r["term"]
+            if not scope(r) and len(t) >= 2 and isinstance(t[1], str) and not isinstance(t[1], Str) and self.kind(t[1]) == "state":
+                said.setdefault(t[1], []).append(t)
+        holding: dict = {}
+        for s, mine in said.items():
+            if not any(x[0] == "Holds" for x in mine):
+                continue
+            try:
+                content = self.state_whole(s, mine)               # (a state with a degree word holds twice: both)
+            except Kept:
+                continue                                          # more hangs on the state than has a form: kept with whatever names it
+            if self.closed(content):
+                holding[s] = content
+
+        def stand(term, named: list):
+            if not isinstance(term, list):
+                return term
+            if self.names_state(term):
+                there = [y for y in term[2:] if isinstance(y, str) and not isinstance(y, Str) and y in holding]
+                if there:
+                    named.extend(there)
+                    for y in there:
+                        term = _state_read(term, y, holding[y])
+                    return term
+            return [stand(x, named) for x in term]
+        for k, r in enumerate(recs if holding else []):
+            named: list = []
+            term = stand(r["term"], named)
+            if named:                                             # (``stands``: whose words the claim quotes too)
+                recs[k] = {**r, "term": term, "stands": named, "said": r.get("said", r["term"])}
+        typing: dict = {}                                        # what a statement of its own types at the top -> those typings
         for r in recs:
             t = r["term"]
             if not scope(r) and t[0] in ("Member", "Holds") and len(t) == 3 and self.bound_here(t[1]):
-                typed_top.add(_key(t[1]))
+                typing.setdefault(_key(t[1]), set()).add(render(t))
+        typed_top = set(typing)
         def typed(x, acc):
             """The symbols a clause types itself (it binds them, whoever else mentions them)."""
             if isinstance(x, list):
@@ -1193,6 +2088,22 @@ class _Clerk:
                 for y in x:
                     typed(y, acc)
             return acc
+        def typings(x, acc):
+            """… and those typing atoms, as written."""
+            if isinstance(x, list):
+                if len(x) == 3 and x[0] in ("Member", "Holds") and not isinstance(x[1], Str):
+                    acc.add(render(x))
+                for y in x:
+                    typings(y, acc)
+            return acc
+        def closes(x):
+            """What a clause INSIDE a statement is closed over: the symbols it types — but not one that has its home
+            at the top (a statement of its own types it there) when the clause only says something MORE of it: was
+            damaged, of a crate the text brings in; damaged or expired, of the stock. That symbol is bound where its
+            kind is, and the clause is part of that claim. A clause that says the top's typing itself again is a
+            copy of that statement (what a factive's holder knows, stated beside it): closed, as any."""
+            said = typings(x, set())
+            return {s for s in typed(x, set()) if s not in typing or typing[s] & said}
         # what a record types only INSIDE itself (under its scope, in a clause it holds) has its home in that record:
         # whoever else mentions it — a focus word on that event, a link to it — is part of the same claim
         inside: set = set()
@@ -1214,7 +2125,7 @@ class _Clerk:
                     return
                 if isinstance(x, list):
                     if not top and _is_clause(x):                 # a clause inside the statement: closed over what it types
-                        own = own | typed(x, set())
+                        own = own | closes(x)                     # ITSELF (what the top types, it only mentions)
                     for y in x:
                         walk(y, own, False)
                 elif isinstance(x, str) and not isinstance(x, Str):
@@ -1257,34 +2168,59 @@ class _Clerk:
         for link in self.weak:
             env = self.env()
             try:
-                term = ["hypothesis", PROPOSER, ["candidate-same", self.ref(link["term"][1], env), self.ref(link["term"][2], env)]]
+                if link["term"][0] == "ImpliedUnit":              # the unit the parse supposes, for the bare number
+                    _, x, dim, unit = link["term"]
+                    term = ["hypothesis", PROPOSER, [self.ours("unit-of", env), [predicate(dim), self.ref(x, env)], word(unit)]]
+                else:
+                    term = ["hypothesis", PROPOSER, ["candidate-same", self.ref(link["term"][1], env), self.ref(link["term"][2], env)]]
+                self.propose(term, [link], None, env)
             except Kept as why:
                 self.keep([link], str(why))
-                continue
-            self.propose(term, [link], None, env)
         return {"proposals": self.proposals, "detail": self.detail, "folded": self.folded, "kept": self.kept,
                 "not_carried": self.not_carried}
 
-    def claim(self, recs: list, scope):
+    def defines_narrow(self, r: dict) -> bool:
+        """Is the record the emitter's rule that defines an instance's narrowed class, (Implication BODY (Member $y K))?"""
+        n = (getattr(self.em, "narrow", None) or {}).get(r["inst"]) or {}
+        t = r["term"]
+        return n.get("body") is not None and len(t) == 3 and render(t[1]) == render(n["body"]) \
+            and render(t[2]) == render(["Member", "$y", n["term"]])
+
+    def claim(self, recs: list, scope, note: str | None = None):
         env = self.env()
+        if note:
+            env["notes"].append(note)
         scopes = [r for r in recs if scope(r)]
         try:
             if scopes and len(recs) > 1:
-                if not all(r["term"][0] == "Not" for r in scopes):
+                rest = [r for r in recs if not scope(r)]
+                named = self.named_from_outside(scopes, rest)
+                if named:                                         # an event a denial holds, named from outside it:
+                    for r in scopes:                              # the denial is a claim of its own, as ever, …
+                        self.claim([r], scope)
+                    there = "an event that a denial or a possibility holds is written here as what it is: that denial or possibility is a claim of its own"
+                    self.claim([{**r, "term": _in_place(r["term"], named), "said": r.get("said", r["term"])} for r in rest], scope, there)
+                    return                                        # … and what names the event says it of the event's clause
+                if not all(r["term"][0] in ("Not", "Might") for r in scopes):
                     raise Kept("a rule or a modal that shares an indefinite with other statements has no form yet")
-                scopes = []                                       # a denial of PART of a larger claim: ``not`` inside it
-            strength = min([r["truth"][0] for r in recs if r["owner"] not in QUANTITY_DIALS] or [1.0])
+                scopes = []                                       # a denial or a possibility of PART of a larger claim: inside it
+            strength = min([r["truth"][0] for r in recs if r["owner"] not in QUANTITY_DIALS
+                            and not (r["owner"] == "norm" and self.weak_norm(r["term"]))] or [1.0])
             if not scopes:
                 for r in recs:
                     if r["owner"] in QUANTITY_DIALS and r["truth"][0] < 1.0:
                         env["notes"].append(f"our strength {r['truth'][0]} for this {r['owner']} says how general it is, not how firmly it is said: not carried")
-            if any(r["owner"] == "norm" and r["truth"][0] < 1.0 for r in recs):
-                raise Kept("a weak obligation (should, ought to) has no form yet: its strength is not the speaker's doubt")
+            if any(r["owner"] == "norm" and r["truth"][0] < 1.0 and not self.weak_norm(r["term"]) for r in recs):
+                raise Kept("an obligation below full strength that is no weak one has no form yet")
             if scopes:
                 r = recs[0]
                 t = r["term"]
-                if t[0] == "Not":
-                    term, strength = self.clause([t[1]], env), firmness(1.0 - strength)
+                if t[0] == "Not" and self.denied_rule(t[1]):         # ferrets are not rodents: no ferret is a rodent
+                    term, strength = self.rule_term(t[1], "no", 1.0, env), PLAIN    # (a rule is plain, as at the top)
+                elif t[0] == "Not" and self.seeming(t[1]):            # does not seem tired: leaned against, as an appearance
+                    term, strength = self.clause([self.seeming(t[1])[1]], env), firmness(1.0 - min(SEEMS, strength))
+                elif t[0] == "Not":
+                    term, strength = self.clause([t[1]], {**env, "denied": True}), firmness(1.0 - strength)
                 elif t[0] == "Might":
                     term, strength = self.clause([t[1]], env), MIDDLE
                 elif t[0] == "Seeming":
@@ -1317,11 +2253,75 @@ class _Clerk:
                 for r in recs:                                    # for a relation between this clause and another (``link``)
                     for s in self.typed(r["term"], set()):
                         self.claim_of[s] = (term, strength)
+            if _of_ours(term):                                # a head in a shape no branch here knows (an own template
+                raise Kept("part of this claim has no form: a term of ours would stand in it as it is")   # may write any)
+            for second, _, _ in (implied if not scopes else []):  # (what a verb implies goes out with its clause, or neither does)
+                why = refused_there(second)
+                if why:
+                    raise Kept(why)
             self.propose(term, [r for r in every if r not in marks], strength, env, words=every)
             for second, s2, mark in (implied if not scopes else []):
                 self.propose(second, [mark], s2, self.env(), words=every)
         except Kept as why:
             self.keep(recs + [x for r in recs for x in self.twins.get(r["name"], [])], str(why))
+
+    def named_from_outside(self, scopes: list, rest: list) -> dict:
+        """The events that a denial or a possibility of the group holds and a record outside it names: ``{event: its
+        clause}`` — empty when there is none. Kept when the two share more than those events: a thing both mention
+        would have to be bound around both."""
+        if self.is_question or not rest or not all(r["term"][0] in ("Not", "Might") for r in scopes):
+            return {}                                             # (a question is one asking: never split)
+        inner: dict = {}
+        def clauses(x):                                           # an event's clause: the conjunction that types it
+            if isinstance(x, list):
+                atoms = x[1:] if x[:1] == ["And"] else [x]
+                for a in atoms:
+                    if isinstance(a, list) and len(a) == 3 and a[0] == "Member" and isinstance(a[1], str) \
+                            and not isinstance(a[1], Str) and self.kind(a[1]) == "event":
+                        inner.setdefault(a[1], x)
+                for y in x:
+                    clauses(y)
+        for r in scopes:
+            clauses(r["term"])
+        focus = [r for r in rest if r["term"][0] in FOCUS and any(s in inner for s in _symbols(r["term"]))]
+        outside = {s for r in rest if r not in focus for s in _symbols(r["term"])}
+        named = {e: c for e, c in inner.items() if e in outside}
+        if not named:                                             # (a focus word on such an event goes over the denial:
+            return {}                                             # ``focus_over_denials``)
+        if focus:
+            raise Kept("an event that a denial or a possibility holds is named from outside it and has a focus word on it: no form yet")
+        shared = {s for r in scopes for s in _symbols(r["term"])} & outside
+        more = sorted(s for s in shared if s not in named and self.bound_here(s))
+        if more:
+            raise Kept(f"an event that a denial or a possibility holds is named from outside it, and the two share more ({', '.join(more)}): no form yet")
+        return named
+
+    def weak_norm(self, term) -> bool:
+        """Does a term hold the obligation of one WEAK norm instance (should, ought to, supposed to): the instance whose
+        clauses the term holds?"""
+        inside = set()
+        for u in _symbols(term):                                  # a skolem function (sk_wear $x) is its instance's symbol
+            inside.add(u)
+            if isinstance(u, str) and u.startswith("sk_"):
+                inside.add(u if re.search(r"_\d+$", u) and u in self.iid_of else u + "_1")
+        def holds(r):
+            syms = [self.em.sym.get(x[1:]) for x in r.get("over") or [] if E.is_ref(x)]
+            return bool(syms) and all(s in inside for s in syms if s)
+        found = [r for r in self.em.insts if r.get("t") == "norm" and r.get("weak") and r.get("kind") in (None, "obligation") and holds(r)]
+        return len(found) == 1
+
+    def holder_of(self, ev):
+        """Who an event of saying or holding is by: the filler of its Agent or Experiencer, wherever our statements say it."""
+        found = []
+        def walk(t):
+            if isinstance(t, list):
+                if len(t) == 3 and t[0] in ("Agent", "Experiencer") and t[1] == ev and not _is_clause(t[2]):
+                    found.append(t[2])
+                for x in t:
+                    walk(x)
+        for r in self.res["records"]:
+            walk(r["term"])
+        return found[0] if len(set(map(_key, found))) == 1 else None
 
     def seeming(self, term):
         """``(Seem P)`` / ``(Appear P)``, under a tense or not, as ``(Seeming <P under that tense>)``; None for another
@@ -1362,9 +2362,8 @@ class _Clerk:
                 if mark != "Continues":                           # the complement happens when the verb's event does
                     first = next((x[1] for x in atoms if isinstance(x, list) and len(x) == 3 and x[0] == "Member"
                                   and self.kind(x[1]) in ("event", "state")), None)
-                    if first is None:
-                        raise Kept(f"{mark} over a clause with no event of its own has no form yet")
-                    atoms = atoms + [[t, first] for t in ("Past", "Future") if t in ev["flags"]]
+                    if first is not None:                         # (kept the gate shut: the state, with its own tense)
+                        atoms = atoms + [[t, first] for t in ("Past", "Future") if t in ev["flags"]]
                 record = next((r for r in recs if r["term"][0] == mark), None)
                 if record is None or sum(r["term"][0] in IMPLIED for r in recs) != 1:
                     raise Kept("two implying verbs in one claim have no form yet")
@@ -1424,10 +2423,36 @@ class _Clerk:
 
 
 def proposals(item: dict, catalog: dict | None = None, *, speaker: str, utterance_time: str, text: str | None = None,
-              addressee: str | None = None, bindings: dict | None = None) -> dict:
-    """A parse's instances as claim proposals (the module doc). Raises ``EmitError`` on a parse the emitter refuses."""
+              addressee: str | None = None, bindings: dict | None = None, mode: str | None = None,
+              notes: list | None = None) -> dict:
+    """A parse's instances as claim proposals (the module doc). ``mode`` (else ``item["mode"]``; ``default`` when
+    neither says): ``improvise`` for a parse made in that mode — the templates the reply declared itself
+    (``item["templates"]``) are read with the catalog, what the emitter cannot write is left out and reported
+    (``left_out`` in the result: ``tmpl.partial``), a head this module has no form for goes out under its own
+    name, marked, and the parser's notes and the reply's own templates go with what is written from them (the module
+    doc: improvised). ``notes``: the parser's notes when they have been taken out of the instances (a run record's
+    ``improvised``; else ``item["improvised"]`` when it is such a list); a note still on an instance is read there.
+    Raises ``EmitError`` on a parse the emitter refuses (in the improvise mode: a question it cannot write, a
+    problem of no single piece)."""
     if catalog is None:
         catalog = CAT.load()
+    improvise = (mode or item.get("mode") or "default") == "improvise"
+    left: list = []
+    if improvise:
+        given = notes if notes is not None else item.get("improvised")
+        noted = MK.notes_of(item.get("instances"), given if isinstance(given, list) else None)
+        insts = [{k: v for k, v in r.items() if k != "improvised"} if isinstance(r, dict) else r for r in item.get("instances") or []]
+        catalog, _problems, imagined = IM.catalog_for(item, catalog)
+        _emitted, left, stated = P.emit({**item, "instances": insts}, catalog, unread=P.unread_templates(item.get("templates"), imagined))
+        item = {**item, "instances": stated}
     res, em = E.run_emitter(item, catalog)
-    return _Clerk(res, em, speaker=speaker, utterance_time=utterance_time, text=text if text is not None else item.get("text"),
-                  addressee=addressee, bindings=bindings).run()
+    out = _Clerk(res, em, speaker=speaker, utterance_time=utterance_time, text=text if text is not None else item.get("text"),
+                 addressee=addressee, bindings=bindings, improvise=improvise).run()
+    if improvise:                                             # what the parser said of its own parse, as fields (tmpl.marks)
+        marks, loose = MK.of_statements(res["records"], res.get("holds"), stated, noted, IM.public(imagined))
+        for detail in out["detail"]:
+            detail.update(MK.together(marks, detail["records"]))
+        for bucket in ("folded", "kept", "not_carried"):
+            out[bucket] = [{**x, **marks[x["record"]]} if x.get("record") in marks else x for x in out[bucket]]
+        out["left_out"], out["notes_without_statement"] = MK.on_left_out(left, loose)
+    return out

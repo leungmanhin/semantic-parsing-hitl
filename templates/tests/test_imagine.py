@@ -3,13 +3,15 @@
 * a declaration the reply makes under ``templates`` joins the catalog for that reply, and the UNCHANGED emitter writes
   its instances as it writes any other: an attachment inside the rule its head sits in, a scope's clause sealed and
   asserted nowhere else, a predication with a symbol others name, a link between two stated events;
-* every check still applies to such an instance (a missing slot, a dangling reference), and a declaration that cannot
-  be read makes the reply malformed with a sentence that says why — one test per reason;
+* every check still applies to such an instance (a missing slot, a dangling reference), and what a check finds is
+  LEFT OUT AND SAID, never the whole reply refused: the instance with the claim it qualifies, and nothing that it
+  did not name; a declaration that cannot be read is not read — a sentence says why, one test per reason —, the
+  reply's other declarations are, and an instance of it goes with everything it names;
 * what the first paid check (pass 6) showed to be no fault of a template is read: a predication that writes no @id
   mints nothing and stands among a scope's clauses; a slot no shape renders is an advisory note; and the form the
   instruction asks for an alternative of two clauses — one slot each — is written as an Or of two and types;
 * outside the improvise mode nothing changed: ``templates`` is not read and the instance is of an unknown template;
-  a reply that asks may not declare one;
+  a reply that asks and declares one is read and told so;
 * the type check (C9, skipped without ``petta``): a head the reply coined is typed from its template's slots — inside
   a rule too —, and an entity put where the template says an event is a type finding;
 * ``semantic-parse.py`` validates an improvise reply with its own templates and keeps them under ``imagined``;
@@ -138,25 +140,33 @@ class TheEmitterWritesThemAsItWritesAnyOther(unittest.TestCase):
         self.assertIs(IM.catalog_for({"instances": []}, CATALOG)[0], CATALOG)       # nothing declared: the catalog as it is
 
 
-class EveryCheckStillApplies(unittest.TestCase):
-    def refused(self, reply, needle):
+class EveryCheckStillAppliesAndWhatItFindsIsLeftOut(unittest.TestCase):
+    def left(self, reply, needle):
         res = read(reply)
-        self.assertEqual(res["status"], "malformed")
-        self.assertIsNone(res["statements"])
-        self.assertTrue(any(needle in f["detail"] for f in res["findings"]), res["findings"])
+        self.assertEqual(res["status"], "ok", res["findings"])
+        self.assertTrue(any(needle in x["reason"] for x in res["left_out"]), res["left_out"])
+        self.assertTrue(any(f["kind"] == "left-out" and needle in f["detail"] for f in res["findings"]), res["findings"])
+        strict = V.inspect({k: v for k, v in reply.items() if k != "templates"}, CATALOG)       # the default mode: refused whole
+        self.assertEqual((strict["status"], strict["statements"]), ("malformed", None))
+        return res
 
-    def test_an_instance_must_fill_its_templates_slots(self):
+    def test_an_instance_that_does_not_fill_its_templates_slots_goes_with_its_claim(self):
         short = [dict(i) for i in TRAVEL["instances"]]
         del short[2]["second"]
-        self.refused({**TRAVEL, "instances": short}, "missing required slot second")
+        res = self.left({**TRAVEL, "instances": short}, "missing required slot second")
+        # what a template of the reply's own adds to its claim is not known (it may limit it): no rule without it
+        self.assertEqual((terms(res), res["left_out"][0]["kind"], res["left_out"][0]["ids"]), ([], "claim", ["q1", "v1", "a1", "r1"]))
 
     def test_a_dangling_reference_and_an_unknown_slot(self):
         loose = [dict(i) for i in TRAVEL["instances"]]
         loose[2]["event"] = "@v9"
-        self.refused({**TRAVEL, "instances": loose}, "references unknown instance @v9")
+        res = self.left({**TRAVEL, "instances": loose}, "references unknown instance @v9")
+        self.assertEqual(res["left_out"][0]["ids"], ["a1"])              # it named nothing of the reply: nothing else goes
+        self.assertEqual(terms(res), ["(Implication (Member $x weaver) (And (Member (sk_travel $x) travel) (Agent (sk_travel $x) $x)))"])
         extra = [dict(i) for i in TRAVEL["instances"]]
         extra[2]["third"] = "cart"
-        self.refused({**TRAVEL, "instances": extra}, "unknown slot third")
+        res = self.left({**TRAVEL, "instances": extra}, "unknown slot third")
+        self.assertEqual(terms(res), [])
 
     def test_a_thing_slot_does_not_take_a_clause_with_no_symbol(self):
         # "The loom is idle, whereas …": a flat predication has no symbol unless something names it as an EVENT
@@ -166,10 +176,14 @@ class EveryCheckStillApplies(unittest.TestCase):
             {"t": "named-entity", "id": "n1", "name": "Lamine", "span": "Lamine"},
             {"t": "activity", "id": "v1", "verb": "frown", "actor": "@n1", "tense": "past", "span": "Lamine frowned"},
             {"t": "set-against", "id": "k1", "first": "@c1", "second": "@v1", "span": "whereas"}]}
-        self.refused(flat, "mints no symbol of its own")
+        res = self.left(flat, "mints no symbol of its own")
+        self.assertEqual([(x["kind"], x["ids"]) for x in res["left_out"]], [("claim", ["k1"])])     # the link: both clauses stay stated
+        self.assertIn("(Member sk_loom_1 idle)", terms(res))
+        self.assertIn("(Member sk_frown_1 frown)", terms(res))
         as_event = {**flat, "templates": [CONTRAST]}
         res = read(as_event)
         self.assertEqual(res["status"], "ok", res["findings"])
+        self.assertEqual(res["left_out"], [])
         self.assertTrue(any(t.startswith("(Whereas sk_idle_1 sk_frown_1)") for t in terms(res)), terms(res))
 
 
@@ -177,7 +191,7 @@ class ADeclarationThatCannotBeRead(unittest.TestCase):
     def one(self, change, needle, drop=()):
         t = {k: v for k, v in {**WAYS, **change}.items() if k not in drop}
         found, res = problems(t)
-        self.assertEqual(res["status"], "malformed")
+        self.assertEqual(res["status"], "ok")                 # it is not read, and said: nothing else is refused for it
         self.assertEqual(res["imagined"], [])
         self.assertTrue(any(needle in p for p in found), found)
 
@@ -222,7 +236,30 @@ class ADeclarationThatCannotBeRead(unittest.TestCase):
         res = read({"id": "x", "templates": {"id": "a"}, "instances": []})
         self.assertEqual([f["detail"] for f in res["findings"]], ["`templates` is not a list"])
         res = read({"id": "x", "templates": ["either-way"], "instances": []})
-        self.assertEqual(res["status"], "malformed")
+        self.assertEqual((res["status"], [f["detail"] for f in res["findings"]]), ("ok", ["templates: an entry is not an object"]))
+
+    def test_an_instance_of_it_is_left_out_with_everything_it_names(self):
+        res = read({**TRAVEL, "templates": [{**WAYS, "kind": "rule"}]})
+        self.assertEqual((res["status"], res["imagined"], terms(res)), ("ok", [], []))
+        (left,) = res["left_out"]
+        self.assertEqual((left["kind"], left["ids"]), ("claim", ["a1", "q1", "v1", "r1"]))
+        self.assertIn("no template 'either-way'", left["reason"])
+        clash = {**TRAVEL, "templates": [{**WAYS, "id": "oblique"}],        # … also under a name the catalog has: what the
+                 "instances": [dict(i, t="oblique") if i["t"] == "either-way" else i for i in TRAVEL["instances"]]}   # reply meant by it is not known
+        res = read(clash)
+        self.assertEqual((res["status"], terms(res)), ("ok", []))
+        self.assertIn("no template 'oblique'", res["left_out"][0]["reason"])
+
+    def test_the_other_declarations_of_the_reply_are_read(self):
+        res = read({**PRETENDED, "templates": [PRETENCE, {**WAYS, "kind": "rule"}]})
+        self.assertEqual((res["status"], [t["id"] for t in res["imagined"]], res["left_out"]), ("ok", ["pretence"], []))
+        self.assertTrue(any(t.startswith("(Pretend sk_ottoline_1 ") for t in terms(res)), terms(res))
+        self.assertEqual([f["kind"] for f in res["findings"] if f["kind"] == "template"], ["template", "template"])
+
+    def test_a_reply_declares_as_many_as_it_needs(self):
+        many = [{**CONTRAST, "id": f"set-against-{n}"} for n in range(12)]
+        merged, probs, declared = IM.catalog_for({"templates": many}, CATALOG)
+        self.assertEqual((probs, len(declared), "set-against-11" in merged), ([], 12, True))
 
     def test_what_the_parser_declares_meets_the_catalogs_own_invariants(self):
         merged, probs, _ = IM.catalog_for({"templates": [WAYS, PRETENCE, SWAP, CONTRAST]}, CATALOG)
@@ -263,8 +300,10 @@ class WhatTheFirstCheckShowedIsNoFault(unittest.TestCase):
         named = {**OUTRANK, "instances": OUTRANK["instances"][:3] + [
             {"t": "manner", "id": "a1", "event": "@p1", "manner": "clearly", "span": "clearly"}]}
         res = read(named)                                  # nothing can name it as an event: it has no symbol
-        self.assertEqual(res["status"], "malformed")
+        self.assertEqual(res["status"], "ok")
+        self.assertEqual([(x["kind"], x["ids"]) for x in res["left_out"]], [("instance", ["a1"])])   # the manner goes, alone
         self.assertTrue(any("which mints no symbol" in f["detail"] for f in res["findings"]), res["findings"])
+        self.assertIn("(Outranks sk_yusra_1 sk_lamine_1)", terms(res))
 
     def test_a_slot_that_no_shape_renders_is_noted_and_refuses_nothing(self):
         reply = json.loads(json.dumps(TRAVEL))
@@ -306,15 +345,21 @@ class OutsideTheModeNothingChanged(unittest.TestCase):
         self.assertEqual(a["declarations"], b["declarations"])
         self.assertEqual(b["imagined"], [])
 
-    def test_a_question_declares_no_template(self):
+    def test_a_question_that_declares_a_template_is_read_and_told(self):
         asks = {"id": "q", "templates": [WAYS], "unmapped": [], "issues": [], "instances": [
             {"t": "wh", "id": "w1", "word": "who", "span": "Who"},
             {"t": "activity", "id": "v1", "verb": "travel", "actor": "@w1", "tense": "present", "span": "Who travels"},
             {"t": "either-way", "id": "a1", "event": "@v1", "first": "barge", "second": "foot", "span": "by barge or on foot"},
-            {"t": "question", "id": "a2", "form": "wh", "asked": ["@w1"], "span": "Who travels by barge or on foot?"}]}
+            {"t": "question", "id": "a2", "span": "Who travels by barge or on foot?"}]}
         res = read(asks)
-        self.assertEqual(res["status"], "malformed")
-        self.assertTrue(any("a TEXT that asks" in f["detail"] for f in res["findings"]), res["findings"])
+        self.assertEqual((res["status"], res["question"], res["left_out"]), ("ok", True, []))
+        self.assertTrue(any("a TEXT that asks declares templates of its own (either-way)" in f["detail"] for f in res["findings"]), res["findings"])
+        self.assertTrue(any(t.startswith("(Or (By ") for t in terms(res)), terms(res))       # what it holds, its answer must match
+
+    def test_the_parsers_note_is_no_slot(self):
+        noted = {**TRAVEL, "instances": [dict(i, improvised="stretched") if i["id"] == "v1" else i for i in TRAVEL["instances"]]}
+        res = read(noted)                                    # a reply read before its notes were moved out
+        self.assertEqual((res["status"], res["left_out"], terms(res)), ("ok", [], terms(read(TRAVEL))))
 
 
 @unittest.skipUnless(HAVE_PETTA, "petta package not importable")
@@ -415,8 +460,32 @@ class TheInstructionsExample(unittest.TestCase):
     def test_the_instruction_states_the_limits_the_program_has(self):
         text = SP.mode_instruction("improvise")
         for said in ("HAS A SYMBOL", "NEVER AN ATTACHMENT", "ONE CONJUNCTION", "never taken from a slot",
-                     'A RULE THAT DENIES — nobody, no, none, few, never — IS NEVER LISTED IN A "clauses" SLOT'):
+                     'A RULE THAT DENIES — nobody, no, none, few, never — IS NEVER LISTED IN A "clauses" SLOT',
+                     'A CLAUSE THE TEXT ASSERTS IS NEVER LISTED IN A "clauses" SLOT EITHER'):
             self.assertIn(said, text)
+
+    def test_what_the_instruction_asks_for_an_asserted_clause_is_what_the_program_writes(self):
+        """A denied clause stays a statement; a LINK of the reply's own names its event. As an attachment the same
+        template would be written inside the negation — which is why the instruction says link."""
+        def reply(kind):
+            own = {"id": "all-the-more", "kind": kind, "title": "what the first clause says holds all the more of a further action",
+                   "slots": {"main": "event", "further": "clauses"}, "renders": ["(AllTheMore {main} {further})"],
+                   **({"attaches": "main"} if kind == "attachment" else {})}
+            return {"id": "x", "templates": [own], "instances": [
+                {"t": "named-entity", "id": "n1", "name": "Corvin", "span": "Corvin"},
+                {"t": "witness", "id": "x1", "class": "hatch", "definite": True, "span": "the hatch"},
+                {"t": "activity", "id": "v1", "verb": "open", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Corvin did not open the hatch"},
+                {"t": "activity", "id": "v2", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "present", "span": "mend the hatch"},
+                {"t": "negation", "id": "s1", "over": ["@v1"], "span": "not"},
+                {"t": "all-the-more", "id": "k1", "main": "@v1", "further": ["@v2"], "span": "never mind mend the hatch"}]}
+        denied = "(Not (And (Member sk_open_1 open) (Agent sk_open_1 sk_corvin_1) (Patient sk_open_1 sk_hatch_1) (Past sk_open_1)))"
+        mend = "(And (Member sk_mend_1 mend) (Agent sk_mend_1 sk_corvin_1) (Patient sk_mend_1 sk_hatch_1))"
+        linked = terms(read(reply("link"), text="Corvin did not open the hatch, never mind mend the hatch."))
+        self.assertIn(denied, linked)                                   # the text's denial, a statement of its own
+        self.assertIn(f"(AllTheMore sk_open_1 {mend})", linked)
+        attached = terms(read(reply("attachment"), text="Corvin did not open the hatch, never mind mend the hatch."))
+        self.assertNotIn(denied, attached)                              # … an attachment goes under the negation with its event
+        self.assertTrue(any(t.startswith("(Not (And ") and "AllTheMore" in t for t in attached))
 
     def test_the_example_is_no_regression_sentence(self):
         text = SP.mode_instruction("improvise")

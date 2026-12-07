@@ -1,0 +1,122 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "s774640ea09",
+    "text": "Lamine carved a spoon or a ladle."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135701,
+    "output": 271,
+    "thinking": 270,
+    "total": 136242,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135701,
+    "candidatesTokenCount": 271,
+    "totalTokenCount": 136242,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135701
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 271
+      }
+    ],
+    "thoughtsTokenCount": 270,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s774640ea09\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"spoon\", \"span\": \"a spoon\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"ladle\", \"span\": \"a ladle\"},\n    {\"t\": \"creation\", \"id\": \"e1\", \"verb\": \"carve\", \"creator\": \"@n1\", \"product\": \"@x1\", \"tense\": \"past\", \"span\": \"Lamine carved a spoon\"},\n    {\"t\": \"creation\", \"id\": \"e2\", \"verb\": \"carve\", \"creator\": \"@n1\", \"product\": \"@x2\", \"tense\": \"past\", \"span\": [\"Lamine carved\", \"a ladle\"]},\n    {\"t\": \"alternative\", \"id\": \"s1\", \"options\": [\"@e1\", \"@e2\"], \"span\": \"or\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s774640ea09",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "spoon",
+        "span": "a spoon"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "ladle",
+        "span": "a ladle"
+      },
+      {
+        "t": "creation",
+        "id": "e1",
+        "verb": "carve",
+        "creator": "@n1",
+        "product": "@x1",
+        "tense": "past",
+        "span": "Lamine carved a spoon"
+      },
+      {
+        "t": "creation",
+        "id": "e2",
+        "verb": "carve",
+        "creator": "@n1",
+        "product": "@x2",
+        "tense": "past",
+        "span": [
+          "Lamine carved",
+          "a ladle"
+        ]
+      },
+      {
+        "t": "alternative",
+        "id": "s1",
+        "options": [
+          "@e1",
+          "@e2"
+        ],
+        "span": "or"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 1,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 1,
+    "category": "positive",
+    "text": "Lamine carved a spoon or a ladle.",
+    "key": "774640ea09"
+  }
+}

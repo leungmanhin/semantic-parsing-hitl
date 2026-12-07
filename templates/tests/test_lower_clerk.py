@@ -181,13 +181,14 @@ class Forms(unittest.TestCase):
         self.assertEqual([d["own_heads"] for d in res["detail"]], [[], ["obligated"]])
 
     def test_nothing_attached_to_a_claim_is_left_behind(self):
-        """A focus word on an event that a modal holds: neither goes out without the other."""
+        """A focus word on an event that a modal holds: neither goes out without the other — one claim, the focus over
+        the possibility."""
         res = lowered("Only Lamine might whistle.", [
             name("n1", "Lamine"), {"t": "activity", "id": "v1", "verb": "whistle", "actor": "@n1", "tense": "present", "span": "Lamine might whistle"},
             {"t": "modal", "id": "s1", "over": ["@v1"], "head": "Might", "surface": "might", "span": "might"},
             {"t": "focus", "id": "f1", "head": "Only", "filler": "@n1", "event": "@v1", "surface": "only", "span": "Only"}])
-        self.assertEqual(claims(res), {})
-        self.assertEqual(len(res["kept"]), 2)
+        self.assertEqual(claims(res), {"(only (possibly (exists ($e) (and (whistle $e) (agent $e lamine-1)))) lamine-1)": K.PLAIN})
+        self.assertEqual(res["kept"], [])
         alone = lowered("Lamine might whistle.", [
             name("n1", "Lamine"), {"t": "activity", "id": "v1", "verb": "whistle", "actor": "@n1", "tense": "present", "span": "Lamine might whistle"},
             {"t": "modal", "id": "s1", "over": ["@v1"], "head": "Might", "surface": "might", "span": "might"}])
@@ -240,12 +241,743 @@ class Forms(unittest.TestCase):
             K.proposals({"id": "t", "instances": [name("n1", "Yusra")]}, CATALOG, speaker="narrator", utterance_time="2026-12-02T09:00:00")
 
 
+# "Femke walked instead of taking the ferry." — the improvise mode's own example: a template of the reply's own
+INSTEAD = {"id": "replaced-action", "kind": "attachment", "title": "the event happens in place of another action, which does not happen",
+           "slots": {"event": "event", "replaced": "clauses"}, "attaches": "event", "renders": ["(InsteadOf {event} {replaced})"]}
+FEMKE = {"id": "t", "text": "Femke walked instead of taking the ferry.", "templates": [INSTEAD], "instances": [
+    name("n1", "Femke"), {"t": "witness", "id": "x1", "class": "ferry", "definite": True, "span": "the ferry"},
+    {"t": "activity", "id": "v1", "verb": "walk", "actor": "@n1", "tense": "past", "span": "Femke walked"},
+    {"t": "activity", "id": "v2", "verb": "take", "actor": "@n1", "patient": "@x1", "tense": "present", "span": "taking the ferry"},
+    {"t": "replaced-action", "id": "a1", "event": "@v1", "replaced": ["@v2"], "span": "instead of taking the ferry"}]}
+
+
+class AParseMadeInTheImproviseMode(unittest.TestCase):
+    def read(self, item, **kw):
+        return K.proposals(item, speaker="narrator", utterance_time=AT, **kw)
+
+    def test_its_own_templates_are_read_and_a_head_with_no_form_goes_out_under_its_own_name(self):
+        res = self.read(FEMKE, mode="improvise")
+        self.assertEqual(claims(res), {
+            "(exists ($e) (and (walk $e) (agent $e femke-1) (instead-of $e (exists ($e2) (and (take $e2) (agent $e2 femke-1) "
+            f'(patient $e2 (unresolved "the ferry"))))) {PAST}))': K.PLAIN})
+        self.assertEqual((res["kept"], res["left_out"]), ([], []))
+        (walking,) = [d for d in res["detail"] if "a1_insteadof" in d["records"]]
+        self.assertEqual(walking["own_heads"], ["instead-of"])            # marked: no form of that notation
+        self.assertEqual(self.read({**FEMKE, "mode": "improvise"})["proposals"], res["proposals"])   # the item may say the mode
+
+    def test_in_the_default_mode_the_same_head_is_kept_with_its_claim_as_ever(self):
+        from tmpl import imagine as IM                       # noqa: PLC0415
+        res = K.proposals(FEMKE, IM.catalog_for(FEMKE, CATALOG)[0], speaker="narrator", utterance_time=AT)
+        self.assertEqual(claims(res), {})
+        self.assertEqual({k["why"] for k in res["kept"]}, {"no form yet for InsteadOf"})
+        self.assertNotIn("left_out", res)
+        with self.assertRaises(E.EmitError):                 # and without the reply's templates it is no parse of the catalog's
+            K.proposals(FEMKE, speaker="narrator", utterance_time=AT)
+
+    def test_an_event_a_denial_holds_named_from_outside_it_is_written_there_as_what_it_is(self):
+        """A link of the reply's own to the event of a DENIED clause: the denial stays a claim of its own, and the link
+        says its head of the event's clause — never one claim with the event bound outside its denial."""
+        link = {"id": "all-the-more", "kind": "link", "title": "what the first clause says holds all the more of a further action",
+                "slots": {"main": "event", "further": "clauses"}, "renders": ["(AllTheMore {main} {further})"]}
+        hatch = {"t": "witness", "id": "x1", "class": "hatch", "definite": True, "span": "the hatch"}
+        item = {"id": "t", "text": "Corvin could not open the hatch, never mind mend it.", "templates": [link], "instances": [
+            name("n1", "Corvin"), hatch, {"t": "mention", "id": "m1", "word": "it", "span": "it"},
+            {"t": "activity", "id": "v1", "verb": "open", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Corvin could not open the hatch"},
+            {"t": "activity", "id": "v2", "verb": "mend", "actor": "@n1", "patient": "@m1", "tense": "present", "span": "mend it"},
+            {"t": "modal", "id": "s1", "over": ["@v1"], "head": "Can", "surface": "could", "span": "could"},
+            {"t": "negation", "id": "s2", "over": ["@s1"], "span": "not"},
+            {"t": "all-the-more", "id": "k1", "main": "@v1", "further": ["@v2"], "span": "never mind mend it"},
+            {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@x1", "certainty": "certain", "span": ["the hatch", "it"]}]}
+        res = self.read(item, mode="improvise")
+        opened = f'(exists ($e) (and (open $e) (agent $e corvin-1) (patient $e (unresolved "the hatch")) {PAST}))'
+        mended = '(exists ($e2) (and (mend $e2) (agent $e2 corvin-1) (patient $e2 (unresolved "the hatch"))))'
+        got = claims(res)
+        self.assertEqual(got[f"(can {opened})"], K.firmness(0.0))                       # the denial, a claim of its own
+        self.assertEqual(got[f"(all-the-more {opened} {mended})"], K.PLAIN)
+        self.assertEqual(len([t for t in got if not t.startswith("(called ")]), 2)
+        self.assertEqual(res["kept"], [])
+        (linked,) = [d for d in res["detail"] if "k1_allthemore" in d["records"]]
+        self.assertEqual(linked["records"], ["k1_allthemore"])
+        self.assertIn("is written here as what it is", " ".join(linked["notes"]))
+        self.assertNotIn("(not (can (and", " ".join(got))                               # never the event bound outside its denial
+
+    def test_a_named_event_whose_denial_shares_more_with_the_claim_is_kept(self):
+        link = {"id": "all-the-more", "kind": "link", "title": "what the first clause says holds all the more of a further action",
+                "slots": {"main": "event", "further": "clauses"}, "renders": ["(AllTheMore {main} {further})"]}
+        item = {"id": "t", "text": "Corvin could not open a hatch, never mind mend one.", "templates": [link], "instances": [
+            name("n1", "Corvin"), {"t": "witness", "id": "x1", "class": "hatch", "span": "a hatch"},
+            {"t": "activity", "id": "v1", "verb": "open", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Corvin could not open a hatch"},
+            {"t": "activity", "id": "v2", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "present", "span": "mend one"},
+            {"t": "modal", "id": "s1", "over": ["@v1"], "head": "Can", "surface": "could", "span": "could"},
+            {"t": "negation", "id": "s2", "over": ["@s1"], "span": "not"},
+            {"t": "all-the-more", "id": "k1", "main": "@v1", "further": ["@v2"], "span": "never mind mend one"}]}
+        res = self.read(item, mode="improvise")
+        self.assertEqual([t for t in claims(res) if not t.startswith("(called ")], [])
+        self.assertTrue(all("the two share more" in k["why"] for k in res["kept"]), res["kept"])
+        self.assertIn("k1_allthemore", [k["record"] for k in res["kept"]])
+
+    def test_a_question_is_one_asking_and_is_never_split_so(self):
+        """Why did … not …? — the reason is asked of a denied event: nothing of it is asked alone."""
+        (why,) = [ex for ex in CATALOG["wh"]["examples"]["held_out"] if ex.get("text") == "Why did Lamine not sing?"]
+        res = lowered(why["text"], why["instances"])
+        self.assertEqual(claims(res), {})
+        self.assertEqual(sorted(k["record"] for k in res["kept"]), ["s1_not", "w1_because"])
+
+    def test_a_head_said_of_no_event_is_a_term_of_its_own(self):
+        either = {"id": "one-or-other", "kind": "scope", "title": "one or the other of two clauses holds",
+                  "slots": {"first": "clauses", "second": "clauses"}, "renders": ["(OneOf {first} {second})"]}
+        item = {"id": "t", "text": "Either Ilse rows or Teodor swims.", "templates": [either], "instances": [
+            name("n1", "Ilse"), name("n2", "Teodor"),
+            {"t": "activity", "id": "v1", "verb": "row", "actor": "@n1", "tense": "present", "span": "Ilse rows"},
+            {"t": "activity", "id": "v2", "verb": "swim", "actor": "@n2", "tense": "present", "span": "Teodor swims"},
+            {"t": "one-or-other", "id": "s1", "first": ["@v1"], "second": ["@v2"], "span": "Either Ilse rows or Teodor swims"}]}
+        res = self.read(item, mode="improvise")
+        self.assertEqual(list(claims(res)), ["(one-of (exists ($e) (and (row $e) (agent $e ilse-1))) (exists ($e2) (and (swim $e2) (agent $e2 teodor-1))))"])
+        self.assertEqual([d["own_heads"] for d in res["detail"] if d["own_heads"]], [["one-of"]])
+        self.assertEqual(res["kept"], [])
+
+    def test_a_claim_never_holds_a_term_of_ours_as_it_stands(self):
+        # an own template may write one of our heads in a shape no branch of this module knows: a rule held by a preposition
+        held = {"id": "exception", "kind": "scope", "title": "the rule holds but for one", "slots": {"rule": "clauses", "but": "thing"},
+                "renders": ["(Except {rule} {but})"]}
+        item = {"id": "t", "text": "Weavers hum, except Ilse.", "templates": [held], "instances": [
+            {"t": "range", "id": "q1", "class": "weaver", "span": "Weavers"}, name("n1", "Ilse"),
+            {"t": "activity", "id": "v1", "verb": "hum", "actor": "@q1", "tense": "present", "span": "Weavers hum"},
+            {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@v1"], "span": "Weavers hum"},
+            {"t": "exception", "id": "s1", "rule": ["@r1"], "but": "@n1", "span": "except Ilse"}]}
+        res = self.read(item, mode="improvise")                # (a preposition over a clause is a form of ours now)
+        self.assertEqual(claims(res), {"(except (forall ($x) (implies (weaver $x) (exists ($e) (and (hum $e) (agent $e $x))))) ilse-1)": K.PLAIN})
+        owned = {"id": "owner-of", "kind": "predication", "title": "a clause owned", "slots": {"what": "clauses", "owner": "thing"},
+                 "renders": ["(Possession {what} {owner})"]}                # having takes a thing: a clause would stand there as it is
+        item = {"id": "t", "text": "Ilse owns that Teodor rows.", "templates": [owned], "instances": [
+            name("n1", "Ilse"), name("n2", "Teodor"), {"t": "activity", "id": "v1", "verb": "row", "actor": "@n2", "tense": "present", "span": "Teodor rows"},
+            {"t": "owner-of", "id": "s1", "what": ["@v1"], "owner": "@n1", "span": "Ilse owns that Teodor rows"}]}
+        res = self.read(item, mode="improvise")
+        self.assertEqual(claims(res), {})
+        self.assertEqual({k["why"] for k in res["kept"]}, {"part of this claim has no form: a term of ours would stand in it as it is"})
+        one = {"id": "one-of", "kind": "scope", "title": "an alternative", "slots": {"both": "clauses"}, "renders": ["(Or {both})"]}
+        item = {"id": "t", "text": "Ilse rows or swims.", "templates": [one], "instances": [
+            name("n1", "Ilse"), {"t": "activity", "id": "v1", "verb": "row", "actor": "@n1", "tense": "present", "span": "Ilse rows"},
+            {"t": "activity", "id": "v2", "verb": "swim", "actor": "@n1", "tense": "present", "span": "swims"},
+            {"t": "one-of", "id": "s1", "both": ["@v1", "@v2"], "span": "Ilse rows or swims"}]}
+        res = self.read(item, mode="improvise")                # (Or (And …)): one part — no alternative in that notation
+        self.assertEqual(claims(res), {})
+        self.assertEqual({k["why"] for k in res["kept"]}, {"Or over one part has no form"})
+
+    def test_what_the_emitter_cannot_write_is_left_out_and_the_rest_is_claimed(self):
+        hung = {**FEMKE, "instances": FEMKE["instances"] + [{"t": "aside", "id": "z1", "about": "@x1", "span": "of all things"}]}
+        res = self.read(hung, mode="improvise")
+        self.assertEqual([(x["kind"], x["ids"]) for x in res["left_out"]], [("claim", ["z1"])])
+        self.assertEqual(len(claims(res)), 1)
+
+
+def why(res: dict) -> set:
+    return {k["why"] for k in res["kept"]}
+
+
+class MoreForms(unittest.TestCase):
+    """A narrowed event class, a plural with no count, a noun predicate's of-phrase, a state an event names, a clause
+    that is liked, a share: what these are written as, and what beside them still has no form."""
+    ILSE = name("n1", "Ilse")
+    LANTERNS = {"t": "group", "id": "g1", "class": "lantern", "span": "lanterns"}
+    NOTE = "a plural with no count (g1) is bound as something of its kind: how many is not carried"
+
+    def sold(self, text, group, *more):
+        return lowered(text, [self.ILSE, group, {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@n1", "object": "@g1", "tense": "past",
+                                                 "span": text.rstrip(".")}, *more])
+
+    def test_an_events_narrowed_class_is_the_noun_and_what_narrows_it(self):
+        def attended(text, **narrowed):
+            return lowered(text, [self.ILSE, {"t": "witness", "id": "x1", "class": "rehearsal", "eventive": True, "span": text.split("attended ")[1].rstrip("."), **narrowed},
+                                  {"t": "activity", "id": "v1", "verb": "attend", "actor": "@n1", "patient": "@x1", "tense": "past", "span": text.rstrip(".")}])
+        rest = f'(attend $e2) (agent $e2 ilse-1) (patient $e2 $e) (time $e2 (prior-to "{AT}"))'
+        res = attended("Ilse attended a morning rehearsal.", mods=["morning"])
+        self.assertEqual(claims(res), {f"(exists ($e $e2) (and (rehearsal $e) (morning-rehearsal $e) {rest}))": K.PLAIN})
+        self.assertEqual((res["kept"], res["detail"][-1]["own_heads"]), ([], ["noun-compound"]))     # the compound is ours, and marked
+        res = attended("Ilse attended a long rehearsal.", props=["long"])
+        self.assertEqual(claims(res), {f"(exists ($e $e2) (and (rehearsal $e) (long $e) {rest}))": K.PLAIN})
+        self.assertEqual(res["kept"], [])
+
+    def test_a_plural_with_no_count_is_bound_like_one_thing_of_its_kind(self):
+        res = self.sold("Ilse sold lanterns.", self.LANTERNS)
+        self.assertEqual(claims(res), {f"(exists ($e $a) (and (sell $e) (agent $e ilse-1) (theme $e $a) {PAST} (lantern $a)))": K.PLAIN})
+        self.assertEqual((res["kept"], res["folded"], res["not_carried"]), ([], [], []))             # its kind is IN the claim
+        self.assertEqual(res["detail"][-1]["notes"], [self.NOTE])                                    # and nothing says how many
+        res = self.sold("Ilse sold paper lanterns.", dict(self.LANTERNS, mods=["paper"], span="paper lanterns"))
+        self.assertEqual(claims(res), {f"(exists ($e $a) (and (sell $e) (agent $e ilse-1) (theme $e $a) {PAST} (lantern $a) (paper-lantern $a)))": K.PLAIN})
+
+    def test_what_shares_such_a_plural_is_one_claim_and_a_scope_holds_it_inside(self):
+        res = lowered("Ilse made and sold lanterns.", [
+            self.ILSE, self.LANTERNS, {"t": "creation", "id": "e1", "verb": "make", "creator": "@n1", "product": "@g1", "tense": "past", "span": "Ilse made"},
+            {"t": "transfer", "id": "e2", "verb": "sell", "giver": "@n1", "object": "@g1", "tense": "past", "span": "sold lanterns"}])
+        self.assertEqual(claims(res), {
+            f"(exists ($e $e2 $a) (and (make $e) (agent $e ilse-1) (patient $e $a) {PAST} (sell $e2) (agent $e2 ilse-1) (theme $e2 $a) "
+            f'(time $e2 (prior-to "{AT}")) (lantern $a)))': K.PLAIN})
+        res = lowered("Lanterns hung outside and Teodor counted them.", [
+            name("n1", "Teodor"), dict(self.LANTERNS, span="Lanterns"),
+            {"t": "activity", "id": "v1", "verb": "hang", "actor": "@g1", "tense": "past", "span": "Lanterns hung outside"},
+            {"t": "mention", "id": "m1", "word": "them", "span": "them"},
+            {"t": "activity", "id": "v2", "verb": "count", "actor": "@n1", "patient": "@m1", "tense": "past", "span": "Teodor counted them"},
+            {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@g1", "certainty": "certain"}])
+        self.assertEqual(len(claims(res)), 1)                                                        # the pronoun is that plural
+        self.assertIn("(agent $e $a)", list(claims(res))[0])
+        self.assertIn("(patient $e2 $a)", list(claims(res))[0])
+        res = self.sold("Ilse did not sell lanterns.", self.LANTERNS, {"t": "negation", "id": "s1", "over": ["@e1"], "span": "did not"})
+        self.assertEqual(claims(res), {f"(exists ($e $a) (and (sell $e) (agent $e ilse-1) (theme $e $a) {PAST} (lantern $a)))": 0.07})   # no lantern at all
+        res = lowered("Every potter sells lanterns.", [
+            {"t": "range", "id": "q1", "class": "potter", "quantifier": "every", "span": "Every potter"}, self.LANTERNS,
+            {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@q1", "object": "@g1", "tense": "present", "span": "Every potter sells lanterns"},
+            {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@e1"], "span": "Every potter sells lanterns"}])
+        self.assertEqual(claims(res), {"(forall ($x) (implies (potter $x) (exists ($e $a) (and (sell $e) (agent $e $x) (theme $e $a) (lantern $a)))))": K.PLAIN})
+
+    def test_a_count_as_a_range_or_of_a_described_plural(self):
+        res = self.sold("Ilse sold four to six lanterns.", dict(self.LANTERNS, count_min=4, count_max=6, span="four to six lanterns"))
+        self.assertEqual(claims(res), {f"(exists ($e) (and (sell $e) (agent $e ilse-1) (theme $e (quantity (range 4 6) lantern)) {PAST}))": K.PLAIN})
+        self.assertEqual(res["detail"][-1]["own_heads"], ["range"])
+        res = lowered("Ilse sold lanterns to a patient.", [self.ILSE, self.LANTERNS, {"t": "witness", "id": "x1", "class": "patient", "span": "a patient"},
+            {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@n1", "recipient": "@x1", "object": "@g1", "tense": "past", "span": "Ilse sold lanterns to a patient"}])
+        self.assertEqual(claims(res), {})                                                              # a kind named as a role is refused there:
+        self.assertIn("(GroupOf sk_group_1 lantern)", [k["term"] for k in res["kept"]])               # the plural's record, as the parse has it
+        res = self.sold("Ilse sold three paper lanterns.", dict(self.LANTERNS, count=3, mods=["paper"], span="three paper lanterns"))
+        paper = "(and (lantern $y) (paper-lantern $y))"            # the kind its count counts: a kind variable it defines
+        self.assertEqual(claims(res), {f"(exists ($e $k) (and (sell $e) (agent $e ilse-1) (theme $e (quantity 3 $k)) {PAST} "
+                                       f"(forall ($y) (implies ($k $y) {paper})) (forall ($y) (implies {paper} ($k $y)))))": K.PLAIN})
+
+    def test_a_noun_predicates_of_phrase_is_said_of_its_subject(self):
+        square = {"t": "witness", "id": "x1", "class": "square", "definite": True, "span": "The square"}
+
+        def maze(text, *more):
+            return lowered(text, [square, {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "maze", "form": "noun", "tense": "past",
+                                           "span": "The square was a maze"}, *more])
+        res = maze("The square was a maze of stalls.", {"t": "group", "id": "g1", "class": "stall", "span": "stalls"},
+                   {"t": "oblique", "id": "a1", "event": "@c1", "head": "Of", "object": "@g1", "span": "of stalls"})
+        self.assertEqual(claims(res), {
+            '(exists ($a) (and (truth-scope (and (maze (unresolved "the square")) (of (unresolved "the square") $a)) '
+            f'(interval (unresolved) (prior-to "{AT}"))) (stall $a)))': K.PLAIN})
+        self.assertEqual(res["kept"], [])
+        was = f'(interval (unresolved) (prior-to "{AT}"))'           # any other phrase on the state is said of what holds
+        res = maze("The square was a maze for Ilse.", self.ILSE, {"t": "oblique", "id": "a1", "event": "@c1", "head": "For", "object": "@n1", "span": "for Ilse"})
+        self.assertEqual(claims(res), {f'(and (truth-scope (maze (unresolved "the square")) {was}) (for (maze (unresolved "the square")) ilse-1))': K.PLAIN})
+        res = lowered("The barrel was full of rain.", [
+            {"t": "witness", "id": "x1", "class": "barrel", "definite": True, "span": "The barrel"},
+            {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "full", "form": "adjective", "tense": "past", "span": "The barrel was full"},
+            {"t": "oblique", "id": "a1", "event": "@c1", "head": "Of", "object": "rain", "span": "of rain"}])     # full OF rain: not the barrel's
+        self.assertEqual(claims(res), {f'(and (truth-scope (full (unresolved "the barrel")) {was}) (of (full (unresolved "the barrel")) rain))': K.PLAIN})
+
+    KILN = {"t": "witness", "id": "x1", "class": "kiln", "definite": True, "span": "the kiln"}
+    HOT = {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "hot", "form": "adjective", "tense": "past", "span": "the kiln was hot"}
+    WHILE = {"t": "time-relation", "id": "r1", "event": "@v1", "reference": "@c1", "head": "During", "word": "while", "span": "while"}
+    SANG = f'(exists ($e) (and (sing $e) (agent $e ilse-1) (during $e (hot (unresolved "the kiln"))) {PAST}))'
+    WAS_HOT = f'(truth-scope (hot (unresolved "the kiln")) (interval (unresolved) (prior-to "{AT}")))'
+
+    def sang(self, text, *more, state=None):
+        return lowered(text, [self.ILSE, self.KILN, state or self.HOT,
+                              {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "past", "span": text.split(" while")[0]}, self.WHILE, *more])
+
+    def test_a_state_an_event_names_keeps_its_claim_and_stands_there_as_what_holds(self):
+        res = self.sang("Ilse sang while the kiln was hot.")
+        self.assertEqual(claims(res), {self.WAS_HOT: K.PLAIN, self.SANG: K.PLAIN})                   # two claims, as the text states two
+        self.assertEqual(res["kept"], [])
+        self.assertEqual([d["own_roles"] for d in res["detail"]][-1], ["during"])
+        res = lowered("Ottoline saw the lantern lit.", [
+            name("n1", "Ottoline"), {"t": "witness", "id": "x1", "class": "lantern", "definite": True, "span": "the lantern"},
+            {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "lit", "form": "adjective", "tense": "past", "span": "the lantern lit"},
+            {"t": "perception", "id": "p1", "verb": "see", "perceiver": "@n1", "event": "@c1", "tense": "past", "span": "Ottoline saw the lantern lit"}])
+        self.assertEqual(claims(res), {
+            f'(truth-scope (lit (unresolved "the lantern")) (interval (unresolved) (prior-to "{AT}")))': K.PLAIN,
+            f'(exists ($e) (and (see $e) (experiencer $e ottoline-1) (stimulus $e (lit (unresolved "the lantern"))) {PAST}))': K.PLAIN})
+
+    def test_under_a_denial_the_state_is_still_stated_and_the_denied_claim_quotes_its_words(self):
+        res = self.sang("Ilse did not sing while the kiln was hot.", {"t": "negation", "id": "s1", "over": ["@v1"], "span": "did not"})
+        self.assertEqual(claims(res), {self.WAS_HOT: K.PLAIN, self.SANG: 0.07})
+        (denied,) = [p for p in res["proposals"] if p["term"] == self.SANG]
+        self.assertEqual(denied["parsed_region"], ["Ilse did not sing", "the kiln was hot"])
+
+    def test_a_state_that_binds_something_or_holds_twice_is_read_where_it_is_named(self):
+        """A lantern the claim itself brings in is bound ONCE, around the seeing and the being lit — which lantern is
+        not lost; a graded state is all that holds in it, the property and its degree."""
+        was = f'(interval (unresolved) (prior-to "{AT}"))'
+        res = lowered("Ottoline saw a lantern lit.", [
+            name("n1", "Ottoline"), {"t": "witness", "id": "x1", "class": "lantern", "span": "a lantern"},
+            {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "lit", "form": "adjective", "tense": "past", "span": "a lantern lit"},
+            {"t": "perception", "id": "p1", "verb": "see", "perceiver": "@n1", "event": "@c1", "tense": "past", "span": "Ottoline saw a lantern lit"}])
+        self.assertEqual((claims(res), res["kept"]), ({
+            f"(exists ($e $a) (and (see $e) (experiencer $e ottoline-1) (stimulus $e (lit $a)) {PAST} (lantern $a) (truth-scope (lit $a) {was})))": K.PLAIN}, []))
+        very = {"t": "degree", "id": "c1", "bearer": "@x1", "scale": "hot", "level": "very", "tense": "past", "span": "the kiln was very hot"}
+        res = self.sang("Ilse sang while the kiln was very hot.", state=very)
+        hot = '(hot (unresolved "the kiln"))'
+        self.assertEqual((claims(res), res["kept"]), ({
+            f"(and (truth-scope {hot} {was}) (truth-scope (very {hot}) {was}))": K.PLAIN,                      # the state keeps its claim …
+            f"(exists ($e) (and (sing $e) (agent $e ilse-1) (during $e (and {hot} (very {hot}))) {PAST}))": K.PLAIN}, []))   # … and is read as both
+        res = lowered("Only the kiln is hot.", [self.KILN, dict(self.HOT, tense="present", span="the kiln is hot"),
+                                                {"t": "focus", "id": "f1", "head": "Only", "filler": "@x1", "event": "@c1", "surface": "only", "span": "Only"}])
+        self.assertEqual(claims(res), {'(and (hot (unresolved "the kiln")) (only (hot (unresolved "the kiln")) (unresolved "the kiln")))': K.PLAIN})
+
+    def test_a_state_with_a_degree_word_and_a_time_is_written_as_it_was(self):
+        res = lowered("The cellar was very damp yesterday.", [
+            {"t": "witness", "id": "x1", "class": "cellar", "definite": True, "span": "The cellar"},
+            {"t": "degree", "id": "d1", "bearer": "@x1", "scale": "damp", "level": "very", "tense": "past", "span": "The cellar was very damp"},
+            {"t": "time", "id": "t1", "event": "@d1", "deictic": "yesterday", "anchor": "@now", "span": "yesterday"}])
+        day = '(interval "2026-12-01T00:00:00+08:00" "2026-12-01T23:59:59+08:00")'
+        self.assertEqual(claims(res), {f'(and (truth-scope (damp (unresolved "the cellar")) {day}) (truth-scope (very (damp (unresolved "the cellar"))) {day}))': K.PLAIN})
+
+    def test_a_clause_that_is_liked_fills_the_stimulus(self):
+        res = lowered("Ottoline enjoys mending nets.", [
+            name("n1", "Ottoline"), {"t": "activity", "id": "v1", "verb": "mend", "actor": "@n1", "patient": "net", "tense": "present", "span": "mending nets"},
+            {"t": "psych", "id": "p1", "verb": "enjoy", "experiencer": "@n1", "complement": ["@v1"], "tense": "present", "span": "Ottoline enjoys mending nets"}])
+        self.assertEqual(claims(res), {
+            "(exists ($e) (and (enjoy $e) (experiencer $e ottoline-1) (stimulus $e (exists ($e2) (and (mend $e2) (agent $e2 ottoline-1) (patient $e2 net))))))": K.PLAIN})
+        self.assertEqual((res["kept"], res["detail"][-1]["own_roles"]), ([], ["experiencer", "stimulus"]))    # both roles are ours, and marked
+        self.assertEqual(K.CLAUSE_ROLES, {"Theme": "content", "Stimulus": "stimulus"})                # under any other role a clause has no form
+
+    def test_a_share_is_so_many_percent_of_its_whole(self):
+        hives = {"t": "group", "id": "g1", "class": "hive", "definite": True, "span": "the hives"}
+
+        def empty(text, numerator, denominator, whole="@g1"):
+            return lowered(text, [*([hives] if whole == "@g1" else []),
+                                  {"t": "portion", "id": "g2", "whole": whole, "members": "hive", "numerator": numerator, "denominator": denominator,
+                                   "span": text.split(" are")[0]},
+                                  {"t": "copular", "id": "c1", "subject": "@g2", "predicate": "empty", "form": "adjective", "tense": "present", "span": text.rstrip(".")}])
+        res = empty("Sixty percent of the hives are empty.", 60, 100)
+        self.assertEqual(claims(res), {'(empty (quantity (quantity 60 percent) (unresolved "the hives")))': K.PLAIN})
+        self.assertEqual(res["kept"], [])
+        res = empty("Sixty percent of hives are empty.", 60, 100, whole="hive")                       # the whole a kind the text names by a word
+        self.assertEqual(claims(res), {"(empty (quantity (quantity 60 percent) hive))": K.PLAIN})
+        res = empty("Two thirds of the hives are empty.", 2, 3)                                        # a fraction of ours
+        self.assertEqual(claims(res), {'(empty (quantity (fraction 2 3) (unresolved "the hives")))': K.PLAIN})
+
+
+class TheRestOfTheForms(unittest.TestCase):
+    """A narrowed class in a kind's place; a rule, a might, a focus word inside another clause; what is said of a state;
+    modals, norms, evidence; amounts, counts, tags, particles; habits over a when-clause or a class."""
+    ILSE, TEODOR, OTTOLINE = name("n1", "Ilse"), name("n3", "Teodor"), name("n2", "Ottoline")
+    KILN = {"t": "witness", "id": "x1", "class": "kiln", "definite": True, "span": "The kiln"}
+    WAS = f'(interval (unresolved) (prior-to "{AT}"))'
+
+    def one(self, text, instances, **kw):
+        res = lowered(text, instances, **kw)
+        self.assertEqual(res["kept"], [], text)
+        return claims(res), res
+
+    def test_a_narrowed_class_where_a_kind_stands_is_a_kind_variable_it_defines(self):
+        got, res = self.one("Ilse bought Ottoline's third lamp.", [self.ILSE, self.OTTOLINE,
+            {"t": "witness", "id": "x1", "class": "lamp", "possessor": "@n2", "span": "Ottoline's third lamp"},
+            {"t": "superlative", "id": "s1", "subject": "@x1", "scale": "lamp", "class": "lamp", "kind": "ordinal", "rank": 3, "span": "Ottoline's third lamp"},
+            {"t": "acquisition", "id": "e1", "verb": "buy", "acquirer": "@n1", "object": "@x1", "tense": "past", "span": "Ilse bought Ottoline's third lamp"}])
+        lamps = "(and (lamp $y) (has ottoline-1 $y))"
+        self.assertIn(f"(exists ($k) (and (ordinal (lamp-of ottoline-1) 3 $k $k) (forall ($y) (implies ($k $y) {lamps})) "
+                      f"(forall ($y) (implies {lamps} ($k $y)))))", got)
+        self.assertIn("the definition of a narrowed class", " ".join(x["why"] for x in res["not_carried"]))   # the emitter's own rule
+        got, _ = self.one("Ilse mended a Calderwick loom.", [self.ILSE, name("n2", "Calderwick"),
+            {"t": "witness", "id": "x1", "class": "loom", "mods": ["@n2"], "span": "a Calderwick loom"},
+            {"t": "activity", "id": "v1", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Ilse mended a Calderwick loom"}])
+        self.assertEqual(got, {f"(exists ($e $a) (and (mend $e) (agent $e ilse-1) (patient $e $a) {PAST} (loom $a) (mod $a calderwick-1)))": K.PLAIN})
+
+    def test_a_rule_a_might_and_a_focus_word_inside_another_clause(self):
+        got, _ = self.one("Teodor said that every kiln cracks.", [self.TEODOR,
+            {"t": "range", "id": "q1", "class": "kiln", "quantifier": "every", "span": "every kiln"},
+            {"t": "activity", "id": "v1", "verb": "crack", "actor": "@q1", "tense": "present", "span": "every kiln cracks"},
+            {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@v1"], "span": "every kiln cracks"},
+            {"t": "communication", "id": "c1", "verb": "say", "speaker": "@n3", "content": ["@r1"], "tense": "past", "span": "Teodor said"}])
+        self.assertEqual(got, {"(says teodor-1 (forall ($x) (implies (kiln $x) (exists ($e) (and (crack $e) (agent $e $x))))))": K.PLAIN})
+        got, _ = self.one("Kilns are not ovens.", [
+            {"t": "class-statement", "id": "k1", "subject": "kiln", "predicate": "oven", "form": "noun", "definitional": False, "tense": "present", "span": "Kilns are not ovens"},
+            {"t": "negation", "id": "s1", "over": ["@k1"], "span": "not"}])
+        self.assertEqual(got, {"(forall ($x) (implies (kiln $x) (not (oven $x))))": K.PLAIN})          # no kiln is an oven
+        got, _ = self.one("Ilse believes that Teodor might sing.", [self.ILSE, self.TEODOR,
+            {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n3", "tense": "present", "span": "Teodor might sing"},
+            {"t": "modal", "id": "s1", "over": ["@v1"], "head": "Might", "surface": "might", "span": "might"},
+            {"t": "attitude", "id": "a1", "verb": "believe", "holder": "@n1", "content": ["@s1"], "factive": False, "tense": "present", "span": "Ilse believes"}])
+        self.assertEqual(got, {'(degree ilse-1 (exists ($e) (and (sing $e) (agent $e teodor-1))) (interval 0.5 0.5) (phrase "might"))': K.PLAIN})
+        got, _ = self.one("Not even Ilse sang.", [self.ILSE,
+            {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "past", "span": "Ilse sang"},
+            {"t": "negation", "id": "s1", "over": ["@v1"], "span": "Not"},
+            {"t": "focus", "id": "f1", "head": "Even", "filler": "@n1", "event": "@v1", "surface": "even", "span": "even"}])
+        self.assertEqual(got, {f"(even (not (exists ($e) (and (sing $e) (agent $e ilse-1) {PAST}))) ilse-1)": K.PLAIN})
+
+    def test_a_former_thing_and_an_asked_owner_are_bound_where_the_claim_is(self):
+        got, _ = self.one("A former glazier opened the shed.", [
+            {"t": "witness", "id": "x1", "class": "glazier", "former": True, "span": "A former glazier"},
+            {"t": "witness", "id": "x2", "class": "shed", "definite": True, "span": "the shed"},
+            {"t": "activity", "id": "v1", "verb": "open", "actor": "@x1", "patient": "@x2", "tense": "past", "span": "A former glazier opened the shed"}])
+        self.assertEqual(got, {f'(exists ($e $a) (and (open $e) (agent $e $a) (patient $e (unresolved "the shed")) {PAST} '
+                               f'(truth-scope (glazier $a) {self.WAS}) (not (glazier $a))))': K.PLAIN})
+        got, _ = self.one("Whose lamp did Ilse mend?", [{"t": "wh", "id": "w1", "word": "whose", "span": "Whose"},
+            {"t": "witness", "id": "x1", "class": "lamp", "possessor": "@w1", "span": "Whose lamp"}, self.ILSE,
+            {"t": "activity", "id": "v1", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Whose lamp did Ilse mend"},
+            {"t": "question", "id": "a1", "span": "Whose lamp did Ilse mend?"}])
+        self.assertEqual(got, {f"(asks narrator (exists ($e $q) (and (mend $e) (agent $e ilse-1) (patient $e (lamp-of $q)) {PAST})))": K.PLAIN})
+
+    def test_what_is_said_of_a_state_is_said_of_what_holds(self):
+        hot = {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "hot", "form": "adjective", "tense": "past", "span": "The kiln was hot"}
+        got, _ = self.one("The kiln was hot until 1990.", [self.KILN, hot, {"t": "time", "id": "t1", "year": 1990, "span": "1990"},
+            {"t": "time-relation", "id": "r1", "event": "@c1", "reference": "@t1", "head": "End", "word": "until", "span": "until 1990"}])
+        self.assertEqual(got, {'(truth-scope (hot (unresolved "the kiln")) (interval (unresolved) "1990-12-31T23:59:59+08:00"))': K.PLAIN})
+        got, _ = self.one("Ilse was ill for three days.", [self.ILSE,
+            {"t": "copular", "id": "c1", "subject": "@n1", "predicate": "ill", "form": "adjective", "tense": "past", "span": "Ilse was ill"},
+            {"t": "measure", "id": "m1", "event": "@c1", "head": "Measure", "dimension": "duration", "magnitude": 3, "unit": "day", "span": "for three days"}])
+        self.assertEqual(got, {f"(and (truth-scope (ill ilse-1) {self.WAS}) (equal (duration (ill ilse-1)) (quantity 3 day)))": K.PLAIN})
+        got, _ = self.one("The kiln is still hot.", [self.KILN, dict(hot, tense="present", span="The kiln is hot"),
+            {"t": "particle", "id": "p1", "event": "@c1", "head": "Still", "span": "still"}])
+        self.assertEqual(got, {'(and (hot (unresolved "the kiln")) (still (hot (unresolved "the kiln"))))': K.PLAIN})
+
+    def test_modals_norms_counterfactuals_and_evidence(self):
+        lamp = {"t": "witness", "id": "x1", "class": "lamp", "definite": True, "span": "the lamp"}
+        got, res = self.one("Ilse should mend the lamp.", [self.ILSE, lamp,
+            {"t": "activity", "id": "v1", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "present", "span": "Ilse should mend the lamp"},
+            {"t": "norm", "id": "s1", "over": ["@v1"], "kind": "obligation", "weak": True, "word": "should", "span": "should"}])
+        self.assertEqual(got, {'(should (exists ($e) (and (mend $e) (agent $e ilse-1) (patient $e (unresolved "the lamp")))))': K.PLAIN})   # plain:
+        self.assertEqual(res["detail"][-1]["own_heads"], ["should"])                                   # how weak is in the term
+        got, _ = self.one("If Ilse had sung, Teodor would have left.", [self.ILSE, self.TEODOR,
+            {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "past", "span": "Ilse had sung"},
+            {"t": "motion", "id": "m1", "verb": "leave", "mover": "@n3", "tense": "past", "span": "Teodor would have left"},
+            {"t": "counterfactual", "id": "k1", "antecedent": ["@v1"], "consequent": ["@m1"], "span": "If Ilse had sung, Teodor would have left"}])
+        self.assertEqual(got, {f"(counterfactual (exists ($e) (and (sing $e) (agent $e ilse-1) {PAST})) "
+                               f'(exists ($e2) (and (leave $e2) (agent $e2 teodor-1) (time $e2 (prior-to "{AT}")))))': K.PLAIN})
+        got, _ = self.one("The lamp looks broken.", [dict(lamp, span="The lamp"),
+            {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "broken", "form": "adjective", "tense": "present", "span": "The lamp broken"},
+            {"t": "evidential", "id": "s1", "over": ["@c1"], "head": "Look", "span": "looks"}])
+        self.assertEqual(got, {'(manner-of-knowing (broken (unresolved "the lamp")) look)': K.PLAIN})
+
+    def test_amounts_counts_tags_and_particles(self):
+        got, res = self.one("The trunk weighs 9 kilograms and the crate weighs 4.", [
+            {"t": "witness", "id": "x1", "class": "trunk", "definite": True, "span": "The trunk"},
+            {"t": "witness", "id": "x2", "class": "crate", "definite": True, "span": "the crate"},
+            {"t": "measure", "id": "m1", "bearer": "@x1", "head": "Measure", "dimension": "weight", "magnitude": 9, "unit": "kilogram", "tense": "present", "span": "The trunk weighs 9 kilograms"},
+            {"t": "measure", "id": "m2", "bearer": "@x2", "head": "Measure", "dimension": "weight", "magnitude": 4, "unit": "unspecified",
+             "unit_understood": "kilogram", "unit_certainty": "certain", "tense": "present", "span": "the crate weighs 4"}])
+        self.assertIn('(equal (weight (unresolved "the crate")) (quantity 4 kilogram))', got)      # the unit the parse is sure of
+        self.assertIn("a unit our link is sure of", " ".join(x["why"] for x in res["folded"]))
+        got, _ = self.one("Forty to fifty geese landed.", [{"t": "group", "id": "g1", "class": "goose", "count_min": 40, "count_max": 50, "span": "Forty to fifty geese"},
+            {"t": "motion", "id": "m1", "verb": "land", "mover": "@g1", "tense": "past", "span": "Forty to fifty geese landed"}])
+        self.assertEqual(got, {f"(exists ($e) (and (land $e) (agent $e (quantity (range 40 50) goose)) {PAST}))": K.PLAIN})
+        got, _ = self.one("Ilse knocked three times.", [self.ILSE, {"t": "activity", "id": "v1", "verb": "knock", "actor": "@n1", "tense": "past", "span": "Ilse knocked"},
+            {"t": "frequency", "id": "f1", "event": "@v1", "times": 3, "word": "three times", "span": "three times"}])
+        self.assertEqual(got, {f"(exists ($e) (and (knock $e) (agent $e ilse-1) (quantity $e (quantity 3 knock)) {PAST}))": K.PLAIN})
+        got, _ = self.one("Teodor sang again.", [self.TEODOR, {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n3", "tense": "past", "span": "Teodor sang"},
+            {"t": "particle", "id": "p1", "event": "@v1", "head": "Again", "span": "again"}])
+        self.assertEqual(got, {f"(exists ($e) (and (sing $e) (agent $e teodor-1) (again $e) {PAST}))": K.PLAIN})
+        got, _ = self.one("Ilse Varga OBE sang.", [{"t": "named-entity", "id": "n1", "name": "Ilse Varga", "tags": ["OBE"], "span": "Ilse Varga OBE"},
+            {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "past", "span": "Ilse Varga OBE sang"}])
+        self.assertIn('(tag ilse-varga-1 "OBE")', got)
+        got, _ = self.one("Geese are rare in Westmarch.", [name("n1", "Westmarch"),
+            {"t": "class-property", "id": "k1", "subject": "goose", "property": "rare", "restriction": "@n1", "tense": "present", "span": "Geese are rare in Westmarch"}])
+        self.assertEqual(got, {"(rare goose westmarch-1)": K.PLAIN})
+
+    def test_habits_and_spans(self):
+        swims = [self.ILSE, {"t": "activity", "id": "v1", "verb": "swim", "actor": "@n1", "tense": "present", "span": "Ilse swims"},
+                 {"t": "habitual", "id": "h1", "event": "@v1", "span": "Ilse swims"}, {"t": "time", "id": "t1", "event": "@v1", "hour": 12, "span": "at noon"}]
+        got, _ = self.one("Ilse swims at noon.", swims)
+        self.assertEqual(got, {'(habit ilse-1 (exists ($e) (and (swim $e) (agent $e ilse-1))) (usually (at "12:00")) none (interval unspecified))': K.PLAIN})
+        got, _ = self.one("Geese often honk.", [{"t": "range", "id": "q1", "class": "goose", "span": "Geese"}, {"t": "range", "id": "q2", "class": "occasion", "span": "often"},
+            {"t": "activity", "id": "e1", "verb": "honk", "actor": "@q1", "tense": "present", "span": "Geese often honk"},
+            {"t": "frequency", "id": "f1", "occasion": ["@q2"], "ranges": ["@q1"], "over": ["@e1"], "level": "often", "word": "often", "span": "often"}])
+        self.assertEqual(got, {"(forall ($x) (implies (goose $x) (habit $x (exists ($e) (and (honk $e) (agent $e $x))) (often) none (interval unspecified))))": K.PLAIN})
+        got, _ = self.one("Ilse slept until dawn.", [self.ILSE, {"t": "activity", "id": "v1", "verb": "sleep", "actor": "@n1", "tense": "past", "span": "Ilse slept"},
+            {"t": "time", "id": "t1", "noun": "dawn", "span": "dawn"},
+            {"t": "time-relation", "id": "r1", "event": "@v1", "reference": "@t1", "head": "End", "word": "until", "span": "until dawn"}])
+        self.assertEqual(got, {f'(exists ($e) (and (sleep $e) (agent $e ilse-1) (until $e (unresolved "dawn")) {PAST}))': K.PLAIN})
+
+
+def is_(i: str, subject: str, predicate: str, tense: str, span: str) -> dict:
+    return {"t": "copular", "id": i, "subject": subject, "predicate": predicate, "form": "adjective", "tense": tense, "span": span}
+
+
+class WhatIsBoundWhere(unittest.TestCase):
+    """What a clause says of a thing the text has brought in stays bound to that thing; a state that a statement names
+    is read there as all that holds in it."""
+    INES, YUSRA, TEODOR = name("n1", "Ines"), name("n1", "Yusra"), name("n2", "Teodor")
+    SHUTTER = {"t": "witness", "id": "x1", "class": "shutter", "span": "a shutter"}
+    UNEARTHED = {"t": "acquisition", "id": "v1", "verb": "unearth", "acquirer": "@n1", "object": "@x1", "tense": "past", "span": "Ines unearthed a shutter"}
+    WAS = f'(interval (unresolved) (prior-to "{AT}"))'
+    DUG_UP = f"(unearth $e) (recipient $e ines-1) (theme $e $a) {PAST} (shutter $a)"
+    OR = {"id": "or-property", "kind": "predication", "title": "a thing has one of two stated properties",
+          "slots": {"subject": "thing", "first": "word", "second": "word"}, "renders": ["(Or (Member {subject} {first}) (Member {subject} {second}))"]}
+    HINGE = {"t": "witness", "id": "x1", "class": "hinge", "definite": True, "span": "The hinge"}
+    STIFF = {"t": "degree", "id": "d1", "bearer": "@x1", "scale": "stiff", "level": "so", "tense": "past", "span": "The hinge was so stiff"}
+    IT = {"t": "mention", "id": "m1", "word": "it", "span": "it"}
+    BUCKLED = {"t": "change-of-state", "id": "e1", "verb": "buckle", "undergoer": "@m1", "tense": "past", "span": "it buckled"}
+    SAME = {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@x1", "certainty": "certain", "span": ["The hinge", "it"]}
+    RESULT = {"id": "degree-result", "kind": "link", "title": "a result that follows from a degree",
+              "slots": {"cause": "event", "result": "event"}, "renders": ["(DegreeResult {cause} {result})"]}
+    FOLLOWS = {"id": "follows-from", "kind": "link", "title": "what the first clause says follows from what the second names",
+               "slots": {"result": "event", "cause": "event"}, "renders": ["(FollowsFrom {result} {cause})"]}
+    THAT = {"t": "degree-result", "id": "k1", "cause": "@d1", "result": "@e1", "span": "that"}
+    THE = '(unresolved "the hinge")'
+
+    def own(self, text: str, instances: list, templates: list) -> dict:
+        return K.proposals({"id": "t", "templates": templates, "instances": instances}, CATALOG, speaker="narrator", utterance_time=AT,
+                           text=text, mode="improvise")
+
+    def written(self, res: dict, expected: dict):
+        self.assertEqual((claims(res), res["kept"]), (expected, []))
+
+    def test_what_a_clause_says_of_a_thing_the_text_brings_in_is_bound_with_it(self):
+        """A shutter was warped: ONE thing, a shutter and warped — under either tense, of a plural with no count, and
+        of a noun that names an event (the catalog's own example). Never two claims that share nothing."""
+        self.written(lowered("A shutter was warped.", [dict(self.SHUTTER, span="A shutter"), is_("c1", "@x1", "warped", "past", "A shutter was warped")]),
+                     {f"(exists ($a) (and (shutter $a) (truth-scope (warped $a) {self.WAS})))": K.PLAIN})
+        self.written(lowered("A shutter will be warped.", [dict(self.SHUTTER, span="A shutter"), is_("c1", "@x1", "warped", "future", "A shutter will be warped")]),
+                     {"(exists ($a) (and (shutter $a) (will (warped $a))))": K.PLAIN})
+        self.written(lowered("Girders were rusty.", [{"t": "group", "id": "g1", "class": "girder", "span": "Girders"}, is_("c1", "@g1", "rusty", "past", "Girders were rusty")]),
+                     {f"(exists ($a) (and (girder $a) (truth-scope (rusty $a) {self.WAS})))": K.PLAIN})
+        (drought,) = [ex for ex in CATALOG["time-relation"]["examples"]["held_out"] if ex.get("text") == "The drought of 1911–1913 was severe."]
+        self.written(lowered(drought["text"], drought["instances"]), {
+            f'(exists ($e) (and (drought $e) (time $e (interval "1911-01-01T00:00:00+08:00" "1913-12-31T23:59:59+08:00")) (truth-scope (severe $e) {self.WAS})))': K.PLAIN})
+
+    def test_a_denial_of_what_is_said_of_such_a_thing_denies_it_of_that_thing(self):
+        """… and never, in a claim of its own, that ANYTHING was warped: the denial (the possibility) is part of the
+        claim that binds the shutter."""
+        res = lowered("Ines unearthed a shutter that was not warped.", [
+            self.INES, self.SHUTTER, self.UNEARTHED, is_("c1", "@x1", "warped", "past", "was not warped"), {"t": "negation", "id": "s1", "over": ["@c1"], "span": "not"}])
+        self.written(res, {f"(exists ($e $a) (and {self.DUG_UP} (not (truth-scope (warped $a) {self.WAS}))))": K.PLAIN})
+        self.assertNotIn(K.firmness(0.0), claims(res).values())
+        res = lowered("Ines unearthed a shutter that may be warped.", [
+            self.INES, self.SHUTTER, self.UNEARTHED, is_("c1", "@x1", "warped", "present", "may be warped"),
+            {"t": "modal", "id": "s1", "over": ["@c1"], "head": "Might", "surface": "may", "span": "may"}])
+        self.written(res, {f"(exists ($e $a) (and {self.DUG_UP} (possibly (warped $a))))": K.PLAIN})
+
+    def test_an_alternative_of_the_replys_own_is_said_of_the_thing_it_is_about(self):
+        res = self.own("Ines unearthed a shutter that was warped or jammed.", [
+            self.INES, self.SHUTTER, self.UNEARTHED,
+            {"t": "or-property", "id": "p1", "subject": "@x1", "first": "warped", "second": "jammed", "span": "warped or jammed"}], [self.OR])
+        self.written(res, {f"(exists ($e $a) (and {self.DUG_UP} (or (warped $a) (jammed $a))))": K.PLAIN})
+
+    def test_a_clause_that_says_a_statements_own_typing_again_is_closed_as_ever(self):
+        """What a factive's holder knows is stated beside it: the content is a COPY of that statement, closed over
+        what it types — the event; a thing the content itself brings in."""
+        res = lowered("Yusra knows that Teodor pawned a latch.", [
+            self.YUSRA, self.TEODOR, {"t": "witness", "id": "x1", "class": "latch", "span": "a latch"},
+            {"t": "transfer", "id": "v1", "verb": "pawn", "giver": "@n2", "object": "@x1", "tense": "past", "span": "Teodor pawned a latch"},
+            {"t": "attitude", "id": "a1", "verb": "know", "holder": "@n1", "content": ["@v1"], "factive": True, "tense": "present", "span": "Yusra knows that"}])
+        pawned = f"(exists ($e $a) (and (pawn $e) (agent $e teodor-1) (theme $e $a) {PAST} (latch $a)))"
+        self.written(res, {f"(know yusra-1 {pawned})": K.PLAIN, pawned: K.PLAIN})
+        res = lowered("Yusra knows that a shutter was warped.", [
+            self.YUSRA, self.SHUTTER, is_("c1", "@x1", "warped", "past", "a shutter was warped"),
+            {"t": "attitude", "id": "a1", "verb": "know", "holder": "@n1", "content": ["@c1"], "factive": True, "tense": "present", "span": "Yusra knows that"}])
+        warped = f"(exists ($a) (and (truth-scope (warped $a) {self.WAS}) (shutter $a)))"
+        self.written(res, {f"(know yusra-1 {warped})": K.PLAIN, warped: K.PLAIN})              # the fact: one thing, bound once
+
+    def test_a_graded_state_that_a_link_of_the_replys_own_names_is_all_that_holds(self):
+        """So stiff holds two things, stiff and so: named, the state is both."""
+        h = self.THE
+        res = self.own("The hinge was so stiff that it buckled.", [self.HINGE, self.STIFF, self.IT, self.BUCKLED, self.SAME, self.THAT], [self.RESULT])
+        self.written(res, {
+            f"(exists ($e) (and (buckle $e) (patient $e {h}) {PAST} (truth-scope (stiff {h}) {self.WAS}) (truth-scope (so (stiff {h})) {self.WAS})"
+            f" (degree-result (and (stiff {h}) (so (stiff {h}))) $e)))": K.PLAIN})
+        self.assertEqual(res["detail"][-1]["own_heads"], ["degree-result"])
+        res = self.own("The hinge was very stiff for a latch, so it buckled.", [                       # a degree word and a comparison class: no positive
+            self.HINGE, dict(self.STIFF, level="very", for_class="latch", span="The hinge was very stiff for a latch"), self.IT, self.BUCKLED, self.SAME,
+            dict(self.THAT, span="so")], [self.RESULT])
+        self.written(res, {
+            f"(exists ($e) (and (buckle $e) (patient $e {h}) {PAST} (truth-scope (very (stiff {h})) {self.WAS}) (truth-scope (for-class (stiff {h}) latch) {self.WAS})"
+            f" (degree-result (and (very (stiff {h})) (for-class (stiff {h}) latch)) $e)))": K.PLAIN})
+
+    def test_a_head_the_reply_coined_names_a_state_in_any_place_after_its_first(self):
+        """The mirror place: the state keeps its own claim, as one an event's role names does, and is read where it is
+        named. Two states in one statement: the second read in its place, the first what the statement is said of."""
+        h = self.THE
+        both = f"(and (stiff {h}) (so (stiff {h})))"
+        state = f"(and (truth-scope (stiff {h}) {self.WAS}) (truth-scope (so (stiff {h})) {self.WAS}))"
+        res = self.own("It buckled, the hinge being so stiff.", [
+            dict(self.HINGE, span="the hinge"), dict(self.STIFF, span="the hinge being so stiff"), dict(self.IT, span="It"), dict(self.BUCKLED, span="It buckled"),
+            dict(self.SAME, span=["It", "the hinge"]), {"t": "follows-from", "id": "k1", "result": "@e1", "cause": "@d1", "span": "being"}], [self.FOLLOWS])
+        self.written(res, {state: K.PLAIN, f"(exists ($e) (and (buckle $e) (patient $e {h}) (follows-from $e {both}) {PAST}))": K.PLAIN})
+        res = self.own("The hinge was so stiff that it was stuck.", [
+            self.HINGE, self.STIFF, self.IT, is_("c2", "@m1", "stuck", "past", "it was stuck"), self.SAME,
+            {"t": "degree-result", "id": "k1", "cause": "@d1", "result": "@c2", "span": "that"}], [self.RESULT])
+        self.written(res, {f"{state[:-1]} (degree-result {both} (stuck {h})))": K.PLAIN, f"(truth-scope (stuck {h}) {self.WAS})": K.PLAIN})
+
+    def test_what_holds_may_name_what_the_same_claim_binds_by_its_kind(self):
+        """A hinge, of a hinge the claim itself brings in: bound once, around every writing of what holds."""
+        res = self.own("A hinge was so stiff that it buckled.", [
+            {"t": "witness", "id": "x1", "class": "hinge", "span": "A hinge"}, dict(self.STIFF, span="A hinge was so stiff"), self.IT, self.BUCKLED,
+            dict(self.SAME, span=["A hinge", "it"]), self.THAT], [self.RESULT])
+        self.written(res, {
+            f"(exists ($e $a) (and (buckle $e) (patient $e $a) {PAST} (hinge $a) (truth-scope (stiff $a) {self.WAS}) (truth-scope (so (stiff $a)) {self.WAS})"
+            f" (degree-result (and (stiff $a) (so (stiff $a))) $e)))": K.PLAIN})
+
+
+def found_once_in_order(text: str, region) -> bool:
+    """How that consumer matches the words a claim quotes: a list of stretches, never empty, each searched for after
+    the end of the one before it and found EXACTLY ONCE there (a search by bytes: an occurrence may overlap the one
+    before it)."""
+    if not isinstance(region, list) or not region or not all(isinstance(s, str) and s for s in region):
+        return False
+    data, at = text.encode("utf-8"), 0
+    for stretch in region:
+        needle, hits = stretch.encode("utf-8"), []
+        k = data.find(needle, at)
+        while k != -1:
+            hits.append(k)
+            k = data.find(needle, k + 1)
+        if len(hits) != 1:
+            return False
+        at = hits[0] + len(needle)
+    return True
+
+
+class WhatThatNotationRefusesWhole(unittest.TestCase):
+    """One term or one quoted stretch that consumer cannot take, and its admission refuses the WHOLE submission: such a
+    claim is kept here with the reason, and the text's other claims go out."""
+
+    def read(self, item, **kw):
+        return K.proposals(item, speaker="narrator", utterance_time=AT, **kw)
+
+    def two(self, head: str):
+        """Ilse rows <…> Corvin steers. Wren hums. — the first two clauses under a head of the reply's own."""
+        tid = K.head_word(head)
+        own = {"id": tid, "kind": "scope", "title": "how the first clause hangs on the second", "slots": {"first": "clauses", "second": "clauses"},
+               "renders": [f"({head} {{first}} {{second}})"]}
+        item = {"id": "t", "text": "Ilse rows only if Corvin steers. Wren hums.", "templates": [own], "instances": [
+            name("n1", "Ilse"), name("n2", "Corvin"), name("n3", "Wren"),
+            {"t": "activity", "id": "v1", "verb": "row", "actor": "@n1", "tense": "present", "span": "Ilse rows"},
+            {"t": "activity", "id": "v2", "verb": "steer", "actor": "@n2", "tense": "present", "span": "Corvin steers"},
+            {"t": "activity", "id": "v3", "verb": "hum", "actor": "@n3", "tense": "present", "span": "Wren hums"},
+            {"t": tid, "id": "k1", "first": ["@v1"], "second": ["@v2"], "span": "only if"}]}
+        return self.read(item, mode="improvise")
+
+    HUMS = "(exists ($e) (and (hum $e) (agent $e wren-1)))"
+
+    def test_a_kind_spelled_as_one_of_that_notations_words_is_kept_and_the_texts_other_claim_goes_out(self):
+        for kind in ("degree", "habit", "probability", "hypothesis"):
+            with self.subTest(kind=kind):
+                res = lowered(f"Ines graphed a {kind}. Bram yawned.", [
+                    name("n1", "Ines"), name("n2", "Bram"), {"t": "witness", "id": "x1", "class": kind, "span": f"a {kind}"},
+                    {"t": "activity", "id": "v1", "verb": "graph", "actor": "@n1", "patient": "@x1", "tense": "past", "span": f"Ines graphed a {kind}"},
+                    {"t": "activity", "id": "v2", "verb": "yawn", "actor": "@n2", "tense": "past", "span": "Bram yawned"}])
+                self.assertEqual(claims(res), {f"(exists ($e) (and (yawn $e) (agent $e bram-1) {PAST}))": K.PLAIN})
+                self.assertEqual(why(res), {f"'{kind}' is one of the claim notation's own words: a kind, a property or an event class "
+                                            "of that name is read there as its form, or refused"})
+                self.assertEqual(sorted(k["record"] for k in res["kept"]), ["v1_agent", "v1_member", "v1_past", "v1_patient", "x1_member"])
+
+    def test_a_property_and_an_event_class_spelled_so_are_kept(self):
+        tithe = {"t": "witness", "id": "x1", "class": "tithe", "definite": True, "span": "The tithe"}
+        for res in (lowered("The tithe is equal.", [tithe, {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "equal", "form": "adjective",
+                                                               "tense": "present", "span": "The tithe is equal"}]),
+                    lowered("The tithe equals the stake.", [tithe, {"t": "witness", "id": "x2", "class": "stake", "definite": True, "span": "the stake"},
+                                                            {"t": "activity", "id": "v1", "verb": "equal", "actor": "@x1", "patient": "@x2",
+                                                             "tense": "present", "span": "The tithe equals the stake"}])):
+            self.assertEqual(claims(res), {})
+            self.assertEqual({w[:53] for w in why(res)}, {"'equal' is one of the claim notation's own words: a k"})
+
+    def test_a_head_spelled_as_a_connective_that_notation_takes_in_no_shape_is_kept(self):
+        for head in ("OnlyIf", "Unless", "Iff", "Nor", "Xor", "Nand"):
+            with self.subTest(head=head):
+                res = self.two(head)
+                self.assertEqual(claims(res), {self.HUMS: K.PLAIN})                    # the text's other claim goes out
+                self.assertEqual(why(res), {f"{head} is a connective the claim notation refuses in any shape (it wants such a clause written out): no form"})
+                self.assertEqual([k["record"] for k in res["kept"]], [f"k1_{head.lower()}"])
+
+    def test_a_head_spelled_as_one_of_its_forms_is_kept_in_that_forms_own_number_of_parts_too(self):
+        for head in ("Equal", "Says", "Implies", "Exists", "Before"):
+            with self.subTest(head=head):
+                res = self.two(head)
+                self.assertEqual(claims(res), {self.HUMS: K.PLAIN})
+                self.assertEqual(why(res), {f"{head} is one of that notation's own forms: a head with no form of its own here would be read there as that form"})
+        res = self.two("Or")                                    # our Or IS that notation's connective: written, as ever
+        self.assertEqual(claims(res), {self.HUMS: K.PLAIN, "(or (exists ($e) (and (row $e) (agent $e ilse-1))) "
+                                                           "(exists ($e2) (and (steer $e2) (agent $e2 corvin-1))))": K.PLAIN})
+
+    def test_a_role_name_as_a_head_of_the_replys_own_needs_its_event_and_what_fills_it(self):
+        def rows(own, extra):
+            item = {"id": "t", "text": "Ilse rows for the tithe.", "templates": [own], "instances": [
+                name("n1", "Ilse"), {"t": "witness", "id": "x1", "class": "tithe", "definite": True, "span": "the tithe"},
+                {"t": "activity", "id": "v1", "verb": "row", "actor": "@n1", "tense": "present", "span": "Ilse rows"}, extra]}
+            return self.read(item, mode="improvise")
+        res = rows({"id": "reason", "kind": "attachment", "title": "why the event happens, given as a thing", "slots": {"of": "event", "what": "thing"},
+                    "attaches": "of", "renders": ["(Reason {of} {what})"]}, {"t": "reason", "id": "k1", "of": "@v1", "what": "@x1", "span": "for the tithe"})
+        self.assertEqual(claims(res), {'(exists ($e) (and (row $e) (agent $e ilse-1) (reason $e (unresolved "the tithe"))))': K.PLAIN})
+        res = rows({"id": "result", "kind": "attachment", "title": "the event is a result", "slots": {"of": "event"},
+                    "attaches": "of", "renders": ["(Result {of})"]}, {"t": "result", "id": "k1", "of": "@v1", "span": "for the tithe"})
+        self.assertEqual(claims(res), {})
+        self.assertEqual(why(res), {"Result is a role name in the claim notation: with no event of its own, or nothing that fills it, it has no form"})
+
+    def test_the_last_look_keeps_a_claim_that_notation_would_refuse_whatever_wrote_it(self):
+        # a degree word that is one of its binders, (most (frayed x)): no branch asks what the word is
+        res = lowered("The awning was most frayed.", [
+            {"t": "witness", "id": "x1", "class": "awning", "definite": True, "span": "The awning"},
+            {"t": "degree", "id": "d1", "bearer": "@x1", "scale": "frayed", "level": "most", "tense": "past", "span": "The awning was most frayed"}])
+        self.assertEqual(claims(res), {f'(truth-scope (frayed (unresolved "the awning")) (interval (unresolved) (prior-to "{AT}")))': K.PLAIN})
+        self.assertEqual(why(res), {"'most' with 1 part(s) is one of the claim notation's own forms in another shape"})
+        # a clause after the preposition before: that notation's own before orders events, things and times
+        res = lowered("Ines trudged before bolting the shed.", [
+            name("n1", "Ines"), {"t": "witness", "id": "x1", "class": "shed", "definite": True, "span": "the shed"},
+            {"t": "motion", "id": "v1", "verb": "trudge", "mover": "@n1", "tense": "past", "span": "Ines trudged"},
+            {"t": "activity", "id": "v2", "verb": "bolt", "actor": "@n1", "patient": "@x1", "tense": "present", "span": "bolting the shed"},
+            {"t": "oblique", "id": "o1", "event": "@v1", "head": "Before", "complement": ["@v2"], "span": "before bolting the shed"}])
+        self.assertEqual(claims(res), {})
+        self.assertEqual(why(res), {"'before' orders events, things and times in the claim notation: over a clause or a number it is refused there"})
+        rows = ["exists", ["$e"], ["and", ["row", "$e"], ["agent", "$e", "ilse-1"]]]
+        for term in (rows, ["hypothesis", K.PROPOSER, ["candidate-same", "ilse-1", "corvin-1"]], ["or", rows, rows],
+                     ["most", ["$x"], ["cog", "$x"], ["worn", "$x"]], ["before", "$e", "$e2"],
+                     ["before", ["unresolved", K.Str("the bell")], "corvin-1"], ["quantity", "$e", ["quantity", 2, "knock"]],
+                     ["degree", "ilse-1", rows, ["interval", 0.5, 0.5], ["phrase", K.Str("might")]]):
+            self.assertIsNone(K.refused_there(term), term)
+        for term, said in ((["only-if", rows, rows], "refuses in any shape"), (["and", rows], "fewer than two parts"),
+                           (["exists", rows, rows], "with no list of what it binds"), (["not", ["hypothesis", K.PROPOSER, rows]], "wrapper"),
+                           (["exists", ["$e"], ["and", ["row", "$e"], ["result", "$e"]]], "with nothing that fills it"),
+                           (["before", "$e", rows], "over a clause or a number"), (["habit", "ilse-1"], "in another shape"),
+                           (["degree", "ilse-1", "corvin-1", "wren-1", "bram-1"], "a position on a scale")):
+            self.assertIn(said, K.refused_there(term) or "", term)
+
+    def test_the_words_a_claim_quotes_are_stretches_that_consumer_can_match(self):
+        def regions(res):
+            return [p["parsed_region"] for p in res["proposals"] if not p["term"].startswith("(called ")]
+        # a span found twice is quoted with its neighbours; the stretch it then reaches is one with it
+        text = "Corvin tore a sail; Ilse furled a sail."
+        res = lowered(text, [name("n1", "Corvin"), name("n2", "Ilse"), {"t": "witness", "id": "x1", "class": "sail", "span": "a sail"},
+                             {"t": "activity", "id": "v1", "verb": "tear", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Corvin tore"},
+                             {"t": "witness", "id": "x2", "class": "sail", "span": "a sail"},
+                             {"t": "activity", "id": "v2", "verb": "furl", "actor": "@n2", "patient": "@x2", "tense": "past", "span": "Ilse furled"}])
+        self.assertEqual(regions(res), [["Corvin tore", "a sail; Ilse"], ["a sail; Ilse furled"]])
+        self.assertTrue(all(found_once_in_order(text, p["parsed_region"]) for p in res["proposals"]))
+        # a stretch that overlaps itself is found twice by that consumer's search: quoted with its neighbour
+        text = "Bram croaked no no no at Wren."
+        res = lowered(text, [name("n1", "Bram"), name("n2", "Wren"),
+                             {"t": "communication", "id": "v1", "verb": "croak", "speaker": "@n1", "addressee": "@n2", "tense": "past", "span": "no no"}])
+        self.assertEqual(regions(res), [["Bram", "no no no", "Wren"]])
+        self.assertTrue(all(found_once_in_order(text, p["parsed_region"]) for p in res["proposals"]))
+
+    def test_a_span_that_is_not_the_texts_words_is_named_and_a_claim_with_nothing_to_quote_quotes_the_text(self):
+        text = "Ilse nudged Corvin."
+        def nudged(first, second, clause):
+            return lowered(text, [{**name("n1", "Ilse"), "span": first}, {**name("n2", "Corvin"), "span": second},
+                                  {"t": "activity", "id": "v1", "verb": "nudge", "actor": "@n1", "patient": "@n2", "tense": "past", "span": clause}])
+        res = nudged("Ilse", "Corvin", "Ilse nudge Corvin")
+        (claim,) = [k for k, p in enumerate(res["proposals"]) if p["term"].startswith("(exists ")]
+        self.assertEqual(res["proposals"][claim]["parsed_region"], ["Ilse", "Corvin"])
+        self.assertEqual(res["detail"][claim]["notes"], ["not in the text word for word, so not quoted: 'Ilse nudge Corvin'"])
+        res = nudged("ilse", "corvin", "Ilse nudge Corvin")
+        self.assertEqual([p["parsed_region"] for p in res["proposals"]], [[text]] * 3)      # never an empty region
+        (claim,) = [k for k, p in enumerate(res["proposals"]) if p["term"].startswith("(exists ")]
+        self.assertEqual(res["detail"][claim]["notes"], ["not in the text word for word, so not quoted: 'Ilse nudge Corvin', 'ilse', 'corvin'",
+                                                         "no span to quote: the whole text is given as the region"])
+
+
 class Accounting(unittest.TestCase):
+    def test_no_claim_of_any_catalog_example_holds_a_term_of_ours(self):
+        import json as _json                                 # noqa: PLC0415
+        n = 0
+        for tid, t in CATALOG.items():
+            for section in ("shown", "held_out"):
+                for ex in (t.get("examples") or {}).get(section) or []:
+                    if not ex.get("instances") or ex.get("context"):
+                        continue
+                    try:
+                        res = lowered(ex.get("text") or "", ex["instances"])
+                    except E.EmitError:
+                        continue
+                    for p in res["proposals"]:
+                        n += 1
+                        self.assertIsNone(re.search(r"\((?:[A-Z][A-Za-z]*)[ )]|[( ]sk_", re.sub(r'"(?:[^"\\]|\\.)*"', '""', p["term"])), (tid, p["term"]))
+        self.assertGreater(n, 1000)
+
     def test_every_record_of_every_catalog_example_lands_in_exactly_one_place(self):
         """Over every catalog example: each record is in one proposal, or folded, kept or not carried — never in two
         places and never in none; a claim's number is a decimal of at most three places inside (0, 1), or null; no
         claim is led by ``not``; every bracket closes; no symbol of ours is left in a term; every variable a term
-        binds is used in it."""
+        binds is used in it; the words it quotes are stretches that consumer can match (``found_once_in_order``)."""
         n = claimed = 0
         for tid, t in sorted(CATALOG.items()):
             for section in ("shown", "held_out"):
@@ -266,6 +998,7 @@ class Accounting(unittest.TestCase):
                         self.assertTrue(s is None or (0.001 <= s <= 0.999 and round(s, 3) == s), (ex["text"], s))
                         self.assertFalse(p["term"].startswith("(not "), ex["text"])
                         self.assertEqual(p["term"].count("("), p["term"].count(")"), ex["text"])
+                        self.assertTrue(found_once_in_order(ex["text"], p["parsed_region"]), (ex["text"], p["parsed_region"]))
                         self.assertFalse(re.search(r"(?<![\w-])sk[-_]", p["term"]), (ex["text"], p["term"]))   # none of our symbols is left
                         for binder in re.finditer(r"\((?:exists|forall|most) \(([^()]*)\)", p["term"]):
                             for v in binder.group(1).split():     # each bound variable occurs again after its binder
@@ -274,6 +1007,61 @@ class Accounting(unittest.TestCase):
                     n += 1
         self.assertGreater(n, 1000)
         self.assertGreater(claimed, 1500)
+
+
+class AnAlternativeIsThatNotationsOr(unittest.TestCase):
+    """The catalog's alternative template: our ``Or`` is that notation's ``or``, in every mode, inside the one claim
+    of what the alternatives are about."""
+    TEXT = "Either Ines or Wren will sweep the yard."
+    SWEEP = [name("n1", "Ines"), name("n2", "Wren"),
+             {"t": "witness", "id": "x1", "class": "yard", "definite": True, "span": "the yard"},
+             {"t": "activity", "id": "v1", "verb": "sweep", "actor": "@n1", "patient": "@x1", "tense": "future", "span": ["Ines", "will sweep the yard"]},
+             {"t": "activity", "id": "v2", "verb": "sweep", "actor": "@n2", "patient": "@x1", "tense": "future", "span": "Wren will sweep the yard"},
+             {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"], "span": ["Either", "or"]}]
+
+    def test_one_event_what_is_shared_and_the_or_are_one_claim(self):
+        res = lowered(self.TEXT, self.SWEEP)
+        self.assertEqual(claims(res), {'(will (exists ($e) (and (sweep $e) (patient $e (unresolved "the yard")) (or (agent $e ines-1) (agent $e wren-1)))))': 0.93})
+        self.assertEqual((res["kept"], res["detail"][-1]["records"], res["detail"][-1]["own_heads"]),
+                         ([], ["s1_member", "s1_patient", "s1_future", "s1_or"], []))
+        self.assertTrue(found_once_in_order(self.TEXT, res["proposals"][-1]["parsed_region"]))
+
+    def test_whole_clauses_alternative_places_and_a_denial(self):
+        hum = [name("n1", "Bram"), name("n2", "Ilse"),
+               {"t": "activity", "id": "v1", "verb": "whistle", "actor": "@n1", "tense": "present", "span": "Bram whistles"},
+               {"t": "activity", "id": "v2", "verb": "hum", "actor": "@n2", "tense": "present", "span": "Ilse hums"},
+               {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"], "span": "or"}]
+        self.assertEqual(claims(lowered("Bram whistles or Ilse hums.", hum)),
+                         {"(or (exists ($e) (and (whistle $e) (agent $e bram-1))) (exists ($e2) (and (hum $e2) (agent $e2 ilse-1))))": 0.93})
+        wait = [name("n1", "Corvin"),
+                {"t": "witness", "id": "x1", "class": "loft", "span": "a loft"}, {"t": "witness", "id": "x2", "class": "cellar", "span": "a cellar"},
+                {"t": "activity", "id": "v1", "verb": "wait", "actor": "@n1", "tense": "present", "span": "Corvin waits"},
+                {"t": "location", "id": "l1", "event": "@v1", "place": "@x1", "head": "Location", "preposition": "in", "span": "in a loft"},
+                {"t": "location", "id": "l2", "event": "@v1", "place": "@x2", "head": "Location", "preposition": "in", "span": "in a cellar"},
+                {"t": "alternative", "id": "s1", "options": ["@l1", "@l2"], "span": "or"}]
+        self.assertEqual(claims(lowered("Corvin waits in a loft or in a cellar.", wait)),   # each place is bound inside its own alternative
+                         {"(exists ($e) (and (wait $e) (agent $e corvin-1) (or (exists ($a) (and (place $e $a) (loft $a))) "
+                          "(exists ($a2) (and (place $e $a2) (cellar $a2))))))": 0.93})
+        denied = self.SWEEP + [{"t": "negation", "id": "s2", "over": ["@s1"], "span": "will"}]
+        got = claims(lowered(self.TEXT, denied))                    # neither: the one claim, at a denial's strength
+        self.assertEqual(list(got.values()), [0.07])
+        self.assertIn("(or (agent $e ines-1) (agent $e wren-1))", list(got)[0])
+
+    def test_a_condition_that_is_an_alternative_keeps_its_binder(self):
+        knock = [name("n1", "Ines"), name("n2", "Wren"), name("n3", "Bram"),
+                 {"t": "activity", "id": "v1", "verb": "knock", "actor": "@n1", "tense": "present", "span": ["Ines", "knocks"]},
+                 {"t": "activity", "id": "v2", "verb": "knock", "actor": "@n2", "tense": "present", "span": "Wren knocks"},
+                 {"t": "activity", "id": "v3", "verb": "answer", "actor": "@n3", "tense": "present", "span": "Bram answers"},
+                 {"t": "alternative", "id": "s1", "options": ["@v1", "@v2"], "span": "or"},
+                 {"t": "conditional", "id": "r1", "condition": ["@s1"], "over": ["@v3"], "span": "If"}]
+        res = lowered("If Ines or Wren knocks, Bram answers.", knock)
+        self.assertEqual(claims(res), {"(implies (exists ($e) (and (knock $e) (or (agent $e ines-1) (agent $e wren-1)))) "
+                                       "(exists ($e2) (and (answer $e2) (agent $e2 bram-1))))": 0.93})
+        self.assertEqual(res["kept"], [])
+
+    def test_in_the_improvise_mode_an_or_is_no_head_of_the_replys_own(self):
+        res = lowered(self.TEXT, self.SWEEP, mode="improvise")
+        self.assertEqual((len(claims(res)), res["detail"][-1]["own_heads"]), (1, []))
 
 
 if __name__ == "__main__":

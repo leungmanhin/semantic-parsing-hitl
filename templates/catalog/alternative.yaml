@@ -1,0 +1,233 @@
+# Template: alternative  ("Either Teodor or Yusra will ring the bell.", "Corvin sailed in March or in April.")
+#
+# A statement with or says that at least one of its alternatives holds, and not which. The parser
+# writes each alternative as it would write it alone — a clause, or an attachment of one clause —
+# and ONE alternative instance lists them; the program writes the Or. Where the alternatives are one
+# predication but for one participant, what the sentence is sure of is stated outright and the Or
+# holds only what differs,
+#     (Member sk_ring_1 ring) (Patient sk_ring_1 sk_bell_1) (Future sk_ring_1)
+#     (Or (Agent sk_ring_1 sk_teodor_1) (Agent sk_ring_1 sk_yusra_1))
+# and other clauses stay whole, (Or (And …) (And …)), neither stated on its own. Alternative
+# attachments of one head (two times, two places, two means) leave the head as it is and put each
+# attachment's atoms in the Or. The emitter does the factoring (tmpl.emit: Alternatives); a reasoner
+# that cannot use an Or is a lowering's or a rule's matter, never a reason to state one alternative.
+
+id: alternative
+family: scope
+shape: scope
+title: Alternatives joined by or — at least one holds, the text does not say which
+status: draft
+
+trigger:
+  construction: >
+    A STATEMENT whose parts are joined by or / either … or: the text says that at least one of the
+    alternatives holds, and not which. Write each alternative exactly as it would be written alone
+    and ONE alternative instance that lists them in `options`, in the order written; what the
+    alternatives share is written once (Either Pieter or Odile will feed the stork: two activities,
+    one stork). Alternative times, places or other attached phrases of ONE clause (rested on Monday
+    or on Tuesday; came by barge or on foot) are that clause written once and one attachment
+    instance per alternative, the attachments listed in `options`. Two properties of one thing (a
+    torn or stained blanket) are one copular per property on the thing, in the present tense, and
+    no entry in its props. An alternative is stated nowhere else: under a negation, a modal, a
+    report or a rule, list the alternative instance where the clause would be listed (did not see
+    Pieter or Odile: the negation over the alternative instance).
+  surface_forms:
+    - "either <A> or <B> <V> …"                # two subjects: one clause each
+    - "<S> <V> <X> or <Y>"                     # two objects: one clause each
+    - "<clause> or <clause>"
+    - "<S> is <A> or <B>"                      # two predicates: one clause each
+    - "<clause> <on X> or <on Y>"              # one clause, its attachments the alternatives
+    - "a <A> or <B> <N>"                       # two properties: one copular each
+  boundary:                   # looks like an alternative but is not one
+    - >-
+      a QUESTION — Is the badger asleep or awake?; asked whether it rained or snowed: the question template (its
+      options for a direct question, its boundary for an embedded one); no alternative instance
+    - >-
+      a second phrase that says the first again — rose 12 points, or 3 percent; the mallow, or marsh herb: one
+      thing said twice, not two alternatives; parse the first and report the second phrase as unmapped (G00)
+    - >-
+      two names of one thing — known as Nell or Nelly: both in the name's aliases
+    - >-
+      an amount with a bound or a margin — ten days or more, three or four barrels, an hour or so: an amount,
+      as the measure and the group's count write it; report what they cannot carry as unmapped (G00)
+    - >-
+      or else, or meaning otherwise after a command — Leave now, or Henrike will wake: a warning, not two
+      alternatives; parse the command and report the or-clause as unmapped (G00)
+
+slots:
+  id:      {type: id, required: true, doc: "your label for the alternative (s1)"}
+  options: {type: refs, class: Proposition, alternatives: true, required: true,
+            doc: "the alternatives in the order written, two or more: each the id of the predication (or of the scope operator over it) that states it — or, for alternative phrases of ONE clause, the ids of its attachment instances"}
+
+emits:
+  - atom: "{options|shared}"       # one predication but for one participant: what the alternatives share, stated once
+    each: options
+  - atom: "(Or {options|apart})"   # one term per alternative: what differs, or the whole clause
+
+notes:
+  - >-
+    The parser's part is recognition: which phrases are the alternatives. It writes them as it
+    would alone and lists them; it never writes an Or, and it never decides what the alternatives
+    share. The emitter states the shared part once when the alternatives are the same template
+    with every slot equal but at most one participant slot — one event symbol — and each
+    alternative still differs by something (its participant, or what is attached to it).
+  - >-
+    Inclusive: Or says at least one. "Either … or" is written the same; an exclusive reading the
+    text spells out (but not both) has no slot yet and is reported.
+  - >-
+    Under a negation the alternative is sealed with the rest of the denied clause: (Not (And …
+    (Or …))) — neither holds — and under "nobody" it sits in the rule's consequent at strength 0.
+  - >-
+    The choice question keeps its own options (one query per alternative) and takes clauses only;
+    an alternative between attachments in a question is not carried yet.
+
+depends_on: []
+composes_with: [negation, modal, hedge, generic, communication, attitude, time, location, oblique, adjunct, copular]
+
+examples:
+  shown:
+    - category: positive
+      note: two subjects — one clause each, the stork written once; the program states what they share and puts the two agents in the Or
+      text: "Either Pieter or Odile will feed the stork."
+      instances:
+        - {t: named-entity, id: n1, name: "Pieter", span: "Pieter"}
+        - {t: named-entity, id: n2, name: "Odile", span: "Odile"}
+        - {t: witness, id: x1, class: stork, definite: true, span: "the stork"}
+        - {t: activity, id: e1, verb: feed, actor: "@n1", patient: "@x1", tense: future, span: ["Pieter", "will feed the stork"]}
+        - {t: activity, id: e2, verb: feed, actor: "@n2", patient: "@x1", tense: future, span: "Odile will feed the stork"}
+        - {t: alternative, id: s1, options: ["@e1", "@e2"], span: ["Either", "or"]}
+    - category: positive
+      note: alternative times of one clause — the clause once, its two times listed
+      text: "Femke rested on Monday or on Tuesday."
+      instances:
+        - {t: named-entity, id: n1, name: "Femke", span: "Femke"}
+        - {t: activity, id: e1, verb: rest, actor: "@n1", tense: past, span: "Femke rested"}
+        - {t: time, id: t1, event: "@e1", weekday: monday, span: "on Monday"}
+        - {t: time, id: t2, event: "@e1", weekday: tuesday, span: "on Tuesday"}
+        - {t: alternative, id: s1, options: ["@t1", "@t2"], span: "or"}
+    - category: positive
+      note: two properties of one thing — one copular each, nothing in the witness's props
+      text: "Joost sold a torn or stained blanket."
+      instances:
+        - {t: named-entity, id: n1, name: "Joost", span: "Joost"}
+        - {t: witness, id: x1, class: blanket, span: "a torn or stained blanket"}
+        - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: past, span: "Joost sold a torn or stained blanket"}
+        - {t: copular, id: c1, subject: "@x1", predicate: torn, form: adjective, tense: present, span: "torn"}
+        - {t: copular, id: c2, subject: "@x1", predicate: stained, form: adjective, tense: present, span: "stained"}
+        - {t: alternative, id: s1, options: ["@c1", "@c2"], span: "or"}
+  held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: two subjects, a definite object — one event, the two agents in the Or
+      text: "Either Teodor or Yusra will ring the bell."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: named-entity, id: n2, name: "Yusra"}
+        - {t: witness, id: x1, class: bell, definite: true}
+        - {t: activity, id: v1, verb: ring, actor: "@n1", patient: "@x1", tense: future}
+        - {t: activity, id: v2, verb: ring, actor: "@n2", patient: "@x1", tense: future}
+        - {t: alternative, id: s1, options: ["@v1", "@v2"]}
+    - category: positive
+      note: two objects, each an indefinite — one event; each thing is stated inside its own alternative
+      text: "Lamine carved a spoon or a ladle."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: spoon}
+        - {t: witness, id: x2, class: ladle}
+        - {t: creation, id: v1, verb: carve, creator: "@n1", product: "@x1", tense: past}
+        - {t: creation, id: v2, verb: carve, creator: "@n1", product: "@x2", tense: past}
+        - {t: alternative, id: s1, options: ["@v1", "@v2"]}
+    - category: positive
+      note: two clauses with nothing in common — whole clauses, neither stated on its own
+      text: "Ines baked a loaf or Bram borrowed a cart."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: witness, id: x1, class: loaf}
+        - {t: witness, id: x2, class: cart}
+        - {t: creation, id: v1, verb: bake, creator: "@n1", product: "@x1", tense: past}
+        - {t: acquisition, id: v2, verb: borrow, acquirer: "@n2", object: "@x2", tense: past}
+        - {t: alternative, id: s1, options: ["@v1", "@v2"]}
+    - category: positive
+      note: three alternatives — one instance, three options
+      text: "Yusra, Lamine or Teodor will ring the bell."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: named-entity, id: n3, name: "Teodor"}
+        - {t: witness, id: x1, class: bell, definite: true}
+        - {t: activity, id: v1, verb: ring, actor: "@n1", patient: "@x1", tense: future}
+        - {t: activity, id: v2, verb: ring, actor: "@n2", patient: "@x1", tense: future}
+        - {t: activity, id: v3, verb: ring, actor: "@n3", patient: "@x1", tense: future}
+        - {t: alternative, id: s1, options: ["@v1", "@v2", "@v3"]}
+    - category: positive
+      note: alternative places of one clause, each an indefinite — the clause once, each place inside its alternative
+      text: "Ilse slept in a barn or in a shed."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: witness, id: x1, class: barn}
+        - {t: witness, id: x2, class: shed}
+        - {t: activity, id: v1, verb: sleep, actor: "@n1", tense: past}
+        - {t: location, id: l1, event: "@v1", place: "@x1", head: Location, preposition: in}
+        - {t: location, id: l2, event: "@v1", place: "@x2", head: Location, preposition: in}
+        - {t: alternative, id: s1, options: ["@l1", "@l2"]}
+    - category: positive
+      note: alternative months of one clause
+      text: "Corvin sailed in March or in April."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: motion, id: v1, verb: sail, mover: "@n1", tense: past}
+        - {t: time, id: t1, event: "@v1", month: march}
+        - {t: time, id: t2, event: "@v1", month: april}
+        - {t: alternative, id: s1, options: ["@t1", "@t2"]}
+    - category: positive
+      note: two properties of one thing — one copular each
+      text: "Ottoline bought a cracked or chipped jug."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: jug}
+        - {t: acquisition, id: v1, verb: buy, acquirer: "@n1", object: "@x1", tense: past}
+        - {t: copular, id: c1, subject: "@x1", predicate: cracked, form: adjective, tense: present}
+        - {t: copular, id: c2, subject: "@x1", predicate: chipped, form: adjective, tense: present}
+        - {t: alternative, id: s1, options: ["@c1", "@c2"]}
+    - category: scoped
+      note: under a negation — the negation over the alternative instance, neither holds
+      text: "Lamine did not hear Corvin or Wren."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: named-entity, id: n2, name: "Corvin"}
+        - {t: named-entity, id: n3, name: "Wren"}
+        - {t: perception, id: v1, verb: hear, perceiver: "@n1", stimulus: "@n2", tense: past}
+        - {t: perception, id: v2, verb: hear, perceiver: "@n1", stimulus: "@n3", tense: past}
+        - {t: alternative, id: s1, options: ["@v1", "@v2"]}
+        - {t: negation, id: s2, over: ["@s1"]}
+    - category: scoped
+      note: in a report — the content is the alternative instance, nothing asserted of either
+      text: "Ottoline said that Bram or Corvin took the ledger."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: named-entity, id: n3, name: "Corvin"}
+        - {t: witness, id: x1, class: ledger, definite: true}
+        - {t: acquisition, id: v1, verb: take, acquirer: "@n2", object: "@x1", tense: past}
+        - {t: acquisition, id: v2, verb: take, acquirer: "@n3", object: "@x1", tense: past}
+        - {t: alternative, id: s1, options: ["@v1", "@v2"]}
+        - {t: attitude, id: a1, verb: say, holder: "@n1", content: ["@s1"], factive: false, tense: past}
+    - category: scoped
+      note: under nobody — the rule over the alternative instance, at strength 0
+      text: "Nobody packed a lantern or a kettle."
+      instances:
+        - {t: range, id: q1, class: person, quantifier: "no"}
+        - {t: witness, id: x1, class: lantern}
+        - {t: witness, id: x2, class: kettle}
+        - {t: activity, id: v1, verb: pack, actor: "@q1", patient: "@x1", tense: past}
+        - {t: activity, id: v2, verb: pack, actor: "@q1", patient: "@x2", tense: past}
+        - {t: alternative, id: s1, options: ["@v1", "@v2"]}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@s1"]}
+    - category: abstain
+      note: a choice question — the question template's options, no alternative instance
+      text: "Did Teodor or Yusra feed the ferret?"
+      expected: {abstain: true, template: question}
+    - category: abstain
+      note: a restated amount — one figure said twice, not two alternatives
+      text: "The rent increased by nine crowns, or a fifth."
+      expected: {abstain: true, gap: G00, span: "or a fifth"}

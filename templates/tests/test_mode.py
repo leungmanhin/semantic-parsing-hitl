@@ -134,6 +134,37 @@ class TheRunRecord(unittest.TestCase):
         self.assertIn(" mode=improvise]", err.getvalue())
         self.assertIn(f"improvised e1 (activity): {NOTE}", err.getvalue())
 
+    def run_command(self, instances, *more):
+        import contextlib
+        import io
+        out, err = io.StringIO(), io.StringIO()
+        argv = ["Ottoline hummed.", "--provider", "chat-completions", "--base-url", "http://h/v1", "--model", "m", "--statements-only"]
+        with mock.patch.dict(os.environ, {"CHAT_COMPLETIONS_API_KEY": "k"}, clear=True), \
+                mock.patch.object(SP, "_post_json", return_value=answered(instances)), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = SP.main(argv + list(more))
+        return status, out.getvalue().splitlines(), err.getvalue()
+
+    def test_in_the_improvise_mode_a_finding_is_a_report_and_never_a_verdict(self):
+        plain = [{k: v for k, v in i.items() if k != "improvised"} for i in HUMMED]
+        off = [dict(i, span="Ottoline sang") if i["id"] == "e1" else i for i in plain]       # a span the text does not have
+        status, stated, err = self.run_command(off)
+        self.assertEqual((status, len(stated)), (3, 4))
+        self.assertIn("span-not-verbatim", err)
+        status, loose, err = self.run_command(off, "--mode", "improvise")
+        self.assertEqual((status, loose), (0, stated))                 # the same statements, the same finding, no failure
+        self.assertIn("span-not-verbatim", err)
+
+    def test_in_the_improvise_mode_what_cannot_be_written_is_left_out_and_the_rest_is_printed(self):
+        plain = [{k: v for k, v in i.items() if k != "improvised"} for i in HUMMED]
+        hung = plain + [{"t": "aside", "id": "z1", "about": "@n1", "span": "Ottoline"}]       # a template nobody declared
+        status, stated, err = self.run_command(hung)
+        self.assertEqual((status, stated), (3, []))                    # the default mode: the reply is refused whole
+        self.assertIn("unknown template", err)
+        status, stated, err = self.run_command(hung, "--mode", "improvise")
+        self.assertEqual((status, len(stated)), (0, 4))
+        self.assertIn("left-out: left out a whole claim (aside z1)", err)
+
 
 FAKE = r'''
 import hashlib, json, os

@@ -1,0 +1,142 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1ec6814262ad2b79825feaad0c66478de113fe360af25ebc6fd94dcbabaf5499",
+  "item": {
+    "id": "s94d1445a76",
+    "text": "Yusra, Lamine or Teodor will ring the bell."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 135706,
+    "output": 341,
+    "thinking": 445,
+    "total": 136492,
+    "cached": 133653,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 135706,
+    "candidatesTokenCount": 341,
+    "totalTokenCount": 136492,
+    "cachedContentTokenCount": 133653,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135706
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133653
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 341
+      }
+    ],
+    "thoughtsTokenCount": 445,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s94d1445a76\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"named-entity\", \"id\": \"n3\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"bell\", \"definite\": true, \"span\": \"the bell\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"ring\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"future\", \"span\": [\"Yusra\", \"will ring the bell\"]}, {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"ring\", \"actor\": \"@n2\", \"patient\": \"@x1\", \"tense\": \"future\", \"span\": [\"Lamine\", \"will ring the bell\"]}, {\"t\": \"activity\", \"id\": \"e3\", \"verb\": \"ring\", \"actor\": \"@n3\", \"patient\": \"@x1\", \"tense\": \"future\", \"span\": \"Teodor will ring the bell\"}, {\"t\": \"alternative\", \"id\": \"s1\", \"options\": [\"@e1\", \"@e2\", \"@e3\"], \"span\": \"or\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s94d1445a76",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "named-entity",
+        "id": "n3",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "bell",
+        "definite": true,
+        "span": "the bell"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "ring",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "future",
+        "span": [
+          "Yusra",
+          "will ring the bell"
+        ]
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "ring",
+        "actor": "@n2",
+        "patient": "@x1",
+        "tense": "future",
+        "span": [
+          "Lamine",
+          "will ring the bell"
+        ]
+      },
+      {
+        "t": "activity",
+        "id": "e3",
+        "verb": "ring",
+        "actor": "@n3",
+        "patient": "@x1",
+        "tense": "future",
+        "span": "Teodor will ring the bell"
+      },
+      {
+        "t": "alternative",
+        "id": "s1",
+        "options": [
+          "@e1",
+          "@e2",
+          "@e3"
+        ],
+        "span": "or"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "19828383d8d663ada49fa680981751a7d932693db8349cae72f1f464957b0ab3",
+  "manifest_id": "88f6b7d45ee4",
+  "run": 1,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 3,
+    "category": "positive",
+    "text": "Yusra, Lamine or Teodor will ring the bell.",
+    "key": "94d1445a76"
+  }
+}

@@ -71,7 +71,9 @@ statements about it were loaded — declared afterwards it changes nothing. Two 
 a knowledge base — every head of the substrate that states something of its arguments, and the classes the background
 rules themselves state (a kinship word's gender, the relations the kinship rules build) —, and the ``predicates`` of
 each lowered text — its class symbols, which are predicates on that engine (``(Member x report)`` is ``(report x)``) —,
-before that text's statements. With both declared, a question nothing derives gets no answer, and what the background
+before that text's statements — and, for a parse made in the improvise mode, the HEADS ITS OWN TEMPLATES COINED
+(``heads`` of the emitter's result as the validator returns it, ``lower(result, target)``: such a head states something
+of its arguments like any other, and no list of the knowledge base can name it). With both declared, a question nothing derives gets no answer, and what the background
 rules derive keeps the values the rules state (``tmpl.rules``, the same target). A third list, ``specializing(target)``:
 the heads that engine must be told are SPECIALIZING, in a logic-config file, before anything is loaded — without it
 the rules over a sealed clause use a question's step budget up (``tmpl.rules``; ``tmpl.answers.chainer`` builds an
@@ -79,7 +81,7 @@ engine with all three).
 
     lower(emitted, target, symbols=None)   -> {"statements": [...], "declarations": [...], "definitions": [each once,
                                    in order of first use], "classes": {symbol → the class term as written}, "kept":
-                                   [...], "predicates": [the text's class symbols]}
+                                   [...], "predicates": [the text's class symbols, and the heads it coined]}
     statement(record, target, symbols=None)   -> one statement's text
     class_symbol(term)          -> the one symbol of a ground narrowed class
     predicates(target)          -> the predicates a consumer declares positive-only for a knowledge base; a lowered
@@ -350,27 +352,40 @@ def lower(emitted: dict, target: str | None = None, symbols: dict | None = None)
     declarations the result holds ``definitions`` — the side facts of the narrowed classes, each once, to be loaded
     with the statements (a class that several texts use states the same definition in each) — ``classes`` (symbol →
     the class term as written), ``kept`` (the narrowed classes left as written) and ``predicates`` (the text's class
-    symbols, to be declared positive-only before its statements are loaded: the module doc); and a role statement
-    whose filler is a clause is followed by its ``clause__`` statement (the module doc)."""
+    symbols and — when ``emitted`` says them under ``heads``, as the validator's result and a sentence's record do
+    for a parse made in the improvise mode — the heads its own templates coined, to be declared positive-only before
+    its statements are loaded: the module doc); and a role statement whose filler is a clause is followed by its
+    ``clause__`` statement (the module doc). When ``emitted`` says ``marks`` (``tmpl.marks``: an improvise parse's
+    notes and own templates by statement, as the validator's result and a sentence's record hold them) the result
+    hands them on under ``marks`` for the statements it writes, by their names — a ``clause__`` statement has those
+    of its role statement; the side facts of a narrowed class (``definitions``) have none: they define a class symbol
+    that a marked statement uses."""
     _check(target)
+    own_heads = set(emitted.get("heads") or ())           # the heads a reply's own templates coined (tmpl.imagine)
+    marked = emitted.get("marks")                         # that mode's marks by statement, when the caller hands them on
     emitted = _named(emitted, symbols)
     classes = _Classes()
     heads = clause_heads(target)
-    statements = []
+    statements, marks = [], {}
     for r in emitted["records"]:
         term = classes.term(r["term"])
         statements.append(_text(r["name"], term, r["truth"]))
+        if marked and r["name"] in marked:
+            marks[r["name"]] = marked[r["name"]]
         if _clause_filler(term, heads):                     # the role's clause, under its clause head as well
             statements.append(_text(f"clause__{r['name']}", [heads[term[0]], term[1], term[2]], r["truth"]))
+            if marked and r["name"] in marked:
+                marks[f"clause__{r['name']}"] = marked[r["name"]]
     types = dict(emitted["types"])
     for sym in classes.terms:
         types.setdefault(sym, ["Class"])
-    return {"statements": statements,
+    return {**({"marks": marks} if marked is not None else {}),
+            "statements": statements,
             "definitions": [_text(d["name"], d["term"], d["truth"]) for d in _definitions(classes)],
             "declarations": declarations(types, emitted["functions"], target),
             "classes": {sym: render(term) for sym, term in classes.terms.items()},
             "kept": list(classes.kept),
-            "predicates": sorted(sym for sym, kinds in types.items() if "Class" in kinds)}
+            "predicates": sorted({sym for sym, kinds in types.items() if "Class" in kinds} | own_heads)}
 
 
 def _through_definitions(term, taken: set, conjuncts: list):
