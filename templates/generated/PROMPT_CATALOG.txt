@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 f128806030da0b34 · 66 templates
+catalog sha256 e972687c83317c37 · 66 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -1689,8 +1689,9 @@ Not this template:
   postcard, continued the inspection: an action on a thing, parsed by that action's template
 - stop, keep or prevent with an object and a verb — stopped Pieter from leaving, kept Odile from
   leaving: a causative
-- no longer V-s, V-s again, still V-s: a different construction, and the words change the claim
-  (no longer works does not say works); report the whole clause as unmapped
+- V-s again, still V-s: the clause with its own template and the particle template on its event
+  (Again, Still); no longer V-s: the words change the claim (no longer works does not say
+  works), with no form yet; report the whole clause as unmapped
 - used to V — Odile used to sing: a past habit, the habitual template
 - begin or start as the motion of setting off — started for the bazaar: a motion
 
@@ -3955,7 +3956,7 @@ Not this template:
 - a group and its kind — the badgers, three students: the group template, which is not a part of
   anything by itself; a creation — formed a committee, built a hut: an event
 - a size, a weight or a price — has three rooms? no: that is a count of parts, here; weighs a
-  pound, costs a dollar: a measure, no template yet (G00)
+  pound, costs a dollar: the measure template
 
 Slots:
 
@@ -4546,8 +4547,8 @@ Not this template:
 - a part and its whole — contains, includes, consists of, is made of, has a lid, is a member of:
   the part-whole template; a separate thing inside a container — the chest contains a postcard:
   a locative
-- a measure — costs, weighs, measures, lasts, holds forty litres: no template yet; report the
-  clause as unmapped (G00)
+- a measure — costs, weighs, measures, lasts, holds forty litres: a figure on a dimension, the
+  measure template
 - a mental state with a clause — knows that, believes that, hopes to: an attitude
 - a need or a requirement stated with a to-infinitive or a passive — needs to rest, is required
   to sign: a norm; require with a causee — requires glaziers to wear gloves: a causative
@@ -5964,7 +5965,7 @@ Not this template:
 - a degree word on a manner adverb — laughed very loudly: the manner is recorded, the degree
   word reported (G02)
 - a measured amount of change — fell by three percent, rose two degrees: the measure template
-  (MeasureBy on the change event), with no slot here; report the phrase as unmapped
+  (MeasureBy on the change event), not an extent
 - a comparative adverb — fell faster than the rent, works harder than Marisol: a comparison;
   report the span as unmapped
 - a quantity as the object — ate a lot, said much: the object, not a degree on the event; report
@@ -7054,8 +7055,8 @@ Not this template:
   later: a time point at an offset from its anchor; a time
 - a time the event takes place at — in 2019, on Monday, at noon, yesterday, at dawn: a time, not
   a relation
-- a duration — for six hours, lasted two days: the measure template, with no slot here; the
-  phrase as unmapped
+- a duration — for six hours, lasted two days: how long, the measure template; not a relation in
+  time
 - a frequency or a schedule — every day, twice a week, often: a frequency
 - a causal since or as — Marisol left, since the hatch was open: a reason, a link; a temporal
   since or as is this template

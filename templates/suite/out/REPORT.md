@@ -1,6 +1,6 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 1435cf36243056a0) · manifest 87a88127d0b4 · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 8e16a76836782504) · manifest 0acf7f47cec7 · type check: ran
 
 ## Catalog checks
 
@@ -533,7 +533,7 @@ Mismatches: none
 
 ## coref — held_out
 
-16 cases, 48 records (ok 48; stale prompt 45; stale manifest 27, unstamped 21) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low; gemini-4-neon effort=low
+16 cases, 48 records (ok 48; stale prompt 48; stale manifest 27, unstamped 21) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low; gemini-4-neon effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -1216,7 +1216,7 @@ Mismatches: none
 
 ## negation — held_out
 
-7 cases, 20 records (ok 20; stale prompt 18; stale manifest 17, unstamped 3) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+7 cases, 20 records (ok 20; stale prompt 20; stale manifest 17, unstamped 3) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -1583,7 +1583,7 @@ Mismatches: none
 
 ## revision — held_out
 
-14 cases, 28 records (ok 28; stale prompt 0; stale manifest 26, unstamped 0) · gemini-4-hydrogen effort=low
+14 cases, 28 records (ok 28; stale prompt 28; stale manifest 28, unstamped 0) · gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
