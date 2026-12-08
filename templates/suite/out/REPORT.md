@@ -1,10 +1,10 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 19828383d8d663ad) · manifest 5eb2a7b480eb · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 1435cf36243056a0) · manifest 87a88127d0b4 · type check: ran
 
 ## Catalog checks
 
-1565 examples checked; findings: 0
+1582 examples checked; findings: 0
 
 Sentences two templates claim with the same expected atoms (composition, fine):
 - "Ottoline bought the quilt for forty euros." — acquisition, measure
@@ -144,7 +144,7 @@ Mismatches: none
 
 ## alternative — held_out
 
-12 cases, 24 records (ok 24; stale prompt 0; stale manifest 24, unstamped 0) · gemini-4-hydrogen effort=low
+12 cases, 24 records (ok 24; stale prompt 24; stale manifest 24, unstamped 0) · gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -533,7 +533,7 @@ Mismatches: none
 
 ## coref — held_out
 
-16 cases, 48 records (ok 48; stale prompt 48; stale manifest 27, unstamped 21) · gemini-4-argon effort=low; gemini-4-neon effort=low
+16 cases, 48 records (ok 48; stale prompt 45; stale manifest 27, unstamped 21) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low; gemini-4-neon effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -548,12 +548,12 @@ Mismatches: none
 - type check: 48/48 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 252/252 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 48 calls · in 4,454,820 · cached 4,356,223 (98% of the input) · out 11,313 · thinking 7,116 (calls with thought tokens: 9)
+- spans: 255/255 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 48 calls · in 4,514,853 · cached 4,416,256 (98% of the input) · out 11,370 · thinking 8,275 (calls with thought tokens: 12)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
-- "That is false." (gap G11): r1 gap_reported [nothing fired; unmapped G11] · r2 gap_reported [nothing fired; unmapped G11] · r3 gap_reported [nothing fired; unmapped G11]
+- "That is false." (target `revision`): r1 target_fired [revision×1] · r2 target_fired [revision×1] · r3 target_fired [revision×1]
 - "Yusra gave up." (target `activity`): r1 target_fired [activity×1, named-entity×1] · r2 target_fired [activity×1, named-entity×1] · r3 target_fired [activity×1, named-entity×1]
 - "The clerk who laughed left." (target `activity`): r1 target_fired [activity×1, motion×1, witness×1] · r2 target_fired [activity×1, motion×1, witness×1] · r3 target_fired [activity×1, motion×1, witness×1]
 
@@ -1216,21 +1216,21 @@ Mismatches: none
 
 ## negation — held_out
 
-6 cases, 18 records (ok 18; stale prompt 18; stale manifest 15, unstamped 3) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+7 cases, 20 records (ok 20; stale prompt 18; stale manifest 17, unstamped 3) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 5 | 15 | 15 | 15 | 15 |
+| positive | 6 | 17 | 17 | 17 | 17 |
 | abstain | 1 | 3 | 0 (false fires) | – | 3 |
 
-- selection: fire cases fired 15/15 · abstain cases false fires 0/3
-- fill: exact 15/15 among fires
-- stability: pairwise agreement 1.0 (6 cases, 18 pairs), unanimous 6/6
-- type check: 18/18 emitted parses type
+- selection: fire cases fired 17/17 · abstain cases false fires 0/3
+- fill: exact 17/17 among fires
+- stability: pairwise agreement 1.0 (7 cases, 19 pairs), unanimous 7/7
+- type check: 20/20 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 60/60 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 18 calls · in 1,967,901 · cached 1,546,902 (79% of the input) · out 3,026 · thinking 827 (calls with thought tokens: 3)
+- spans: 68/68 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 20 calls · in 2,243,033 · cached 1,817,936 (81% of the input) · out 3,374 · thinking 1,927 (calls with thought tokens: 5)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -1578,6 +1578,36 @@ Abstain cases (what the parser did, per run):
 - "Yusra and Teodor hugged each other." (target `activity`): r1 target_fired [activity×2, named-entity×2] · r2 target_fired [activity×2, named-entity×2] · r3 target_fired [activity×2, named-entity×2]
 - "The ladder is different." (target `copular`): r1 target_fired [copular×1, witness×1] · r2 target_fired [copular×1, witness×1] · r3 target_fired [copular×1, witness×1]
 - "Yusra and Teodor are friends." (target `stative-relation`): r1 target_fired [named-entity×2, stative-relation×1] · r2 target_fired [named-entity×2, stative-relation×1] · r3 target_fired [named-entity×2, stative-relation×1]
+
+Mismatches: none
+
+## revision — held_out
+
+14 cases, 28 records (ok 28; stale prompt 0; stale manifest 26, unstamped 0) · gemini-4-hydrogen effort=low
+
+| category | cases | runs | fired | exact | pass |
+|---|---|---|---|---|---|
+| positive | 11 | 22 | 22 | 22 | 22 |
+| contrast | 1 | 2 | 2 | 2 | 2 |
+| abstain | 2 | 4 | 0 (false fires) | – | 4 |
+
+- selection: fire cases fired 24/24 · abstain cases false fires 0/4
+- fill: exact 24/24 among fires
+- stability: pairwise agreement 1.0 (14 cases, 14 pairs), unanimous 14/14
+- type check: 28/28 emitted parses type
+- graph lints: none
+- advisory lints (reported, never a failure): revision-open 4, strength-not-stated 2
+  - r1 "No, it is in the larder.": revision-open: revision s2.v1 names @s1.l1 at certainty unsure: nothing is taken back unless the parser is certain — the earlier claim stands beside what the sentence states; revision-open: revision s2.v2 names @s1.l2 at certainty unsure: nothing is taken back unless the parser is certain — the earlier claim stands beside what the sentence states
+  - r2 "No, it is in the larder.": revision-open: revision s2.v1 names @s1.l1 at certainty unsure: nothing is taken back unless the parser is certain — the earlier claim stands beside what the sentence states; revision-open: revision s2.v2 names @s1.l2 at certainty unsure: nothing is taken back unless the parser is certain — the earlier claim stands beside what the sentence states
+  - r1 "That is not right.": strength-not-stated: hedge s1.s1 holds at strength 0.9 and revision s2.v1 writes only its term (slot target): no statement carries that strength
+  - r2 "That is not right.": strength-not-stated: hedge s1.s1 holds at strength 0.9 and revision s2.v1 writes only its term (slot target): no statement carries that strength
+- spans: 98/98 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 28 calls · in 3,851,288 · cached 3,754,109 (97% of the input) · out 5,174 · thinking 15,759 (calls with thought tokens: 28)
+- issues reported by the parser: none
+
+Abstain cases (what the parser did, per run):
+- "I meant that the hall costs nothing." (gap G11): r1 gap_reported [nothing fired; unmapped G11] · r2 gap_reported [nothing fired; unmapped G11]
+- "It was not dry." (target `negation`): r1 target_fired [copular×1, coref×1, mention×1, negation×1] · r2 target_fired [copular×1, coref×1, mention×1, negation×1]
 
 Mismatches: none
 

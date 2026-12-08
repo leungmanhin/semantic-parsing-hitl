@@ -1,0 +1,106 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s3b0ed544f8",
+    "text": "It was not dry.",
+    "context_sha256": "74cc3c02bf1269484e7ceb946255bd5a49f5b88d9e968db85d0ca09461557d9b"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137566,
+    "output": 174,
+    "thinking": 551,
+    "total": 138291,
+    "cached": 135517,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137566,
+    "candidatesTokenCount": 174,
+    "totalTokenCount": 138291,
+    "cachedContentTokenCount": 135517,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137566
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135517
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 174
+      }
+    ],
+    "thoughtsTokenCount": 551,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s3b0ed544f8\", \"instances\": [{\"t\": \"mention\", \"id\": \"m1\", \"word\": \"it\", \"span\": \"It\"}, {\"t\": \"copular\", \"id\": \"c2\", \"subject\": \"@m1\", \"predicate\": \"dry\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"It was not dry\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@c2\"], \"span\": \"not\"}, {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@s1.x1\", \"certainty\": \"certain\", \"span\": \"It\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s3b0ed544f8",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "it",
+        "span": "It"
+      },
+      {
+        "t": "copular",
+        "id": "c2",
+        "subject": "@m1",
+        "predicate": "dry",
+        "form": "adjective",
+        "tense": "past",
+        "span": "It was not dry"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@c2"
+        ],
+        "span": "not"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@s1.x1",
+        "certainty": "certain",
+        "span": "It"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 2,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 10,
+    "category": "abstain",
+    "text": "It was not dry.",
+    "key": "3b0ed544f8"
+  }
+}

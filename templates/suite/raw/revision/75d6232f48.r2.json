@@ -1,0 +1,85 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s75d6232f48",
+    "text": "Cancel my previous remark.",
+    "context_sha256": "7771daf4171eab6768780b031336dd1264ea7370a421f9b03ad2f27def134850"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137750,
+    "output": 76,
+    "thinking": 970,
+    "total": 138796,
+    "cached": 135701,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137750,
+    "candidatesTokenCount": 76,
+    "totalTokenCount": 138796,
+    "cachedContentTokenCount": 135701,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137750
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135701
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 76
+      }
+    ],
+    "thoughtsTokenCount": 970,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s75d6232f48\", \"instances\": [{\"t\": \"revision\", \"id\": \"v1\", \"kind\": \"withdraws\", \"target\": [\"@s2.v1\"], \"certainty\": \"certain\", \"span\": \"Cancel my previous remark.\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s75d6232f48",
+    "instances": [
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "withdraws",
+        "target": [
+          "@s2.v1"
+        ],
+        "certainty": "certain",
+        "span": "Cancel my previous remark."
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 2,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 12,
+    "category": "positive",
+    "text": "Cancel my previous remark.",
+    "key": "75d6232f48"
+  }
+}

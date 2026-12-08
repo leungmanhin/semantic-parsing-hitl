@@ -68,6 +68,48 @@ ONE HEAD (on Friday or on Saturday; by barge or by cart), the one place where a 
 instance that holds them then stands where they stood — rendered wherever the head is, inside a scope too — and none
 of them is rendered with the head itself.  An indefinite that only one alternative mentions is stated inside it.
 
+Taking back.  A ``refs`` slot with ``withdraws: true`` names what its instance TAKES BACK: a claim the text made
+before — a predication, a scope over one, a rule, or ONE ATTACHMENT of a head (the time, the place: the one other
+place where a refs slot lists an attachment).  The slot may carry ``consumes_when: <condition on the instance's own
+slots>``: it HOLDS what it names only while the condition is true (a resolution the parser is sure of) and otherwise
+only points at it, and everything is then stated as it was.  What the slot holds is stated nowhere else, as under any
+scope, and a shape of the instance may render it (a denial: ``(Not {target})``).  What NO shape renders is WITHDRAWN:
+no statement is written from it, from its attachments, or from an indefinite that it alone mentions — the result
+names those instances under ``withdrawn``, and they are not ``unstated``: nothing forgot them.  An attachment is taken
+from its head, which stays as it is; of a presupposed referent that is the claim (the fair is on Thursday) only the
+attachments that take it as an event are taken, as under a report.  A claim that something else holds — the content
+of a report, a clause of a rule, an option of an alternative — is its holder's to state: the instance then takes
+nothing and states nothing.  And taking back is the text's own doing: an instance with such a slot is never listed in
+a scope (what somebody said, a condition); the emitter refuses that.  The result says what
+happened under ``revisions``: per instance with such a slot ``{"inst", "slot", "names", "took", "untaken", "holds"}``
+— what the slot names, what it took (none while its condition is false), what it could not take and why, and every
+instance it holds with what it took.
+
+A taking back that is itself taken back.  The slot may name an instance that takes back in its turn (that is not
+true … forget that).  Three things follow, each from what the catalog declares.  (1) A list slot of the template
+marked ``in_place_of: <the slot>`` names what stands IN THE PLACE of what the slot took (a correction's own clause):
+taken back by an instance that writes nothing of it, the instance goes together with what it had put in place.
+(2) The slot's ``restores_when: <condition on the instance's own slots>``: while it is true and no shape of the
+instance writes the slot (a withdrawal: nothing is put in the place of what it takes), an instance it takes back
+is UNDONE — it takes nothing back any more, and what it had taken stands as it stood (its entry under
+``revisions`` says ``undone_by``, the taker's says ``undoes``) — and so is an instance ALL of whose in-place
+instances it takes back: taking back what a correction stated takes the correction back, whichever of the two the
+slot names.  The taking is computed to a fixed point, so that undoing what had undone a taking puts that taking
+back.  (3) A shape that writes the slot (a denial) needs something to write: over an instance that takes back and
+writes no statement of its own — a withdrawal, a correction, one that took nothing — the instance takes nothing and
+states nothing (``untaken``), never a statement over nothing.
+
+A claim taken back twice.  What an instance took back is in its hold: a later instance that names the same claim
+takes nothing (``untaken``).  One case of that is no fault.  The earlier instance put nothing in the claim's place —
+a denial holds it in its own statement, a withdrawal wrote nothing — and the later one states a claim there (its
+``in_place_of`` slot is filled: that is untrue … in fact she left): nothing is left to take back, and what the two
+sentences wrote stands side by side.  Each ``untaken`` entry then names that earlier instance under ``already``.
+Only when it holds of EVERY claim the instance names, and only while the place is empty: not after a correction,
+whose own claim would go on standing beside the later one; not when the earlier instance is itself in a hold (a
+denial that was denied states the claim) or brought a claim back (it undid a taking); nor for an instance that
+puts nothing in place (a second bare denial or withdrawal of the claim cannot be told from one that meant the
+earlier instance). Those stay plain ``untaken``.
+
 Narrowing.  A template may declare ``narrowing: {class, scale, subject, props, within}`` (slot
 names): the class an instance compares its subject within is narrowed by the description its
 noun phrase gives — the subject witness's own ``props`` and ``possessor``, the instance's
@@ -286,6 +328,15 @@ def holds(cond: str, inst: dict, lists: dict | None = None) -> bool:
     return any(all(clause(c) for c in part.split(" and ")) for part in cond.split(" or "))
 
 
+def consumes(spec: dict, inst: dict, lists: dict | None = None) -> bool:
+    """Does a refs slot HOLD what it names, for this instance? A refs slot does, unless it says ``consumes: false``,
+    or its ``consumes_when`` condition on the instance's own slots is false: it then only names it."""
+    if spec.get("type") != "refs" or spec.get("consumes", True) is False:
+        return False
+    cond = spec.get("consumes_when")
+    return not cond or holds(str(cond), inst, lists)
+
+
 # --------------------------------------------------------------------------
 # the emitter
 # --------------------------------------------------------------------------
@@ -363,6 +414,10 @@ class _Emitter:
         self._holds: dict = {}                          # id(a statement's term) -> those instances, until ``add`` takes the term
         self._record_of: dict = {}                      # (statement, strength, confidence) -> its record in ``out``
         self.narrowed_from: dict = {}                   # instance -> the periods its comparison class is described by
+        self.taken: dict = {}                           # an instance that takes back -> the claims it took (compute_homes)
+        self.undone: dict = {}                          # … whose own taking is undone -> the instance that took it back
+        self.untaken: dict = {}                         # … -> the claims it could not take, with the reason
+        self.withdrawn: list = []                       # the instances taken back and rendered nowhere (run)
         self.denial_written: set = set()                # the rules written with their denial in the term (stated_term)
         self.clause_truth: dict = {}                    # (a projecting instance, a rendered term) -> the truth value of the clause the term states
 
@@ -463,8 +518,14 @@ class _Emitter:
                     elif spec["type"] == "filler" and not (self.cat.get(target.get("t")) or {}).get("mints"):
                         problems.append(f"{where}: {sname} references {ref}, which mints no symbol")
                     elif spec["type"] == "refs" and self.is_attachment(target):
-                        if not spec.get("alternatives"):         # (alternatives may be the attachments of one head: below)
+                        # (alternatives may be the attachments of one head: below; a slot that takes back may take
+                        # one attachment from its head)
+                        if not (spec.get("alternatives") or spec.get("withdraws")):
                             problems.append(f"{where}: {sname} lists {ref}, an attachment, which follows its head into a scope and is never listed in one")
+                    elif spec["type"] == "refs" and consumes(spec, r, self.lexicon_of(r, t)) and not spec.get("withdraws") \
+                            and any(sp.get("withdraws") for sp in ((self.cat.get(target.get("t")) or {}).get("slots") or {}).values()):
+                        problems.append(f"{where}: {sname} lists {ref}, which takes a claim of the text back: that is the text's own "
+                                        f"doing, never the content of a scope (what somebody said, a condition, a denial)")
                     elif spec["type"] == "refs" and "Proposition" in str(spec.get("class", "")) \
                             and (self.cat.get(target.get("t")) or {}).get("family") == "referent" and not target.get("eventive") \
                             and not ((self.cat.get(target.get("t")) or {}).get("mints") or {}).get("variable") \
@@ -498,7 +559,8 @@ class _Emitter:
                             if not isinstance(holder, dict) or holder is r or holder.get("id") is None:
                                 continue
                             for s2, sp2 in ((self.cat.get(holder.get("t")) or {}).get("slots") or {}).items():
-                                if sp2["type"] == "refs" and sp2.get("consumes", True) and "@" + x["id"] in (holder.get(s2) or []):
+                                if consumes(sp2, holder, self.lexicon_of(holder, self.cat.get(holder.get("t")) or {})) \
+                                        and "@" + x["id"] in (holder.get(s2) or []):
                                     problems.append(f"{where}: {sname} lists @{x['id']}, which {holder.get('t')} @{holder['id']} lists too: "
                                                     f"an alternative is stated nowhere else — list @{r.get('id')} there")
                 if spec["type"] == "list" and spec.get("ids") and isinstance(v, list):   # a name or a year before a noun
@@ -740,8 +802,8 @@ class _Emitter:
         self.referent_over: dict[str, str] = {}          # the same under a NON-consuming slot (a distribution's over): the
         for r in self.insts:                              # group-level atoms stay at the top, the sealed attachments distribute
             for sname, spec in (self.cat[r["t"]].get("slots") or {}).items():
-                if spec["type"] != "refs":
-                    continue
+                if spec["type"] != "refs" or spec.get("withdraws"):
+                    continue                              # (what takes back: further down)
                 for ref in r.get(sname) or []:
                     rid = ref[1:]
                     target = self.by_id.get(rid)
@@ -799,6 +861,42 @@ class _Emitter:
                         chain.append(iid)
                 else:
                     return chain
+
+        # TAKING BACK (the module doc). A slot with ``withdraws`` that holds what it names encloses each claim it
+        # names: an attachment is taken from its head, and of a presupposed referent that is the claim only the
+        # attachments that take it as an event (as under a report). All or nothing: when one of the claims cannot
+        # be taken, the instance takes none and states nothing (``untaken``: which, and why).
+        takers = [(r, sname, spec, [x for x in dict.fromkeys(y[1:] for y in (r.get(sname) or []) if is_ref(y)) if x in self.by_id])
+                  for r in self.insts for sname, spec in (self.cat[r["t"]].get("slots") or {}).items()
+                  if spec["type"] == "refs" and spec.get("withdraws") and consumes(spec, r, self.lexicon_of(r, self.cat[r["t"]]))]
+        # an instance that takes back ANOTHER such instance comes after it, wherever the two stand in the item: the
+        # earlier one has then taken its claim, and the later one takes it together with what it holds (a denial of
+        # a denial is a double denial)
+        order, waiting = [], list(range(len(takers)))
+        while waiting:
+            ids = {takers[n][0]["id"] for n in waiting}
+            ready = [n for n in waiting if not any(x in ids and x != takers[n][0]["id"] for x in takers[n][3])] or waiting[:1]
+            order += ready
+            waiting = [n for n in waiting if n not in ready]
+        # A TAKING BACK THAT IS ITSELF TAKEN BACK (the module doc): which instances' taking is undone depends on what
+        # was taken, and what is taken on whose taking is undone — so the pass runs, each time from the homes as they
+        # stand here, until the undone are those it was run with (a chain of n settles within n + 1 passes).
+        before = (dict(self.scope_of), dict(self.referent_content), dict(self.head_of),
+                  {h: list(a) for h, a in self.attachments_of.items()}, set(self.sealed_attachments))
+
+        def take():
+            self.scope_of, self.referent_content, self.head_of = dict(before[0]), dict(before[1]), dict(before[2])
+            self.attachments_of, self.sealed_attachments = {h: list(a) for h, a in before[3].items()}, set(before[4])
+            return self.take_back([takers[n] for n in order], enclosing)
+
+        self.undone: dict[str, str] = {}                 # an instance whose taking is undone -> the instance that took it back
+        for _ in range(len(takers) + 2):
+            undone = take()
+            if undone == self.undone:
+                break
+            self.undone = undone
+        else:                                            # (no fixed point: the homes are those of the undone as they stand)
+            take()
 
         mentions: dict[str, list[str]] = {}
         for r in self.insts:
@@ -875,6 +973,141 @@ class _Emitter:
         for iid, h in self.home.items():
             if h is not None:
                 self.homed_in.setdefault(h, []).append(iid)
+
+    def take_back(self, takers: list, enclosing) -> dict:
+        """One pass of the taking back (``compute_homes``; the module doc), the instances of ``self.undone`` taking
+        nothing: ``self.taken`` / ``self.untaken`` and the homes, from each ``(instance, slot, its spec, the
+        instances it names)`` in turn. All or nothing: when one of the claims cannot be taken, the instance takes
+        none and states nothing. Returns ``{an instance whose own taking this pass undid: the one that took it}``."""
+        self.taken: dict[str, list] = {}                 # the instance that takes back -> the claims it took
+        self.untaken: dict[str, list] = {}               # … -> those it could not take: {"id", "reason"}
+        undone: dict[str, str] = {}
+        pending: dict[str, list] = {}                    # an instance that took nothing -> every claim it was to take
+        for r, sname, spec, named in takers:
+            if r["id"] in self.undone:                   # its own taking is undone: it takes nothing
+                continue
+            writes = self.writes_slot(r, sname)
+            restores = (not writes and bool(spec.get("restores_when"))
+                        and holds(str(spec["restores_when"]), r, self.lexicon_of(r, self.cat[r["t"]])))
+            claims = list(named)
+            if not writes:                               # what a taken instance had put in its claim's place goes with it
+                claims = list(dict.fromkeys(claims + [x for rid in named for x in self.in_place(rid)]))
+            if restores:                                 # … and an instance goes with ALL that it had put in place (taking a
+                claims += [x["id"] for x in self.insts   # correction's clause back takes the correction back), where it can
+                           if x["id"] != r["id"] and x["id"] not in claims and self.in_place(x["id"])
+                           and all(y in claims for y in self.in_place(x["id"]))
+                           and not self.held_elsewhere(x["id"], r["id"], enclosing)]
+            held = [{"id": rid, "reason": why} for rid in claims for why in [self.held_elsewhere(rid, r["id"], enclosing)] if why]
+            if writes:                                   # a statement over what it names needs something to stand on
+                held += [{"id": rid, "reason": f"{self.by_id[rid]['t']} {rid} writes no statement of its own: a statement "
+                                               f"over it would hold nothing — name the clause that is meant"}
+                         for rid in named if self.takes_back(rid) and not self.states_taken(rid)]
+            if held:
+                self.untaken.setdefault(r["id"], []).extend(held)
+                pending.setdefault(r["id"], []).extend(claims)
+                continue
+            for rid in claims:
+                if self.is_claim_referent(rid):           # the fair (is on Thursday): its time and place are the claim
+                    self.referent_content[rid] = r["id"]
+                    self.sealed_attachments |= {a for a in self.attachments_of.get(rid, []) if self.attaches_as_event(a)}
+                    continue
+                if rid in self.head_of:                   # one attachment: taken from its head
+                    head = self.head_of.pop(rid)
+                    self.attachments_of[head] = [a for a in self.attachments_of.get(head, []) if a != rid]
+                    self.sealed_attachments.discard(rid)
+                self.scope_of[rid] = r["id"]
+            self.taken.setdefault(r["id"], []).extend(claims)
+            if restores:                                 # nothing is put in the place of what it takes: their taking is undone
+                undone.update({rid: r["id"] for rid in claims if self.takes_back(rid)})
+        for iid, claims in pending.items():              # A CLAIM TAKEN BACK TWICE (the module doc), judged when every taking
+            earlier = [self.taken_already(rid, iid, enclosing) for rid in claims]   # of the pass is known, whatever the order
+            if all(earlier):                             # nothing is left to take, and nothing is wrong
+                self.untaken[iid] = [{"id": rid, "reason": f"{self.by_id[e]['t']} {e} has taken it back already and put "
+                                                           f"nothing in its place", "already": e}
+                                     for rid, e in zip(claims, earlier)]
+        return undone
+
+    def taken_already(self, rid: str, taker: str, enclosing) -> str | None:
+        """The instance that took the claim ``rid`` back before ``taker`` and left its place empty, where
+        ``taker`` for its part states a claim there — else None (the module doc: a claim taken back twice). The
+        holder is found as ``held_elsewhere`` finds it: the claim's own, a presupposed thing's, or that of the head
+        the claim is attached to. The place is empty when that instance stands at the top (nothing holds it in
+        turn: a denial that was denied states the claim), put nothing there (no ``in_place_of``) and brought
+        nothing back (it undid no taking)."""
+        if rid == taker or taker in self.scope_of:
+            return None
+        if rid in self.scope_of:
+            earlier = self.scope_of[rid]
+        elif rid in self.referent_content:
+            earlier = self.referent_content[rid]
+        elif self.is_claim_referent(rid):
+            return None
+        else:
+            chain = enclosing(rid)
+            earlier = chain[0] if chain else None
+        if earlier is None or not self.taken.get(earlier):   # held by a scope, a report, a rule: not the text's to take
+            return None
+        if earlier in self.scope_of or earlier in self.undone.values() or self.in_place(earlier):
+            return None
+        return earlier if self.in_place(taker) else None
+
+    def takes_back(self, iid: str) -> bool:
+        """An instance with a slot that takes back (``withdraws``), whatever it took."""
+        return any(spec["type"] == "refs" and spec.get("withdraws") for spec in (self.cat[self.by_id[iid]["t"]].get("slots") or {}).values())
+
+    def writes_slot(self, r: dict, slot: str) -> bool:
+        """Does a shape that fires for the instance write what the slot holds (``{slot}``, with a filter or none)?"""
+        t = self.cat[r["t"]]
+        for e in t.get("emits") or []:
+            if not re.search(r"\{" + re.escape(slot) + r"(\|[a-z_]+)?\}", e.get("atom", "")):
+                continue
+            if "if_filled" in e and r.get(e["if_filled"]) in (None, [], ""):
+                continue
+            if "when" in e and not holds(e["when"], r, self.lexicon_of(r, t)):
+                continue
+            return True
+        return False
+
+    def states_taken(self, iid: str) -> bool:
+        """An instance that takes back, took what it names in this pass and writes it (a denial: ``(Not {target})``)
+        — a statement over it then holds that statement."""
+        r = self.by_id[iid]
+        return iid not in self.undone and bool(self.taken.get(iid)) and any(
+            spec["type"] == "refs" and spec.get("withdraws") and self.writes_slot(r, sname)
+            for sname, spec in (self.cat[r["t"]].get("slots") or {}).items())
+
+    def in_place(self, iid: str) -> list:
+        """What the instance put in the place of what it took back: the instances its ``in_place_of`` slots name."""
+        r = self.by_id[iid]
+        return [x[1:] for sname, spec in (self.cat[r["t"]].get("slots") or {}).items() if spec.get("in_place_of")
+                for x in (r.get(sname) if isinstance(r.get(sname), list) else []) if is_ref(x) and x[1:] in self.by_id]
+
+    def is_claim_referent(self, iid: str) -> bool:
+        """A presupposed referent that stands as a clause (an eventive witness — the audit, the fair): named as a
+        scope's content it stays at the top level, and the attachments that take it as an event are the claim."""
+        r = self.by_id[iid]
+        return self.cat[r["t"]].get("family") == "referent" and bool(r.get("eventive")) and self.is_rigid(iid)
+
+    def held_elsewhere(self, rid: str, taker: str, enclosing) -> str | None:
+        """Why the instance ``taker`` cannot take the claim ``rid`` back — what else holds it —, or None."""
+        def name(iid):
+            return f"{self.by_id[iid]['t']} {iid}"
+        if rid == taker:
+            return "it names itself"
+        if taker in self.scope_of:
+            return f"{name(taker)} is itself held by {name(self.scope_of[taker])}: what a scope holds takes nothing back"
+        if rid in self.scope_of:
+            return f"{name(self.scope_of[rid])} holds it"
+        if rid in self.referent_content:
+            return f"{name(self.referent_content[rid])} holds what is said of it"
+        if self.is_claim_referent(rid):
+            if not any(self.attaches_as_event(a) for a in self.attachments_of.get(rid, [])):
+                return "a presupposed thing with no time or place stated of it: there is no claim to take"
+            return None
+        chain = enclosing(rid)
+        if chain:
+            return f"{name(chain[0])} holds what it is attached to"
+        return None
 
     # ---------------------------------------------------------------- narrowing
     def compute_antecedents(self):
@@ -1267,6 +1500,8 @@ class _Emitter:
                 self._inside.append(iid)
         if iid in getattr(self, "description_only", ()):   # a time that is only a modifier's description
             return terms
+        if iid in getattr(self, "untaken", ()):          # it could not take back what it names: it states nothing
+            return terms
         on_demand = self.state_mode and self.is_on_demand(iid)
         for e in t.get("emits") or []:
             if e.get("within"):                          # rendered inside that slot's bundle, see within_terms
@@ -1436,7 +1671,9 @@ class _Emitter:
             out.append(iid)
             r = self.by_id[iid]
             for sname, spec in (self.cat[r["t"]].get("slots") or {}).items():
-                if spec["type"] == "refs":
+                if spec["type"] == "refs" and spec.get("withdraws"):   # what it took, with what went along — no more
+                    todo.extend(self.taken.get(iid, ()))
+                elif spec["type"] == "refs":
                     todo.extend(x[1:] for x in (r.get(sname) or []) if is_ref(x))
             todo.extend(self.homed_in.get(iid, []))
             atts = self.attachments_of.get(iid, [])
@@ -1738,7 +1975,8 @@ class _Emitter:
     def held_in(self, holder: dict, iid: str) -> str | None:
         """The consuming refs slot of ``holder`` that lists the instance."""
         return next((s for s, spec in (self.cat[holder["t"]].get("slots") or {}).items()
-                     if spec["type"] == "refs" and spec.get("consumes", True) and "@" + iid in (holder.get(s) or [])), None)
+                     if consumes(spec, holder, self.lexicon_of(holder, self.cat[holder["t"]]))
+                     and "@" + iid in (holder.get(s) or [])), None)
 
     def takes_strength(self, holder: dict, slot: str | None, strength: float, rule: dict | None = None) -> str | None:
         """How the holder's truth value — its template's rule, or ``rule``, a shape's own — takes over the strength of
@@ -1831,8 +2069,8 @@ class _Emitter:
         out = []
         for r in self.insts:
             fallback = self.fallback_strength(r["t"])
-            if fallback is None or r["id"] not in self.scope_of:
-                continue
+            if fallback is None or r["id"] not in self.scope_of or r["id"] in self.withdrawn:
+                continue                                    # (what was taken back has no statement to carry a strength)
             strength = self.truth_of(r["id"])[0]
             if strength == fallback:
                 continue
@@ -1965,6 +2203,36 @@ class _Emitter:
         self.insts.append(anchor)
         self.by_id["now"] = anchor
 
+    def revisions(self) -> list[dict]:
+        """Per instance with a slot that takes back (``withdraws``), in instance order: ``{"inst", "slot", "names",
+        "took", "untaken", "holds"}`` — the claims the slot names, those it took (none while its ``consumes_when``
+        is false, and none when one of them could not be taken), those it could not take with the reason (and,
+        where another instance had taken every one of them back and nothing is left to take, that instance under
+        ``already``), and every instance the taking encloses: the claims, what they hold in turn, their attachments,
+        the indefinites that they alone mention, and what a taken instance had put in its claim's place. Where a
+        taking was undone (the module doc), also ``"undoes"`` — the instances whose own taking this one undid — and
+        ``"undone_by"``."""
+        out = []
+        for r in self.insts:
+            for sname, spec in (self.cat[r["t"]].get("slots") or {}).items():
+                if spec["type"] != "refs" or not spec.get("withdraws"):
+                    continue
+                names = list(dict.fromkeys(x[1:] for x in (r.get(sname) or []) if is_ref(x)))
+                all_taken = self.taken.get(r["id"], [])
+                took = [x for x in all_taken if x in names]
+                holds = [i for i in self.inside(["@" + x for x in all_taken], r["id"]) if i != r["id"]] if took else []
+                holds = [i for i in holds if not (i in all_taken and self.is_claim_referent(i))]   # the thing itself stays stated
+                entry = {"inst": r["id"], "slot": sname, "names": names, "took": took,
+                         "untaken": [u for u in self.untaken.get(r["id"], [])
+                                     if u["id"] in names or any(u["id"] in self.in_place(n) for n in names)], "holds": holds}
+                undoes = [x for x in all_taken if self.undone.get(x) == r["id"]]
+                if undoes:
+                    entry["undoes"] = undoes
+                if r["id"] in self.undone:
+                    entry["undone_by"] = self.undone[r["id"]]
+                out.append(entry)
+        return out
+
     def shape_uses(self, t: dict, slot: str, r: dict, default=None) -> bool:
         """Would some shape that mentions the slot -- as ``{slot}`` in its atom, or by name in its
         ``when`` -- fire for this instance with the default in place (its other conditions given)?
@@ -2038,10 +2306,16 @@ class _Emitter:
                                 "inst": s["inst"]} for s in self.out],
                    "types": types, "functions": functions}
         text = NOTATION.notation(emitted)                       # the records as text, for the callers that read text
+        # what was TAKEN BACK and rendered by no shape: withdrawn on purpose, with whatever its instance holds beside
+        revisions = self.revisions()
+        gone = {i for v in revisions for i in v["holds"] if i not in self.stated}
+        self.withdrawn = [r["id"] for r in self.insts if r["id"] in gone and r["id"] not in self.description_only]
         # an instance no shape was rendered for: the scope, the rule or the head that holds it left it out. Nothing
         # of a parse may vanish unseen, so the result names it (``validate``: instance-not-stated).
-        unstated = [r["id"] for r in self.insts if r["id"] not in self.stated and r["id"] not in self.description_only]
+        unstated = [r["id"] for r in self.insts if r["id"] not in self.stated and r["id"] not in self.description_only
+                    and r["id"] not in gone]
         return {"id": self.item.get("id"), **emitted, "unstated": unstated, "dropped_truth": self.dropped_truth(),
+                "withdrawn": list(self.withdrawn), "revisions": revisions,
                 "holds": self.held(),
                 "statements": text["statements"],
                 "detail": [{"name": s["name"], "term": render(s["term"]), "owner": s["owner"], "inst": s["inst"]}

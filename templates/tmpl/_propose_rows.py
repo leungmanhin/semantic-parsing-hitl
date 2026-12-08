@@ -147,7 +147,8 @@ def main(raw_dir: str, out_path: str, targets_path: str | None = None) -> int:
                                query_findings=asked["findings"], master={"queries": LP.question(asked, MASTER)["queries"]})
                 elif ins["status"] == "ok":
                     rec = B.sentence_record(B.context_of(t["context"]), t["text"], own, catalog, reply.get("unmapped"), ref)
-                    row.update(statements=rec["statements"], supersedes=rec.get("supersedes") or [])
+                    row.update(statements=rec["statements"], supersedes=rec.get("supersedes") or [],
+                               revisions=rec.get("revisions") or [])
                     if ins.get("statements"):                 # typed with its context, as a case read after one is
                         typed = {"statements": ins["statements"], "declarations": ins["declarations"]}
                     if not imagine:

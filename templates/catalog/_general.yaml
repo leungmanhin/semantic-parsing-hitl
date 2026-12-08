@@ -127,7 +127,7 @@ context:
   local ids (n1, x1, e1 …) as always; never write an instance of the CONTEXT again, never change one, and never
   list one in a scope of the TEXT (a negation, a modal, a hedge, a rule).
 - >-
-  The TEXT refers to the CONTEXT only through coreference. A mention in the TEXT of a referent the CONTEXT
+  The TEXT refers to a REFERENT of the CONTEXT only through coreference. A mention in the TEXT of a referent the CONTEXT
   introduced — a pronoun, a repeated name, an anaphoric definite (a badger … the badger), a demonstrative for
   an event — is a later mention as always (Identifiers and fillers): its own instance in the TEXT, filling its
   slots there, and a `coref` whose antecedent is that referent's FIRST instance, written with its qualified id.
@@ -137,9 +137,15 @@ context:
   {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@s1.n1", "certainty": "certain", "span": "She"},
   {"t": "motion", "id": "e1", "verb": "leave", "mover": "@m1", "tense": "past", "span": "She left"}
 - >-
-  A TEXT that denies, corrects or re-reads what the CONTEXT stated — that is not so, in fact it was on Friday —
-  revises an earlier sentence, which stays as it was parsed: report the TEXT, or the part of it that revises,
-  as unmapped (G11), and parse the rest as usual.
+  A TEXT that denies, replaces or takes back what the CONTEXT stated — that is not so, in fact it was on Friday,
+  forget that — revises an earlier sentence, which stays as it was parsed: parse what the TEXT states itself as
+  usual and add a `revision` instance (the revision template) whose target is the earlier instance's qualified
+  id, the one other way the TEXT names the CONTEXT. With the same CONTEXT, the TEXT "That is not true." is:
+- |-
+  {"t": "revision", "id": "v1", "kind": "denies", "target": ["@s1.e1"], "certainty": "certain", "span": "That is not true"}
+- >-
+  A TEXT that re-reads what an earlier sentence MEANT (I meant the fee, not the room; that was a joke), or that
+  corrects it with no clause of its own (no, on Friday), is reported as unmapped (G11).
 spans:
 - >-
   Every instance carries `span`: the words of the TEXT it is built from, copied verbatim — one string, or a
@@ -418,8 +424,8 @@ gap_codes:
   G10: >-
     the verbatim wording of a quotation (its content is parsed; the wording itself is not kept)
   G11: >-
-    a sentence that denies or corrects what an earlier sentence of the text stated (that is not so; in fact it
-    was on Friday): the earlier sentence stays as it was parsed
+    a sentence that re-reads what an earlier sentence of the text meant (I meant the fee, not the room), or
+    corrects it with no clause of its own (no, on Friday): the earlier sentence stays as it was parsed
   G12: >-
     a question the question template does not ask yet — how often (How often does Odile swim?): the whole
     question

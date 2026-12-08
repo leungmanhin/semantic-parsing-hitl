@@ -1,0 +1,117 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "sa3b77fd98f",
+    "text": "Sorry, Corvin sailed in April.",
+    "context_sha256": "eee6c5ddbea32d91d1c271687e3ab6c4a15a4523af54f7c420947de2a6eb36bd"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137623,
+    "output": 251,
+    "thinking": 1153,
+    "total": 139027,
+    "cached": 135462,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137623,
+    "candidatesTokenCount": 251,
+    "totalTokenCount": 139027,
+    "cachedContentTokenCount": 135462,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137623
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135462
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 251
+      }
+    ],
+    "thoughtsTokenCount": 1153,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sa3b77fd98f\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"motion\", \"id\": \"e1\", \"verb\": \"sail\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Corvin sailed\"},\n    {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@e1\", \"month\": \"april\", \"span\": \"in April\"},\n    {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@n1\", \"antecedent\": \"@s1.n1\", \"certainty\": \"certain\", \"span\": \"Corvin\"},\n    {\"t\": \"revision\", \"id\": \"v1\", \"kind\": \"replaces\", \"target\": [\"@s1.t1\"], \"by\": [\"@t1\"], \"certainty\": \"certain\", \"span\": \"Sorry\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sa3b77fd98f",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "motion",
+        "id": "e1",
+        "verb": "sail",
+        "mover": "@n1",
+        "tense": "past",
+        "span": "Corvin sailed"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@e1",
+        "month": "april",
+        "span": "in April"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@n1",
+        "antecedent": "@s1.n1",
+        "certainty": "certain",
+        "span": "Corvin"
+      },
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "replaces",
+        "target": [
+          "@s1.t1"
+        ],
+        "by": [
+          "@t1"
+        ],
+        "certainty": "certain",
+        "span": "Sorry"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 1,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 4,
+    "category": "positive",
+    "text": "Sorry, Corvin sailed in April.",
+    "key": "a3b77fd98f"
+  }
+}

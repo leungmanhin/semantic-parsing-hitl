@@ -238,6 +238,204 @@ class Revisions(unittest.TestCase):
                             B._content({"term": ["Member", "$y", "tame"], "truth": [1.0, 0.9]}))     # the name is all it has
 
 
+def link(kind, target, certainty="certain", span="That is false", **more):
+    return {"t": "revision", "id": "v1", "kind": kind, "target": target, "certainty": certainty, "span": span, **more}
+
+
+class ARevisionTheTextMakes(unittest.TestCase):
+    """A sentence that denies, replaces or takes back an earlier claim (``catalog/revision.yaml``): the earlier
+    record keeps what it said, and the sentence's record tells — ``supersedes`` with the link that caused it, and
+    ``revisions``."""
+    LENT = [{"t": "mention", "id": "m1", "word": "he", "span": "he"},
+            {"t": "coref", "id": "k1", "mention": "@m1", "antecedent": "@s1.n1", "certainty": "certain", "span": "he"},
+            {"t": "mention", "id": "m2", "word": "it", "span": "it"},
+            {"t": "coref", "id": "k2", "mention": "@m2", "antecedent": "@s1.x1", "certainty": "certain", "span": "it"},
+            {"t": "transfer", "id": "e1", "verb": "lend", "giver": "@m1", "object": "@m2", "tense": "past", "span": "he lent it"}]
+
+    def test_a_denial_takes_the_claim_back_and_the_record_says_which_link_did(self):
+        recs = B.block_records(block(("Lamine sold a quilt.", SOLD), ("That is false.", [link("denies", ["@s1.e1"])])), CATALOG)
+        self.assertIn("(: s1_e1_member (Member sk_sell_1 sell) (STV 1.0 0.99))", recs[0]["statements"])    # kept as said
+        self.assertEqual((recs[0]["supersedes"], recs[0]["revisions"]), ([], []))
+        self.assertEqual(recs[1]["statements"], [
+            "(: s2_v1_not (Not (And (Member sk_sell_1 sell) (Agent sk_sell_1 sk_lamine_1) (Theme sk_sell_1 sk_quilt_1) "
+            "(Past sk_sell_1) (Member sk_quilt_1 quilt))) (STV 1.0 0.99))"])
+        gone = ["s1_x1_member", "s1_e1_member", "s1_e1_agent", "s1_e1_theme", "s1_e1_past"]
+        self.assertEqual(recs[1]["supersedes"], [{"label": g, "k": 1, "by": None, "revision": "s2.v1"} for g in gone])
+        self.assertEqual(recs[1]["revisions"], [{"id": "s2.v1", "kind": "denies", "certainty": "certain", "target": ["s1.e1"],
+                                                 "by": [], "applied": True, "stated": ["s2_v1_not"], "withdrawn": gone}])
+        self.assertEqual([f["kind"] for f in recs[1]["findings"]], ["revision-needed"])
+        self.assertEqual([L.statement(r) for r in B.standing(recs)],
+                         ['(: s1_n1_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))', recs[1]["statements"][0]])
+        self.assertEqual([L.statement(r) for r in B.standing(recs, 1)], recs[0]["statements"])     # the history is whole
+
+    def test_a_replacement_names_what_stands_in_the_claims_place(self):
+        recs = B.block_records(block(("Lamine sold a quilt.", SOLD),
+                                     ("No, he lent it.", self.LENT + [link("replaces", ["@s1.e1"], span="No", by=["@e1"])])), CATALOG)
+        two = recs[1]
+        self.assertEqual([g["label"] for g in two["supersedes"]], ["s1_e1_member", "s1_e1_agent", "s1_e1_theme", "s1_e1_past"])
+        self.assertEqual(two["revisions"][0]["stated"], ["s2_e1_member", "s2_e1_agent", "s2_e1_theme", "s2_e1_past"])
+        self.assertEqual(two["revisions"][0]["by"], ["s2.e1"])
+        standing = [L.statement(r) for r in B.standing(recs)]
+        self.assertIn("(: s1_x1_member (Member sk_quilt_1 quilt) (STV 1.0 0.99))", standing)       # the quilt is still spoken of
+        self.assertFalse(any("sk_sell_1" in st for st in standing))
+
+    def test_a_withdrawal_states_nothing_and_a_later_sentence_tells_nothing_of_it_again(self):
+        recs = B.block_records(block(("Lamine sold a quilt.", SOLD), ("Forget that.", [link("withdraws", ["@s1.e1"], span="Forget that")]),
+                                     ("Teodor left.", LEFT)), CATALOG)
+        self.assertEqual((recs[1]["statements"], recs[1]["revisions"][0]["stated"]), ([], []))
+        self.assertEqual(len(recs[1]["supersedes"]), 5)
+        self.assertEqual((recs[2]["supersedes"], recs[2]["revisions"], recs[2]["findings"]), ([], [], []))
+        self.assertEqual([L.statement(r) for r in B.standing(recs)],
+                         ['(: s1_n1_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))'] + recs[2]["statements"])
+
+    def test_a_link_at_less_than_certain_is_recorded_and_takes_nothing_back(self):
+        recs = B.block_records(block(("Lamine sold a quilt.", SOLD),
+                                     ("No, he lent it.", self.LENT + [link("replaces", ["@s1.e1"], "likely", span="No", by=["@e1"])])), CATALOG)
+        two = recs[1]
+        self.assertEqual(two["supersedes"], [])
+        self.assertEqual(two["revisions"], [{
+            "id": "s2.v1", "kind": "replaces", "certainty": "likely", "target": ["s1.e1"], "by": ["s2.e1"], "applied": False,
+            "stated": ["s2_e1_member", "s2_e1_agent", "s2_e1_theme", "s2_e1_past"],
+            "reason": "certainty likely: a claim is taken back only when the parser is certain", "withdrawn": []}])
+        self.assertEqual([f["kind"] for f in two["findings"]], ["revision-open"])
+        standing = [L.statement(r) for r in B.standing(recs)]                     # both claims stand
+        self.assertIn("(: s1_e1_member (Member sk_sell_1 sell) (STV 1.0 0.99))", standing)
+        self.assertIn("(: s2_e1_member (Member sk_lend_1 lend) (STV 1.0 0.99))", standing)
+
+    def test_a_claim_the_text_only_reported_is_not_taken_back(self):
+        report = [{"t": "named-entity", "id": "n1", "name": "Wren", "span": "Wren"},
+                  {"t": "witness", "id": "x1", "class": "well", "definite": True, "span": "the well"},
+                  {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "dry", "form": "adjective", "tense": "past",
+                   "span": "the well was dry"},
+                  {"t": "attitude", "id": "a1", "verb": "say", "holder": "@n1", "content": ["@c1"], "factive": False,
+                   "tense": "past", "span": "Wren said that the well was dry"}]
+        recs = B.block_records(block(("Wren said that the well was dry.", report), ("That is false.", [link("denies", ["@s1.c1"])])), CATALOG)
+        two = recs[1]
+        self.assertEqual((two["status"], two["statements"], two["supersedes"]), ("ok", [], []))
+        self.assertEqual((two["revisions"][0]["applied"], two["revisions"][0]["reason"]), (False, "@s1.c1: attitude s1.a1 holds it"))
+        self.assertEqual([f["kind"] for f in two["findings"]], ["revision-not-applied"])
+        self.assertEqual([L.statement(r) for r in B.standing(recs)], recs[0]["statements"])
+
+    def test_a_claim_already_denied_leaves_nothing_to_take_and_the_new_clause_stands_beside_the_denial(self):
+        sold = [dict(i, span=i["span"].replace("a quilt", "the quilt"), **({"definite": True} if i["t"] == "witness" else {}))
+                for i in SOLD]                                 # a definite thing: mentioning it again changes no statement
+        again = link("replaces", ["@s1.e1"], span="In fact", by=["@e1"])
+        recs = B.block_records(block(("Lamine sold the quilt.", sold), ("That is false.", [link("denies", ["@s1.e1"])]),
+                                     ("In fact he lent it.", self.LENT + [again])), CATALOG)
+        three = recs[2]
+        self.assertEqual((three["status"], three["supersedes"]), ("ok", []))
+        self.assertEqual(three["revisions"], [{
+            "id": "s3.v1", "kind": "replaces", "certainty": "certain", "target": ["s1.e1"], "by": ["s3.e1"], "applied": False,
+            "stated": ["s3_e1_member", "s3_e1_agent", "s3_e1_theme", "s3_e1_past"],
+            "reason": "@s1.e1: revision s2.v1 has taken it back already and put nothing in its place", "already": ["s2.v1"],
+            "withdrawn": []}])
+        self.assertEqual([f["kind"] for f in three["findings"]], ["revision-already-taken"])      # advisory: nothing is wrong
+        standing = [L.statement(r) for r in B.standing(recs)]
+        self.assertIn(recs[1]["statements"][0], standing)                                          # the denial …
+        self.assertIn("(: s3_e1_member (Member sk_lend_1 lend) (STV 1.0 0.99))", standing)        # … and what holds instead
+        # after a CORRECTION the earlier version goes on standing beside the later one: that still counts
+        pawned = [dict(i, verb="pawn", span="he pawned it") if i["t"] == "transfer" else i for i in self.LENT]
+        recs = B.block_records(block(("Lamine sold the quilt.", sold),
+                                     ("No, he lent it.", self.LENT + [link("replaces", ["@s1.e1"], span="No", by=["@e1"])]),
+                                     ("In fact he pawned it.", pawned + [again])), CATALOG)
+        self.assertEqual([f["kind"] for f in recs[2]["findings"]], ["revision-not-applied"])
+        self.assertNotIn("already", recs[2]["revisions"][0])
+
+    def test_the_improvise_mode_keeps_the_link_when_its_clause_cannot_be_written(self):
+        clause = [dict(i, manner_of="x") if i["t"] == "transfer" else i for i in self.LENT]      # a slot nobody knows
+        sentences = block(("Lamine sold a quilt.", SOLD), ("No, he lent it.", clause + [link("replaces", ["@s1.e1"], span="No", by=["@e1"])]))
+        refused = B.block_records(sentences, CATALOG)[1]
+        self.assertEqual((refused["status"], refused["revisions"]), ("malformed", []))             # the default mode: whole
+        sentences[1]["mode"] = "improvise"
+        two = B.block_records(sentences, CATALOG)[1]
+        self.assertEqual(two["status"], "ok")
+        self.assertEqual([x["ids"] for x in two["left_out"]], [["s2.e1"]])                        # the clause alone went
+        self.assertEqual((two["revisions"][0]["applied"], two["revisions"][0]["by"], two["revisions"][0]["stated"]), (True, [], []))
+        self.assertEqual(len(two["supersedes"]), 4)                                                # the claim is still taken back
+        self.assertFalse(any("sk_lend" in st for st in two["statements"]))
+
+    def test_the_improvise_mode_leaves_an_unusable_link_out_and_the_earlier_claim_stays(self):
+        bad = dict(link("replaces", ["@s1.e1"], span="No", by=["@e1"]), kind="corrects")
+        sentences = block(("Lamine sold a quilt.", SOLD), ("No, he lent it.", self.LENT + [bad]))
+        sentences[1]["mode"] = "improvise"
+        recs = B.block_records(sentences, CATALOG)
+        two = recs[1]
+        self.assertEqual((two["status"], two["supersedes"], two["revisions"]), ("ok", [], []))
+        self.assertEqual([x["ids"] for x in two["left_out"]], [["s2.v1"]])
+        self.assertIn("(: s2_e1_member (Member sk_lend_1 lend) (STV 1.0 0.99))", two["statements"])
+        self.assertIn("(: s1_e1_member (Member sk_sell_1 sell) (STV 1.0 0.99))", [L.statement(r) for r in B.standing(recs)])
+
+    def test_a_denial_taken_back_states_the_claim_again_in_the_later_record(self):
+        recs = B.block_records(block(("Lamine sold a quilt.", SOLD), ("That is false.", [link("denies", ["@s1.e1"])]),
+                                     ("Forget that.", [link("withdraws", ["@s2.v1"], span="Forget that")])), CATALOG)
+        three = recs[2]
+        self.assertEqual(three["statements"], recs[0]["statements"][1:])                        # under the labels they had
+        self.assertEqual(three["supersedes"], [{"label": "s2_v1_not", "k": 2, "by": None, "revision": "s3.v1"}])
+        self.assertEqual(three["revisions"], [{
+            "id": "s3.v1", "kind": "withdraws", "certainty": "certain", "target": ["s2.v1"], "by": [], "applied": True, "stated": [],
+            "undoes": ["s2.v1"], "withdrawn": ["s2_v1_not"],
+            "restored": ["s1_x1_member", "s1_e1_member", "s1_e1_agent", "s1_e1_theme", "s1_e1_past"]}])
+        self.assertEqual(sorted(L.statement(r) for r in B.standing(recs)), sorted(recs[0]["statements"]))   # the text so far
+        self.assertEqual([L.statement(r) for r in B.standing(recs, 2)],
+                         ['(: s1_n1_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))', recs[1]["statements"][0]])   # the history
+
+    def test_a_withdrawal_and_a_correction_taken_back(self):
+        recs = B.block_records(block(("Lamine sold a quilt.", SOLD), ("Forget that.", [link("withdraws", ["@s1.e1"], span="Forget that")]),
+                                     ("No, forget THAT.", [link("withdraws", ["@s2.v1"], span="forget THAT")])), CATALOG)
+        self.assertEqual((recs[2]["supersedes"], recs[2]["revisions"][0]["withdrawn"]), ([], []))
+        self.assertEqual(len(recs[2]["revisions"][0]["restored"]), 5)
+        self.assertEqual(sorted(L.statement(r) for r in B.standing(recs)), sorted(recs[0]["statements"]))
+        for target in (["@s2.v1"], ["@s2.e1"]):                        # the correction's link, or what the correction stated
+            recs = B.block_records(block(("Lamine sold a quilt.", SOLD),
+                                         ("No, he lent it.", self.LENT + [link("replaces", ["@s1.e1"], span="No", by=["@e1"])]),
+                                         ("Forget that.", [link("withdraws", target, span="Forget that")])), CATALOG)
+            three = recs[2]
+            self.assertEqual([g["label"] for g in three["supersedes"]], ["s2_e1_member", "s2_e1_agent", "s2_e1_theme", "s2_e1_past"], target)
+            self.assertEqual({g["revision"] for g in three["supersedes"]}, {"s3.v1"})
+            self.assertEqual((three["revisions"][0]["undoes"], three["revisions"][0]["restored"]),
+                             (["s2.v1"], ["s1_e1_member", "s1_e1_agent", "s1_e1_theme", "s1_e1_past"]), target)
+            standing = [L.statement(r) for r in B.standing(recs)]
+            self.assertIn("(: s1_e1_member (Member sk_sell_1 sell) (STV 1.0 0.99))", standing)
+            self.assertFalse(any("sk_lend" in st for st in standing))
+
+    def test_a_taking_back_taken_back_in_its_turn_names_the_earlier_link_that_holds_the_claim_again(self):
+        recs = B.block_records(block(("Lamine sold a quilt.", SOLD), ("That is false.", [link("denies", ["@s1.e1"])]),
+                                     ("Forget that.", [link("withdraws", ["@s2.v1"], span="Forget that")]),
+                                     ("No, forget THAT.", [link("withdraws", ["@s3.v1"], span="forget THAT")]),
+                                     ("Forget it all.", [link("withdraws", ["@s2.v1"], span="Forget it all")])), CATALOG)
+        four, five = recs[3], recs[4]
+        self.assertEqual(four["statements"], recs[1]["statements"])                             # the denial, stated again
+        self.assertEqual({(g["label"], g["revision"]) for g in four["supersedes"]},
+                         {(label, "s2.v1") for label in ("s1_x1_member", "s1_e1_member", "s1_e1_agent", "s1_e1_theme", "s1_e1_past")})
+        self.assertEqual((four["revisions"][0]["undoes"], four["revisions"][0]["restored"]), (["s3.v1"], ["s2_v1_not"]))
+        self.assertEqual([L.statement(r) for r in B.standing(recs, 4)], [L.statement(r) for r in B.standing(recs, 2)])
+        # … and the denial taken back once more: the claim is back, and the record names its statements again
+        self.assertEqual(five["revisions"][0]["restored"], ["s1_x1_member", "s1_e1_member", "s1_e1_agent", "s1_e1_theme", "s1_e1_past"])
+        self.assertEqual(sorted(L.statement(r) for r in B.standing(recs)), sorted(recs[0]["statements"]))
+
+    def test_the_improvise_mode_leaves_out_a_link_that_had_undone_a_taking_and_the_taking_stands(self):
+        bad = dict(link("withdraws", ["@s2.v1", "@s9.zz"], span="Forget that"))   # one of its targets is no instance at all
+        sentences = block(("Lamine sold a quilt.", SOLD), ("That is false.", [link("denies", ["@s1.e1"])]), ("Forget that.", [bad]))
+        self.assertEqual(B.block_records(sentences, CATALOG)[2]["status"], "malformed")           # the default mode: whole
+        sentences[2]["mode"] = "improvise"
+        recs = B.block_records(sentences, CATALOG)
+        three = recs[2]
+        self.assertEqual((three["status"], three["statements"], three["supersedes"], three["revisions"]), ("ok", [], [], []))
+        self.assertEqual([x["ids"] for x in three["left_out"]], [["s3.v1"]])
+        self.assertEqual([L.statement(r) for r in B.standing(recs)], [L.statement(r) for r in B.standing(recs, 2)])   # still denied
+
+    def test_the_cases_of_the_template_read_after_their_contexts(self):
+        from tmpl import suite as S
+        cases = [c for c in S.cases_of(CATALOG, "revision", ("held_out",)) if c.get("instances") and c.get("context")]
+        self.assertGreaterEqual(len(cases), 9)
+        for c in cases:
+            statements, links = S.case_said(c, c["instances"], CATALOG)
+            self.assertTrue(links, c["text"])
+            for v in links:
+                self.assertEqual(v["applied"], v["certainty"] == "certain", c["text"])
+                self.assertEqual(bool(v["withdrawn"]), v["applied"], c["text"])
+
+
 class WhatWasNotRead(unittest.TestCase):
     """A record carries its sentence's unmapped spans and issues as reported and, unless turned off, what the
     validator's lints say of the sentence alone."""

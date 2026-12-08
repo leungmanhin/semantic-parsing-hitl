@@ -1,0 +1,112 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s810c65de8d",
+    "text": "In fact the fair is on Saturday.",
+    "context_sha256": "99b3cc00cb45d3c8fa3e0462b2ab05270aad9d857a72f9470fd1d91cdd0f7c61"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137485,
+    "output": 225,
+    "thinking": 879,
+    "total": 138589,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137485,
+    "candidatesTokenCount": 225,
+    "totalTokenCount": 138589,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137485
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 225
+      }
+    ],
+    "thoughtsTokenCount": 879,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s810c65de8d\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"fair\", \"definite\": true, \"eventive\": true, \"span\": \"the fair\"},\n    {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@x1\", \"weekday\": \"saturday\", \"tense\": \"present\", \"span\": \"on Saturday\"},\n    {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@x1\", \"antecedent\": \"@s1.x1\", \"certainty\": \"certain\", \"span\": \"the fair\"},\n    {\"t\": \"revision\", \"id\": \"v1\", \"kind\": \"replaces\", \"target\": [\"@s1.t1\"], \"by\": [\"@t1\"], \"certainty\": \"certain\", \"span\": \"In fact\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s810c65de8d",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "fair",
+        "definite": true,
+        "eventive": true,
+        "span": "the fair"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@x1",
+        "weekday": "saturday",
+        "tense": "present",
+        "span": "on Saturday"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@x1",
+        "antecedent": "@s1.x1",
+        "certainty": "certain",
+        "span": "the fair"
+      },
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "replaces",
+        "target": [
+          "@s1.t1"
+        ],
+        "by": [
+          "@t1"
+        ],
+        "certainty": "certain",
+        "span": "In fact"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 2,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 2,
+    "category": "positive",
+    "text": "In fact the fair is on Saturday.",
+    "key": "810c65de8d"
+  }
+}

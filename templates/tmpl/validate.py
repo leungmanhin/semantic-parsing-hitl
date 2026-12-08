@@ -49,7 +49,12 @@ Checks, in order:
   ``DENIAL_BELOW``, and the emitter could not write it into the term — a RULE's denial it writes as ``(Implication A
   (Not B))``, so what fails is a hedge ("Ottoline said that Lamine is unlikely to whistle" states that she said he
   whistles) or a class statement with "no"; ``strength-not-stated``, advisory, for any other strength — every,
-  should, often — and for how strong a written denial is);
+  should, often — and for how strong a written denial is), a link by which the text revises an earlier claim
+  (``catalog/revision.yaml``) that took nothing back: at less than ``certain`` by design (``revision-open``,
+  advisory: both claims stand), because an earlier link had taken the claim back already and nothing is left to
+  take (``revision-already-taken``, advisory: what the two sentences state stands side by side), or because
+  something else holds the claim it names — the content of a report, a clause of a rule, an earlier correction
+  (``revision-not-applied``: the link then states nothing either);
 * statement lints on what was emitted: a variable in a statement that is no rule (``free-variable``: a
   referent tied to a rule's range from outside the rule; the statement is not a fact);
 * span lints, when the caller supplies the TEXT: an instance without ``span`` (``span-missing``), a
@@ -186,6 +191,8 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
     res["findings"].extend(lints(cleaned, catalog, reported, text))
     res["findings"].extend(unstated_lints(out.get("unstated"), cleaned))
     res["findings"].extend(truth_lints(out.get("dropped_truth"), cleaned))
+    res["revisions"] = revision_entries(out.get("revisions"), cleaned, catalog, out["records"])   # the links, as data
+    res["findings"].extend(revision_lints(out.get("revisions"), cleaned))
     res["findings"].extend(statement_lints(res["statements"], res["detail"]))
     if text is not None:
         res["findings"].extend(span_lints(cleaned, text))
@@ -193,6 +200,81 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
         res["findings"].extend(content_lints(cleaned, catalog, reported, text))
         res["findings"].extend(part_lints(res["records"], cleaned, catalog, res["unmapped"], text))
     return res
+
+
+def revision_entries(revisions: list | None, insts: list, catalog: dict, records: list, own=None) -> list[dict]:
+    """THE LINKS BY WHICH A TEXT REVISES AN EARLIER CLAIM, as data — from the emitter's ``revisions`` (``tmpl.emit``:
+    Taking back) and the instances themselves. Per instance of ``own`` (default: every instance) with a slot that
+    takes back: ``{"id", "kind", "certainty", "target", "by", "applied", "stated"}`` and, when nothing was taken
+    back, ``"reason"`` — its kind and certainty as the parser gave them, the instances it names, the instances that
+    state the claim anew (its ``by``), whether the claim was taken back, and the names of the statements among
+    ``records`` (``{"name", "inst"}``: the statements of the item, or of one sentence's record) that stand in the
+    claim's place: the instance's own (a denial) and those of the ``by`` instances with their attachments. A link
+    that took back a link which had itself taken a claim back, and put nothing in its place, says ``"undoes"``: the
+    links whose taking it undid — their claims stand again; the entry of a link so undone says so in its reason.
+    A link whose claims an earlier link had all taken back already, with nothing put in their place, says
+    ``"already"``: those earlier links — nothing was left for it to take (``tmpl.emit``: a claim taken back twice)."""
+    by_id = {r["id"]: r for r in insts if isinstance(r, dict) and "id" in r}
+    out = []
+    for v in revisions or []:
+        r = by_id.get(v["inst"])
+        if r is None or (own is not None and v["inst"] not in own):
+            continue
+        by = [x[1:] for x in r["by"] if E.is_ref(x)] if isinstance(r.get("by"), list) else []
+        anew, changed = set(by), True
+        while changed:                                      # a clause is stated with its attachments, and theirs
+            changed = False
+            for a in by_id.values():
+                heads = [a[s][1:] for s, sp in ((catalog.get(a.get("t")) or {}).get("slots") or {}).items()
+                         if sp["type"] == "filler" and sp.get("attaches") and E.is_ref(a.get(s))]
+                if a["id"] not in anew and any(h in anew for h in heads):
+                    anew.add(a["id"])
+                    changed = True
+        entry = {"id": v["inst"], "kind": r.get("kind"), "certainty": r.get("certainty"), "target": list(v["names"]),
+                 "by": by, "applied": bool(v["took"]),
+                 "stated": [s["name"] for s in records if s["inst"] == v["inst"] or s["inst"] in anew]}
+        if v.get("undone_by"):
+            entry["reason"] = f"@{v['undone_by']} took it back: what it had taken back stands again"
+        elif v["untaken"]:
+            entry["reason"] = "; ".join(f"@{u['id']}: {u['reason']}" for u in v["untaken"])
+            if all(u.get("already") for u in v["untaken"]):
+                entry["already"] = list(dict.fromkeys(u["already"] for u in v["untaken"]))
+        elif not v["took"]:
+            entry["reason"] = f"certainty {r.get('certainty')}: a claim is taken back only when the parser is certain"
+        if v.get("undoes"):
+            entry["undoes"] = list(v["undoes"])
+        out.append(entry)
+    return out
+
+
+def revision_lints(revisions: list | None, insts: list) -> list:
+    """A link by which the text revises an earlier claim (the emitter's ``revisions``), for the instances of
+    ``insts``, that took nothing back: ``revision-not-applied`` when something else holds the claim it names — the
+    link then states nothing either —, ``revision-already-taken`` (advisory) when an earlier link had taken every
+    claim it names back already and put nothing in its place, while this one states a claim there: nothing is left
+    to take —, ``revision-open`` (advisory) when the parser was less than certain, so that both claims stand. A
+    link that a later one took back (``undone_by``) has no finding: that link's entry says it."""
+    by_id = {r["id"]: r for r in insts if isinstance(r, dict) and "id" in r}
+    out = []
+    for v in revisions or []:
+        r = by_id.get(v["inst"])
+        if r is None or v["took"] or v.get("undone_by"):
+            continue
+        names = ", ".join("@" + x for x in v["names"])
+        if v["untaken"] and all(u.get("already") for u in v["untaken"]):
+            out.append({"kind": "revision-already-taken", "instance": v["inst"],
+                        "detail": f"{r['t']} {v['inst']} names {names} and has nothing left to take back: "
+                                  + "; ".join(f"@{u['id']} — {u['reason']}" for u in v["untaken"])
+                                  + " — what the sentence states stands beside it"})
+        elif v["untaken"]:
+            out.append({"kind": "revision-not-applied", "instance": v["inst"],
+                        "detail": f"{r['t']} {v['inst']} names {names} and takes nothing back: "
+                                  + "; ".join(f"@{u['id']} — {u['reason']}" for u in v["untaken"])})
+        else:
+            out.append({"kind": "revision-open", "instance": v["inst"],
+                        "detail": f"{r['t']} {v['inst']} names {names} at certainty {r.get('certainty')}: nothing is taken "
+                                  f"back unless the parser is certain — the earlier claim stands beside what the sentence states"})
+    return out
 
 
 def unstated_lints(unstated: list | None, insts: list) -> list:
@@ -396,7 +478,7 @@ def lints(insts: list, catalog: dict, unmapped: list, text: str | None = None, c
     consumed_by: dict[str, dict] = {}           # content -> the scope whose consuming refs slot names it
     for r in by_id.values():
         for sname, spec in ((catalog.get(r.get("t")) or {}).get("slots") or {}).items():
-            if spec["type"] == "refs" and spec.get("consumes", True):
+            if E.consumes(spec, r, (catalog.get(r.get("t")) or {}).get("lexicon")):
                 for x in r.get(sname) or []:
                     if E.is_ref(x):
                         consumed_by.setdefault(x[1:], r)
@@ -480,8 +562,10 @@ CONTENT_LINTS = ("content-unaccounted", "quotation-content-missing")
 #: left-out is the improvise mode's (``inspect(imagine=True)``, ``tmpl.partial``): a piece the emitter could not
 #: write, left out and reported while the rest is stated — information, never a failure. (In that mode NO finding
 #: is a verdict: ``semantic-parse.py`` reports them all and fails on none.)
+#: revision-open and revision-already-taken are advisory: a link that took nothing back by design — the parser was
+#: not certain, or an earlier link had taken the claim back already (``revision_lints``).
 ADVISORY_LINTS = ("content-unaccounted", "slot-not-rendered", "strength-not-stated", "rule-part-unmapped", "denial-part-unmapped",
-                  "left-out")
+                  "left-out", "revision-open", "revision-already-taken")
 
 #: FUNCTION WORDS, for the content lints. A WORD is a run of letters and digits, joined by an inner apostrophe, hyphen,
 #: period, comma, colon, slash or ampersand (AtStake's, 18-year-old, U.S, 10,557, 2:05, AT&T): punctuation and

@@ -1,21 +1,22 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "1dda51d8bc8ae35a6d5165170fd4c2ab428b37a1030a1f0b61a8956f3e553619",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
   "item": {
     "id": "s21f2ad1a55",
     "text": "That is false.",
     "context_sha256": "35e022ffa7e0661b2ffae43e5b47ab76948b7b83d9430f1601c78f92db93c4ce"
   },
+  "mode": "default",
   "usage": {
-    "input": 117500,
-    "output": 65,
-    "thinking": null,
-    "total": 117565,
-    "cached": 115451,
+    "input": 137511,
+    "output": 73,
+    "thinking": 305,
+    "total": 137889,
+    "cached": 135462,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -27,44 +28,51 @@
     "service_tier": "flex"
   },
   "raw_usage": {
-    "promptTokenCount": 117500,
-    "candidatesTokenCount": 65,
-    "totalTokenCount": 117565,
-    "cachedContentTokenCount": 115451,
+    "promptTokenCount": 137511,
+    "candidatesTokenCount": 73,
+    "totalTokenCount": 137889,
+    "cachedContentTokenCount": 135462,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 117500
+        "tokenCount": 137511
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 115451
+        "tokenCount": 135462
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 65
-      }
-    ]
-  },
-  "raw_text": "{\"id\": \"s21f2ad1a55\", \"instances\": [], \"unmapped\": [{\"span\": \"That is false\", \"code\": \"G11\", \"construction\": \"A sentence that denies what an earlier sentence of the text stated.\"}], \"issues\": []}",
-  "response": {
-    "id": "s21f2ad1a55",
-    "instances": [],
-    "unmapped": [
-      {
-        "span": "That is false",
-        "code": "G11",
-        "construction": "A sentence that denies what an earlier sentence of the text stated."
+        "tokenCount": 73
       }
     ],
+    "thoughtsTokenCount": 305,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s21f2ad1a55\", \"instances\": [{\"t\": \"revision\", \"id\": \"v1\", \"kind\": \"denies\", \"target\": [\"@s1.e1\"], \"certainty\": \"certain\", \"span\": \"That is false\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s21f2ad1a55",
+    "instances": [
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "denies",
+        "target": [
+          "@s1.e1"
+        ],
+        "certainty": "certain",
+        "span": "That is false"
+      }
+    ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "c3beb0b769bb476b5b036942d61ca6b8518bfe892ad3f6648e7c9e1ef87e2bb6",
-  "manifest_id": "11d5fcbcee76",
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
   "run": 2,
   "case": {
     "template": "coref",

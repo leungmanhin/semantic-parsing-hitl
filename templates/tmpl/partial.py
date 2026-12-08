@@ -50,6 +50,13 @@ stronger claim, never a scope's content without its scope, never a rule's variab
    what has now gone mentioned, a NAMED one alone stays: any other may have been what it is through what went (each
    heron's wing is no wing of its own once the rule over herons is gone).
 
+A LINK THAT TAKES A CLAIM BACK (an instance with a ``withdraws`` slot: ``catalog/revision.yaml``). What it took back is
+never stated without it, so a claim of the reply's OWN that it names goes with it. A claim of an EARLIER sentence is
+not this reply's to leave out: it stands again as its own sentence's record states it, and that is no move
+(``released``) — the link is reported as left out, and the earlier claim stays. The instances that were to state the
+claim anew are only NAMED by the link (``LOOSE``): when one of them is left out, its entry goes and the link stays —
+the text still took the claim back, and what it put in its place is what could not be written.
+
 NEVER DONE — the reply is refused exactly as the emitter refuses it: a question (whatever a question holds, its
 answer must match: a question with a piece left out asks something else); a piece that would take or move an
 instance that is not one of ``own`` (an earlier sentence's, in the sentence-by-sentence mode); a problem of no
@@ -81,7 +88,7 @@ NOT_UP = {("adjective-complement", "complement"), ("aspectual", "complement"), (
           ("frequency", "occasion"), ("frequency", "ranges"), ("frequency", "restrictor"), ("generic", "condition"),
           ("generic", "ranges"), ("imperative", "over"), ("modal", "over"), ("negation", "over"), ("norm", "over"),
           ("oblique", "complement"), ("postmodifier", "complement"), ("psych", "complement"), ("purpose", "aim"),
-          ("question", "options"), ("stative-relation", "complement")}
+          ("question", "options"), ("revision", "target"), ("stative-relation", "complement")}
 # the templates whose word lists only describe their noun (never the class a rule ranges over or a comparison class)
 WORD_LISTS = ("witness", "group", "named-entity", "copular", "oblique", "postmodifier", "time")
 # an attachment or a link that only ADDS to what its head states: the rest follows without it (in an upward place) …
@@ -89,7 +96,10 @@ ADDS = {"time", "time-relation", "location", "direction", "manner", "adjunct", "
         "coref", "link", "focus", "purpose"}
 # … but not under these heads (an exception, a rate), and not these, which say HOW FAR the claim holds
 QUALIFYING_HEADS = ("Except", "Per")
-QUALIFIES = {"extent", "habitual", "reciprocal", "frequency"}
+QUALIFIES = {"extent", "habitual", "reciprocal", "frequency", "revision"}   # (a revision takes a claim back: it adds nothing)
+# a list slot that only NAMES instances its holder does not hang on: when one of them goes, the entry goes and the holder
+# stays (a revision still takes its claim back when what was to state the claim anew cannot be written)
+LOOSE = {("revision", "by")}
 # the referents that are what they are whatever else is said of them: never a function of a rule's range, never the
 # thing of one scope (a definite or a possessed thing can be either: each heron's wing)
 RIGID = ("named-entity", "reference-time")
@@ -255,14 +265,17 @@ class _Reply:
         while changed:
             changed = False
             for r in self.by_id.values():
-                if r["id"] not in gone and any(x in gone for k, v in r.items() if k not in META for x in _refs(v)):
+                if r["id"] not in gone and any(x in gone for k, v in r.items()
+                                                 if k not in META and (r.get("t"), k) not in LOOSE for x in _refs(v)):
                     gone.add(r["id"])                        # it cannot be written without it, or it hung on it
                     changed = True
                 if r["id"] not in gone:
                     continue
                 for sname, spec in (self.template(r).get("slots") or {}).items():
-                    if spec["type"] == "refs" and spec.get("consumes", True):
+                    if E.consumes(spec, r, self.template(r).get("lexicon")):
                         held = {x for x in _refs(r.get(sname)) if x in self.by_id} - gone
+                        if spec.get("withdraws"):            # what it took back of an EARLIER sentence stands again as
+                            held &= self.own                 # that sentence's record has it (``released``)
                         if held:                             # a scope's content never stands without its scope
                             gone |= held
                             changed = True
@@ -305,6 +318,41 @@ class _Reply:
                     del r[cut["slot"]]
         return insts
 
+    def loosened(self, r, gone: set):
+        """A kept instance without the entries of its ``LOOSE`` slots that name what is gone."""
+        if not isinstance(r, dict):
+            return r
+        loose = [k for k in r if (r.get("t"), k) in LOOSE and isinstance(r[k], list) and any(x in gone for x in _refs(r[k]))]
+        if not loose:
+            return r
+        out = dict(r)
+        for k in loose:
+            out[k] = [v for v in r[k] if not (E.is_ref(v) and v[1:] in gone)]
+            if not out[k]:
+                del out[k]
+        return out
+
+    def released(self, gone: set, kept: list, after: dict) -> set:
+        """The instances of EARLIER sentences that a link now gone had taken back, with what the emitter wrote with
+        them (their attachments, what they hold, a thing homed with them): they stand again as their own sentences'
+        records state them, which is no move. And those of which the link had UNDONE a taking back (it had taken back
+        the earlier link that took them): once ``kept`` is all that is left they are placed (``after``) as the
+        earlier sentences alone place them, which is as those records state them too."""
+        takers = {i for i in gone if any(isinstance(sp, dict) and sp.get("withdraws")
+                                         for sp in (self.template(self.by_id.get(i) or {}).get("slots") or {}).values())}
+        if not takers or not self.placed:
+            return set()
+        out = {i for i, w in self.placed.items() if i not in self.own and (w[0] in takers or w[2] in takers or w[6] in takers)}
+        changed = True
+        while changed:
+            changed = False
+            for i, w in self.placed.items():
+                if i not in out and i not in self.own and (w[0] in out or w[1] in out or w[2] in out):
+                    out.add(i)
+                    changed = True
+        alone = E.placement([r for r in kept if isinstance(r, dict) and r.get("id") not in self.own], self.cat)
+        return out | {i for i, where in after.items() if i not in self.own and (alone or {}).get(i) == where}
+
     def moves(self, iid: str, before: tuple, after: tuple) -> bool:
         """Would the emitter write a kept instance elsewhere — or, where less does not follow, without the state
         that something now gone had asked of it (the last field of ``emit.placement``)?"""
@@ -321,11 +369,13 @@ class _Reply:
         while True:
             if self.placed is None or gone - self.own:
                 return None
-            kept = [r for r in graph.insts if not (isinstance(r, dict) and r.get("id") in gone)]
+            kept = [self.loosened(r, gone) for r in graph.insts if not (isinstance(r, dict) and r.get("id") in gone)]
             after = E.placement(kept, self.cat)
             if after is None:
                 return None
-            moved = {i for i, where in after.items() if i in self.placed and self.moves(i, self.placed[i], where)} - gone
+            free = self.released(gone, kept, after)          # (an earlier sentence's claim, stated again as it was)
+            moved = {i for i, where in after.items()
+                     if i in self.placed and i not in free and self.moves(i, self.placed[i], where)} - gone
             if not moved:
                 return kept, [r["id"] for r in self.insts if isinstance(r, dict) and r.get("id") in gone], kind
             gone, kind = set(graph.closure(gone | moved)), "claim"

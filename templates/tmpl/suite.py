@@ -122,15 +122,45 @@ def cases_of(catalog: dict, tid: str, sections=("held_out",)) -> list[dict]:
 def case_statements(case: dict, instances: list, catalog: dict, unmapped=None) -> list[str]:
     """What a case's sentence states: its emission, or — after a context — its share of the block's emission
     (``tmpl.blocks``). Raises ``EmitError`` when the instances or the context cannot be emitted."""
+    return case_said(case, instances, catalog, unmapped)[0]
+
+
+def case_said(case: dict, instances: list, catalog: dict, unmapped=None) -> tuple[list[str], list]:
+    """``(the statements, the links)`` of a case's sentence: what it states (``case_statements``) and the links by
+    which it revises an earlier claim (``tmpl.validate.revision_entries``; after a context the record's
+    ``revisions``), for ``revision_units``. Raises ``EmitError`` as ``case_statements`` does."""
     if not case.get("context"):
-        return E.emit({"id": "case", "instances": instances, "reference_time": case.get("reference_time")},
-                      catalog)["statements"]
+        em = E.emit({"id": "case", "instances": instances, "reference_time": case.get("reference_time")}, catalog)
+        return em["statements"], V.revision_entries(em.get("revisions"), instances, catalog, em["records"])
     from . import blocks as B
     rec = B.sentence_record(B.context_of(case["context"]), case["text"], instances, catalog, unmapped,
                             case.get("reference_time"))
     if rec["status"] != "ok":
         raise E.EmitError([f["detail"] for f in rec["findings"]])
-    return rec["statements"]
+    return rec["statements"], rec.get("revisions") or []
+
+
+def revision_units(revisions: list, statements: list[str]) -> list:
+    """The links by which a sentence revises an earlier claim, as comparison units beside its statements: per link
+    the kind, the certainty, how many instances it names — and which, where they are an EARLIER sentence's (a
+    context's ids are given, the sentence's own are whatever the parser called them) — and the statements that stand
+    in the claim's place. Without these units a reply with no link, or with a link to another claim, would compare
+    as equal wherever the statements are the same: a replacement states the same with or without its link, and a
+    link at less than certain changes no statement at all."""
+    from . import blocks as B
+    if not revisions:
+        return []
+    atoms = {}
+    for st in statements:
+        expr = T.parse(st)
+        atoms[expr[1]] = expr[2]
+    out = []
+    for v in revisions:
+        own = B.QUALIFIED.match(str(v["id"]))
+        earlier = sorted(x for x in v["target"] if own and B.QUALIFIED.match(x) and B.QUALIFIED.match(x).group(1) != own.group(1))
+        out.append([["Revision", str(v["kind"]), str(v["certainty"]), ["Names", str(len(v["target"])), ["And", *earlier]],
+                     ["Stated", ["And", *[atoms[n] for n in v["stated"] if n in atoms]]]], list(DEFAULT_TV)])
+    return out
 
 
 def is_question_case(case: dict, catalog: dict) -> bool:
@@ -186,7 +216,8 @@ def case_units(case: dict, instances: list, catalog: dict, unmapped=None) -> lis
     """What a case's sentence says as comparison units: a question case's queries, any other case's statements."""
     if is_question_case(case, catalog):
         return query_units(case_query(case, instances, catalog))
-    return units_of(case_statements(case, instances, catalog, unmapped))
+    statements, revisions = case_said(case, instances, catalog, unmapped)
+    return units_of(statements) + revision_units(revisions, statements)
 
 
 def case_context(case: dict) -> str | None:
@@ -704,7 +735,7 @@ def _inspect_in_context(case: dict, resp: dict, catalog: dict):
             ins["status"] = "malformed"
             ins["findings"] += [{"kind": "instance", "detail": f["detail"]} for f in rec["findings"]]
         else:
-            units = units_of(rec["statements"])
+            units = units_of(rec["statements"]) + revision_units(rec.get("revisions") or [], rec["statements"])
     return ins, units
 
 
@@ -743,7 +774,8 @@ def score_record(case: dict, rec: dict, catalog: dict, heads: dict, body_sha: st
         row["reasons"].append("the emitter refused the instances")
     else:
         row["statements"], row["declarations"] = ins["statements"], ins["declarations"]
-        units = ctx_units if case.get("context") else units_of(ins["statements"])
+        units = ctx_units if case.get("context") else (
+            units_of(ins["statements"]) + revision_units(ins.get("revisions") or [], ins["statements"]))
     if category in FIRING:
         expected = case_units(case, case["instances"], catalog)
         if units is not None and is_question_case(case, catalog):   # a question: compared by what it asks

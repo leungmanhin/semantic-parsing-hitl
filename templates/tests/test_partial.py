@@ -664,6 +664,29 @@ class WhatIsKeptSaysNoMoreThanTheWholeReply(unittest.TestCase):
         self.assertLess(refused, cuts // 20)
 
 
+class ALinkThatTakesAClaimBack(unittest.TestCase):
+    """In ONE item: what the link took back of the reply's own goes with it — never stated without the taking back;
+    what was to state the claim anew is only named by it."""
+    BAKED = [{"t": "named-entity", "id": "n1", "name": "Ilse"}, {"t": "witness", "id": "x1", "class": "loaf", "definite": True},
+             {"t": "creation", "id": "e1", "verb": "bake", "creator": "@n1", "product": "@x1", "tense": "past"}]
+
+    def test_an_unusable_link_takes_its_own_claim_with_it(self):
+        bad = {"t": "revision", "id": "v1", "kind": "unsays", "target": ["@e1"], "certainty": "certain"}
+        out, left, kept = go(self.BAKED + [bad])                       # Ilse baked the loaf. Scratch that.
+        self.assertEqual([x["ids"] for x in left], [["e1", "v1"]])
+        self.assertEqual(sorted(i["id"] for i in kept), ["n1", "x1"])
+        self.assertFalse(any("sk_bake_1" in st for st in out["statements"]))               # never the claim without its link
+
+    def test_an_unusable_clause_leaves_the_link_and_only_its_entry_goes(self):
+        anew = [{"t": "creation", "id": "e2", "verb": "bake", "creator": "@n1", "product": "@x1", "tense": "past", "zzz": 1},
+                {"t": "revision", "id": "v1", "kind": "replaces", "target": ["@e1"], "by": ["@e2"], "certainty": "certain"}]
+        out, left, kept = go(self.BAKED + anew)
+        self.assertEqual([x["ids"] for x in left], [["e2"]])
+        self.assertEqual([i for i in kept if i["id"] == "v1"],
+                         [{"t": "revision", "id": "v1", "kind": "replaces", "target": ["@e1"], "certainty": "certain"}])
+        self.assertEqual((out["withdrawn"], [v["took"] for v in out["revisions"]]), (["e1"], [["e1"]]))
+
+
 class ThePolicyCoversTheCatalog(unittest.TestCase):
     def test_every_list_of_references_slot_is_classified(self):
         slots = {(tid, s) for tid, t in CATALOG.items() for s, spec in (t.get("slots") or {}).items() if spec["type"] == "refs"}

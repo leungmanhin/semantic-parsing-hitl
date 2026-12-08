@@ -1,0 +1,80 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s271a9abaea",
+    "text": "I meant that the hall costs nothing.",
+    "context_sha256": "9aae9f09b24e5640dcea338bb6e864ee9ee3c0745f1606c95d2bc8e03a543271"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137482,
+    "output": 89,
+    "thinking": 484,
+    "total": 138055,
+    "cached": 135433,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137482,
+    "candidatesTokenCount": 89,
+    "totalTokenCount": 138055,
+    "cachedContentTokenCount": 135433,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137482
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135433
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 89
+      }
+    ],
+    "thoughtsTokenCount": 484,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s271a9abaea\",\n  \"instances\": [],\n  \"unmapped\": [\n    {\n      \"span\": \"I meant that the hall costs nothing.\",\n      \"code\": \"G11\",\n      \"construction\": \"A sentence that re-reads what an earlier sentence meant.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s271a9abaea",
+    "instances": [],
+    "unmapped": [
+      {
+        "span": "I meant that the hall costs nothing.",
+        "code": "G11",
+        "construction": "A sentence that re-reads what an earlier sentence meant."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 2,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 9,
+    "category": "abstain",
+    "text": "I meant that the hall costs nothing.",
+    "key": "271a9abaea"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s49cc0f377d",
+    "text": "No, he painted it on Wednesday.",
+    "context_sha256": "354803d92ce48a4236c573a0a395088b42f2b1b3c8f21b51287940d2f68be455"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137549,
+    "output": 330,
+    "thinking": 987,
+    "total": 138866,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137549,
+    "candidatesTokenCount": 330,
+    "totalTokenCount": 138866,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137549
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 330
+      }
+    ],
+    "thoughtsTokenCount": 987,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s49cc0f377d\",\n  \"instances\": [\n    {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"he\", \"span\": \"he\"},\n    {\"t\": \"mention\", \"id\": \"m2\", \"word\": \"it\", \"span\": \"it\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"paint\", \"actor\": \"@m1\", \"patient\": \"@m2\", \"tense\": \"past\", \"span\": \"he painted it\"},\n    {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@v1\", \"weekday\": \"wednesday\", \"span\": \"on Wednesday\"},\n    {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@s1.n1\", \"certainty\": \"certain\", \"span\": \"he\"},\n    {\"t\": \"coref\", \"id\": \"c2\", \"mention\": \"@m2\", \"antecedent\": \"@s1.x1\", \"certainty\": \"certain\", \"span\": \"it\"},\n    {\"t\": \"revision\", \"id\": \"r1\", \"kind\": \"replaces\", \"target\": [\"@s1.t1\"], \"by\": [\"@t1\"], \"certainty\": \"certain\", \"span\": \"No,\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s49cc0f377d",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "he",
+        "span": "he"
+      },
+      {
+        "t": "mention",
+        "id": "m2",
+        "word": "it",
+        "span": "it"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "paint",
+        "actor": "@m1",
+        "patient": "@m2",
+        "tense": "past",
+        "span": "he painted it"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@v1",
+        "weekday": "wednesday",
+        "span": "on Wednesday"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@s1.n1",
+        "certainty": "certain",
+        "span": "he"
+      },
+      {
+        "t": "coref",
+        "id": "c2",
+        "mention": "@m2",
+        "antecedent": "@s1.x1",
+        "certainty": "certain",
+        "span": "it"
+      },
+      {
+        "t": "revision",
+        "id": "r1",
+        "kind": "replaces",
+        "target": [
+          "@s1.t1"
+        ],
+        "by": [
+          "@t1"
+        ],
+        "certainty": "certain",
+        "span": "No,"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 1,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 1,
+    "category": "positive",
+    "text": "No, he painted it on Wednesday.",
+    "key": "49cc0f377d"
+  }
+}

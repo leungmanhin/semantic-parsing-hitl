@@ -32,6 +32,25 @@ NAMES ONE STATEMENT of its block: a statement that takes the place of an earlier
 statements and withdraws what the record supersedes holds exactly what the text so far states, statement for
 statement (``standing``); a consumer that only adds holds the earlier forms beside the later ones.
 
+A REVISION THE TEXT ITSELF MAKES. A sentence that denies, replaces or takes back an earlier claim says so in an
+instance of the template ``revision`` (``catalog/revision.yaml``): the parser's judgement of WHICH claim is meant, at
+its certainty. While the parser is certain, the emitter stops stating that claim (``tmpl.emit``: Taking back), so its
+statements come under ``supersedes`` like any other that no longer stands — each such entry with ``revision``, the id
+of the instance that took it back — and the record's ``revisions`` holds the link itself: ``{"id", "kind",
+"certainty", "target", "by", "applied", "withdrawn", "stated"}`` — the instance, its kind (denies / replaces /
+withdraws) and its certainty, the earlier instances it names, the sentence's own instances that state the claim anew,
+whether the claim was taken back, the labels of the statements that went with it, and the labels of this record's
+statements that stand in its place (the denial; what the ``by`` instances state). A sentence that takes back a
+sentence which had itself taken a claim back, and puts nothing in its place (that is not true … forget that), undoes
+it: the earlier claim's statements are stated again in this record under the labels they had, and the link's entry
+names the links so undone (``undoes``) and those labels (``restored``). A link that took nothing back says
+why (``reason``) and is a finding: at less than ``certain`` nothing is taken back, both claims stand
+(``revision-open``, advisory); a claim that an earlier sentence's link had taken back already, with nothing put in
+its place (that is untrue … in fact she left), leaves nothing to take — the entry names that link (``already``)
+and what the two sentences state stands side by side (``revision-already-taken``, advisory); a claim that something
+else holds — the content of a report, a clause of a rule, an earlier correction — is not taken back
+(``revision-not-applied``).
+
 WHAT WAS NOT READ. Each record carries its sentence's ``unmapped`` spans and ``issues`` as the parser reported them,
 and — unless ``lint`` is turned off — its findings hold what the validator's lints say of the sentence alone
 (``tmpl.validate``): of its instances (a witness nothing in its sentence mentions …), of its statements (a variable
@@ -269,12 +288,13 @@ def _lints(sentence: dict, rec: dict, catalog: dict, earlier: list) -> list:
 def block_records(sentences: list[dict], catalog: dict | None = None, reference_time=None, lint: bool = True) -> list[dict]:
     """Per sentence of a block (``[{"k", "text", "instances" (qualified), "unmapped", "issues"}]`` in order) its
     record: ``{"k", "available_from", "text", "status", "statements", "declarations", "records", "types",
-    "functions", "supersedes", "unmapped", "issues", "findings"}`` — the statements prefix 1..k states that no earlier
+    "functions", "supersedes", "revisions", "unmapped", "issues", "findings"}`` — the statements prefix 1..k states that no earlier
     record holds (the module doc: RECORDS), with the emitter's records of those statements, the declarations and the
     types of the symbols the sentence adds and its skolem functions: what ``tmpl.lower_pettachainer.lower`` takes, so a
     sentence's record lowers on its own for another consumer (``lower({"records": rec["records"], "types": rec["types"],
     "functions": rec["functions"], "heads": rec.get("heads")}, target)``); ``supersedes``, the earlier statements that no longer stand as written
-    (REVISIONS); for a sentence parsed in the improvise mode ``left_out``, what the emitter could not write and the
+    (REVISIONS), and ``revisions``, the links by which the sentence itself revises an earlier claim (A REVISION THE TEXT
+    ITSELF MAKES); for a sentence parsed in the improvise mode ``left_out``, what the emitter could not write and the
     record does not state (THE PARSER'S MODE; a list, empty when nothing went); the sentence's ``unmapped`` spans and
     ``issues`` as reported, and with ``lint`` the validator's lints of the sentence among the findings (WHAT WAS NOT
     READ).
@@ -292,6 +312,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
     earlier_ids: set = set()
     issued: dict = {}                                    # label -> {"content", "name": the emitter's, "k"}: every statement a record holds
     stands: dict = {}                                    # content -> its label, for what the text so far still states
+    taken_by: dict = {}                                  # a superseded label -> the link that took its statement back
     prev_declarations: list[str] = []
     prev_types: dict = {}
     prev_functions: list = []
@@ -303,7 +324,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
     for s in sentences:
         k = s["k"]
         rec = {"k": k, "available_from": k, "text": s.get("text"), "status": "ok", "statements": [],
-               "declarations": [], "records": [], "types": {}, "functions": [], "supersedes": [],
+               "declarations": [], "records": [], "types": {}, "functions": [], "supersedes": [], "revisions": [],
                "unmapped": [u for u in (s.get("unmapped") or []) if isinstance(u, dict)],
                "issues": list(s.get("issues") or []), "findings": []}
         for key in ("mode", "improvised"):               # how the sentence was parsed, when the caller says (``walk``)
@@ -375,6 +396,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
         stated = {_content(r) for r in em["records"]}
         gone = [(label, content) for content, label in stands.items() if content not in stated]
         here: dict = {}                                  # the emitter's name -> the label of its new statement in this record
+        back: list = []                                  # the labels of earlier statements that are stated again here
         for r in em["records"]:
             content = _content(r)
             if content in stands:                        # an earlier record holds it, under whatever label
@@ -382,8 +404,10 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
             label = r["name"]
             if label in issued and issued[label]["content"] != content:
                 label = f"{label}{REISSUED}{k}"          # the label names another statement of this block
+            elif label in issued:                        # the statement an earlier record held and a later one superseded
+                back.append(label)
             here[r["name"]] = label
-            issued[label] = {"content": content, "name": r["name"], "k": k}
+            issued[label] = {"content": content, "name": r["name"], "k": k, "inst": r["inst"]}
             rec["records"].append({**r, "name": label})
         for label, content in gone:
             del stands[content]
@@ -391,6 +415,27 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
         for r in rec["records"]:
             stands[issued[r["name"]]["content"]] = r["name"]
         rec["statements"] = [NOTATION.statement(r) for r in rec["records"]]
+        # the links by which this sentence revises an earlier claim (the module doc), and what each took with it
+        own_ids = {i.get("id") for i in kept if isinstance(i, dict)}
+        enclosed = {v["inst"]: set(v["holds"]) for v in em.get("revisions") or []}
+        for v in V.revision_entries(em.get("revisions"), prefix, catalog_k, rec["records"], own_ids):
+            took = [g for g in rec["supersedes"] if "revision" not in g and issued[g["label"]]["inst"] in enclosed[v["id"]]]
+            for g in took:
+                g["revision"] = v["id"]
+                taken_by[g["label"]] = v["id"]
+            entry = {**v, "withdrawn": [g["label"] for g in took]}
+            restored = [label for label in back if taken_by.get(label) in (v.get("undoes") or [])]
+            if restored:                                 # what a link it undid had taken back, stated again in this record
+                entry["restored"] = restored
+                for label in restored:
+                    del taken_by[label]
+            rec["revisions"].append(entry)
+        for g in rec["supersedes"]:                      # … or by an EARLIER sentence's link, whose own taking back a link
+            if "revision" not in g:                      # of this sentence has put in place again (it undid what had undone it)
+                again = next((i for i, held in enclosed.items() if issued[g["label"]]["inst"] in held), None)
+                if again is not None:
+                    g["revision"] = again
+                    taken_by[g["label"]] = again
         if partial:                                      # the mode's marks, on this record's statements (tmpl.marks)
             marks, loose = MK.of_statements(em["records"], em.get("holds"), prefix, noted + mine,
                                             declared + (rec.get("imagined") or []))
@@ -418,6 +463,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
                 rec["heads"] = coined
                 rec["declarations"] = rec["declarations"] + IM.head_declarations(imagined, IM.known_heads())
             rec["findings"] += IM.notes(imagined)        # advisory: a slot that no shape renders
+        rec["findings"] += V.revision_lints(em.get("revisions"), kept)   # a link that took nothing back, and why
         if lint:
             reported = rec["unmapped"] + [{"span": span, "left_out": True} for x in left for span in x["spans"]]
             rec["findings"] += _lints({**s, "instances": kept}, {**rec, "unmapped": reported}, catalog_k, accepted)
@@ -664,7 +710,13 @@ def records(args, catalog: dict) -> int:
             for line in (rec.get("question") or {}).get("queries") or []:
                 print("    ASKS", line)
             for gone in rec["supersedes"]:
-                print(f"    SUPERSEDES {gone['label']} (s{gone['k']})" + (f" by {gone['by']}" if gone["by"] else ""))
+                print(f"    SUPERSEDES {gone['label']} (s{gone['k']})" + (f" by {gone['by']}" if gone["by"] else "")
+                      + (f" — taken back by {gone['revision']}" if gone.get("revision") else ""))
+            for v in rec.get("revisions") or []:
+                print(f"    REVISION {v['id']}: {v['kind']} ({v['certainty']}) {', '.join('@' + x for x in v['target'])}"
+                      + (" — taken back" if v["applied"] else
+                         f" — NOTHING {'LEFT TO TAKE' if v.get('already') else 'TAKEN'} BACK: {v.get('reason')}")
+                      + (f" — STATED AGAIN: {', '.join(v['restored'])}" if v.get("restored") else ""))
             for u in rec["unmapped"]:
                 print("    UNMAPPED", u.get("code"), json.dumps(u.get("span"), ensure_ascii=False))
             for f in rec["findings"]:

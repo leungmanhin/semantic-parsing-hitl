@@ -1,0 +1,140 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s04460057d0",
+    "text": "No, it is in the larder.",
+    "context_sha256": "1d2a97ba8d74265b874451f1271c9df98844f01b55d9dd9d414d350adcd2243b"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137652,
+    "output": 341,
+    "thinking": 606,
+    "total": 138599,
+    "cached": 135603,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137652,
+    "candidatesTokenCount": 341,
+    "totalTokenCount": 138599,
+    "cachedContentTokenCount": 135603,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137652
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135603
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 341
+      }
+    ],
+    "thoughtsTokenCount": 606,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s04460057d0\", \"instances\": [{\"t\": \"mention\", \"id\": \"m1\", \"word\": \"it\", \"span\": \"it\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"larder\", \"definite\": true, \"span\": \"the larder\"}, {\"t\": \"locative\", \"id\": \"l1\", \"thing\": \"@m1\", \"place\": \"@x1\", \"head\": \"LocatedIn\", \"preposition\": \"in\", \"tense\": \"present\", \"span\": \"it is in the larder\"}, {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@s1.x1\", \"certainty\": \"unsure\", \"span\": \"it\"}, {\"t\": \"coref\", \"id\": \"c2\", \"mention\": \"@m1\", \"antecedent\": \"@s1.x3\", \"certainty\": \"unsure\", \"span\": \"it\"}, {\"t\": \"revision\", \"id\": \"v1\", \"kind\": \"replaces\", \"target\": [\"@s1.l1\"], \"by\": [\"@l1\"], \"certainty\": \"unsure\", \"span\": \"No\"}, {\"t\": \"revision\", \"id\": \"v2\", \"kind\": \"replaces\", \"target\": [\"@s1.l2\"], \"by\": [\"@l1\"], \"certainty\": \"unsure\", \"span\": \"No\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s04460057d0",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "it",
+        "span": "it"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "larder",
+        "definite": true,
+        "span": "the larder"
+      },
+      {
+        "t": "locative",
+        "id": "l1",
+        "thing": "@m1",
+        "place": "@x1",
+        "head": "LocatedIn",
+        "preposition": "in",
+        "tense": "present",
+        "span": "it is in the larder"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@s1.x1",
+        "certainty": "unsure",
+        "span": "it"
+      },
+      {
+        "t": "coref",
+        "id": "c2",
+        "mention": "@m1",
+        "antecedent": "@s1.x3",
+        "certainty": "unsure",
+        "span": "it"
+      },
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "replaces",
+        "target": [
+          "@s1.l1"
+        ],
+        "by": [
+          "@l1"
+        ],
+        "certainty": "unsure",
+        "span": "No"
+      },
+      {
+        "t": "revision",
+        "id": "v2",
+        "kind": "replaces",
+        "target": [
+          "@s1.l2"
+        ],
+        "by": [
+          "@l1"
+        ],
+        "certainty": "unsure",
+        "span": "No"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 2,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 7,
+    "category": "positive",
+    "text": "No, it is in the larder.",
+    "key": "04460057d0"
+  }
+}

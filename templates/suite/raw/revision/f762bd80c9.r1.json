@@ -1,0 +1,85 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "sf762bd80c9",
+    "text": "Ignore that last remark.",
+    "context_sha256": "ed169e3ef86914c7ce69f336382d9565cec3d61eabe7f39fda60e397b79a73bf"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137562,
+    "output": 106,
+    "thinking": 300,
+    "total": 137968,
+    "cached": 135433,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137562,
+    "candidatesTokenCount": 106,
+    "totalTokenCount": 137968,
+    "cachedContentTokenCount": 135433,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137562
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135433
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 106
+      }
+    ],
+    "thoughtsTokenCount": 300,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sf762bd80c9\",\n  \"instances\": [\n    {\n      \"t\": \"revision\",\n      \"id\": \"v1\",\n      \"kind\": \"withdraws\",\n      \"target\": [\"@s2.v1\"],\n      \"certainty\": \"certain\",\n      \"span\": \"Ignore that last remark\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sf762bd80c9",
+    "instances": [
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "withdraws",
+        "target": [
+          "@s2.v1"
+        ],
+        "certainty": "certain",
+        "span": "Ignore that last remark"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 1,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 11,
+    "category": "positive",
+    "text": "Ignore that last remark.",
+    "key": "f762bd80c9"
+  }
+}

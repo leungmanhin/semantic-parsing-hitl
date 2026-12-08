@@ -28,7 +28,9 @@ emitter by `tests/test_propose.py`, so it shows what the code writes today.
    unlikely 0.2); a unit the text leaves out stays the reserved symbol `unspecified`, and the unit the reader
    understands is a link at its certainty; a relation among a group's members that the text leaves unsaid (the two
    jugs are different) is a mark at its certainty. A template that adds a resolution gives it a `certainty` slot and
-   a `truth:` table keyed on it, as `coref`, `measure` and `reciprocal` do.
+   a `truth:` table keyed on it, as `coref`, `measure` and `reciprocal` do. WHICH earlier claim a later sentence
+   denies, replaces or takes back is a resolution too: a `revision` instance at its certainty, and the program takes
+   the claim back only when the parser is certain (§3).
 3. **No less than the text.** Every content word is in an instance's span or in an `unmapped` span. A reading that
    leaves a condition, an exception, a restriction or a hedge out states more than the sentence does.
 4. **Never shaped for a reasoner.** What an engine cannot run is a matter for a lowering (`tmpl/lower_*.py`) or a
@@ -69,6 +71,29 @@ the sentence is sure of is stated beside the `Or`:
     (: s1_patient (Patient sk_ring_1 sk_bell_1) (STV 1.0 0.99))
     (: s1_future (Future sk_ring_1) (STV 1.0 0.99))
     (: s1_or (Or (Agent sk_ring_1 sk_teodor_1) (Agent sk_ring_1 sk_yusra_1)) (STV 1.0 0.99))
+
+A sentence that revises a claim the text made before — denies it, replaces it, takes it back — leaves the earlier
+sentence as it was parsed and states only what it says itself; a `revision` link names the earlier claim. The link is
+no statement. The program acts on it: a claim the parser is certain about is no longer stated — under a bare denial
+it stands inside `Not`, at the denying sentence's own commitment — and in a text read sentence by sentence the
+record of the revising sentence lists the earlier statements as superseded, so the history stays whole
+(`README.md`, *What a record tells*). The link names what is revised and no more: a clause said again with another
+time or place revises that time or place alone, and the earlier clause stays as it was stated. Read after "Lamine
+sold the quilt.":
+
+<!-- case: revision "That is false." -->
+    (: s2_v1_not (Not (And (Member sk_sell_1 sell) (Agent sk_sell_1 sk_lamine_1) (Theme sk_sell_1 sk_quilt_1) (Past sk_sell_1))) (STV 1.0 0.99))
+
+A sentence that takes back a sentence which had itself revised — a denial, a withdrawal, a correction — and puts
+nothing in its place undoes that revision: what the revising sentence had stated goes, and the claim it had taken
+back is stated again, in the record of the sentence that takes it back. Read after "Ilse varnished the oar." and
+"That is untrue.":
+
+<!-- case: revision "Ignore that last remark." -->
+    (: s1_e1_member (Member sk_varnish_1 varnish) (STV 1.0 0.99))
+    (: s1_e1_agent (Agent sk_varnish_1 sk_ilse_1) (STV 1.0 0.99))
+    (: s1_e1_patient (Patient sk_varnish_1 sk_oar_1) (STV 1.0 0.99))
+    (: s1_e1_past (Past sk_varnish_1) (STV 1.0 0.99))
 
 A hedge adds no statement: it sets the truth value of the clause it hedges.
 

@@ -289,7 +289,7 @@ examples:
         - {t: coref, id: c1, mention: "@x1", antecedent: "@s1.x1", certainty: certain}
         - {t: motion, id: m1, verb: escape, mover: "@x1", tense: past}
     - category: abstain
-      note: read after a context — a sentence denying the earlier one is reported (G11); the earlier sentence stays as parsed
+      note: read after a context — a sentence denying the earlier one is a revision, no coreference; the earlier sentence stays as parsed
       context:
         - text: "Lamine sold the quilt."
           instances:
@@ -297,7 +297,7 @@ examples:
             - {t: witness, id: x1, class: quilt, definite: true}
             - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: past}
       text: "That is false."
-      expected: {abstain: true, gap: G11, span: "That is false"}
+      expected: {abstain: true, template: revision}
     - category: positive
       note: a plural pronoun for two separate things — each a part of what it names
       text: "Teodor ate a loaf and a pear and liked them."

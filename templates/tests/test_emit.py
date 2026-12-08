@@ -1554,5 +1554,277 @@ class Alternatives(unittest.TestCase):
         self.assertIn("not under each: options", problems)
 
 
+class TakingBack(unittest.TestCase):
+    """A refs slot that takes back (the revision template's ``target``): while it holds what it names, the claim is
+    stated nowhere else — inside the instance's own shape (a denial) or in no statement at all."""
+    SOLD = [{"t": "named-entity", "id": "n1", "name": "Lamine"}, {"t": "witness", "id": "x1", "class": "quilt"},
+            {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@n1", "object": "@x1", "tense": "past"}]
+    LENT = [{"t": "mention", "id": "m1", "word": "it"},
+            {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@x1", "certainty": "certain"},
+            {"t": "transfer", "id": "e2", "verb": "lend", "giver": "@n1", "object": "@m1", "tense": "past"}]
+    MEND = [{"t": "named-entity", "id": "n1", "name": "Teodor"}, {"t": "witness", "id": "x1", "class": "fence", "definite": True},
+            {"t": "activity", "id": "v1", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "past"},
+            {"t": "time", "id": "t1", "event": "@v1", "weekday": "monday"}]
+    REPORT = [{"t": "named-entity", "id": "n1", "name": "Wren"}, {"t": "witness", "id": "x1", "class": "well", "definite": True},
+              {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "dry", "form": "adjective", "tense": "past"},
+              {"t": "attitude", "id": "a1", "verb": "say", "holder": "@n1", "content": ["@c1"], "factive": False, "tense": "past"}]
+
+    @staticmethod
+    def link(kind, target, certainty="certain", **more):
+        return {"t": "revision", "id": "r9", "kind": kind, "target": ["@" + x for x in target], "certainty": certainty, **more}
+
+    def test_a_denial_holds_the_claim_and_the_indefinite_it_introduced(self):
+        res = _stated(self.SOLD + [self.link("denies", ["e1"])])       # Lamine sold a quilt. That is false.
+        self.assertEqual(atoms_of(res["statements"]), [
+            '(Name sk_lamine_1 "Lamine")',
+            "(Not (And (Member sk_sell_1 sell) (Agent sk_sell_1 sk_lamine_1) (Theme sk_sell_1 sk_quilt_1) (Past sk_sell_1) "
+            "(Member sk_quilt_1 quilt)))"])
+        self.assertEqual(res["records"][1]["truth"], [1.0, 0.99])      # the denier is sure
+        self.assertEqual((res["withdrawn"], res["unstated"], res["holds"]["r9_not"]), ([], [], ["e1", "x1"]))
+        self.assertEqual(res["revisions"], [{"inst": "r9", "slot": "target", "names": ["e1"], "took": ["e1"], "untaken": [],
+                                             "holds": ["e1", "x1"]}])
+
+    def test_a_withdrawal_writes_nothing_from_the_claim_and_says_what_went(self):
+        res = _stated(self.SOLD + [self.link("withdraws", ["e1"])])    # Lamine sold a quilt. Forget that.
+        self.assertEqual(atoms_of(res["statements"]), ['(Name sk_lamine_1 "Lamine")'])
+        self.assertEqual((res["withdrawn"], res["unstated"]), (["x1", "e1"], []))   # taken back: not forgotten
+        self.assertEqual(res["revisions"][0]["holds"], ["e1", "x1"])
+
+    def test_a_replacement_that_mentions_the_thing_again_keeps_the_thing(self):
+        res = _stated(self.SOLD + self.LENT + [self.link("replaces", ["e1"], by=["@e2"])])   # … No, he lent it.
+        got = atoms_of(res["statements"])
+        self.assertIn("(Member sk_quilt_1 quilt)", got)                # the quilt is referred to: stated outside
+        self.assertIn("(Theme sk_lend_1 sk_it_1)", got)
+        self.assertFalse(any("sk_sell_1" in a for a in got))
+        self.assertEqual(res["withdrawn"], ["e1"])
+
+    def test_at_less_than_certain_the_slot_only_names_the_claim(self):
+        plain = _stated(self.SOLD + self.LENT)
+        for certainty in ("likely", "unsure", "unlikely"):
+            res = _stated(self.SOLD + self.LENT + [self.link("replaces", ["e1"], certainty, by=["@e2"])])
+            self.assertEqual(res["statements"], plain["statements"], certainty)       # both claims stand
+            self.assertEqual(res["revisions"], [{"inst": "r9", "slot": "target", "names": ["e1"], "took": [], "untaken": [],
+                                                 "holds": []}])
+        res = _stated(self.SOLD + [self.link("denies", ["e1"], "likely")])          # an uncertain bare denial states nothing
+        self.assertEqual(res["statements"], _stated(self.SOLD)["statements"])
+
+    def test_one_attachment_is_taken_from_its_head_which_stays(self):
+        event = ["(Member sk_mend_1 mend)", "(Agent sk_mend_1 sk_teodor_1)", "(Patient sk_mend_1 sk_fence_1)", "(Past sk_mend_1)"]
+        res = _stated(self.MEND + [self.link("withdraws", ["t1"])])    # Teodor mended the fence on Monday. Not on Monday.
+        self.assertEqual(atoms_of(res["statements"])[2:], event)
+        self.assertEqual(res["withdrawn"], ["t1"])
+        res = _stated(self.MEND + [self.link("denies", ["t1"])])
+        self.assertEqual(atoms_of(res["statements"])[2:], event + [
+            "(Not (And (Time sk_mend_1 sk_time_1) (Weekday sk_time_1 monday) (Member sk_time_1 day)))"])
+        res = _stated(self.MEND + [self.link("withdraws", ["v1"])])    # the event goes with its time
+        self.assertEqual((len(res["statements"]), res["withdrawn"]), (2, ["v1", "t1"]))
+
+    def test_of_a_presupposed_thing_that_is_the_claim_only_its_time_is_taken(self):
+        fair = [{"t": "witness", "id": "x1", "class": "fair", "definite": True, "eventive": True},
+                {"t": "time", "id": "t1", "event": "@x1", "weekday": "thursday", "tense": "present"}]
+        res = _stated(fair + [self.link("denies", ["x1"])])            # The fair is on Thursday. That is false.
+        self.assertEqual(atoms_of(res["statements"]), [
+            "(Member sk_fair_1 fair)", "(Not (And (Time sk_fair_1 sk_time_1) (Weekday sk_time_1 thursday) (Member sk_time_1 day)))"])
+        res = _stated(fair + [self.link("withdraws", ["x1"])])
+        self.assertEqual((atoms_of(res["statements"]), res["withdrawn"]), (["(Member sk_fair_1 fair)"], ["t1"]))
+        res = _stated(fair[:1] + [self.link("denies", ["x1"])])        # nothing said of it: nothing to take, nothing stated
+        self.assertEqual(atoms_of(res["statements"]), ["(Member sk_fair_1 fair)"])
+        self.assertIn("no claim to take", res["revisions"][0]["untaken"][0]["reason"])
+
+    def test_a_scope_a_rule_and_an_alternative_are_claims_like_any_other(self):
+        res = _stated(self.REPORT + [self.link("denies", ["a1"])])     # Wren said that the well was dry. That is false.
+        self.assertEqual(atoms_of(res["statements"])[2:], [
+            "(Not (And (Member sk_say_1 say) (Experiencer sk_say_1 sk_wren_1) (Theme sk_say_1 (Past (Member sk_well_1 dry))) (Past sk_say_1)))"])
+        none = [{"t": "range", "id": "q1", "class": "stork", "quantifier": "no"},
+                {"t": "activity", "id": "v1", "verb": "sing", "actor": "@q1", "tense": "present"},
+                {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@v1"]}]
+        res = _stated(none + [self.link("denies", ["r1"])])            # No stork sings. That is false.
+        self.assertEqual(atoms_of(res["statements"]), [                 # the rule's own denial is in the term
+            "(Not (Implication (Member $x stork) (Not (And (Member (sk_sing $x) sing) (Agent (sk_sing $x) $x)))))"])
+        hedge = [{"t": "named-entity", "id": "n1", "name": "Bram"},
+                 {"t": "activity", "id": "v1", "verb": "leave", "actor": "@n1", "tense": "past"},
+                 {"t": "hedge", "id": "s1", "over": ["@v1"], "word": "probably"}]
+        res = _stated(hedge + [self.link("denies", ["s1"])])           # Bram probably left. That is false.
+        self.assertEqual(res["records"][1]["truth"], [1.0, 0.99])
+        self.assertEqual([(d["inst"], d["strength"], d["holder"]) for d in res["dropped_truth"]], [("s1", 0.9, "r9")])
+
+    def test_a_claim_that_something_else_holds_is_not_taken_and_the_link_states_nothing(self):
+        plain = _stated(self.REPORT)
+        res = _stated(self.REPORT + [self.link("denies", ["c1"])])     # what Wren said is no claim of the text
+        self.assertEqual(res["statements"], plain["statements"])
+        self.assertEqual(res["revisions"], [{"inst": "r9", "slot": "target", "names": ["c1"], "took": [],
+                                             "untaken": [{"id": "c1", "reason": "attitude a1 holds it"}], "holds": []}])
+        self.assertEqual((res["withdrawn"], res["unstated"]), ([], []))
+        two = _stated(self.SOLD + [self.link("denies", ["e1"]), {**self.link("withdraws", ["e1"]), "id": "r8"}])
+        self.assertEqual([(v["inst"], v["took"], [u["reason"] for u in v["untaken"]]) for v in two["revisions"]],
+                         [("r9", ["e1"], []), ("r8", [], ["revision r9 holds it"])])
+
+    def test_a_link_that_names_a_link_comes_after_it_wherever_it_stands(self):
+        first = self.link("denies", ["e1"])                            # Lamine sold a quilt. That is false.
+        second = {**self.link("denies", ["r9"]), "id": "r8"}           # … That is false, too: a double denial
+        for links in ([first, second], [second, first]):
+            res = _stated(self.SOLD + links)
+            self.assertEqual(atoms_of(res["statements"])[1:], [
+                "(Not (Not (And (Member sk_sell_1 sell) (Agent sk_sell_1 sk_lamine_1) (Theme sk_sell_1 sk_quilt_1) "
+                "(Past sk_sell_1) (Member sk_quilt_1 quilt))))"], links[0]["id"])
+            self.assertEqual(res["withdrawn"], [])
+            self.assertEqual(res["revisions"], [{"inst": v["id"], "slot": "target", "names": [x[1:] for x in v["target"]],
+                                                 "took": [x[1:] for x in v["target"]], "untaken": [],
+                                                 "holds": {"r9": ["e1", "x1"], "r8": ["r9", "e1", "x1"]}[v["id"]]} for v in links])
+
+    def test_taking_back_what_took_a_claim_back_puts_the_claim_in_place_again(self):
+        plain = atoms_of(_stated(self.SOLD)["statements"])             # Lamine sold a quilt.
+        for kind in ("denies", "withdraws"):                           # … That is false. / Forget that.   … Forget THAT.
+            first, second = self.link(kind, ["e1"]), {**self.link("withdraws", ["r9"]), "id": "r8"}
+            for links in ([first, second], [second, first]):
+                res = _stated(self.SOLD + links)
+                self.assertEqual(atoms_of(res["statements"]), plain, (kind, links[0]["id"]))     # the claim as it stood
+                self.assertEqual((res["withdrawn"], res["unstated"]), (["r9"], []))              # the denial is what went
+                by = {v["inst"]: v for v in res["revisions"]}
+                self.assertEqual((by["r9"]["took"], by["r9"]["holds"], by["r9"]["undone_by"]), ([], [], "r8"))
+                self.assertEqual((by["r8"]["took"], by["r8"]["holds"], by["r8"]["undoes"]), (["r9"], ["r9"], ["r9"]))
+                self.assertNotIn("undoes", by["r9"])
+
+    def test_undoing_what_undid_a_taking_puts_the_taking_back(self):
+        chain = [self.link("denies", ["e1"]), {**self.link("withdraws", ["r9"]), "id": "r8"},
+                 {**self.link("withdraws", ["r8"]), "id": "r7"}]       # … That is false. Forget that. No — forget THAT.
+        denied = atoms_of(_stated(self.SOLD + chain[:1])["statements"])
+        for links in (chain, chain[::-1], [chain[1], chain[2], chain[0]]):
+            res = _stated(self.SOLD + links)
+            self.assertEqual(atoms_of(res["statements"]), denied, [x["id"] for x in links])      # the denial stands again
+            by = {v["inst"]: v for v in res["revisions"]}
+            self.assertEqual((by["r9"]["took"], by["r8"]["took"], by["r8"]["undone_by"], by["r7"]["undoes"]), (["e1"], [], "r7", ["r8"]))
+            self.assertNotIn("undone_by", by["r9"])
+            self.assertEqual(res["withdrawn"], ["r8"])
+
+    def test_a_correction_taken_back_goes_with_what_it_stated_whichever_of_the_two_is_named(self):
+        first = self.link("replaces", ["e1"], by=["@e2"])              # Lamine sold a quilt. No, he lent it.   … Forget that.
+        want = sorted(atoms_of(_stated(self.SOLD + self.LENT[:2])["statements"]))                 # the sale, and the pronoun
+        for target in (["r9"], ["e2"], ["r9", "e2"]):
+            res = _stated(self.SOLD + self.LENT + [first, {**self.link("withdraws", target), "id": "r8"}])
+            self.assertEqual(sorted(atoms_of(res["statements"])), want, target)
+            self.assertEqual((sorted(res["withdrawn"]), res["unstated"]), (["e2", "r9"], []), target)
+            by = {v["inst"]: v for v in res["revisions"]}
+            self.assertEqual((by["r9"]["undone_by"], by["r8"]["undoes"], sorted(by["r8"]["holds"])), ("r8", ["r9"], ["e2", "r9"]), target)
+        # … corrected in its turn (No, he gave it away): what it stated goes, and the first claim stays taken back
+        gave = {"t": "transfer", "id": "e3", "verb": "give", "giver": "@n1", "object": "@m1", "tense": "past"}
+        for target in (["r9"], ["e2"]):
+            res = _stated(self.SOLD + self.LENT + [first, gave, {**self.link("replaces", target, by=["@e3"]), "id": "r8"}])
+            atoms = " ".join(atoms_of(res["statements"]))
+            self.assertEqual(("sk_sell" in atoms, "sk_lend" in atoms, "sk_give" in atoms), (False, False, True), target)
+            self.assertNotIn("undoes", [v for v in res["revisions"] if v["inst"] == "r8"][0])
+        # … and a taking back of only ONE of two things a correction stated leaves the correction in place
+        both = self.link("replaces", ["e1"], by=["@e2", "@e3"])
+        res = _stated(self.SOLD + self.LENT + [gave, both, {**self.link("withdraws", ["e2"]), "id": "r8"}])
+        atoms = " ".join(atoms_of(res["statements"]))
+        self.assertEqual(("sk_sell" in atoms, "sk_lend" in atoms, "sk_give" in atoms), (False, False, True))
+
+    def test_a_statement_over_a_link_that_writes_nothing_is_not_written(self):
+        for first in (self.link("withdraws", ["e1"]), self.link("replaces", ["e1"], by=["@e2"]), self.link("denies", ["e1"], "unsure")):
+            res = _stated(self.SOLD + self.LENT + [first, {**self.link("denies", ["r9"]), "id": "r8"}])   # … That is not true.
+            alone = _stated(self.SOLD + self.LENT + [first])
+            self.assertEqual(res["statements"], alone["statements"], first["kind"])               # nothing over nothing
+            r8 = [v for v in res["revisions"] if v["inst"] == "r8"][0]
+            self.assertEqual((r8["took"], [u["id"] for u in r8["untaken"]]), ([], ["r9"]))
+            self.assertIn("writes no statement of its own", r8["untaken"][0]["reason"])
+
+    def test_a_claim_taken_back_before_with_nothing_put_in_its_place_leaves_nothing_to_take(self):
+        again = {**self.link("replaces", ["e1"], by=["@e2"]), "id": "r8"}                   # … In fact he lent it.
+        for first in (self.link("denies", ["e1"]), self.link("withdraws", ["e1"])):         # That is false. / Forget that.
+            res = _stated(self.SOLD + [first] + self.LENT + [again])
+            self.assertEqual(res["statements"], _stated(self.SOLD + [first] + self.LENT)["statements"], first["kind"])   # side by side
+            r8 = [v for v in res["revisions"] if v["inst"] == "r8"][0]
+            self.assertEqual((r8["took"], r8["untaken"]), ([], [{
+                "id": "e1", "reason": "revision r9 has taken it back already and put nothing in its place", "already": "r9"}]), first["kind"])
+        # … and so for what is attached to a claim that was taken back: the clause was denied, the later sentence gives another day
+        day = [{"t": "activity", "id": "v2", "verb": "mend", "actor": "@n1", "patient": "@x1", "tense": "past"},
+               {"t": "time", "id": "t2", "event": "@v2", "weekday": "friday"}]
+        res = _stated(self.MEND + [self.link("denies", ["v1"])] + day + [{**self.link("replaces", ["t1"], by=["@t2"]), "id": "r8"}])
+        self.assertEqual([[u.get("already") for u in v["untaken"]] for v in res["revisions"] if v["inst"] == "r8"], [["r9"]])
+        # … and for a presupposed thing whose time was the claim (the fair is on Thursday … in fact it is on Saturday)
+        fair = [{"t": "witness", "id": "x1", "class": "fair", "definite": True, "eventive": True},
+                {"t": "time", "id": "t1", "event": "@x1", "weekday": "thursday", "tense": "present"}, self.link("denies", ["x1"]),
+                {"t": "witness", "id": "x2", "class": "fair", "definite": True, "eventive": True},
+                {"t": "time", "id": "t2", "event": "@x2", "weekday": "saturday", "tense": "present"}]
+        for target in ("x1", "t1"):                                    # the thing, or its time, named again
+            res = _stated(fair + [{**self.link("replaces", [target], by=["@t2"]), "id": "r8"}])
+            self.assertEqual([[u.get("already") for u in v["untaken"]] for v in res["revisions"] if v["inst"] == "r8"], [["r9"]], target)
+            self.assertIn("(Weekday sk_time_2 saturday)", atoms_of(res["statements"]))
+
+    def test_a_claim_in_any_other_hold_is_plainly_not_taken(self):
+        def untaken(instances):
+            return [v["untaken"] for v in _stated(instances)["revisions"] if v["inst"] == "r8"][0]
+
+        def later(kind, target, **more):
+            return {**self.link(kind, target, **more), "id": "r8"}
+        pawned = [{"t": "transfer", "id": "e3", "verb": "pawn", "giver": "@n1", "object": "@m1", "tense": "past"}]
+        held = [{"id": "e1", "reason": "revision r9 holds it"}]
+        # after a CORRECTION: its own claim would go on standing beside the later one
+        self.assertEqual(untaken(self.SOLD + self.LENT + [self.link("replaces", ["e1"], by=["@e2"])] + pawned
+                                 + [later("replaces", ["e1"], by=["@e3"])]), held)
+        # a second bare denial, a withdrawal: nothing says that they did not mean the denial itself
+        for kind in ("denies", "withdraws"):
+            self.assertEqual(untaken(self.SOLD + [self.link("denies", ["e1"]), later(kind, ["e1"])]), held, kind)
+        # one of two claims: the other one still stands, and the link took neither
+        left = [{"t": "named-entity", "id": "n2", "name": "Teodor"}, {"t": "motion", "id": "v2", "verb": "leave", "mover": "@n2", "tense": "past"}]
+        self.assertEqual(untaken(self.SOLD + left + [self.link("denies", ["e1"])] + self.LENT
+                                 + [later("replaces", ["e1", "v2"], by=["@e2"])]), held)
+        # what a report holds was never the text's own claim
+        full = [{"t": "copular", "id": "c2", "subject": "@x1", "predicate": "full", "form": "adjective", "tense": "past"}]
+        self.assertEqual(untaken(self.REPORT + full + [later("replaces", ["c1"], by=["@c2"])]), [{"id": "c1", "reason": "attitude a1 holds it"}])
+        # a denial that was denied in its turn states the claim: the place is not empty
+        twice = [self.link("denies", ["e1"]), {**self.link("denies", ["r9"]), "id": "r7"}]
+        self.assertEqual(untaken(self.SOLD + twice + self.LENT + [later("replaces", ["e1"], by=["@e2"])]), held)
+        # … nor is it after a withdrawal that undid a correction: the first claim stands there again
+        undo = [self.link("replaces", ["e1"], by=["@e2"]), {**self.link("withdraws", ["r9"]), "id": "r7"}]
+        self.assertEqual(untaken(self.SOLD + self.LENT + undo + pawned + [later("replaces", ["r9"], by=["@e3"])]),
+                         [{"id": "r9", "reason": "revision r7 holds it"}, {"id": "e2", "reason": "revision r7 holds it"}])
+
+    def test_the_catalog_check_holds_the_keys_of_a_taking_back_taken_back(self):
+        fresh = lambda: json.loads(json.dumps(CATALOG["revision"]))    # noqa: E731
+        self.assertEqual((fresh()["slots"]["target"]["restores_when"], fresh()["slots"]["by"]["in_place_of"]), ("kind == withdraws", "target"))
+        for change, message in (
+                (lambda t: t["slots"]["target"].pop("withdraws"), "restores_when applies to a slot with withdraws: true"),
+                (lambda t: t["slots"]["target"].update(restores_when="kind == unsays"), "restores_when:"),
+                (lambda t: t["slots"]["kind"].update(restores_when="kind == withdraws"), "restores_when applies to refs slots only"),
+                (lambda t: t["slots"]["by"].update(in_place_of="certainty"), "in_place_of applies to a list slot with a class"),
+                (lambda t: t["slots"]["certainty"].update(in_place_of="target"), "in_place_of applies to a list slot with a class")):
+            t = fresh()
+            change(t)
+            self.assertIn(message, " | ".join(CAT.check_template(t, "catalog/revision.yaml")), message)
+
+    def test_what_takes_back_is_never_the_content_of_a_scope(self):
+        said = self.SOLD + [self.link("denies", ["e1"]), {"t": "named-entity", "id": "n2", "name": "Ines"},
+                            {"t": "attitude", "id": "a1", "verb": "say", "holder": "@n2", "content": ["@r9"], "factive": False,
+                             "tense": "past"}]
+        with self.assertRaises(E.EmitError) as cm:                      # Ines said that is false: another voice
+            _stated(said)
+        self.assertIn("which takes a claim of the text back", cm.exception.args[0][0])
+        self.assertEqual(cm.exception.pieces[0]["id"], "a1")           # the piece is the report's entry
+
+    def test_the_catalog_check_holds_the_two_keys_to_their_slot(self):
+        t = json.loads(json.dumps(CATALOG["revision"]))
+        self.assertEqual(CAT.check_template(t, "catalog/revision.yaml"), [])
+        t["slots"]["target"].pop("withdraws")
+        self.assertIn("consumes_when applies to a slot with withdraws: true", " | ".join(CAT.check_template(t, "catalog/revision.yaml")))
+        t = json.loads(json.dumps(CATALOG["revision"]))
+        t["slots"]["target"]["consumes_when"] = "certainty == sure"
+        self.assertIn("consumes_when:", " | ".join(CAT.check_template(t, "catalog/revision.yaml")))
+        t = json.loads(json.dumps(CATALOG["revision"]))
+        t["slots"]["target"]["alternatives"] = True
+        self.assertIn("withdraws is true or false, on a refs slot that binds nothing", " | ".join(CAT.check_template(t, "catalog/revision.yaml")))
+        t = json.loads(json.dumps(CATALOG["revision"]))
+        t["slots"]["kind"]["withdraws"] = True
+        self.assertIn("withdraws applies to refs slots only", " | ".join(CAT.check_template(t, "catalog/revision.yaml")))
+
+    def test_consumes_reads_the_slot_for_one_instance(self):
+        spec = CATALOG["revision"]["slots"]["target"]
+        self.assertTrue(E.consumes(spec, {"certainty": "certain"}))
+        self.assertFalse(E.consumes(spec, {"certainty": "likely"}))
+        self.assertTrue(E.consumes(CATALOG["negation"]["slots"]["over"], {}))
+        self.assertFalse(E.consumes(CATALOG["distribution"]["slots"]["over"], {}))      # consumes: false
+        self.assertFalse(E.consumes(CATALOG["revision"]["slots"]["by"], {}))            # a list of ids holds nothing
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

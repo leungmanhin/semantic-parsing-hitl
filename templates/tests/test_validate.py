@@ -855,5 +855,77 @@ class ScriptTests(unittest.TestCase):
         self.assertNotIn("validation", err)
 
 
+class ALinkThatRevises(unittest.TestCase):
+    """A text of two sentences in one item: the links as data (``revisions``) and the two findings."""
+    SOLD = [{"t": "named-entity", "id": "n1", "name": "Lamine", "span": "Lamine"},
+            {"t": "witness", "id": "x1", "class": "quilt", "definite": True, "span": "the quilt"},
+            {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@n1", "object": "@x1", "tense": "past", "span": "Lamine sold the quilt"}]
+    TEXT = "Lamine sold the quilt. That is false."
+
+    def link(self, **kw):
+        return {"t": "revision", "id": "v1", "kind": "denies", "target": ["@e1"], "certainty": "certain", "span": "That is false", **kw}
+
+    def test_a_certain_link_is_applied_and_no_finding(self):
+        res = V.inspect({"instances": self.SOLD + [self.link()]}, CATALOG, text=self.TEXT)
+        self.assertEqual((res["status"], res["findings"]), ("ok", []))
+        self.assertEqual(res["revisions"], [{"id": "v1", "kind": "denies", "certainty": "certain", "target": ["e1"], "by": [],
+                                             "applied": True, "stated": ["v1_not"]}])
+        self.assertEqual(V.inspect({"instances": self.SOLD}, CATALOG)["revisions"], [])
+
+    def test_an_open_link_is_an_advisory_finding(self):
+        res = V.inspect({"instances": self.SOLD + [self.link(certainty="unsure")]}, CATALOG, text=self.TEXT)
+        self.assertEqual([f["kind"] for f in res["findings"]], ["revision-open"])
+        self.assertIn("revision-open", V.ADVISORY_LINTS)
+        self.assertEqual((res["revisions"][0]["applied"], res["revisions"][0]["stated"]), (False, []))
+        self.assertIn("(: e1_member (Member sk_sell_1 sell) (STV 1.0 0.99))", res["statements"])
+
+    def test_a_link_to_a_claim_something_else_holds_is_a_finding_that_counts(self):
+        hedged = self.SOLD + [{"t": "hedge", "id": "s1", "over": ["@e1"], "word": "probably", "span": "Lamine sold the quilt"}]
+        res = V.inspect({"instances": hedged + [self.link()]}, CATALOG, text=self.TEXT)
+        self.assertEqual([f["kind"] for f in res["findings"]], ["revision-not-applied"])
+        self.assertNotIn("revision-not-applied", V.ADVISORY_LINTS)
+        self.assertIn("hedge s1 holds it", res["findings"][0]["detail"])
+        self.assertEqual(res["revisions"][0]["reason"], "@e1: hedge s1 holds it")
+
+    def test_a_link_to_a_claim_already_taken_back_is_an_advisory_finding(self):
+        lent = [{"t": "mention", "id": "m1", "word": "he", "span": "he"},
+                {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@n1", "certainty": "certain", "span": ["Lamine", "he"]},
+                {"t": "mention", "id": "m2", "word": "it", "span": "it"},
+                {"t": "coref", "id": "c2", "mention": "@m2", "antecedent": "@x1", "certainty": "certain", "span": ["the quilt", "it"]},
+                {"t": "transfer", "id": "e2", "verb": "lend", "giver": "@m1", "object": "@m2", "tense": "past", "span": "he lent it"}]
+        again = {"t": "revision", "id": "v2", "kind": "replaces", "target": ["@e1"], "by": ["@e2"], "certainty": "certain", "span": "In fact"}
+        res = V.inspect({"instances": self.SOLD + [self.link()] + lent + [again]}, CATALOG, text=self.TEXT + " In fact he lent it.")
+        self.assertEqual((res["status"], [f["kind"] for f in res["findings"]]), ("ok", ["revision-already-taken"]))
+        self.assertIn("revision-already-taken", V.ADVISORY_LINTS)
+        self.assertIn("revision v1 has taken it back already", res["findings"][0]["detail"])
+        self.assertEqual(res["revisions"][1], {
+            "id": "v2", "kind": "replaces", "certainty": "certain", "target": ["e1"], "by": ["e2"], "applied": False,
+            "stated": ["e2_member", "e2_agent", "e2_theme", "e2_past"],
+            "reason": "@e1: revision v1 has taken it back already and put nothing in its place", "already": ["v1"]})
+        self.assertTrue(any(st.startswith("(: v1_not (Not ") for st in res["statements"]))      # the denial stands …
+        self.assertIn("(: e2_member (Member sk_lend_1 lend) (STV 1.0 0.99))", res["statements"])   # … beside what holds instead
+        # a second bare denial of the claim still counts: nothing says that it did not mean the denial itself
+        res = V.inspect({"instances": self.SOLD + [self.link(), self.link(id="v2")]}, CATALOG)
+        self.assertEqual([f["kind"] for f in res["findings"]], ["revision-not-applied"])
+        self.assertNotIn("already", res["revisions"][1])
+
+    def test_a_link_that_a_later_one_took_back_says_so_and_is_no_finding(self):
+        back = {"t": "revision", "id": "v2", "kind": "withdraws", "target": ["@v1"], "certainty": "certain", "span": "Forget that"}
+        res = V.inspect({"instances": self.SOLD + [self.link(), back]}, CATALOG, text=self.TEXT + " Forget that.")
+        self.assertEqual((res["status"], res["findings"]), ("ok", []))
+        self.assertEqual(res["revisions"], [
+            {"id": "v1", "kind": "denies", "certainty": "certain", "target": ["e1"], "by": [], "applied": False, "stated": [],
+             "reason": "@v2 took it back: what it had taken back stands again"},
+            {"id": "v2", "kind": "withdraws", "certainty": "certain", "target": ["v1"], "by": [], "applied": True, "stated": [],
+             "undoes": ["v1"]}])
+        self.assertIn("(: e1_member (Member sk_sell_1 sell) (STV 1.0 0.99))", res["statements"])
+        # a denial that names a link which writes nothing is a finding that counts, and no statement
+        deny = {"t": "revision", "id": "v2", "kind": "denies", "target": ["@v1"], "certainty": "certain", "span": "That is not so"}
+        res = V.inspect({"instances": self.SOLD + [self.link(kind="withdraws", span="Forget that"), deny]}, CATALOG,
+                        text="Lamine sold the quilt. Forget that. That is not so.")
+        self.assertEqual([f["kind"] for f in res["findings"]], ["revision-not-applied"])
+        self.assertFalse(any("(And)" in st for st in res["statements"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

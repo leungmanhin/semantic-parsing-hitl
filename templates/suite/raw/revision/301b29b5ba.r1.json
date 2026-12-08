@@ -1,0 +1,85 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s301b29b5ba",
+    "text": "That is not right.",
+    "context_sha256": "621c1fe64e22b9bd12dc218740c8bfbf1897a8a5f67db0f1ba717c00596ef833"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137545,
+    "output": 107,
+    "thinking": 400,
+    "total": 138052,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137545,
+    "candidatesTokenCount": 107,
+    "totalTokenCount": 138052,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137545
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 107
+      }
+    ],
+    "thoughtsTokenCount": 400,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s301b29b5ba\",\n  \"instances\": [\n    {\n      \"t\": \"revision\",\n      \"id\": \"v1\",\n      \"kind\": \"denies\",\n      \"target\": [\"@s1.s1\"],\n      \"certainty\": \"certain\",\n      \"span\": \"That is not right\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s301b29b5ba",
+    "instances": [
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "denies",
+        "target": [
+          "@s1.s1"
+        ],
+        "certainty": "certain",
+        "span": "That is not right"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 1,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 5,
+    "category": "positive",
+    "text": "That is not right.",
+    "key": "301b29b5ba"
+  }
+}

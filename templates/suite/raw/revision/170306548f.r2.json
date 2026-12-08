@@ -1,0 +1,85 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s170306548f",
+    "text": "Strike that.",
+    "context_sha256": "fba44ebdef37249f765c305cc87587b1db597afa80c4dc982f90ab4f78ed21e7"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137511,
+    "output": 73,
+    "thinking": 403,
+    "total": 137987,
+    "cached": 135462,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137511,
+    "candidatesTokenCount": 73,
+    "totalTokenCount": 137987,
+    "cachedContentTokenCount": 135462,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137511
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135462
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 73
+      }
+    ],
+    "thoughtsTokenCount": 403,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s170306548f\", \"instances\": [{\"t\": \"revision\", \"id\": \"v1\", \"kind\": \"withdraws\", \"target\": [\"@s1.e1\"], \"certainty\": \"certain\", \"span\": \"Strike that\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s170306548f",
+    "instances": [
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "withdraws",
+        "target": [
+          "@s1.e1"
+        ],
+        "certainty": "certain",
+        "span": "Strike that"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 2,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 3,
+    "category": "positive",
+    "text": "Strike that.",
+    "key": "170306548f"
+  }
+}

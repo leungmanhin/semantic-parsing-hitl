@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 53afa78fbd414d63 · 65 templates
+catalog sha256 f128806030da0b34 · 66 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -128,18 +128,24 @@ fences.
   Parse only the TEXT. Write its own instances with local ids (n1, x1, e1 …) as always; never
   write an instance of the CONTEXT again, never change one, and never list one in a scope of the
   TEXT (a negation, a modal, a hedge, a rule).
-- The TEXT refers to the CONTEXT only through coreference. A mention in the TEXT of a referent
-  the CONTEXT introduced — a pronoun, a repeated name, an anaphoric definite (a badger … the
-  badger), a demonstrative for an event — is a later mention as always (Identifiers and
-  fillers): its own instance in the TEXT, filling its slots there, and a `coref` whose
+- The TEXT refers to a REFERENT of the CONTEXT only through coreference. A mention in the TEXT
+  of a referent the CONTEXT introduced — a pronoun, a repeated name, an anaphoric definite (a
+  badger … the badger), a demonstrative for an event — is a later mention as always (Identifiers
+  and fillers): its own instance in the TEXT, filling its slots there, and a `coref` whose
   antecedent is that referent's FIRST instance, written with its qualified id. With "[s1]
   Marisol mended the blanket." in the CONTEXT, the TEXT "She left." is:
     {"t": "mention", "id": "m1", "word": "she", "span": "She"},
     {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@s1.n1", "certainty": "certain", "span": "She"},
     {"t": "motion", "id": "e1", "verb": "leave", "mover": "@m1", "tense": "past", "span": "She left"}
-- A TEXT that denies, corrects or re-reads what the CONTEXT stated — that is not so, in fact it
-  was on Friday — revises an earlier sentence, which stays as it was parsed: report the TEXT, or
-  the part of it that revises, as unmapped (G11), and parse the rest as usual.
+- A TEXT that denies, replaces or takes back what the CONTEXT stated — that is not so, in fact
+  it was on Friday, forget that — revises an earlier sentence, which stays as it was parsed:
+  parse what the TEXT states itself as usual and add a `revision` instance (the revision
+  template) whose target is the earlier instance's qualified id, the one other way the TEXT
+  names the CONTEXT. With the same CONTEXT, the TEXT "That is not true." is:
+    {"t": "revision", "id": "v1", "kind": "denies", "target": ["@s1.e1"], "certainty": "certain", "span": "That is not true"}
+- A TEXT that re-reads what an earlier sentence MEANT (I meant the fee, not the room; that was a
+  joke), or that corrects it with no clause of its own (no, on Friday), is reported as unmapped
+  (G11).
 
 ## Spans
 
@@ -441,8 +447,9 @@ Codes:
   thing in a state
 - G10: the verbatim wording of a quotation (its content is parsed; the wording itself is not
   kept)
-- G11: a sentence that denies or corrects what an earlier sentence of the text stated (that is
-  not so; in fact it was on Friday): the earlier sentence stays as it was parsed
+- G11: a sentence that re-reads what an earlier sentence of the text meant (I meant the fee, not
+  the room), or corrects it with no clause of its own (no, on Friday): the earlier sentence
+  stays as it was parsed
 - G12: a question the question template does not ask yet — how often (How often does Odile
   swim?): the whole question
 - G13: the structure of a note or a news item, which states nothing — a heading or label, a list
@@ -8293,6 +8300,93 @@ Not this template. TEXT: Marisol tried to sleep. — use `control`.
 Not this template. TEXT: The badger slept because Marisol sang. — use `link`.
 
 Not this template. TEXT: Odile laughed, so Pieter left. — use `link`.
+
+### revision — A later sentence denies, replaces or takes back an earlier claim of the text
+
+When: The judgement that a sentence REVISES a claim the text itself made in an earlier sentence:
+it denies it (that is not true), replaces it (in fact it was in the shed; no, she left on
+Friday; no, she did not leave) or takes it back (forget that). The earlier sentence stays as it
+was parsed. Parse what the revising sentence states itself as usual — its own clause, its
+pronouns as mentions with corefs — and add a revision instance: `target` names the earlier
+instance that stated what is revised, and no more (the predication for a whole claim; the scope
+over it for a negated, hedged or modal claim; the time or place attachment alone when the later
+sentence gives only another time or place); `by` names the instances of the revising sentence
+that state the claim anew; `certainty` says how sure the text makes it that THIS claim is the
+one revised, as for a coref — where the text leaves two claims open, one instance per candidate.
+A bare denial or withdrawal has no clause of its own: the revision instance is all it writes —
+no mention for "that", no copular, no negation — and that instance is what a later sentence
+names when it revises the denial or withdrawal in its turn (forget that, after that is not
+true).
+
+Forms:
+- <claim>. That is not true / That is wrong.
+- <claim>. In fact / Actually / No, <clause>.
+- <claim>. Forget that / Scratch that.
+
+Not this template:
+- a claim the text only reported or supposed — Odile said the gate was shut. It was open: the
+  text never made that claim; the later clause is a claim of its own, no revision
+- a change in the world — the gate was open; later Pieter shut it: a new event, no revision
+- what an earlier sentence MEANT — I meant the fee, not the room; that was a joke: unmapped
+  (G11)
+- a correction with no clause of its own — no, Pieter; on Friday, I mean: unmapped (G11)
+- a hedged second thought — perhaps it was Friday: the claim is not taken back; the clause with
+  its hedge, no revision
+
+Slots:
+
+- `t` (required): "revision"
+- `id` (required; your label for this instance): your label for the link (v1, v2 …).
+- `kind` (required; one of: denies, replaces, withdraws): denies: a bare denial of the claim;
+  replaces: the sentence states another claim in its place, a negated one included; withdraws:
+  the claim is taken back and nothing put in its place.
+- `target` (required; a list of "@id" of the instances that state the clause): the earlier
+  claim: the id of the instance that stated it — after a CONTEXT its qualified id (@s1.e1).
+- `by` (optional; a list of "@id" of other instances, which stay asserted on their own):
+  replaces only: what states the claim anew (the new clause, its scope when it is negated or
+  hedged, or the new time or place alone).
+- `certainty` (required; one of: certain, likely, unsure, unlikely): how sure the text makes it
+  that this claim is the one revised; the program takes the claim back only when certain.
+
+Example (a replacement — the new clause is parsed as usual; the link names the earlier clause and the new one). TEXT: The ladder is in the pantry. Actually it is in the shed.
+
+Instances:
+
+    [
+      {"t": "witness", "id": "x1", "class": "ladder", "definite": true, "span": "The ladder"},
+      {"t": "witness", "id": "x2", "class": "pantry", "definite": true, "span": "the pantry"},
+      {"t": "locative", "id": "l1", "thing": "@x1", "place": "@x2", "head": "LocatedIn", "preposition": "in", "tense": "present", "span": "The ladder is in the pantry"},
+      {"t": "mention", "id": "m1", "word": "it", "span": "it"},
+      {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@x1", "certainty": "certain", "span": ["The ladder", "it"]},
+      {"t": "witness", "id": "x3", "class": "shed", "definite": true, "span": "the shed"},
+      {"t": "locative", "id": "l2", "thing": "@m1", "place": "@x3", "head": "LocatedIn", "preposition": "in", "tense": "present", "span": "it is in the shed"},
+      {"t": "revision", "id": "v1", "kind": "replaces", "target": ["@l1"], "by": ["@l2"], "certainty": "certain", "span": "Actually"}
+    ]
+
+The program renders these instances as:
+
+    (Member sk_ladder_1 ladder)
+    (Member sk_pantry_1 pantry)
+    (Coref sk_it_1 sk_ladder_1)
+    (Member sk_shed_1 shed)
+    (LocatedIn sk_it_1 sk_shed_1)
+
+Example (a bare denial — the revision instance is all the second sentence writes). TEXT: Henrike paid the miller. That is not true.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Henrike", "span": "Henrike"},
+      {"t": "witness", "id": "x1", "class": "miller", "definite": true, "span": "the miller"},
+      {"t": "activity", "id": "e1", "verb": "pay", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Henrike paid the miller"},
+      {"t": "revision", "id": "v1", "kind": "denies", "target": ["@e1"], "certainty": "certain", "span": "That is not true"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_henrike_1 "Henrike")
+    (Member sk_miller_1 miller)
+    (Not (And (Member sk_pay_1 pay) (Agent sk_pay_1 sk_henrike_1) (Patient sk_pay_1 sk_miller_1) (Past sk_pay_1)))
 
 ## Questions — a TEXT that asks
 

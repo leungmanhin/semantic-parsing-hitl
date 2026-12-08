@@ -1,0 +1,133 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s7e4edea487",
+    "text": "No, she did not lock it.",
+    "context_sha256": "facf023f1711c909db666f209a92cf154b8f6f76cb14472c1089181deec2b554"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137515,
+    "output": 324,
+    "thinking": 454,
+    "total": 138293,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137515,
+    "candidatesTokenCount": 324,
+    "totalTokenCount": 138293,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137515
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 324
+      }
+    ],
+    "thoughtsTokenCount": 454,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s7e4edea487\",\n  \"instances\": [\n    {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"she\", \"span\": \"she\"},\n    {\"t\": \"mention\", \"id\": \"m2\", \"word\": \"it\", \"span\": \"it\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"lock\", \"actor\": \"@m1\", \"patient\": \"@m2\", \"tense\": \"past\", \"span\": \"she did not lock it\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"did not\"},\n    {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@s1.n1\", \"certainty\": \"certain\", \"span\": \"she\"},\n    {\"t\": \"coref\", \"id\": \"c2\", \"mention\": \"@m2\", \"antecedent\": \"@s1.x1\", \"certainty\": \"certain\", \"span\": \"it\"},\n    {\"t\": \"revision\", \"id\": \"r1\", \"kind\": \"replaces\", \"target\": [\"@s1.v1\"], \"by\": [\"@s1\"], \"certainty\": \"certain\", \"span\": \"No\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s7e4edea487",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "she",
+        "span": "she"
+      },
+      {
+        "t": "mention",
+        "id": "m2",
+        "word": "it",
+        "span": "it"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "lock",
+        "actor": "@m1",
+        "patient": "@m2",
+        "tense": "past",
+        "span": "she did not lock it"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@s1.n1",
+        "certainty": "certain",
+        "span": "she"
+      },
+      {
+        "t": "coref",
+        "id": "c2",
+        "mention": "@m2",
+        "antecedent": "@s1.x1",
+        "certainty": "certain",
+        "span": "it"
+      },
+      {
+        "t": "revision",
+        "id": "r1",
+        "kind": "replaces",
+        "target": [
+          "@s1.v1"
+        ],
+        "by": [
+          "@s1"
+        ],
+        "certainty": "certain",
+        "span": "No"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 1,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 6,
+    "category": "contrast",
+    "text": "No, she did not lock it.",
+    "key": "7e4edea487"
+  }
+}

@@ -387,6 +387,48 @@ FAKE_SCRIPT = textwrap.dedent('''
 ''')
 
 
+class RevisionUnits(unittest.TestCase):
+    """A case's comparison units hold its links: a reply without the link, with another kind, at another certainty
+    or to another claim differs — although the statements of a replacement are the same with or without it."""
+
+    def setUp(self):
+        self.case = next(c for c in S.cases_of(CATALOG, "revision", ("held_out",)) if c["text"] == "No, he painted it on Wednesday.")
+
+    def units(self, instances):
+        return S.case_units(self.case, instances, CATALOG)
+
+    def test_the_link_is_part_of_what_is_compared(self):
+        want = self.units(self.case["instances"])
+        relabelled = [dict(i, id="z9") if i["t"] == "revision" else i for i in self.case["instances"]]
+        self.assertTrue(S.same(want, self.units(relabelled)))                              # whatever the link is called
+        self.assertEqual(sum(1 for atom, _tv in want if atom[0] == "Revision"), 1)
+        without = [i for i in self.case["instances"] if i["t"] != "revision"]
+        self.assertFalse(S.same(want, self.units(without)))                                # no link: the earlier claim stays
+        for change in ({"kind": "withdraws"}, {"certainty": "likely"}, {"target": ["@s1.v1"]}, {"by": []}):
+            other = [dict(i, **change) if i["t"] == "revision" else i for i in self.case["instances"]]
+            self.assertFalse(S.same(want, self.units(other)), change)
+
+    def test_what_a_replacement_states_is_the_same_with_and_without_its_link(self):
+        without = [i for i in self.case["instances"] if i["t"] != "revision"]
+        self.assertEqual(S.case_statements(self.case, self.case["instances"], CATALOG),
+                         S.case_statements(self.case, without, CATALOG))                   # … which is why the unit is there
+
+    def test_a_reply_is_scored_with_its_link(self):
+        heads = T.load_substrate()["heads"]
+        spans = {"m1": "he", "c1": "he", "m2": "it", "c2": "it", "v1": "he painted it", "t1": "on Wednesday", "r1": "No"}
+        good = [dict(i, span=spans[i["id"]]) for i in self.case["instances"]]
+        row = S.score_record(self.case, {"run": 1, "response": {"instances": good, "unmapped": []}}, CATALOG, heads, None)
+        self.assertTrue(row["pass"], row["reasons"])
+        row = S.score_record(self.case, {"run": 1, "response": {"instances": [i for i in good if i["t"] != "revision"],
+                                                                "unmapped": []}}, CATALOG, heads, None)
+        self.assertFalse(row["pass"])
+        self.assertIn("revision did not fire", row["reasons"])
+
+    def test_a_case_without_a_link_has_no_such_unit(self):
+        c = case("transfer", "held_out", "Lamine handed Teodor an envelope.")
+        self.assertEqual(S.case_units(c, c["instances"], CATALOG), units(c["instances"]))
+
+
 class EndToEndTests(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()

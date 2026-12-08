@@ -1,0 +1,124 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "70d7a3c3c67549053af536b5cc62b8c40a56d7e82f2e8e513765776b0c32dec8",
+  "item": {
+    "id": "s14edbed526",
+    "text": "No, she scrubbed it.",
+    "context_sha256": "a21be8392ee18bd7319751936f47af91402fd8040d94fe3b439c4674749d4bd3"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137511,
+    "output": 264,
+    "thinking": 425,
+    "total": 138200,
+    "cached": 135282,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 137511,
+    "candidatesTokenCount": 264,
+    "totalTokenCount": 138200,
+    "cachedContentTokenCount": 135282,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137511
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135282
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 264
+      }
+    ],
+    "thoughtsTokenCount": 425,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s14edbed526\", \"instances\": [{\"t\": \"mention\", \"id\": \"m1\", \"word\": \"she\", \"span\": \"she\"}, {\"t\": \"mention\", \"id\": \"m2\", \"word\": \"it\", \"span\": \"it\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"scrub\", \"actor\": \"@m1\", \"patient\": \"@m2\", \"tense\": \"past\", \"span\": \"she scrubbed it\"}, {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@s1.n1\", \"certainty\": \"certain\", \"span\": \"she\"}, {\"t\": \"coref\", \"id\": \"c2\", \"mention\": \"@m2\", \"antecedent\": \"@s1.x1\", \"certainty\": \"certain\", \"span\": \"it\"}, {\"t\": \"revision\", \"id\": \"v1\", \"kind\": \"replaces\", \"target\": [\"@s1.v1\"], \"by\": [\"@e1\"], \"certainty\": \"certain\", \"span\": \"No\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s14edbed526",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "she",
+        "span": "she"
+      },
+      {
+        "t": "mention",
+        "id": "m2",
+        "word": "it",
+        "span": "it"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "scrub",
+        "actor": "@m1",
+        "patient": "@m2",
+        "tense": "past",
+        "span": "she scrubbed it"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@s1.n1",
+        "certainty": "certain",
+        "span": "she"
+      },
+      {
+        "t": "coref",
+        "id": "c2",
+        "mention": "@m2",
+        "antecedent": "@s1.x1",
+        "certainty": "certain",
+        "span": "it"
+      },
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "replaces",
+        "target": [
+          "@s1.v1"
+        ],
+        "by": [
+          "@e1"
+        ],
+        "certainty": "certain",
+        "span": "No"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "87a88127d0b4",
+  "run": 1,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 13,
+    "category": "positive",
+    "text": "No, she scrubbed it.",
+    "key": "14edbed526"
+  }
+}

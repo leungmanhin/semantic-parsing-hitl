@@ -764,6 +764,8 @@ def _reading(lines: list, label: str, row: dict | None, advisory: tuple) -> None
         lines.append(f"    {mark} {f.get('kind')}: {str(f.get('detail') or f.get('message') or '')[:300]}")
     for s in row.get("supersedes") or []:
         lines.append(f"    supersedes {json.dumps(s, ensure_ascii=False)}")
+    for s in row.get("revisions") or []:
+        lines.append(f"    revision {json.dumps(s, ensure_ascii=False)}")
     master = row.get("master") or {}
     if master.get("error"):
         lines.append(f"    for upstream master: ERROR {master['error']}")

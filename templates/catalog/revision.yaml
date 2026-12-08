@@ -1,0 +1,315 @@
+# Template: revision  (a later sentence denies, replaces or takes back a claim the text made earlier)
+#
+# The earlier sentence is never rewritten. The revising sentence is parsed for what it states itself, and this
+# instance says WHICH earlier claim it revises and how sure the text makes that: the parser's resolution, kept
+# apart from the statements as a coreference is. The link is no statement: the program acts on it (tmpl.emit,
+# Taking back). While the certainty is `certain` the claim is taken back — under `denies` it stands inside
+# (Not …), under `replaces` and `withdraws` no statement is written from it any more —, and in the
+# sentence-by-sentence mode the sentence's record lists the earlier statements under `supersedes` and the link
+# under `revisions` (tmpl.blocks). At any other certainty nothing is taken back: both claims stand, and the
+# record says that the link is open.
+#
+# A sentence that revises a REVISING sentence names what that sentence stated, like any other: its clause, or — a
+# bare denial or withdrawal wrote nothing else — its revision instance. A taking back that puts nothing in place
+# (`withdraws`) then UNDOES that revision: the denial or the correction goes, and the claim it had taken back
+# stands again, stated anew in the later sentence's record (`restored`).
+
+id: revision
+family: link
+shape: link
+title: A later sentence denies, replaces or takes back an earlier claim of the text
+status: draft
+
+trigger:
+  construction: >
+    The judgement that a sentence REVISES a claim the text itself made in an earlier sentence: it
+    denies it (that is not true), replaces it (in fact it was in the shed; no, she left on Friday;
+    no, she did not leave) or takes it back (forget that). The earlier sentence stays as it was
+    parsed. Parse what the revising sentence states itself as usual — its own clause, its pronouns
+    as mentions with corefs — and add a revision instance: `target` names the earlier instance
+    that stated what is revised, and no more (the predication for a whole claim; the scope over it
+    for a negated, hedged or modal claim; the time or place attachment alone when the later sentence
+    gives only another time or place); `by` names the instances of the revising sentence that state
+    the claim anew; `certainty` says how sure the text makes it that THIS claim is the one revised,
+    as for a coref — where the text leaves two claims open, one instance per candidate. A bare
+    denial or withdrawal has no clause of its own: the revision instance is all it writes — no
+    mention for "that", no copular, no negation — and that instance is what a later sentence
+    names when it revises the denial or withdrawal in its turn (forget that, after that is not
+    true).
+  surface_forms:
+    - "<claim>. That is not true / That is wrong."       # denies: no clause of its own
+    - "<claim>. In fact / Actually / No, <clause>."      # replaces, also by a negated clause
+    - "<claim>. Forget that / Scratch that."             # withdraws
+  boundary:                   # looks like a revision but is not one
+    - >-
+      a claim the text only reported or supposed — Odile said the gate was shut. It was open: the
+      text never made that claim; the later clause is a claim of its own, no revision
+    - >-
+      a change in the world — the gate was open; later Pieter shut it: a new event, no revision
+    - >-
+      what an earlier sentence MEANT — I meant the fee, not the room; that was a joke: unmapped (G11)
+    - >-
+      a correction with no clause of its own — no, Pieter; on Friday, I mean: unmapped (G11)
+    - >-
+      a hedged second thought — perhaps it was Friday: the claim is not taken back; the clause with
+      its hedge, no revision
+
+slots:
+  id:        {type: id, required: true, doc: "your label for the link (v1, v2 …)"}
+  kind:      {type: enum, values: [denies, replaces, withdraws], required: true,
+              doc: "denies: a bare denial of the claim; replaces: the sentence states another claim in its place, a negated one included; withdraws: the claim is taken back and nothing put in its place"}
+  target:    {type: refs, class: Proposition, required: true, withdraws: true, consumes_when: "certainty == certain",
+              restores_when: "kind == withdraws",
+              doc: "the earlier claim: the id of the instance that stated it — after a CONTEXT its qualified id (@s1.e1)"}
+  by:        {type: list, class: Proposition, required: false, in_place_of: target,
+              doc: "replaces only: what states the claim anew (the new clause, its scope when it is negated or hedged, or the new time or place alone)"}
+  certainty: {type: enum, values: [certain, likely, unsure, unlikely], required: true,
+              doc: "how sure the text makes it that this claim is the one revised; the program takes the claim back only when certain"}
+
+emits:
+  # a denial the parser is sure of: the earlier claim stands inside the denial, at the sentence's own commitment
+  # (no `truth: inherit` — the denier is sure, however hedged the claim was)
+  - atom: "(Not {target})"
+    when: "kind == denies and certainty == certain"
+
+examples:
+  shown:
+    - category: positive
+      note: a replacement — the new clause is parsed as usual; the link names the earlier clause and the new one
+      text: "The ladder is in the pantry. Actually it is in the shed."
+      instances:
+        - {t: witness, id: x1, class: ladder, definite: true, span: "The ladder"}
+        - {t: witness, id: x2, class: pantry, definite: true, span: "the pantry"}
+        - {t: locative, id: l1, thing: "@x1", place: "@x2", head: LocatedIn, preposition: in, tense: present, span: "The ladder is in the pantry"}
+        - {t: mention, id: m1, word: it, span: "it"}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@x1", certainty: certain, span: ["The ladder", "it"]}
+        - {t: witness, id: x3, class: shed, definite: true, span: "the shed"}
+        - {t: locative, id: l2, thing: "@m1", place: "@x3", head: LocatedIn, preposition: in, tense: present, span: "it is in the shed"}
+        - {t: revision, id: v1, kind: replaces, target: ["@l1"], by: ["@l2"], certainty: certain, span: "Actually"}
+    - category: positive
+      note: a bare denial — the revision instance is all the second sentence writes
+      text: "Henrike paid the miller. That is not true."
+      instances:
+        - {t: named-entity, id: n1, name: "Henrike", span: "Henrike"}
+        - {t: witness, id: x1, class: miller, definite: true, span: "the miller"}
+        - {t: activity, id: e1, verb: pay, actor: "@n1", patient: "@x1", tense: past, span: "Henrike paid the miller"}
+        - {t: revision, id: v1, kind: denies, target: ["@e1"], certainty: certain, span: "That is not true"}
+  held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: read after a context — a bare denial of the earlier claim; the target is that claim's qualified id
+      context:
+        - text: "Lamine sold the quilt."
+          instances:
+            - {t: named-entity, id: n1, name: "Lamine"}
+            - {t: witness, id: x1, class: quilt, definite: true}
+            - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: past}
+      text: "That is false."
+      instances:
+        - {t: revision, id: v1, kind: denies, target: ["@s1.e1"], certainty: certain}
+    - category: positive
+      note: the clause is said again with another time — the target is the earlier time alone; the earlier clause stays
+      context:
+        - text: "Teodor painted the fence on Monday."
+          instances:
+            - {t: named-entity, id: n1, name: "Teodor"}
+            - {t: witness, id: x1, class: fence, definite: true}
+            - {t: activity, id: v1, verb: paint, actor: "@n1", patient: "@x1", tense: past}
+            - {t: time, id: t1, event: "@v1", weekday: monday}
+      text: "No, he painted it on Wednesday."
+      instances:
+        - {t: mention, id: m1, word: he}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.n1", certainty: certain}
+        - {t: mention, id: m2, word: it}
+        - {t: coref, id: c2, mention: "@m2", antecedent: "@s1.x1", certainty: certain}
+        - {t: activity, id: v1, verb: paint, actor: "@m1", patient: "@m2", tense: past}
+        - {t: time, id: t1, event: "@v1", weekday: wednesday}
+        - {t: revision, id: r1, kind: replaces, target: ["@s1.t1"], by: ["@t1"], certainty: certain}
+    - category: positive
+      note: only the time is given anew — the target is the earlier time alone; the thing and what else was said of it stay
+      context:
+        - text: "The fair is on Thursday."
+          instances:
+            - {t: witness, id: x1, class: fair, definite: true, eventive: true}
+            - {t: time, id: t1, event: "@x1", weekday: thursday, tense: present}
+      text: "In fact the fair is on Saturday."
+      instances:
+        - {t: witness, id: x1, class: fair, definite: true, eventive: true}
+        - {t: coref, id: c1, mention: "@x1", antecedent: "@s1.x1", certainty: certain}
+        - {t: time, id: t1, event: "@x1", weekday: saturday, tense: present}
+        - {t: revision, id: r1, kind: replaces, target: ["@s1.t1"], by: ["@t1"], certainty: certain}
+    - category: positive
+      note: a withdrawal — nothing is put in the claim's place
+      context:
+        - text: "Ottoline will bring the lantern."
+          instances:
+            - {t: named-entity, id: n1, name: "Ottoline"}
+            - {t: witness, id: x1, class: lantern, definite: true}
+            - {t: motion, id: e1, verb: bring, mover: "@n1", moved: "@x1", tense: future}
+      text: "Strike that."
+      instances:
+        - {t: revision, id: r1, kind: withdraws, target: ["@s1.e1"], certainty: certain}
+    - category: positive
+      note: the revised time is two sentences back, and a repeated name is linked as always
+      context:
+        - text: "Corvin sailed in March."
+          instances:
+            - {t: named-entity, id: n1, name: "Corvin"}
+            - {t: motion, id: v1, verb: sail, mover: "@n1", tense: past}
+            - {t: time, id: t1, event: "@v1", month: march}
+        - text: "Ines fed the hens."
+          instances:
+            - {t: named-entity, id: n1, name: "Ines"}
+            - {t: group, id: g1, class: hen, definite: true}
+            - {t: activity, id: v1, verb: feed, actor: "@n1", patient: "@g1", tense: past}
+      text: "Sorry, Corvin sailed in April."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: coref, id: c1, mention: "@n1", antecedent: "@s1.n1", certainty: certain}
+        - {t: motion, id: v1, verb: sail, mover: "@n1", tense: past}
+        - {t: time, id: t1, event: "@v1", month: april}
+        - {t: revision, id: r1, kind: replaces, target: ["@s1.t1"], by: ["@t1"], certainty: certain}
+    - category: positive
+      note: a hedged claim denied — the target is the hedge, the scope that stated the claim
+      context:
+        - text: "Bram probably oiled the hinge."
+          instances:
+            - {t: named-entity, id: n1, name: "Bram"}
+            - {t: witness, id: x1, class: hinge, definite: true}
+            - {t: activity, id: v1, verb: oil, actor: "@n1", patient: "@x1", tense: past}
+            - {t: hedge, id: s1, over: ["@v1"], word: probably}
+      text: "That is not right."
+      instances:
+        - {t: revision, id: r1, kind: denies, target: ["@s1.s1"], certainty: certain}
+    - category: contrast
+      note: a denial with a clause of its own is a replacement by that clause — its negation is what states the claim anew
+      context:
+        - text: "Yusra locked the cellar."
+          instances:
+            - {t: named-entity, id: n1, name: "Yusra"}
+            - {t: witness, id: x1, class: cellar, definite: true}
+            - {t: activity, id: v1, verb: lock, actor: "@n1", patient: "@x1", tense: past}
+      text: "No, she did not lock it."
+      instances:
+        - {t: mention, id: m1, word: she}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.n1", certainty: certain}
+        - {t: mention, id: m2, word: it}
+        - {t: coref, id: c2, mention: "@m2", antecedent: "@s1.x1", certainty: certain}
+        - {t: activity, id: v1, verb: lock, actor: "@m1", patient: "@m2", tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: revision, id: r1, kind: replaces, target: ["@s1.v1"], by: ["@s1"], certainty: certain}
+    - category: positive
+      note: the text leaves open which of two earlier claims is corrected — one link per candidate, nothing taken back
+      context:
+        - text: "The sieve is in the loft and the funnel is in the porch."
+          instances:
+            - {t: witness, id: x1, class: sieve, definite: true}
+            - {t: witness, id: x2, class: loft, definite: true}
+            - {t: locative, id: l1, thing: "@x1", place: "@x2", head: LocatedIn, preposition: in, tense: present}
+            - {t: witness, id: x3, class: funnel, definite: true}
+            - {t: witness, id: x4, class: porch, definite: true}
+            - {t: locative, id: l2, thing: "@x3", place: "@x4", head: LocatedIn, preposition: in, tense: present}
+      text: "No, it is in the larder."
+      instances:
+        - {t: mention, id: m1, word: it}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.x1", certainty: unsure}
+        - {t: coref, id: c2, mention: "@m1", antecedent: "@s1.x3", certainty: unsure}
+        - {t: witness, id: x1, class: larder, definite: true}
+        - {t: locative, id: l1, thing: "@m1", place: "@x1", head: LocatedIn, preposition: in, tense: present}
+        - {t: revision, id: r1, kind: replaces, target: ["@s1.l1"], by: ["@l1"], certainty: unsure}
+        - {t: revision, id: r2, kind: replaces, target: ["@s1.l2"], by: ["@l1"], certainty: unsure}
+    - category: positive
+      note: two sentences in one item — the withdrawal names the first sentence's own instance
+      text: "Ilse baked the loaf. Disregard that."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: witness, id: x1, class: loaf, definite: true}
+        - {t: creation, id: e1, verb: bake, creator: "@n1", product: "@x1", tense: past}
+        - {t: revision, id: r1, kind: withdraws, target: ["@e1"], certainty: certain}
+    - category: abstain
+      note: what the earlier sentence MEANT — no claim is denied, replaced or taken back; reported (G11)
+      context:
+        - text: "The hall is free."
+          instances:
+            - {t: witness, id: x1, class: hall, definite: true}
+            - {t: copular, id: c1, subject: "@x1", predicate: free, form: adjective, tense: present}
+      text: "I meant that the hall costs nothing."
+      expected: {abstain: true, gap: G11, span: "I meant that the hall costs nothing"}
+    - category: abstain
+      note: the text only reported the claim — the later clause is a denial of its own, with a coref; no revision
+      context:
+        - text: "Wren said that the well was dry."
+          instances:
+            - {t: named-entity, id: n1, name: "Wren"}
+            - {t: witness, id: x1, class: well, definite: true}
+            - {t: copular, id: c1, subject: "@x1", predicate: dry, form: adjective, tense: past}
+            - {t: attitude, id: a1, verb: say, holder: "@n1", content: ["@c1"], factive: false, tense: past}
+      text: "It was not dry."
+      expected: {abstain: true, template: negation}
+    - category: positive
+      note: the sentence before was itself a bare denial — taken back, its revision instance is the target; the first claim stands again
+      context:
+        - text: "Ilse varnished the oar."
+          instances:
+            - {t: named-entity, id: n1, name: "Ilse"}
+            - {t: witness, id: x1, class: oar, definite: true}
+            - {t: activity, id: e1, verb: varnish, actor: "@n1", patient: "@x1", tense: past}
+        - text: "That is untrue."
+          instances:
+            - {t: revision, id: v1, kind: denies, target: ["@s1.e1"], certainty: certain}
+      text: "Ignore that last remark."
+      instances:
+        - {t: revision, id: v1, kind: withdraws, target: ["@s2.v1"], certainty: certain}
+    - category: positive
+      note: the sentence before was a correction — taken back, its revision instance is the target; what it stated goes with it
+      context:
+        - text: "The thimble is in the scullery."
+          instances:
+            - {t: witness, id: x1, class: thimble, definite: true}
+            - {t: witness, id: x2, class: scullery, definite: true}
+            - {t: locative, id: l1, thing: "@x1", place: "@x2", head: LocatedIn, preposition: in, tense: present}
+        - text: "No, it is in the attic."
+          instances:
+            - {t: mention, id: m1, word: it}
+            - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.x1", certainty: certain}
+            - {t: witness, id: x1, class: attic, definite: true}
+            - {t: locative, id: l1, thing: "@m1", place: "@x1", head: LocatedIn, preposition: in, tense: present}
+            - {t: revision, id: v1, kind: replaces, target: ["@s1.l1"], by: ["@l1"], certainty: certain}
+      text: "Cancel my previous remark."
+      instances:
+        - {t: revision, id: v1, kind: withdraws, target: ["@s2.v1"], certainty: certain}
+    - category: positive
+      note: the earlier clause is replaced by a clause with another verb — the target is the earlier predication, and the new clause stands in its place
+      context:
+        - text: "Ilse swept the porch."
+          instances:
+            - {t: named-entity, id: n1, name: "Ilse"}
+            - {t: witness, id: x1, class: porch, definite: true}
+            - {t: activity, id: v1, verb: sweep, actor: "@n1", patient: "@x1", tense: past}
+      text: "No, she scrubbed it."
+      instances:
+        - {t: mention, id: m1, word: she}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.n1", certainty: certain}
+        - {t: mention, id: m2, word: it}
+        - {t: coref, id: c2, mention: "@m2", antecedent: "@s1.x1", certainty: certain}
+        - {t: activity, id: v1, verb: scrub, actor: "@m1", patient: "@m2", tense: past}
+        - {t: revision, id: r1, kind: replaces, target: ["@s1.v1"], by: ["@v1"], certainty: certain}
+
+notes: >
+  THE FIRST SCOPE. One voice: the text revises a claim of its own. A re-reading of what a sentence meant, a
+  change of force (that was a joke), a correction that names only a participant, and a denial by another
+  speaker are not taken (the boundary lines). WHAT THE PROGRAM DOES WITH THE LINK is in tmpl/emit.py (Taking
+  back) and tmpl/blocks.py (REVISIONS): a claim that something else holds — the content of a report, a clause
+  of a rule — is not taken back, and the record says why. A link at less than `certain` takes nothing back.
+  A SENTENCE THAT REVISES A REVISING SENTENCE names what that sentence stated: its clause, or its revision
+  instance when it was a bare denial or withdrawal. A denial of a denial is a double denial. A taking back that
+  puts nothing in place (`withdraws`: target.restores_when) UNDOES the revision it takes back — the denial or the
+  correction goes, and the claim it had taken back stands again — whether the target is the correction's clause
+  or its revision instance (`by` is in_place_of target: what a correction stated goes with it). A denial that
+  names a revision which wrote no statement of its own (a withdrawal, a correction) takes nothing back and says
+  why: the clause is what is denied. A CLAUSE SAID AGAIN WITH ANOTHER TIME OR PLACE (no, he painted it on
+  Wednesday) revises the time or place alone, as the trigger says: the earlier clause stays, and the new one is
+  stated beside it — two mentions of one event, as anywhere else in a text. A CLAIM TAKEN BACK TWICE: after a
+  denial or a withdrawal, a clause linked to the same claim (that is untrue … in fact she left) has nothing left
+  to take back — the record notes it (revision-already-taken, advisory) and both sentences' statements stand. After
+  a correction the earlier version would go on standing beside the later one, so that link is a finding
+  (revision-not-applied): a later correction names what the earlier one stated.

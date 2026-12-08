@@ -140,7 +140,9 @@ class TheEmitterSaysWhatAStatementIsWrittenFrom(unittest.TestCase):
                         self.assertLessEqual(set(held), ids - {r["inst"]}, (tid, r["name"]))
                         self.assertEqual(len(held), len(set(held)), (tid, r["name"]))
                     reached = {r["inst"] for r in out["records"]} | {i for v in out["holds"].values() for i in v}
-                    lost = [i["id"] for i in insts if i.get("id") not in reached and i.get("id") not in out["unstated"]]
+                    # … or the text took it back (``withdrawn``), or it is the link that did (``revisions``)
+                    named = set(out["unstated"]) | set(out["withdrawn"]) | {v["inst"] for v in out["revisions"]}
+                    lost = [i["id"] for i in insts if i.get("id") not in reached and i.get("id") not in named]
                     self.assertEqual(lost, [], (tid, ex.get("text")))
         self.assertGreater(checked, 900)
 

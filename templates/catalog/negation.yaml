@@ -94,3 +94,18 @@ examples:
         - {t: negation, id: s1, over: ["@v1"]}
       unmapped:
         - {span: "March", code: G00}
+    - category: positive
+      note: read after a context that only REPORTED the claim — the denial is a clause of the sentence's own; nothing of the context is revised
+      context:
+        - text: "Wren said that the well was dry."
+          instances:
+            - {t: named-entity, id: n1, name: "Wren"}
+            - {t: witness, id: x1, class: well, definite: true}
+            - {t: copular, id: c1, subject: "@x1", predicate: dry, form: adjective, tense: past}
+            - {t: attitude, id: a1, verb: say, holder: "@n1", content: ["@c1"], factive: false, tense: past}
+      text: "It was not dry."
+      instances:
+        - {t: mention, id: m1, word: it}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.x1", certainty: certain}
+        - {t: copular, id: c2, subject: "@m1", predicate: dry, form: adjective, tense: past}
+        - {t: negation, id: s1, over: ["@c2"]}

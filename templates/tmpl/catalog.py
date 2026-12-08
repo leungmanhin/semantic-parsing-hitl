@@ -20,6 +20,13 @@ Structural invariants checked here (content is reviewed by people, not checked h
   slot with ``alternatives: true`` (each instance it lists is an alternative, a bundle of its own)
   may carry ``|apart`` (one term per alternative, spliced into the shape) or, under ``each`` over
   that slot, ``|shared`` (what alternatives that are one predication share);
+* a refs slot that binds nothing may be marked ``withdraws: true`` (what it holds and no shape renders is taken
+  back: ``tmpl.emit``, Taking back) — then also ``consumes_when``, a condition on the instance's own slots in the
+  grammar of ``when``: the slot holds what it names only while it is true (otherwise it only names it); and
+  ``restores_when``, another such condition: while it is true and no shape writes the slot, an instance it takes
+  back that had itself taken claims back no longer does — they stand as before. A list slot of ids (``class``) of
+  the same template may be marked ``in_place_of: <that slot>``: its instances stand in the place of what the slot
+  took back, and go with the instance when it is taken back in turn;
 * ``one_of`` (exactly one filled), ``any_of`` (at least one filled) and ``at_most_one`` groups list two or more
   slots each; ``truth`` gives ``strength`` / ``confidence``
   clause lists (numbers, or ``{slot, values}`` / ``{from, slot, values}``); a shape's ``stv`` is a
@@ -42,7 +49,7 @@ CATALOG_DIR = os.path.abspath(os.path.join(HERE, os.pardir, "catalog"))
 SLOT_TYPES = {"id", "lemma", "filler", "refs", "enum", "bool", "string", "number", "int", "list"}
 CLASSED = {"lemma", "filler", "refs"}
 CATEGORIES = {"positive", "contrast", "scoped", "optional", "abstain"}
-SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives"}
+SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives", "withdraws", "consumes_when", "restores_when", "in_place_of"}
 #: The trigger fields render_prompt renders: text under any other key would never reach the parser.
 TRIGGER_KEYS = {"construction", "verbs", "verbs_note", "surface_forms", "boundary"}
 #: A template's sections. The prompt renders title, trigger, slots, one_of, any_of and the shown
@@ -168,9 +175,26 @@ def check_template(t: dict, path: str) -> list[str]:
             if spec["type"] != "enum" or not isinstance(ea, dict) or not ea \
                     or any(k not in (spec.get("values") or []) or not isinstance(v, str) or not v for k, v in ea.items()):
                 problems.append(f"slot {sname}: emit_as maps values of an enum slot to the symbols they are emitted as")
-        for key in ("consumes", "bind", "skolemize", "bare_content", "as_variable", "alternatives"):
+        for key in ("consumes", "bind", "skolemize", "bare_content", "as_variable", "alternatives", "withdraws", "consumes_when", "restores_when"):
             if key in spec and spec["type"] != "refs":
                 problems.append(f"slot {sname}: {key} applies to refs slots only")
+        if "withdraws" in spec and (not isinstance(spec["withdraws"], bool) or spec.get("consumes", True) is False     # what a slot takes back
+                                    or any(spec.get(k) for k in ("bind", "skolemize", "as_variable", "state_variable", "alternatives"))):
+            problems.append(f"slot {sname}: withdraws is true or false, on a refs slot that binds nothing and lists no alternatives "
+                            f"(and carries no consumes: false: withdraws says what the slot does with what it holds)")
+        if "consumes_when" in spec:
+            if not spec.get("withdraws"):
+                problems.append(f"slot {sname}: consumes_when applies to a slot with withdraws: true (while it is false the slot only names its instances)")
+            problems += [f"slot {sname}: consumes_when: {m}" for m in check_when(str(spec["consumes_when"]), slots, t.get("lexicon"))]
+        if "restores_when" in spec:
+            if not spec.get("withdraws"):
+                problems.append(f"slot {sname}: restores_when applies to a slot with withdraws: true (what it takes back and writes nothing over "
+                                f"takes nothing back itself any more)")
+            problems += [f"slot {sname}: restores_when: {m}" for m in check_when(str(spec["restores_when"]), slots, t.get("lexicon"))]
+        if "in_place_of" in spec and not (spec["type"] == "list" and spec.get("class") and not spec.get("ids")
+                                          and (slots.get(spec["in_place_of"]) or {}).get("withdraws")):
+            problems.append(f"slot {sname}: in_place_of applies to a list slot with a class (ids of other instances) and names a slot of "
+                            f"the template with withdraws: true")
         if "alternatives" in spec and (not isinstance(spec["alternatives"], bool) or spec.get("consumes", True) is False
                                        or any(spec.get(k) for k in ("bind", "skolemize", "as_variable", "state_variable"))):
             problems.append(f"slot {sname}: alternatives is true or false, on a refs slot that holds its content and binds nothing")

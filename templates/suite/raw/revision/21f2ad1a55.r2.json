@@ -1,0 +1,85 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "item": {
+    "id": "s21f2ad1a55",
+    "text": "That is false.",
+    "context_sha256": "35e022ffa7e0661b2ffae43e5b47ab76948b7b83d9430f1601c78f92db93c4ce"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 137511,
+    "output": 73,
+    "thinking": 305,
+    "total": 137889,
+    "cached": 135462,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 137511,
+    "candidatesTokenCount": 73,
+    "totalTokenCount": 137889,
+    "cachedContentTokenCount": 135462,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137511
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135462
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 73
+      }
+    ],
+    "thoughtsTokenCount": 305,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s21f2ad1a55\", \"instances\": [{\"t\": \"revision\", \"id\": \"v1\", \"kind\": \"denies\", \"target\": [\"@s1.e1\"], \"certainty\": \"certain\", \"span\": \"That is false\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s21f2ad1a55",
+    "instances": [
+      {
+        "t": "revision",
+        "id": "v1",
+        "kind": "denies",
+        "target": [
+          "@s1.e1"
+        ],
+        "certainty": "certain",
+        "span": "That is false"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
+  "manifest_id": "a58690a98beb",
+  "run": 2,
+  "case": {
+    "template": "revision",
+    "section": "held_out",
+    "index": 0,
+    "category": "positive",
+    "text": "That is false.",
+    "key": "21f2ad1a55"
+  }
+}
