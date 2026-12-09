@@ -1,0 +1,102 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sbd8941cb55",
+    "text": "Only Teodor is fond of bitter tea."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139424,
+    "output": 247,
+    "thinking": 449,
+    "total": 140120,
+    "cached": 137375,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139424,
+    "candidatesTokenCount": 247,
+    "totalTokenCount": 140120,
+    "cachedContentTokenCount": 137375,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139424
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137375
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 247
+      }
+    ],
+    "thoughtsTokenCount": 449,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sbd8941cb55\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Teodor\",\n      \"span\": \"Teodor\"\n    },\n    {\n      \"t\": \"adjective-complement\",\n      \"id\": \"p1\",\n      \"bearer\": \"@n1\",\n      \"property\": \"fond\",\n      \"head\": \"Of\",\n      \"object\": \"tea\",\n      \"object_props\": [\n        \"bitter\"\n      ],\n      \"tense\": \"present\",\n      \"span\": \"Teodor is fond of bitter tea\"\n    },\n    {\n      \"t\": \"focus\",\n      \"id\": \"f1\",\n      \"head\": \"Only\",\n      \"filler\": \"@n1\",\n      \"event\": \"@p1\",\n      \"surface\": \"only\",\n      \"span\": \"Only\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sbd8941cb55",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "adjective-complement",
+        "id": "p1",
+        "bearer": "@n1",
+        "property": "fond",
+        "head": "Of",
+        "object": "tea",
+        "object_props": [
+          "bitter"
+        ],
+        "tense": "present",
+        "span": "Teodor is fond of bitter tea"
+      },
+      {
+        "t": "focus",
+        "id": "f1",
+        "head": "Only",
+        "filler": "@n1",
+        "event": "@p1",
+        "surface": "only",
+        "span": "Only"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "adjective-complement",
+    "section": "held_out",
+    "index": 38,
+    "category": "scoped",
+    "text": "Only Teodor is fond of bitter tea.",
+    "key": "bd8941cb55"
+  }
+}

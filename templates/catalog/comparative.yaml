@@ -25,16 +25,24 @@ trigger:
     form, X Vs ADV-er / more ADV than Y. The two sides are referents — a name, a witness, or a
     bare lemma for a non-specific or a class-level standard (smaller than a cat; marble is harder
     than chalk) — or, in the adverbial form, two events: the clause's own and an elliptical
-    second one with the same verb and the standard as its participant, both parsed with the
-    clause's template. The instance names the two sides, the scale (the adjective or adverb
-    lemmatized to its base: taller → tall, more careful → careful, faster → fast, more loudly →
-    loud, better → good), the relation as read (more; less; as for an equative), and a measured
-    gap with its unit or a factor when stated. For a copular comparison the instance stands in
-    place of the copular predication and records the clause's tense; for an adverbial one the
-    events carry the tense. The span is the whole clause for a copular comparison and the
-    comparative phrase for an adverbial one (faster than Odile). A time, a duration, a time
-    relation, a link or a focus on a copular comparison names this instance as its event, as it
-    would a copular predication, and the program mints the state of the ordering holding.
+    second one with the same verb and the standard as its participant (than Odile, than Odile
+    did), both parsed with the clause's template. A clause that is no event but a place or a
+    copular predication measured by an adverb (was in Fennhollow longer than Joost, was awake
+    longer than Odile) is compared the same way: the two sides are the two predications, and
+    the program compares the states of their holding. The instance names the two sides, the
+    scale (the adjective or adverb lemmatized to its base: taller → tall, more careful → careful,
+    faster → fast, more loudly → loud, better → good), the relation as read (more; less; as for
+    an equative), and a measured gap with its unit or a factor when stated. For a copular
+    comparison the instance stands in place of the copular predication and records the clause's
+    tense; when the standard has a clause of its own in ANOTHER tense (Henrike is taller than
+    Marisol was) that tense goes in `standard_tense`: the standard as it was then. For an
+    adverbial one the events or predications carry the tense, and a negation over it (Pieter
+    did not dig deeper than Joost) lists the clause's own event AND this instance — never the
+    event alone —, the second event staying outside. The span is the whole clause for a copular
+    comparison and the comparative phrase for an adverbial one (faster than Odile). A time, a
+    duration, a time relation, a link or a focus on a copular comparison names this instance as
+    its event, as it would a copular predication, and the program mints the state of the ordering
+    holding.
   surface_forms:
     - "<X> is ADJ-er / more ADJ than <Y>"                  # Odile is older than Henrike: relation more
     - "<X> is less ADJ than <Y>"                           # Henrike is less patient than Odile: relation less, the pair swapped
@@ -68,9 +76,10 @@ trigger:
       badgers as: no slot here; parse what stands on its own (Pieter has blankets) and report the
       comparative phrase as unmapped
     - >-
-      a standard that is a clause — taller than Marisol was, older than she looks: no slot here,
-      and with no standard the comparative cannot be encoded at all; report the whole
-      comparative clause as unmapped (Henrike is taller than Marisol was)
+      a standard whose clause has another predicate — older than she looks: no slot here, and
+      with no standard the comparative cannot be encoded at all; report the whole comparative
+      clause as unmapped (Odile is older than she looks); the same predicate in another tense
+      (taller than Marisol was) is `standard_tense`
     - >-
       a correlative — the older the wine, the better: a covariation, not a comparison; reported
       as unmapped
@@ -85,10 +94,10 @@ trigger:
 
 slots:
   id:       {type: id, required: true, doc: "your label for the comparison (c1, c2 …)"}
-  subject:  {type: filler, class: Class, required: true,
-             doc: "the side that is compared: the subject's referent id (a name, a witness), or the clause's event for an adverbial comparison, or a bare lemma for a class (marble)"}
-  standard: {type: filler, class: Class, required: true,
-             doc: "the than-phrase or as-phrase: a referent id, the elliptical second event for an adverbial comparison, or a bare lemma for a non-specific or a class-level standard (smaller than a cat; harder than chalk)"}
+  subject:  {type: filler, class: Class, required: true, as_state: true,
+             doc: "the side that is compared: the subject's referent id (a name, a witness), or the clause's event for an adverbial comparison (its place or copular predication when the clause is no event), or a bare lemma for a class (marble)"}
+  standard: {type: filler, class: Class, required: true, as_state: true, staged_by: standard_tense,
+             doc: "the than-phrase or as-phrase: a referent id, the elliptical second event for an adverbial comparison (the second place or copular predication when the clause is no event), or a bare lemma for a non-specific or a class-level standard (smaller than a cat; harder than chalk)"}
   scale:    {type: lemma, class: Class, required: true,
              doc: "the adjective or adverb lemmatized to its base form (taller → tall, more careful → careful, faster → fast, more loudly → loud, better → good, worse → bad); the pole as written, never its opposite (shorter → short)"}
   relation: {type: enum, values: [more, less, as], required: true,
@@ -100,6 +109,8 @@ slots:
              doc: "true when both sides are classes, a kind-level comparison (marble is harder than chalk; badgers are faster than storks); absent otherwise"}
   tense:    {type: enum, values: [past, present, future], required: false, default: present,
              doc: "the copular clause's tense (is / was / will be taller); omit for an adverbial comparison, whose events carry the tense"}
+  standard_tense: {type: enum, class: Class, values: [past, present, future], required: false,
+             doc: "only for a copular comparison whose standard has a clause of its own in ANOTHER tense than the comparison's (is taller than Marisol was → past; was taller than Marisol is → present): the standard as it was, is or will be then; absent when the tenses agree or no second clause is written"}
 
 truth:
   strength:                    # an individual comparison is a fact; a class-level one is a bare generalization
@@ -259,6 +270,23 @@ examples:
         - {t: comparative, id: c1, subject: "@v1", standard: "@v2", scale: fast, relation: more, span: "faster than Odile"}
         - {t: habitual, id: h1, event: "@v1", span: "Marisol swims"}
         - {t: habitual, id: h2, event: "@v2", span: "Odile"}
+    - category: positive
+      note: the standard in another tense than the comparison — the standard as she was then
+      text: "Henrike is taller than Marisol was."
+      instances:
+        - {t: named-entity, id: n1, name: "Henrike", span: "Henrike"}
+        - {t: named-entity, id: n2, name: "Marisol", span: "Marisol"}
+        - {t: comparative, id: c1, subject: "@n1", standard: "@n2", scale: tall, relation: more, tense: present, standard_tense: past, span: "Henrike is taller than Marisol was"}
+    - category: positive
+      note: a clause that is no event — two place predications compared, the second elliptical; the program compares the states of their holding
+      text: "Joost was in Fennhollow longer than Pieter."
+      instances:
+        - {t: named-entity, id: n1, name: "Joost", span: "Joost"}
+        - {t: named-entity, id: n2, name: "Pieter", span: "Pieter"}
+        - {t: named-entity, id: n3, name: "Fennhollow", span: "Fennhollow"}
+        - {t: locative, id: l1, thing: "@n1", place: "@n3", head: LocatedIn, preposition: in, tense: past, span: "Joost was in Fennhollow"}
+        - {t: locative, id: l2, thing: "@n2", place: "@n3", head: LocatedIn, preposition: in, tense: past, span: "Pieter"}
+        - {t: comparative, id: c1, subject: "@l1", standard: "@l2", scale: long, relation: more, span: "longer than Pieter"}
     - category: abstain
       text: "The barrow is very crooked."
       expected: {abstain: true, template: degree}                     # a degree word, no standard
@@ -394,6 +422,83 @@ examples:
     - category: abstain
       text: "Teodor has more quilts than Yusra."
       expected: {abstain: true, gap: G00, span: "more quilts than Yusra"}   # a comparison of quantities
-    - category: abstain
+    - category: positive
+      note: a standard with a clause of its own in another tense — the standard as she was then
       text: "Ottoline is taller than Yusra was."
-      expected: {abstain: true, gap: G00, span: "than Yusra was"}     # a clausal standard
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: named-entity, id: n2, name: "Yusra"}
+        - {t: comparative, id: c1, subject: "@n1", standard: "@n2", scale: tall, relation: more, tense: present, standard_tense: past}
+    - category: positive
+      note: the comparison in the past, the standard now — the stage inside the clause's tense
+      text: "Teodor was richer than Bram is."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: comparative, id: c1, subject: "@n1", standard: "@n2", scale: rich, relation: more, tense: past, standard_tense: present}
+    - category: abstain
+      text: "Ines is poorer than Wren thinks."
+      expected: {abstain: true, gap: G00, span: "Ines is poorer than Wren thinks"}   # a standard whose clause has another predicate
+    - category: positive
+      note: an adverbial comparative whose elliptical second event keeps an auxiliary (did) — the second event, its tense the auxiliary's
+      text: "Corvin swam farther than Bram did."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: activity, id: v1, verb: swim, actor: "@n1", tense: past}
+        - {t: activity, id: v2, verb: swim, actor: "@n2", tense: past}
+        - {t: comparative, id: c1, subject: "@v1", standard: "@v2", scale: far, relation: more}
+    - category: positive
+      note: the auxiliary in the present (does) — two habits compared
+      text: "Ottoline rows harder than Lamine does."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: activity, id: v1, verb: row, actor: "@n1", tense: present}
+        - {t: activity, id: v2, verb: row, actor: "@n2", tense: present}
+        - {t: comparative, id: c1, subject: "@v1", standard: "@v2", scale: hard, relation: more}
+        - {t: habitual, id: h1, event: "@v1"}
+        - {t: habitual, id: h2, event: "@v2"}
+    - category: scoped
+      note: a denied adverbial comparison — the clause's own event and the comparison denied together, the standard's event stands
+      text: "Yusra did not swim farther than Lamine did."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: activity, id: v1, verb: swim, actor: "@n1", tense: past}
+        - {t: activity, id: v2, verb: swim, actor: "@n2", tense: past}
+        - {t: comparative, id: c1, subject: "@v1", standard: "@v2", scale: far, relation: more}
+        - {t: negation, id: s1, over: ["@v1", "@c1"]}
+    - category: abstain
+      text: "Teodor swam farther."
+      expected: {abstain: true, gap: G01, span: "farther"}            # an adverbial comparative with no standard
+    - category: positive
+      note: a clause that is no event — the two place predications are the sides, the states of their holding compared
+      text: "Ottoline had been in Aldmoor longer than Teodor."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: named-entity, id: n2, name: "Teodor"}
+        - {t: named-entity, id: n3, name: "Aldmoor"}
+        - {t: locative, id: l1, thing: "@n1", place: "@n3", head: LocatedIn, preposition: in, tense: past}
+        - {t: locative, id: l2, thing: "@n2", place: "@n3", head: LocatedIn, preposition: in, tense: past}
+        - {t: comparative, id: c1, subject: "@l1", standard: "@l2", scale: long, relation: more}
+    - category: positive
+      note: two copular predications as the sides — both were ill, the one state longer than the other
+      text: "Yusra was ill longer than Lamine."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: copular, id: k1, subject: "@n1", predicate: ill, form: adjective, tense: past}
+        - {t: copular, id: k2, subject: "@n2", predicate: ill, form: adjective, tense: past}
+        - {t: comparative, id: c1, subject: "@k1", standard: "@k2", scale: long, relation: more}
+    - category: scoped
+      note: a denied comparison of two states — the clause's own predication and the comparison denied together, the standard's state stands
+      text: "Ines was not in the barn longer than Wren."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: named-entity, id: n2, name: "Wren"}
+        - {t: witness, id: x1, class: barn, definite: true}
+        - {t: locative, id: l1, thing: "@n1", place: "@x1", head: LocatedIn, preposition: in, tense: past}
+        - {t: locative, id: l2, thing: "@n2", place: "@x1", head: LocatedIn, preposition: in, tense: past}
+        - {t: comparative, id: c1, subject: "@l1", standard: "@l2", scale: long, relation: more}
+        - {t: negation, id: s1, over: ["@l1", "@c1"]}

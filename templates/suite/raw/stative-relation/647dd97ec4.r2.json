@@ -1,0 +1,99 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s647dd97ec4",
+    "text": "Teodor needs the new ladder."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139422,
+    "output": 169,
+    "thinking": 265,
+    "total": 139856,
+    "cached": 137373,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139422,
+    "candidatesTokenCount": 169,
+    "totalTokenCount": 139856,
+    "cachedContentTokenCount": 137373,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139422
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137373
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 169
+      }
+    ],
+    "thoughtsTokenCount": 265,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s647dd97ec4\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ladder\", \"definite\": true, \"props\": [\"new\"], \"span\": \"the new ladder\"},\n    {\"t\": \"stative-relation\", \"id\": \"p1\", \"relation\": \"need\", \"subject\": \"@n1\", \"object\": \"@x1\", \"tense\": \"present\", \"span\": \"Teodor needs the new ladder\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s647dd97ec4",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ladder",
+        "definite": true,
+        "props": [
+          "new"
+        ],
+        "span": "the new ladder"
+      },
+      {
+        "t": "stative-relation",
+        "id": "p1",
+        "relation": "need",
+        "subject": "@n1",
+        "object": "@x1",
+        "tense": "present",
+        "span": "Teodor needs the new ladder"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "stative-relation",
+    "section": "held_out",
+    "index": 41,
+    "category": "contrast",
+    "text": "Teodor needs the new ladder.",
+    "key": "647dd97ec4"
+  }
+}

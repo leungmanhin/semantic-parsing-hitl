@@ -1,0 +1,120 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sdb1c09f972",
+    "text": "Yusra did not swim farther than Lamine did."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139427,
+    "output": 282,
+    "thinking": 612,
+    "total": 140321,
+    "cached": 137378,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139427,
+    "candidatesTokenCount": 282,
+    "totalTokenCount": 140321,
+    "cachedContentTokenCount": 137378,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139427
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137378
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 282
+      }
+    ],
+    "thoughtsTokenCount": 612,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sdb1c09f972\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"swim\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra did not swim\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"swim\", \"actor\": \"@n2\", \"tense\": \"past\", \"span\": \"Lamine did\"},\n    {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@v1\", \"standard\": \"@v2\", \"scale\": \"far\", \"relation\": \"more\", \"span\": \"farther than Lamine did\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\", \"@c1\"], \"span\": \"did not\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sdb1c09f972",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "swim",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Yusra did not swim"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "swim",
+        "actor": "@n2",
+        "tense": "past",
+        "span": "Lamine did"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@v1",
+        "standard": "@v2",
+        "scale": "far",
+        "relation": "more",
+        "span": "farther than Lamine did"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1",
+          "@c1"
+        ],
+        "span": "did not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 25,
+    "category": "scoped",
+    "text": "Yusra did not swim farther than Lamine did.",
+    "key": "db1c09f972"
+  }
+}

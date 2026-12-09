@@ -1,0 +1,99 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s05927dd852",
+    "text": "Teodor cooked the frozen eel."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139423,
+    "output": 213,
+    "thinking": 269,
+    "total": 139905,
+    "cached": 137374,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139423,
+    "candidatesTokenCount": 213,
+    "totalTokenCount": 139905,
+    "cachedContentTokenCount": 137374,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139423
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137374
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 213
+      }
+    ],
+    "thoughtsTokenCount": 269,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s05927dd852\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Teodor\",\n      \"span\": \"Teodor\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"eel\",\n      \"definite\": true,\n      \"props\": [\"frozen\"],\n      \"span\": \"the frozen eel\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"v1\",\n      \"verb\": \"cook\",\n      \"actor\": \"@n1\",\n      \"patient\": \"@x1\",\n      \"tense\": \"past\",\n      \"span\": \"Teodor cooked the frozen eel\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s05927dd852",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "eel",
+        "definite": true,
+        "props": [
+          "frozen"
+        ],
+        "span": "the frozen eel"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "cook",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Teodor cooked the frozen eel"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 43,
+    "category": "contrast",
+    "text": "Teodor cooked the frozen eel.",
+    "key": "05927dd852"
+  }
+}

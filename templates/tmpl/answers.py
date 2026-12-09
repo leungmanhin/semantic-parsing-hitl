@@ -229,14 +229,17 @@ def _expand(items: list) -> list[str]:
 
 def derived_statements(lines: list[str], stored: set) -> list[str]:
     """What a forward-chaining run returns — ``(<term> <context> <proof> (STV s c))`` per changed fact — as statements to
-    load: one per atom (a derived conjunction is no fact of its own), an atom already stored left as stored."""
+    load: one per atom, an atom already stored left as stored. A derived COMPOUND is no fact of its own — a
+    conjunction, and a disjunction: for one stored denial the engine returns every ordered sub-list of the clause's
+    parts as both (123 lines for four parts), and the sixty ``Or`` statements among them, stored beside the denial,
+    keep a question about the clause from returning."""
     out, seen = [], set(stored)
     for line in lines:
         try:
             t = parse(line)
         except (IndexError, ValueError):
             continue
-        if not (isinstance(t, list) and len(t) == 4 and isinstance(t[0], list) and t[0][:1] != ["And"]):
+        if not (isinstance(t, list) and len(t) == 4 and isinstance(t[0], list) and t[0][:1] not in (["And"], ["Or"])):
             continue
         key = render(t[0])
         if key in seen:

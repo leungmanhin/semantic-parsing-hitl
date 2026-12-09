@@ -1,0 +1,152 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sb8edbfe6aa",
+    "text": "The warden said Aldmoor is the best place to tackle the high cost of winter feed."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139430,
+    "output": 413,
+    "thinking": 1452,
+    "total": 141295,
+    "cached": 137376,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139430,
+    "candidatesTokenCount": 413,
+    "totalTokenCount": 141295,
+    "cachedContentTokenCount": 137376,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139430
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137376
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 413
+      }
+    ],
+    "thoughtsTokenCount": 1452,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sb8edbfe6aa\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"warden\", \"definite\": true, \"span\": \"The warden\"}, {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Aldmoor\", \"span\": \"Aldmoor\"}, {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"cost\", \"definite\": true, \"props\": [\"high\"], \"span\": \"the high cost of winter feed\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"tackle\", \"patient\": \"@x2\", \"tense\": \"present\", \"span\": \"tackle the high cost of winter feed\"}, {\"t\": \"superlative\", \"id\": \"s1\", \"subject\": \"@n1\", \"scale\": \"good\", \"class\": \"place\", \"kind\": \"most\", \"predicative\": true, \"tense\": \"present\", \"within\": [\"@a2\"], \"span\": \"Aldmoor is the best place to tackle the high cost of winter feed\"}, {\"t\": \"attitude\", \"id\": \"e1\", \"verb\": \"say\", \"holder\": \"@x1\", \"content\": [\"@s1\"], \"factive\": false, \"tense\": \"past\", \"span\": \"The warden said Aldmoor is the best place to tackle the high cost of winter feed\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@x2\", \"head\": \"Of\", \"object\": \"feed\", \"object_mods\": [\"winter\"], \"span\": \"of winter feed\"}, {\"t\": \"postmodifier\", \"id\": \"a2\", \"noun\": \"@n1\", \"head\": \"To\", \"complement\": [\"@v1\"], \"span\": \"to tackle the high cost of winter feed\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sb8edbfe6aa",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "warden",
+        "definite": true,
+        "span": "The warden"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Aldmoor",
+        "span": "Aldmoor"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "cost",
+        "definite": true,
+        "props": [
+          "high"
+        ],
+        "span": "the high cost of winter feed"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "tackle",
+        "patient": "@x2",
+        "tense": "present",
+        "span": "tackle the high cost of winter feed"
+      },
+      {
+        "t": "superlative",
+        "id": "s1",
+        "subject": "@n1",
+        "scale": "good",
+        "class": "place",
+        "kind": "most",
+        "predicative": true,
+        "tense": "present",
+        "within": [
+          "@a2"
+        ],
+        "span": "Aldmoor is the best place to tackle the high cost of winter feed"
+      },
+      {
+        "t": "attitude",
+        "id": "e1",
+        "verb": "say",
+        "holder": "@x1",
+        "content": [
+          "@s1"
+        ],
+        "factive": false,
+        "tense": "past",
+        "span": "The warden said Aldmoor is the best place to tackle the high cost of winter feed"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@x2",
+        "head": "Of",
+        "object": "feed",
+        "object_mods": [
+          "winter"
+        ],
+        "span": "of winter feed"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a2",
+        "noun": "@n1",
+        "head": "To",
+        "complement": [
+          "@v1"
+        ],
+        "span": "to tackle the high cost of winter feed"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 32,
+    "category": "positive",
+    "text": "The warden said Aldmoor is the best place to tackle the high cost of winter feed.",
+    "key": "b8edbfe6aa"
+  }
+}

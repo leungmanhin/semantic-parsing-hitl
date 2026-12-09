@@ -1,0 +1,92 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sbf850fa70c",
+    "text": "Ines is poorer than Wren thinks."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139423,
+    "output": 132,
+    "thinking": 524,
+    "total": 140079,
+    "cached": 137374,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139423,
+    "candidatesTokenCount": 132,
+    "totalTokenCount": 140079,
+    "cachedContentTokenCount": 137374,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139423
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137374
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 132
+      }
+    ],
+    "thoughtsTokenCount": 524,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sbf850fa70c\",\n \"instances\": [\n   {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"},\n   {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Wren\", \"span\": \"Wren\"}\n ],\n \"unmapped\": [\n   {\"span\": \"Ines is poorer than Wren thinks.\", \"code\": \"G00\", \"construction\": \"A comparative clause whose standard has another predicate.\"}\n ],\n \"issues\": []}",
+  "response": {
+    "id": "sbf850fa70c",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Wren",
+        "span": "Wren"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "Ines is poorer than Wren thinks.",
+        "code": "G00",
+        "construction": "A comparative clause whose standard has another predicate."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 22,
+    "category": "abstain",
+    "text": "Ines is poorer than Wren thinks.",
+    "key": "bf850fa70c"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s315d8ecbc7",
+    "text": "Ottoline rows harder than Lamine does."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139424,
+    "output": 305,
+    "thinking": 467,
+    "total": 140196,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139424,
+    "candidatesTokenCount": 305,
+    "totalTokenCount": 140196,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139424
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 305
+      }
+    ],
+    "thoughtsTokenCount": 467,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s315d8ecbc7\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"row\", \"actor\": \"@n1\", \"tense\": \"present\", \"span\": \"Ottoline rows\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"row\", \"actor\": \"@n2\", \"tense\": \"present\", \"span\": \"Lamine does\"},\n    {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@v1\", \"standard\": \"@v2\", \"scale\": \"hard\", \"relation\": \"more\", \"span\": \"harder than Lamine does\"},\n    {\"t\": \"habitual\", \"id\": \"h1\", \"event\": \"@v1\", \"span\": \"Ottoline rows\"},\n    {\"t\": \"habitual\", \"id\": \"h2\", \"event\": \"@v2\", \"span\": \"Lamine does\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s315d8ecbc7",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "row",
+        "actor": "@n1",
+        "tense": "present",
+        "span": "Ottoline rows"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "row",
+        "actor": "@n2",
+        "tense": "present",
+        "span": "Lamine does"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@v1",
+        "standard": "@v2",
+        "scale": "hard",
+        "relation": "more",
+        "span": "harder than Lamine does"
+      },
+      {
+        "t": "habitual",
+        "id": "h1",
+        "event": "@v1",
+        "span": "Ottoline rows"
+      },
+      {
+        "t": "habitual",
+        "id": "h2",
+        "event": "@v2",
+        "span": "Lamine does"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 24,
+    "category": "positive",
+    "text": "Ottoline rows harder than Lamine does.",
+    "key": "315d8ecbc7"
+  }
+}

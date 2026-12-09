@@ -1,0 +1,120 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1a5227cc99dc9fd438e8527f0e8244ee7eda7d189e3b7a07532cc4c693ec5172",
+  "item": {
+    "id": "s78eb477685",
+    "text": "Someone has a rule to abide by."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139544,
+    "output": 275,
+    "thinking": 865,
+    "total": 140684,
+    "cached": 137495,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139544,
+    "candidatesTokenCount": 275,
+    "totalTokenCount": 140684,
+    "cachedContentTokenCount": 137495,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139544
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137495
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 275
+      }
+    ],
+    "thoughtsTokenCount": 865,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s78eb477685\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"person\", \"span\": \"Someone\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"rule\", \"span\": \"a rule\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"abide\", \"tense\": \"present\", \"span\": \"abide\"},\n    {\"t\": \"possession\", \"id\": \"p1\", \"verb\": \"have\", \"holder\": \"@x1\", \"possessed\": \"@x2\", \"tense\": \"present\", \"span\": \"Someone has a rule to abide by\"},\n    {\"t\": \"oblique\", \"id\": \"a1\", \"event\": \"@v1\", \"head\": \"By\", \"object\": \"@x2\", \"span\": \"by\"},\n    {\"t\": \"postmodifier\", \"id\": \"a2\", \"noun\": \"@x2\", \"head\": \"To\", \"complement\": [\"@v1\"], \"span\": \"to abide by\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s78eb477685",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "person",
+        "span": "Someone"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "rule",
+        "span": "a rule"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "abide",
+        "tense": "present",
+        "span": "abide"
+      },
+      {
+        "t": "possession",
+        "id": "p1",
+        "verb": "have",
+        "holder": "@x1",
+        "possessed": "@x2",
+        "tense": "present",
+        "span": "Someone has a rule to abide by"
+      },
+      {
+        "t": "oblique",
+        "id": "a1",
+        "event": "@v1",
+        "head": "By",
+        "object": "@x2",
+        "span": "by"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a2",
+        "noun": "@x2",
+        "head": "To",
+        "complement": [
+          "@v1"
+        ],
+        "span": "to abide by"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "af0af0dcc509839c6e75432c368decfcff281110c35905b094e44e02516d1e73",
+  "manifest_id": "0a331679d504",
+  "run": 2,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 28,
+    "category": "positive",
+    "text": "Someone has a rule to abide by.",
+    "key": "78eb477685"
+  }
+}

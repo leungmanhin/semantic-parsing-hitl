@@ -1,0 +1,100 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s3253beefa0",
+    "text": "Teodor did not cook frozen eels."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139422,
+    "output": 142,
+    "thinking": 444,
+    "total": 140008,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139422,
+    "candidatesTokenCount": 142,
+    "totalTokenCount": 140008,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139422
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142
+      }
+    ],
+    "thoughtsTokenCount": 444,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s3253beefa0\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"cook\", \"actor\": \"@n1\", \"patient\": \"eel\", \"patient_props\": [\"frozen\"], \"tense\": \"past\", \"span\": \"Teodor did not cook frozen eels\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e1\"], \"span\": \"did not\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s3253beefa0",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "cook",
+        "actor": "@n1",
+        "patient": "eel",
+        "patient_props": [
+          "frozen"
+        ],
+        "tense": "past",
+        "span": "Teodor did not cook frozen eels"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@e1"
+        ],
+        "span": "did not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 39,
+    "category": "scoped",
+    "text": "Teodor did not cook frozen eels.",
+    "key": "3253beefa0"
+  }
+}

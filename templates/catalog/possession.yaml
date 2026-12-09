@@ -54,8 +54,12 @@ slots:
   verb:      {type: lemma, class: Class, required: true, doc: "the verb lemma"}
   holder:    {type: filler, class: Entity, role: Holder, required: true,
               doc: "who has the thing: the subject, or the to-phrase of belong"}
-  possessed: {type: filler, class: Entity, role: Theme, required: true,
+  possessed: {type: filler, class: Entity, role: Theme, required: true, narrowed_by: [possessed_props, possessed_mods],
               doc: "the thing held: the object, or the subject of belong"}
+  possessed_props: {type: list, class: Class, restriction: Member, required: false,
+              doc: "with a bare-lemma thing held, the adjectives on it (has sharp chisels: sharp)"}
+  possessed_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
+              doc: "with a bare-lemma thing held, the nouns before it (keeps bee hives: bee), as the mods of Nouns before nouns"}
   tense:     {type: enum, values: [past, present, future], required: true,
               doc: "the clause's tense; present is recorded, not inferred"}
   aspect:    {type: enum, values: [simple, progressive, perfect, perfect_progressive, about_to, due_to, would, going_to], required: false, default: simple,
@@ -66,7 +70,8 @@ mints: {id: Event}
 emits:
   - atom: "(Member @id {verb})"
   - atom: "(Holder @id {holder})"
-  - atom: "(Theme @id {possessed})"
+  - atom: "(Theme @id {possessed|mod})"
+    with_head: possessed                     # has sharp chisels: chisels too
   - atom: "(Past @id)"
     when: "tense == past or aspect == perfect or aspect == perfect_progressive"
   - atom: "(Future @id)"
@@ -193,3 +198,26 @@ examples:
     - category: abstain
       text: "Teodor bought the spindle from Yusra."
       expected: {abstain: true, template: acquisition}                # coming to have
+    - category: positive
+      note: a noun before a bare-lemma thing held — possessed_mods; a second clause with its own narrowed oblique object
+      text: "Ottoline had marsh fever and Teodor is being treated for river blindness."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: named-entity, id: n2, name: "Teodor"}
+        - {t: possession, id: p1, verb: have, holder: "@n1", possessed: fever, possessed_mods: [marsh], tense: past}
+        - {t: activity, id: e1, verb: treat, patient: "@n2", tense: present, aspect: progressive}
+        - {t: oblique, id: a1, event: "@e1", head: For, object: blindness, object_mods: [river]}
+    - category: scoped
+      note: under clausal negation — the narrowed thing held is denied with the state, so the clause is kept
+      text: "Yusra does not own arable land."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: possession, id: p1, verb: own, holder: "@n1", possessed: land, possessed_props: [arable], tense: present}
+        - {t: negation, id: s1, over: ["@p1"]}
+    - category: contrast
+      note: an indefinite thing held is a witness — the adjective is its own prop, never possessed_props
+      text: "Ottoline owns a rusty spindle."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: spindle, props: [rusty]}
+        - {t: possession, id: p1, verb: own, holder: "@n1", possessed: "@x1", tense: present}

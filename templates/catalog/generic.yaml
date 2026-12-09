@@ -430,10 +430,19 @@ examples:
       note: a definite plural with the phrase — a group with its postmodifier and a distribution, not a rule
       text: "The postcards from Lamine are old."
       expected: {abstain: true, template: postmodifier}
-    - category: abstain
-      note: a phrase after the class noun that no template takes (a relative clause cut short) narrows an every-generalization — the whole clause reported
+    - category: positive
+      note: a relative infinitive after the class noun narrows an every-generalization — the postmodifier on the range, sealed under To, the range in its role; the generic lists the predication only
       text: "Every barrow to mend is heavy."
-      expected: {abstain: true, gap: G00, span: "Every barrow to mend is heavy"}
+      instances:
+        - {t: range, id: q1, class: barrow, quantifier: every, predicate: heavy}
+        - {t: activity, id: v1, verb: mend, patient: "@q1", tense: present}
+        - {t: postmodifier, id: a1, noun: "@q1", head: To, complement: ["@v1"]}
+        - {t: copular, id: c1, subject: "@q1", predicate: heavy, form: adjective, tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@c1"]}
+    - category: abstain
+      note: a phrase after the class noun that no template takes (an exception) narrows an every-generalization — the whole clause reported
+      text: "Every barrow but one is heavy."
+      expected: {abstain: true, gap: G00, span: "Every barrow but one is heavy"}
     - category: positive
       note: anyone with a relative clause — a range over person with the quantifier any, the clause the rule's condition
       text: "Anyone who mends kettles needs solder."

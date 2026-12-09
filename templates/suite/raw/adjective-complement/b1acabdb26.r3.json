@@ -1,0 +1,101 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sb1acabdb26",
+    "text": "Teodor is not fond of sour apples."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139421,
+    "output": 148,
+    "thinking": 586,
+    "total": 140155,
+    "cached": 137372,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139421,
+    "candidatesTokenCount": 148,
+    "totalTokenCount": 140155,
+    "cachedContentTokenCount": 137372,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139421
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137372
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148
+      }
+    ],
+    "thoughtsTokenCount": 586,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sb1acabdb26\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"adjective-complement\", \"id\": \"p1\", \"bearer\": \"@n1\", \"property\": \"fond\", \"head\": \"Of\", \"object\": \"apple\", \"object_props\": [\"sour\"], \"tense\": \"present\", \"span\": \"Teodor is not fond of sour apples\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@p1\"], \"span\": \"not\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sb1acabdb26",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "adjective-complement",
+        "id": "p1",
+        "bearer": "@n1",
+        "property": "fond",
+        "head": "Of",
+        "object": "apple",
+        "object_props": [
+          "sour"
+        ],
+        "tense": "present",
+        "span": "Teodor is not fond of sour apples"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@p1"
+        ],
+        "span": "not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "adjective-complement",
+    "section": "held_out",
+    "index": 37,
+    "category": "scoped",
+    "text": "Teodor is not fond of sour apples.",
+    "key": "b1acabdb26"
+  }
+}

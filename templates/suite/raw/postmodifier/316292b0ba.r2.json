@@ -1,0 +1,118 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "fdf174f064cb985cbd72cb1a8ac40670978f66f013fb46555314571caad3d967",
+  "item": {
+    "id": "s316292b0ba",
+    "text": "Does Lamine have a quilt to mend?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139516,
+    "output": 272,
+    "thinking": 645,
+    "total": 140433,
+    "cached": 137416,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139516,
+    "candidatesTokenCount": 272,
+    "totalTokenCount": 140433,
+    "cachedContentTokenCount": 137416,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139516
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137416
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 272
+      }
+    ],
+    "thoughtsTokenCount": 645,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s316292b0ba\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"quilt\", \"span\": \"a quilt\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"mend\", \"patient\": \"@x1\", \"tense\": \"present\", \"span\": \"mend\"},\n    {\"t\": \"postmodifier\", \"id\": \"a2\", \"noun\": \"@x1\", \"head\": \"To\", \"complement\": [\"@v1\"], \"span\": \"to mend\"},\n    {\"t\": \"possession\", \"id\": \"p1\", \"verb\": \"have\", \"holder\": \"@n1\", \"possessed\": \"@x1\", \"tense\": \"present\", \"span\": \"Does Lamine have a quilt to mend\"},\n    {\"t\": \"question\", \"id\": \"a1\", \"span\": \"Does Lamine have a quilt to mend?\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s316292b0ba",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "quilt",
+        "span": "a quilt"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "mend",
+        "patient": "@x1",
+        "tense": "present",
+        "span": "mend"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a2",
+        "noun": "@x1",
+        "head": "To",
+        "complement": [
+          "@v1"
+        ],
+        "span": "to mend"
+      },
+      {
+        "t": "possession",
+        "id": "p1",
+        "verb": "have",
+        "holder": "@n1",
+        "possessed": "@x1",
+        "tense": "present",
+        "span": "Does Lamine have a quilt to mend"
+      },
+      {
+        "t": "question",
+        "id": "a1",
+        "span": "Does Lamine have a quilt to mend?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c672e2753d149025baf906aa8fbc55734146ef36780c891d7f4f851682bc0b5c",
+  "manifest_id": "2e8f81c93a87",
+  "run": 2,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 30,
+    "category": "positive",
+    "text": "Does Lamine have a quilt to mend?",
+    "key": "316292b0ba"
+  }
+}

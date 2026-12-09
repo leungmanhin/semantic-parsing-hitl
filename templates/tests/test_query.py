@@ -275,5 +275,23 @@ class Answers(unittest.TestCase):
                          ['(: a (Name x "a (b") (STV 1.0 0.99))', "(: b (Member x c) (STV 1.0 0.99))"])
 
 
+class WhatTheClosureStageLoads(unittest.TestCase):
+    def test_a_derived_compound_is_no_fact_of_its_own(self):
+        """For a stored denial the forward chainer returns the clause's parts singly and every ordered sub-list of
+        them as an And and as an Or. None of the compounds is loaded into the engine that answers (sixty Or
+        statements over four atoms kept a question from returning); a single part is, at its truth value, and so is
+        what a closure rule concluded; an atom the text states stays as stored."""
+        ctx, proof = "(kb1 MAIN Nil)", "(node (conjunction (fact-source (ev-set 2) s1_not)))"
+        lines = [f"((And (Past sk_laugh_1) (laugh sk_laugh_1)) {ctx} {proof} (STV 0.14 0.0016))",
+                 f"((Or (laugh sk_laugh_1) (Agent sk_laugh_1 sk_yusra_1) (Past sk_laugh_1)) {ctx} {proof} (STV 0.86 0.002))",
+                 f"((Or (Past sk_laugh_1) (laugh sk_laugh_1)) {ctx} {proof} (STV 0.71 0.0019))",
+                 f"((Agent sk_laugh_1 sk_yusra_1) {ctx} {proof} (STV 0.43 0.0014))",
+                 f"((KinWord brother sk_brother_1 sk_ottoline_1) {ctx} (proof-ref 123) (STV 1.0 0.95))",
+                 f'((Name sk_yusra_1 "Yusra") {ctx} n1_name (STV 1.0 0.99))']
+        self.assertEqual(A.derived_statements(lines, {'(Name sk_yusra_1 "Yusra")'}),
+                         ["(: derived_1 (Agent sk_laugh_1 sk_yusra_1) (STV 0.43 0.0014))",
+                          "(: derived_2 (KinWord brother sk_brother_1 sk_ottoline_1) (STV 1.0 0.95))"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,124 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s60e3de2984",
+    "text": "Small mills can hardly rely on seasonal streams."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139425,
+    "output": 243,
+    "thinking": 613,
+    "total": 140281,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139425,
+    "candidatesTokenCount": 243,
+    "totalTokenCount": 140281,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139425
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 243
+      }
+    ],
+    "thoughtsTokenCount": 613,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s60e3de2984\", \"instances\": [{\"t\": \"range\", \"id\": \"q1\", \"class\": \"mill\", \"props\": [\"small\"], \"span\": \"Small mills\"}, {\"t\": \"stative-relation\", \"id\": \"p1\", \"relation\": \"rely\", \"subject\": \"@q1\", \"object\": \"stream\", \"object_props\": [\"seasonal\"], \"preposition\": \"on\", \"tense\": \"present\", \"span\": \"Small mills can hardly rely on seasonal streams\"}, {\"t\": \"modal\", \"id\": \"s1\", \"over\": [\"@p1\"], \"head\": \"Can\", \"surface\": \"can\", \"span\": \"can\"}, {\"t\": \"extent\", \"id\": \"a1\", \"event\": \"@p1\", \"level\": \"hardly\", \"span\": \"hardly\"}, {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@s1\"], \"span\": \"Small mills can hardly rely on seasonal streams\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s60e3de2984",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "mill",
+        "props": [
+          "small"
+        ],
+        "span": "Small mills"
+      },
+      {
+        "t": "stative-relation",
+        "id": "p1",
+        "relation": "rely",
+        "subject": "@q1",
+        "object": "stream",
+        "object_props": [
+          "seasonal"
+        ],
+        "preposition": "on",
+        "tense": "present",
+        "span": "Small mills can hardly rely on seasonal streams"
+      },
+      {
+        "t": "modal",
+        "id": "s1",
+        "over": [
+          "@p1"
+        ],
+        "head": "Can",
+        "surface": "can",
+        "span": "can"
+      },
+      {
+        "t": "extent",
+        "id": "a1",
+        "event": "@p1",
+        "level": "hardly",
+        "span": "hardly"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@s1"
+        ],
+        "span": "Small mills can hardly rely on seasonal streams"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "stative-relation",
+    "section": "held_out",
+    "index": 38,
+    "category": "positive",
+    "text": "Small mills can hardly rely on seasonal streams.",
+    "key": "60e3de2984"
+  }
+}

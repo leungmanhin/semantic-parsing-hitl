@@ -1,0 +1,93 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s2658525fc2",
+    "text": "Yusra was keen on folk music."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139424,
+    "output": 180,
+    "thinking": 347,
+    "total": 139951,
+    "cached": 137375,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139424,
+    "candidatesTokenCount": 180,
+    "totalTokenCount": 139951,
+    "cachedContentTokenCount": 137375,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139424
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137375
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 180
+      }
+    ],
+    "thoughtsTokenCount": 347,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s2658525fc2\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Yusra\",\n      \"span\": \"Yusra\"\n    },\n    {\n      \"t\": \"adjective-complement\",\n      \"id\": \"p1\",\n      \"bearer\": \"@n1\",\n      \"property\": \"keen\",\n      \"head\": \"On\",\n      \"object\": \"music\",\n      \"object_mods\": [\"folk\"],\n      \"tense\": \"past\",\n      \"span\": \"Yusra was keen on folk music\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s2658525fc2",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "adjective-complement",
+        "id": "p1",
+        "bearer": "@n1",
+        "property": "keen",
+        "head": "On",
+        "object": "music",
+        "object_mods": [
+          "folk"
+        ],
+        "tense": "past",
+        "span": "Yusra was keen on folk music"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "adjective-complement",
+    "section": "held_out",
+    "index": 41,
+    "category": "positive",
+    "text": "Yusra was keen on folk music.",
+    "key": "2658525fc2"
+  }
+}

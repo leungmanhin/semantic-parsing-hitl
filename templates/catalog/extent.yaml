@@ -49,8 +49,8 @@ trigger:
       a measured amount of change — fell by three percent, rose two degrees: the measure
       template (MeasureBy on the change event), not an extent
     - >-
-      a comparative adverb — fell faster than the rent, works harder than Marisol: a comparison;
-      report the span as unmapped
+      a comparative adverb — fell faster than the rent, works harder than Marisol: the
+      comparative template
     - >-
       a quantity as the object — ate a lot, said much: the object, not a degree on the event;
       report the span as unmapped
@@ -222,6 +222,9 @@ examples:
     - category: abstain
       text: "Yusra laughed very loudly."
       expected: {abstain: true, gap: G02, span: "very"}               # a degree word on a manner adverb
+    - category: abstain
+      text: "Ottoline rows harder than Lamine does."
+      expected: {abstain: true, template: comparative}                # a comparative adverb with a standard
     - category: positive
       note: a degree word on an adjective with a complement — the extent on the adjective-complement's state
       text: "Yusra is very fond of herons."

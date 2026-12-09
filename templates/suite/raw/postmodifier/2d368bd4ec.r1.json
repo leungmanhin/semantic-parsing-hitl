@@ -1,0 +1,113 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1a5227cc99dc9fd438e8527f0e8244ee7eda7d189e3b7a07532cc4c693ec5172",
+  "item": {
+    "id": "s2d368bd4ec",
+    "text": "Yusra received a quilt to mend."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139543,
+    "output": 219,
+    "thinking": 422,
+    "total": 140184,
+    "cached": 137494,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139543,
+    "candidatesTokenCount": 219,
+    "totalTokenCount": 140184,
+    "cachedContentTokenCount": 137494,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139543
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137494
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 219
+      }
+    ],
+    "thoughtsTokenCount": 422,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s2d368bd4ec\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"quilt\", \"span\": \"a quilt\"}, {\"t\": \"acquisition\", \"id\": \"q1\", \"verb\": \"receive\", \"acquirer\": \"@n1\", \"object\": \"@x1\", \"tense\": \"past\", \"span\": \"Yusra received a quilt to mend\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"mend\", \"patient\": \"@x1\", \"tense\": \"present\", \"span\": \"mend\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@x1\", \"head\": \"To\", \"complement\": [\"@v1\"], \"span\": \"to mend\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s2d368bd4ec",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "quilt",
+        "span": "a quilt"
+      },
+      {
+        "t": "acquisition",
+        "id": "q1",
+        "verb": "receive",
+        "acquirer": "@n1",
+        "object": "@x1",
+        "tense": "past",
+        "span": "Yusra received a quilt to mend"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "mend",
+        "patient": "@x1",
+        "tense": "present",
+        "span": "mend"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@x1",
+        "head": "To",
+        "complement": [
+          "@v1"
+        ],
+        "span": "to mend"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "af0af0dcc509839c6e75432c368decfcff281110c35905b094e44e02516d1e73",
+  "manifest_id": "0a331679d504",
+  "run": 1,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 26,
+    "category": "positive",
+    "text": "Yusra received a quilt to mend.",
+    "key": "2d368bd4ec"
+  }
+}

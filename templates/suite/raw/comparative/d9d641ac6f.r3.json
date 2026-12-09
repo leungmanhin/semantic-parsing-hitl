@@ -1,0 +1,111 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sd9d641ac6f",
+    "text": "Corvin swam farther than Bram did."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139423,
+    "output": 241,
+    "thinking": 454,
+    "total": 140118,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139423,
+    "candidatesTokenCount": 241,
+    "totalTokenCount": 140118,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139423
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 241
+      }
+    ],
+    "thoughtsTokenCount": 454,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sd9d641ac6f\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"swim\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Corvin swam\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"swim\", \"actor\": \"@n2\", \"tense\": \"past\", \"span\": \"Bram did\"},\n    {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@v1\", \"standard\": \"@v2\", \"scale\": \"far\", \"relation\": \"more\", \"span\": \"farther than Bram did\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sd9d641ac6f",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "swim",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Corvin swam"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "swim",
+        "actor": "@n2",
+        "tense": "past",
+        "span": "Bram did"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@v1",
+        "standard": "@v2",
+        "scale": "far",
+        "relation": "more",
+        "span": "farther than Bram did"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 23,
+    "category": "positive",
+    "text": "Corvin swam farther than Bram did.",
+    "key": "d9d641ac6f"
+  }
+}

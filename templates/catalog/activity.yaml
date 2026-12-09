@@ -58,8 +58,12 @@ slots:
   verb:    {type: lemma, class: Class, required: true, doc: "the verb lemma"}
   actor:   {type: filler, class: Entity, role: Agent, required: false,
             doc: "who acts: the subject, or the by-phrase of a passive; absent in an agentless passive, in an imperative, whose addressee is not a referent of the text, and in a note-style clause that leaves its subject out"}
-  patient: {type: filler, class: Entity, role: Patient, required: false,
+  patient: {type: filler, class: Entity, role: Patient, required: false, narrowed_by: [patient_props, patient_mods],
             doc: "what the action is done to or with: the object; a bare lemma for a non-specific one (cooked dinner)"}
+  patient_props: {type: list, class: Class, restriction: Member, required: false,
+            doc: "with a bare-lemma patient, the adjectives on it (washed muddy boots: muddy)"}
+  patient_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
+            doc: "with a bare-lemma patient, the nouns before it (used copper pans: copper), as the mods of Nouns before nouns"}
   tense:   {type: enum, values: [past, present, future], required: true,
             doc: "the clause's tense; present is recorded, not inferred"}
   aspect:  {type: enum, values: [simple, progressive, perfect, perfect_progressive, about_to, due_to, would, going_to], required: false, default: simple,
@@ -71,8 +75,9 @@ emits:
   - atom: "(Member @id {verb})"
   - atom: "(Agent @id {actor})"
     if_filled: actor
-  - atom: "(Patient @id {patient})"
+  - atom: "(Patient @id {patient|mod})"
     if_filled: patient
+    with_head: patient                         # washed muddy boots: boots too
   - atom: "(Past @id)"
     when: "tense == past or aspect == perfect or aspect == perfect_progressive"
   - atom: "(Future @id)"
@@ -366,3 +371,63 @@ examples:
       instances:
         - {t: named-entity, id: n1, name: "Lamine"}
         - {t: activity, id: v1, verb: lose_heart, actor: "@n1", tense: past}
+    - category: positive
+      note: an adjective on a bare-lemma patient inside an expected clause — patient_props; the adverbial phrase reported
+      text: "In exchange we expect Aldmoor to give up rusty cannons."
+      instances:
+        - {t: mention, id: m1, word: we}
+        - {t: named-entity, id: n1, name: "Aldmoor"}
+        - {t: activity, id: e1, verb: give_up, actor: "@n1", patient: cannon, patient_props: [rusty], tense: present}
+        - {t: attitude, id: e2, verb: expect, holder: "@m1", content: ["@e1"], factive: false, tense: present}
+      unmapped:
+        - {span: "In exchange", code: G00}
+    - category: positive
+      note: a noun before a bare-lemma patient — patient_mods; inside a reported clause with a purpose
+      text: "The rangers said they will carry out soil tests to check the meadow's boundary."
+      instances:
+        - {t: group, id: g1, class: ranger, definite: true}
+        - {t: mention, id: m1, word: they}
+        - {t: witness, id: x1, class: meadow, definite: true}
+        - {t: witness, id: x2, class: boundary, definite: true}
+        - {t: part-whole, id: w1, part: "@x2", whole: "@x1", word: "'s", tense: present}
+        - {t: activity, id: e1, verb: carry_out, actor: "@m1", patient: test, patient_mods: [soil], tense: future}
+        - {t: activity, id: e2, verb: check, actor: "@m1", patient: "@x2", tense: present}
+        - {t: purpose, id: k1, head: To, action: "@e1", aim: ["@e2"]}
+        - {t: attitude, id: a1, verb: say, holder: "@g1", content: ["@e1"], factive: false, tense: past}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@g1", certainty: certain}
+    - category: scoped
+      note: under clausal negation — the narrowed patient is denied with the event, so the clause is kept
+      text: "Teodor did not cook frozen eels."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: activity, id: v1, verb: cook, actor: "@n1", patient: eel, patient_props: [frozen], tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+    - category: scoped
+      note: under only — the narrowed patient stays in the clause the focus is on
+      text: "Only Yusra cooks salted eels."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: activity, id: v1, verb: cook, actor: "@n1", patient: eel, patient_props: [salted], tense: present}
+        - {t: habitual, id: h1, event: "@v1"}
+        - {t: focus, id: f1, head: Only, filler: "@n1", event: "@v1", surface: only}
+    - category: positive
+      note: an adjective and a noun before a bare-lemma patient — one narrowed class each, then both
+      text: "Lamine scrubbed old tin kettles."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: activity, id: v1, verb: scrub, actor: "@n1", patient: kettle, patient_props: [old], patient_mods: [tin], tense: past}
+    - category: positive
+      note: a decade before a bare-lemma patient — a time instance with no event, its id in patient_mods
+      text: "Ottoline repairs 1890s clocks."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: time, id: t1, decade: 1890}
+        - {t: activity, id: v1, verb: repair, actor: "@n1", patient: clock, patient_mods: ["@t1"], tense: present}
+        - {t: habitual, id: h1, event: "@v1"}
+    - category: contrast
+      note: a particular patient — the adjective is the witness's own prop, never patient_props
+      text: "Teodor cooked the frozen eel."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: eel, definite: true, props: [frozen]}
+        - {t: activity, id: v1, verb: cook, actor: "@n1", patient: "@x1", tense: past}

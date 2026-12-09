@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 e972687c83317c37 · 66 templates
+catalog sha256 e0e0ed4dad1d5c85 · 66 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -241,10 +241,10 @@ fences.
   Ludo, the noun his class or his relation; the guild's new charter, known as the Red Book: the
   Red Book, class charter, the guild its `possessor`), not a second name. A naming CLAUSE about
   a referent that is not itself a name — her name is Odile, the boy is called Ludo — is the
-  identity template. An infinitive that gives a noun's content (a plan to sell the granary) is
-  the postmodifier's (To, the clause sealed); one that is a relative clause cut short (a house
-  to rent, the man to ask) and a free relative (what Joost said, whoever wins) are not relative
-  clauses here: report them as unmapped (G00).
+  identity template. An infinitive that gives a noun's content (a plan to sell the granary) or
+  is a relative clause cut short (a house to rent, the man to ask) is the postmodifier's (To,
+  the clause sealed); a free relative (what Joost said, whoever wins) is not a relative clause
+  here: report it as unmapped (G00).
 
 ## Nouns before nouns
 
@@ -261,7 +261,9 @@ fences.
   place for the words before it unless its template names one (an oblique's or a postmodifier's
   `object_mods` / `object_props`): write the bare lemma and report the words before it as
   unmapped (G00) — under a negation, a no or few generalization or an only, the whole clause
-  instead (Unmapped spans).
+  instead (Unmapped spans). An epistemic or distancing adjective on it (probable arson) is no
+  property, as on a witness: it goes in no list and is reported as unmapped (G00), the bare
+  lemma kept.
 - A NAME before a noun (a Brackenford blanket) is its named-entity instance's id in `mods`; a
   YEAR, a DECADE or a CENTURY before a noun (a 1904 almanac, a 1920s radio, an 18th-century
   clock) is a time instance with no event, its id in `mods`. A year, a date, a month, a weekday
@@ -1397,6 +1399,11 @@ Slots:
 - `patient` (optional; "@id" of a referent instance, or a bare lemma for a non-specific filler):
   what the action is done to or with: the object; a bare lemma for a non-specific one (cooked
   dinner).
+- `patient_props` (optional; a list of lemmas): with a bare-lemma patient, the adjectives on it
+  (washed muddy boots: muddy).
+- `patient_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
+  with a bare-lemma patient, the nouns before it (used copper pans: copper), as the mods of
+  Nouns before nouns.
 - `tense` (required; one of: past, present, future): the clause's tense; present is recorded,
   not inferred.
 - `aspect` (optional; one of: simple, progressive, perfect, perfect_progressive, about_to,
@@ -1561,6 +1568,11 @@ Slots:
   the complement as a thing: a referent id (a name, a witness, a group, a resolved pronoun) for
   a specific one, or a bare lemma for a non-specific or class-level one (good at chess → chess,
   full of tea → tea, fond of badgers → badger).
+- `object_props` (optional; a list of lemmas): with a bare-lemma object, the adjectives on it
+  (full of ripe figs: ripe).
+- `object_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
+  with a bare-lemma object, the nouns before it (good at card games: card), as the mods of Nouns
+  before nouns.
 - `complement` (optional; a list of "@id" of the instances that state the clause): the
   complement as an action: a gerund (afraid of losing the blanket, tired of waiting, good at
   baking buns) — its predication with the bearer as its actor, tense present — or the
@@ -2706,16 +2718,23 @@ as Y; X is N units ADJ-er than Y; X is twice / half / N times as ADJ as Y; and t
 form, X Vs ADV-er / more ADV than Y. The two sides are referents — a name, a witness, or a bare
 lemma for a non-specific or a class-level standard (smaller than a cat; marble is harder than
 chalk) — or, in the adverbial form, two events: the clause's own and an elliptical second one
-with the same verb and the standard as its participant, both parsed with the clause's template.
-The instance names the two sides, the scale (the adjective or adverb lemmatized to its base:
-taller → tall, more careful → careful, faster → fast, more loudly → loud, better → good), the
-relation as read (more; less; as for an equative), and a measured gap with its unit or a factor
-when stated. For a copular comparison the instance stands in place of the copular predication
-and records the clause's tense; for an adverbial one the events carry the tense. The span is the
-whole clause for a copular comparison and the comparative phrase for an adverbial one (faster
-than Odile). A time, a duration, a time relation, a link or a focus on a copular comparison
-names this instance as its event, as it would a copular predication, and the program mints the
-state of the ordering holding.
+with the same verb and the standard as its participant (than Odile, than Odile did), both parsed
+with the clause's template. A clause that is no event but a place or a copular predication
+measured by an adverb (was in Fennhollow longer than Joost, was awake longer than Odile) is
+compared the same way: the two sides are the two predications, and the program compares the
+states of their holding. The instance names the two sides, the scale (the adjective or adverb
+lemmatized to its base: taller → tall, more careful → careful, faster → fast, more loudly →
+loud, better → good), the relation as read (more; less; as for an equative), and a measured gap
+with its unit or a factor when stated. For a copular comparison the instance stands in place of
+the copular predication and records the clause's tense; when the standard has a clause of its
+own in ANOTHER tense (Henrike is taller than Marisol was) that tense goes in `standard_tense`:
+the standard as it was then. For an adverbial one the events or predications carry the tense,
+and a negation over it (Pieter did not dig deeper than Joost) lists the clause's own event AND
+this instance — never the event alone —, the second event staying outside. The span is the whole
+clause for a copular comparison and the comparative phrase for an adverbial one (faster than
+Odile). A time, a duration, a time relation, a link or a focus on a copular comparison names
+this instance as its event, as it would a copular predication, and the program mints the state
+of the ordering holding.
 
 Forms:
 - <X> is ADJ-er / more ADJ than <Y>
@@ -2742,9 +2761,10 @@ Not this template:
 - a comparison of quantities — more blankets than Marisol, fewer guests than she invited, as
   many badgers as: no slot here; parse what stands on its own (Pieter has blankets) and report
   the comparative phrase as unmapped
-- a standard that is a clause — taller than Marisol was, older than she looks: no slot here, and
-  with no standard the comparative cannot be encoded at all; report the whole comparative clause
-  as unmapped (Henrike is taller than Marisol was)
+- a standard whose clause has another predicate — older than she looks: no slot here, and with
+  no standard the comparative cannot be encoded at all; report the whole comparative clause as
+  unmapped (Odile is older than she looks); the same predicate in another tense (taller than
+  Marisol was) is `standard_tense`
 - a correlative — the older the wine, the better: a covariation, not a comparison; reported as
   unmapped
 - a bound on a count — more than three badgers, fewer than ten: a count on a group, not a
@@ -2759,11 +2779,13 @@ Slots:
 - `id` (required; your label for this instance): your label for the comparison (c1, c2 …).
 - `subject` (required; "@id" of a referent instance, or a bare lemma for a non-specific filler):
   the side that is compared: the subject's referent id (a name, a witness), or the clause's
-  event for an adverbial comparison, or a bare lemma for a class (marble).
+  event for an adverbial comparison (its place or copular predication when the clause is no
+  event), or a bare lemma for a class (marble).
 - `standard` (required; "@id" of a referent instance, or a bare lemma for a non-specific
   filler): the than-phrase or as-phrase: a referent id, the elliptical second event for an
-  adverbial comparison, or a bare lemma for a non-specific or a class-level standard (smaller
-  than a cat; harder than chalk).
+  adverbial comparison (the second place or copular predication when the clause is no event), or
+  a bare lemma for a non-specific or a class-level standard (smaller than a cat; harder than
+  chalk).
 - `scale` (required; a lemma): the adjective or adverb lemmatized to its base form (taller →
   tall, more careful → careful, faster → fast, more loudly → loud, better → good, worse → bad);
   the pole as written, never its opposite (shorter → short).
@@ -2780,6 +2802,10 @@ Slots:
   (marble is harder than chalk; badgers are faster than storks); absent otherwise.
 - `tense` (optional; one of: past, present, future): the copular clause's tense (is / was / will
   be taller); omit for an adverbial comparison, whose events carry the tense.
+- `standard_tense` (optional; one of: past, present, future): only for a copular comparison
+  whose standard has a clause of its own in ANOTHER tense than the comparison's (is taller than
+  Marisol was → past; was taller than Marisol is → present): the standard as it was, is or will
+  be then; absent when the tenses agree or no second clause is written.
 
 Example (a comparative — the scale is the adjective's lemma, the positive is not asserted). TEXT: Odile is older than Henrike.
 
@@ -2838,6 +2864,48 @@ The program renders these instances as:
     (Agent sk_swim_2 sk_odile_1)
     (Habitual sk_swim_2)
     (More fast sk_swim_1 sk_swim_2)
+
+Example (the standard in another tense than the comparison — the standard as she was then). TEXT: Henrike is taller than Marisol was.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Henrike", "span": "Henrike"},
+      {"t": "named-entity", "id": "n2", "name": "Marisol", "span": "Marisol"},
+      {"t": "comparative", "id": "c1", "subject": "@n1", "standard": "@n2", "scale": "tall", "relation": "more", "tense": "present", "standard_tense": "past", "span": "Henrike is taller than Marisol was"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_henrike_1 "Henrike")
+    (Name sk_marisol_1 "Marisol")
+    (More tall sk_henrike_1 (Stage sk_marisol_1 past))
+
+Example (a clause that is no event — two place predications compared, the second elliptical; the program compares the states of their holding). TEXT: Joost was in Fennhollow longer than Pieter.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Joost", "span": "Joost"},
+      {"t": "named-entity", "id": "n2", "name": "Pieter", "span": "Pieter"},
+      {"t": "named-entity", "id": "n3", "name": "Fennhollow", "span": "Fennhollow"},
+      {"t": "locative", "id": "l1", "thing": "@n1", "place": "@n3", "head": "LocatedIn", "preposition": "in", "tense": "past", "span": "Joost was in Fennhollow"},
+      {"t": "locative", "id": "l2", "thing": "@n2", "place": "@n3", "head": "LocatedIn", "preposition": "in", "tense": "past", "span": "Pieter"},
+      {"t": "comparative", "id": "c1", "subject": "@l1", "standard": "@l2", "scale": "long", "relation": "more", "span": "longer than Pieter"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_joost_1 "Joost")
+    (Name sk_pieter_1 "Pieter")
+    (Name sk_fennhollow_1 "Fennhollow")
+    (Past (LocatedIn sk_joost_1 sk_fennhollow_1))
+    (Holds sk_located_1 (LocatedIn sk_joost_1 sk_fennhollow_1))
+    (Past sk_located_1)
+    (Past (LocatedIn sk_pieter_1 sk_fennhollow_1))
+    (Holds sk_located_2 (LocatedIn sk_pieter_1 sk_fennhollow_1))
+    (Past sk_located_2)
+    (More long sk_located_1 sk_located_2)
 
 Not this template. TEXT: The barrow is very crooked. — use `degree`.
 
@@ -4200,6 +4268,11 @@ Slots:
   who has the thing: the subject, or the to-phrase of belong.
 - `possessed` (required; "@id" of a referent instance, or a bare lemma for a non-specific
   filler): the thing held: the object, or the subject of belong.
+- `possessed_props` (optional; a list of lemmas): with a bare-lemma thing held, the adjectives
+  on it (has sharp chisels: sharp).
+- `possessed_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
+  with a bare-lemma thing held, the nouns before it (keeps bee hives: bee), as the mods of Nouns
+  before nouns.
 - `tense` (required; one of: past, present, future): the clause's tense; present is recorded,
   not inferred.
 - `aspect` (optional; one of: simple, progressive, perfect, perfect_progressive, about_to,
@@ -4586,6 +4659,11 @@ Slots:
   subject; a referent id, or a bare lemma for a class-level one (needs water) and for a thing
   needed, required or deserved that is not a particular one (needs a barrow); absent when the
   relatum is a clause.
+- `object_props` (optional; a list of lemmas): with a bare-lemma object, the adjectives on it
+  (requires seasoned timber: seasoned).
+- `object_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
+  with a bare-lemma object, the nouns before it (depends on spring tides: spring), as the mods
+  of Nouns before nouns.
 - `complement` (optional; a list of "@id" of the instances that state the clause): the other
   relatum as an action or a clause: the ids of the instances that state it (deserves to rest:
   the activity rest with the subject as its actor; involves selling the granary: the transfer);
@@ -5543,9 +5621,10 @@ The program renders these instances as:
 
 When: A clause negated by not / n't / never / no (as a sentential negator). The negated content
 is the whole predication the negator attaches to, with its tense and its own attachments; a
-witness introduced inside the negated clause belongs to the negation's scope. Would not as a
-refusal in a past narrative — the lid would not budge — is this negation over the clause in the
-past tense; the refusal has no head of its own.
+witness or a group introduced inside the negated clause (did not send a postcard, did not send
+three postcards) belongs to the negation's scope. Would not as a refusal in a past narrative —
+the lid would not budge — is this negation over the clause in the past tense; the refusal has no
+head of its own.
 
 Forms:
 - <S> did not <V> …
@@ -5966,8 +6045,8 @@ Not this template:
   word reported (G02)
 - a measured amount of change — fell by three percent, rose two degrees: the measure template
   (MeasureBy on the change event), not an extent
-- a comparative adverb — fell faster than the rent, works harder than Marisol: a comparison;
-  report the span as unmapped
+- a comparative adverb — fell faster than the rent, works harder than Marisol: the comparative
+  template
 - a quantity as the object — ate a lot, said much: the object, not a degree on the event; report
   the span as unmapped
 
@@ -6345,29 +6424,30 @@ capacity or likeness (worked as a weaver, sang like a bird), without what (left 
 blanket), despite what (sang despite the hail), through or along what path (walked through the
 granary, ran across the field), among, amid or between what (sat among the badgers, paced amid
 the rubble; chose between the barrow and the blanket, mediated between Femke and Ludo: head
-Between, the second in `object2`; between two places is a location), and a cause or a concession
-stated by a MULTI-WORD preposition (laughed because of the hail, waited owing to the hail, slept
-on account of the flood, sang thanks to Odile, danced in spite of the hail: the phrase
-CamelCased is the head — BecauseOf, DueTo, OwingTo, ThanksTo, OnAccountOf, InSpiteOf). The event
-is parsed with its own template; the oblique names the event, the preposition as written
-(capitalized) and the object. A phrase predicated of an EVENT NOUN by be (the closure was due to
-the hail) attaches to that eventive witness, with the clause's tense in `tense`. One instance
-per phrase. Decide by the question the phrase answers: where, when, whence, whither, by what
-means, with whom, for whose benefit and how go to the templates that own them; everything else
-comes here. A GERUND CLAUSE as the object — left without locking the hatch, mended the barrow by
-replacing the wheel, was accused of stealing the trowel, decided against selling the granary,
-complained about waiting — is parsed with its own template, its actor the one the phrase is
-about (the clause's subject; the object of a verb of accusing, charging, blaming or thanking:
-accused Pieter of stealing → Pieter; none when the text names no one), tense present, and listed
-in `complement`, sealed as one term under the preposition, with no `object`: the parse does not
-say whether the action happened (by replacing the wheel: it did; without locking the hatch: it
-did not; accused of stealing: neither) — the preposition and the verb are the record. A
-BARE-LEMMA OBJECT keeps the words that narrow it: its adjectives in `object_props`, the nouns
-before it in `object_mods` (argued about wet weather: weather, object_props [wet]; dealt with
-harbour pilots: pilot, object_mods [harbour]). A PREPOSITIONAL PASSIVE — the hatch was looked
-into, the rules were complied with by Pieter — is the active's phrase: the verb's own template
-with no stated actor or the by-phrase as its actor, and this instance with the subject as the
-object, the stranded preposition the head.
+Between, the second in `object2`; between two places is a location), and a cause, a concession
+or a standard of comparison stated by a MULTI-WORD preposition (laughed because of the hail,
+waited owing to the hail, slept on account of the flood, sang thanks to Odile, danced in spite
+of the hail, dipped compared with the levy: the phrase CamelCased is the head — BecauseOf,
+DueTo, OwingTo, ThanksTo, OnAccountOf, InSpiteOf, ComparedWith, ComparedTo). The event is parsed
+with its own template; the oblique names the event, the preposition as written (capitalized) and
+the object. A phrase predicated of an EVENT NOUN by be (the closure was due to the hail)
+attaches to that eventive witness, with the clause's tense in `tense`. One instance per phrase.
+Decide by the question the phrase answers: where, when, whence, whither, by what means, with
+whom, for whose benefit and how go to the templates that own them; everything else comes here. A
+GERUND CLAUSE as the object — left without locking the hatch, mended the barrow by replacing the
+wheel, was accused of stealing the trowel, decided against selling the granary, complained about
+waiting — is parsed with its own template, its actor the one the phrase is about (the clause's
+subject; the object of a verb of accusing, charging, blaming or thanking: accused Pieter of
+stealing → Pieter; none when the text names no one), tense present, and listed in `complement`,
+sealed as one term under the preposition, with no `object`: the parse does not say whether the
+action happened (by replacing the wheel: it did; without locking the hatch: it did not; accused
+of stealing: neither) — the preposition and the verb are the record. A BARE-LEMMA OBJECT keeps
+the words that narrow it: its adjectives in `object_props`, the nouns before it in `object_mods`
+(argued about wet weather: weather, object_props [wet]; dealt with harbour pilots: pilot,
+object_mods [harbour]). A PREPOSITIONAL PASSIVE — the hatch was looked into, the rules were
+complied with by Pieter — is the active's phrase: the verb's own template with no stated actor
+or the by-phrase as its actor, and this instance with the subject as the object, the stranded
+preposition the head.
 
 Forms:
 - <clause> about / against / over / on <object>
@@ -6407,16 +6487,19 @@ Not this template:
   phrase
 - a prepositional phrase inside a noun phrase — the man with the beret, a book about badgers: a
   postmodifier of that noun, not an attachment to the event
-- a comparison — taller than Marisol, as tall as Pieter: the comparative template; a than-phrase
-  is never an oblique
+- a comparison by than or as — taller than Marisol, as tall as Pieter: the comparative template;
+  a than-phrase is never an oblique
+- compared with or to after an adjective, or before a figure or a time — the hut is small
+  compared with the granary, slipped 3 percent compared with 2 percent, dipped compared with
+  last year: no slot here; report the phrase as unmapped (after an adjective, the whole clause)
 - a gerund after a temporal preposition — after leaving, before eating: a time relation, its
   clause one of its own; a gerund as the direct object of a verb no template takes it with —
   justified closing the granary, ruled out selling the barrow — or as the subject of a clause —
   selling the barrow saved the farm: no slot yet; report the gerund clause as unmapped (G00)
-- a multi-word preposition that is neither a cause nor a concession nor a place — instead of
-  Odile: no head yet; report the phrase as unmapped (on behalf of names the party an event is
-  done for: the adjunct template's Beneficiary; in front of and next to name places: the
-  location or the locative template)
+- a multi-word preposition that is neither a cause nor a concession nor a standard of comparison
+  nor a place — instead of Odile: no head yet; report the phrase as unmapped (on behalf of names
+  the party an event is done for: the adjunct template's Beneficiary; in front of and next to
+  name places: the location or the locative template)
 - due to with a verb — is due to arrive: the clause's prospective aspect (due_to), not a cause
 - the price or the exchange of a transfer — sold the bobbin for forty florins: a measure, no
   slot here; report the phrase as unmapped
@@ -6436,10 +6519,10 @@ Slots:
   Down, Except, For, From, In, Inside, Into, Like, Near, Of, Off, On, Onto, Opposite, Out,
   Outside, Over, Past, Per, Regarding, Round, Through, To, Toward, Towards, Under, Underneath,
   Unlike, Up, Upon, Via, With, Within, Without, BecauseOf, DueTo, OwingTo, ThanksTo,
-  OnAccountOf, InSpiteOf): the preposition as written, capitalized (about → About, without →
-  Without), a multi-word one CamelCased (because of → BecauseOf, due to → DueTo, owing to →
-  OwingTo, thanks to → ThanksTo, on account of → OnAccountOf, in spite of → InSpiteOf); never a
-  synonym.
+  OnAccountOf, InSpiteOf, ComparedWith, ComparedTo): the preposition as written, capitalized
+  (about → About, without → Without), a multi-word one CamelCased (because of → BecauseOf, due
+  to → DueTo, owing to → OwingTo, thanks to → ThanksTo, on account of → OnAccountOf, in spite of
+  → InSpiteOf, compared with → ComparedWith, compared to → ComparedTo); never a synonym.
 - `object2` (optional; "@id" of a referent instance, or a bare lemma for a non-specific filler):
   with head Between only, the second of the two (mediated between Femke and Ludo: Ludo); the
   order as written.
@@ -6606,11 +6689,18 @@ lemma (no stork with a fish: With, fish). With no is Without (a man with no hat:
 A GERUND or a TO-INFINITIVE that gives the noun's CONTENT — the chance of winning the fair, the
 risk of flooding, a plan to sell the granary, Odile's attempt to mend the beret, the right to
 graze the meadow, the decision to close the bazaar — is parsed with its own template, its actor
-the noun's possessor or the one the text says acts (none when it names no one), tense present,
-and listed in `complement`, sealed under the preposition as written (Of, For, At …) or, for the
-infinitive, under To, with no `object`: what the plan or the chance is, not a claim that the
-action happens. An infinitive that is a RELATIVE CLAUSE cut short — a house to rent, the man to
-ask, much to be done, the first to arrive — gives no content: report it as unmapped (G00).
+the noun's possessor, the one the clause says has or is given the noun (Joost was granted the
+right to graze the meadow: Joost) or the one the text says acts — none when it names no one —,
+tense present, and listed in `complement`, sealed under the preposition as written (Of, For, At
+…) or, for the infinitive, under To, with no `object`: what the plan or the chance is, not a
+claim that the action happens. An infinitive that is a RELATIVE CLAUSE cut short — a house to
+rent, the man to ask, a bench to sit on — is sealed the same way, the noun in its role in that
+clause (the thing rented, the one asked, the object of On) and no actor unless the text names
+one. On a word that names no thing (much to be done) or on a kind named with no article (accused
+of intent to flee: the kind stays a bare lemma, no witness is made for it) it is reported as
+unmapped (G00); one that says why an action is done (rowed to the jetty to fetch a net) is a
+purpose; one after first, last or an ordinal (the first to arrive) is the superlative
+template's.
 
 Forms:
 - the <N> with / without <object>
@@ -6640,9 +6730,9 @@ Not this template:
 - a place phrase inside a noun phrase — the badger in the granary, the ledger on the workbench:
   a locative predication of that thing (in, at, on, near, under …), not a phrase of this class;
   and a place predicated of a thing — the ledger is on the workbench — likewise
-- a reduced relative clause — the rules governing the levy, a skiff moored at the jetty: a
-  clause with the noun in its role (Relative clauses and participles), not a phrase; a by-phrase
-  after a participle (a bowl carved by Joost) is that clause's agent, not By
+- a reduced relative clause with a participle — the rules governing the levy, a skiff moored at
+  the jetty: a clause with the noun in its role (Relative clauses and participles), not a
+  phrase; a by-phrase after a participle (a bowl carved by Joost) is that clause's agent, not By
 - an of-phrase naming the thing itself — the village of Fennhollow: the name with its class (the
   named-entity template), one referent, not a phrase
 - a noun before the noun — a harbour pilot: the head's mods (Nouns before nouns), not a phrase
@@ -6668,10 +6758,12 @@ Slots:
   (complement).
 - `complement` (optional; a list of "@id" of the instances that state the clause): a GERUND or a
   TO-INFINITIVE giving the noun's content (the chance of winning the fair, a plan to sell the
-  granary): the id of its predication, parsed with its own template — its actor the noun's
-  possessor or the one the text says acts, none when it names no one —, tense present; sealed
-  under the head (To for the infinitive), never together with object; the referents it mentions
-  are not listed.
+  granary), or a to-infinitive that is a relative clause cut short, the noun in its role there
+  (a house to rent): the id of its predication, parsed with its own template — its actor, for a
+  noun's content, the noun's possessor, the one the clause says has or is given the noun, or the
+  one the text says acts, none when it names no one; for a relative clause cut short none unless
+  the text names one —, tense present; sealed under the head (To for the infinitive), never
+  together with object; the referents it mentions are not listed.
 - `object_props` (optional; a list of lemmas): with a bare-lemma object, the adjectives on it (a
   song about lost sailors: lost).
 - `object_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
@@ -6749,6 +6841,27 @@ The program renders these instances as:
     (Experiencer sk_like_1 sk_marisol_1)
     (Stimulus sk_like_1 sk_plan_1)
     (Past sk_like_1)
+
+Example (a to-infinitive that is a relative clause cut short — sealed under To, the noun in the role the gap stands for (what is filled); nothing says anyone fills it). TEXT: Femke has a flask to fill.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Femke", "span": "Femke"},
+      {"t": "witness", "id": "x1", "class": "flask", "span": "a flask"},
+      {"t": "activity", "id": "v1", "verb": "fill", "patient": "@x1", "tense": "present", "span": "fill"},
+      {"t": "postmodifier", "id": "a1", "noun": "@x1", "head": "To", "complement": ["@v1"], "span": "to fill"},
+      {"t": "possession", "id": "p1", "verb": "have", "holder": "@n1", "possessed": "@x1", "tense": "present", "span": "Femke has a flask to fill"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_femke_1 "Femke")
+    (Member sk_flask_1 flask)
+    (To sk_flask_1 (And (Member sk_fill_1 fill) (Patient sk_fill_1 sk_flask_1)))
+    (Member sk_have_1 have)
+    (Holder sk_have_1 sk_femke_1)
+    (Theme sk_have_1 sk_flask_1)
 
 Not this template. TEXT: Marisol's blanket — use `witness`.
 

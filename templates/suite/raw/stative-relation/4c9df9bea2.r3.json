@@ -1,0 +1,97 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s4c9df9bea2",
+    "text": "Does Lamine need fresh water?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139421,
+    "output": 141,
+    "thinking": 363,
+    "total": 139925,
+    "cached": 137372,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139421,
+    "candidatesTokenCount": 141,
+    "totalTokenCount": 139925,
+    "cachedContentTokenCount": 137372,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139421
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137372
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 141
+      }
+    ],
+    "thoughtsTokenCount": 363,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s4c9df9bea2\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"stative-relation\", \"id\": \"p1\", \"relation\": \"need\", \"subject\": \"@n1\", \"object\": \"water\", \"object_props\": [\"fresh\"], \"tense\": \"present\", \"span\": \"Does Lamine need fresh water\"}, {\"t\": \"question\", \"id\": \"a1\", \"span\": \"Does Lamine need fresh water?\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s4c9df9bea2",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "stative-relation",
+        "id": "p1",
+        "relation": "need",
+        "subject": "@n1",
+        "object": "water",
+        "object_props": [
+          "fresh"
+        ],
+        "tense": "present",
+        "span": "Does Lamine need fresh water"
+      },
+      {
+        "t": "question",
+        "id": "a1",
+        "span": "Does Lamine need fresh water?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "stative-relation",
+    "section": "held_out",
+    "index": 40,
+    "category": "positive",
+    "text": "Does Lamine need fresh water?",
+    "key": "4c9df9bea2"
+  }
+}

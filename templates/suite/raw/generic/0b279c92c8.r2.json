@@ -1,0 +1,79 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s0b279c92c8",
+    "text": "Every barrow but one is heavy."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139425,
+    "output": 64,
+    "thinking": 537,
+    "total": 140026,
+    "cached": 137376,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139425,
+    "candidatesTokenCount": 64,
+    "totalTokenCount": 140026,
+    "cachedContentTokenCount": 137376,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139425
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137376
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 64
+      }
+    ],
+    "thoughtsTokenCount": 537,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s0b279c92c8\", \"instances\": [], \"unmapped\": [{\"span\": \"Every barrow but one is heavy.\", \"code\": \"G00\", \"construction\": \"A universal generalization with an exception ('but one').\"}], \"issues\": []}",
+  "response": {
+    "id": "s0b279c92c8",
+    "instances": [],
+    "unmapped": [
+      {
+        "span": "Every barrow but one is heavy.",
+        "code": "G00",
+        "construction": "A universal generalization with an exception ('but one')."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 39,
+    "category": "abstain",
+    "text": "Every barrow but one is heavy.",
+    "key": "0b279c92c8"
+  }
+}

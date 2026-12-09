@@ -1,0 +1,118 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s58f046f261",
+    "text": "Ottoline had marsh fever and Teodor is being treated for river blindness."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139432,
+    "output": 270,
+    "thinking": 797,
+    "total": 140499,
+    "cached": 137383,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139432,
+    "candidatesTokenCount": 270,
+    "totalTokenCount": 140499,
+    "cachedContentTokenCount": 137383,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139432
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137383
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 270
+      }
+    ],
+    "thoughtsTokenCount": 797,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s58f046f261\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"possession\", \"id\": \"p1\", \"verb\": \"have\", \"holder\": \"@n1\", \"possessed\": \"fever\", \"possessed_mods\": [\"marsh\"], \"tense\": \"past\", \"span\": \"Ottoline had marsh fever\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"treat\", \"patient\": \"@n2\", \"tense\": \"present\", \"aspect\": \"progressive\", \"span\": \"Teodor is being treated\"},\n    {\"t\": \"oblique\", \"id\": \"a1\", \"event\": \"@v1\", \"head\": \"For\", \"object\": \"blindness\", \"object_mods\": [\"river\"], \"span\": \"for river blindness\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s58f046f261",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "possession",
+        "id": "p1",
+        "verb": "have",
+        "holder": "@n1",
+        "possessed": "fever",
+        "possessed_mods": [
+          "marsh"
+        ],
+        "tense": "past",
+        "span": "Ottoline had marsh fever"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "treat",
+        "patient": "@n2",
+        "tense": "present",
+        "aspect": "progressive",
+        "span": "Teodor is being treated"
+      },
+      {
+        "t": "oblique",
+        "id": "a1",
+        "event": "@v1",
+        "head": "For",
+        "object": "blindness",
+        "object_mods": [
+          "river"
+        ],
+        "span": "for river blindness"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "possession",
+    "section": "held_out",
+    "index": 12,
+    "category": "positive",
+    "text": "Ottoline had marsh fever and Teodor is being treated for river blindness.",
+    "key": "58f046f261"
+  }
+}

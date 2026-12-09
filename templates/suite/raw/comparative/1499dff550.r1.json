@@ -1,0 +1,131 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s1499dff550",
+    "text": "Ines was not in the barn longer than Wren."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139426,
+    "output": 312,
+    "thinking": 1037,
+    "total": 140775,
+    "cached": 137375,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139426,
+    "candidatesTokenCount": 312,
+    "totalTokenCount": 140775,
+    "cachedContentTokenCount": 137375,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139426
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137375
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 312
+      }
+    ],
+    "thoughtsTokenCount": 1037,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s1499dff550\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Wren\", \"span\": \"Wren\"}, {\"t\": \"locative\", \"id\": \"l1\", \"thing\": \"@n1\", \"place\": \"@x1\", \"head\": \"LocatedIn\", \"preposition\": \"in\", \"tense\": \"past\", \"span\": \"Ines was not in the barn\"}, {\"t\": \"locative\", \"id\": \"l2\", \"thing\": \"@n2\", \"place\": \"@x1\", \"head\": \"LocatedIn\", \"preposition\": \"in\", \"tense\": \"past\", \"span\": \"Wren\"}, {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@l1\", \"standard\": \"@l2\", \"scale\": \"long\", \"relation\": \"more\", \"span\": \"longer than Wren\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@l1\", \"@c1\"], \"span\": \"not\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s1499dff550",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Wren",
+        "span": "Wren"
+      },
+      {
+        "t": "locative",
+        "id": "l1",
+        "thing": "@n1",
+        "place": "@x1",
+        "head": "LocatedIn",
+        "preposition": "in",
+        "tense": "past",
+        "span": "Ines was not in the barn"
+      },
+      {
+        "t": "locative",
+        "id": "l2",
+        "thing": "@n2",
+        "place": "@x1",
+        "head": "LocatedIn",
+        "preposition": "in",
+        "tense": "past",
+        "span": "Wren"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@l1",
+        "standard": "@l2",
+        "scale": "long",
+        "relation": "more",
+        "span": "longer than Wren"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@l1",
+          "@c1"
+        ],
+        "span": "not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 29,
+    "category": "scoped",
+    "text": "Ines was not in the barn longer than Wren.",
+    "key": "1499dff550"
+  }
+}

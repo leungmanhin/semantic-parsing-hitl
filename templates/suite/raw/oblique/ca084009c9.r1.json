@@ -1,0 +1,121 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "fdf174f064cb985cbd72cb1a8ac40670978f66f013fb46555314571caad3d967",
+  "item": {
+    "id": "sca084009c9",
+    "text": "Ottoline's yield did not fall compared with the river plots."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139520,
+    "output": 284,
+    "thinking": 790,
+    "total": 140594,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139520,
+    "candidatesTokenCount": 284,
+    "totalTokenCount": 140594,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139520
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 284
+      }
+    ],
+    "thoughtsTokenCount": 790,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sca084009c9\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"yield\", \"possessor\": \"@n1\", \"span\": \"Ottoline's yield\"},\n    {\"t\": \"group\", \"id\": \"g1\", \"class\": \"plot\", \"definite\": true, \"mods\": [\"river\"], \"span\": \"the river plots\"},\n    {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"fall\", \"undergoer\": \"@x1\", \"tense\": \"past\", \"span\": \"Ottoline's yield did not fall\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@c1\"], \"span\": \"did not\"},\n    {\"t\": \"oblique\", \"id\": \"a1\", \"event\": \"@c1\", \"head\": \"ComparedWith\", \"object\": \"@g1\", \"span\": \"compared with the river plots\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sca084009c9",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "yield",
+        "possessor": "@n1",
+        "span": "Ottoline's yield"
+      },
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "plot",
+        "definite": true,
+        "mods": [
+          "river"
+        ],
+        "span": "the river plots"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "fall",
+        "undergoer": "@x1",
+        "tense": "past",
+        "span": "Ottoline's yield did not fall"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@c1"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "oblique",
+        "id": "a1",
+        "event": "@c1",
+        "head": "ComparedWith",
+        "object": "@g1",
+        "span": "compared with the river plots"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c672e2753d149025baf906aa8fbc55734146ef36780c891d7f4f851682bc0b5c",
+  "manifest_id": "2e8f81c93a87",
+  "run": 1,
+  "case": {
+    "template": "oblique",
+    "section": "held_out",
+    "index": 41,
+    "category": "scoped",
+    "text": "Ottoline's yield did not fall compared with the river plots.",
+    "key": "ca084009c9"
+  }
+}

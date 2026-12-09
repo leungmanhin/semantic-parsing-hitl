@@ -642,14 +642,16 @@ class _Emitter:
         time's, a location's, a measure's, a relation's, a link's or a focus's) or quantifies over
         as one (a ``skolemize`` refs slot whose plain ``within`` shapes name the slot's symbol: a
         frequency's rule puts the episode of a state at the occasion's time — was often in the
-        hall; a conditional's state shapes are its state rule's, handled apart). A template that
+        hall; a conditional's state shapes are its state rule's, handled apart), or names in a
+        slot that takes a flat predication ``as_state`` (a comparison's side: had been in Aldmoor
+        longer than Teodor). A template that
         mints ``on_demand`` gets its symbol only for these: a copular or locative predication is a
         flat atom until something attaches to it, and then also the state of that fact holding."""
         out = set()
         for r in self.insts:
             t = self.cat.get(r.get("t")) or {}
             for sname, spec in (t.get("slots") or {}).items():
-                if spec["type"] == "filler" and "Event" in str(spec.get("class", "")) and is_ref(r.get(sname)):
+                if spec["type"] == "filler" and ("Event" in str(spec.get("class", "")) or spec.get("as_state")) and is_ref(r.get(sname)):
                     out.add(r[sname][1:])
                 elif spec["type"] == "refs" and spec.get("skolemize") and any(
                         e.get("within") == sname and not e.get("states") and re.search(r"\{%s\}" % re.escape(sname), e.get("atom") or "")
@@ -962,12 +964,30 @@ class _Emitter:
         # only a REFERENT is placed by its mentions: a predication named by a link or a focus atom
         # stays where its own scope puts it (a negated focus leaves the prejacent asserted)
         self.home: dict[str, str | None] = {}
+
+        def follows(m, ref):
+            # a mention made from INSIDE one of the referent's own attachments (a quilt to mend: the mending is
+            # sealed under the quilt's phrase and names the quilt) follows the referent, as the attachment does
+            seen = set()
+            while m not in seen:
+                seen.add(m)
+                if m in self.scope_of:
+                    m = self.scope_of[m]
+                elif m in self.head_of:
+                    m = self.head_of[m]
+                    if m == ref:
+                        return True
+                else:
+                    break
+            return False
+
         for r in self.insts:
             iid = r["id"]
             if iid in self.scope_of or not mentions.get(iid) or self.is_rigid(iid) or self.cat[r["t"]].get("family") != "referent":
                 self.home[iid] = None
                 continue
-            chains = [enclosing(m) for m in mentions[iid] if m not in self.ties] or [[]]   # a tie follows; it places nothing
+            # a tie follows, and so does a mention from inside the referent's own attachment: neither places anything
+            chains = [enclosing(m) for m in mentions[iid] if m not in self.ties and not follows(m, iid)] or [[]]
             self.home[iid] = next((c for c in chains[0] if all(c in ch for ch in chains)), None)
         self.homed_in: dict[str, list[str]] = {}
         for iid, h in self.home.items():
@@ -1193,6 +1213,10 @@ class _Emitter:
                     restrict(["Relation", lemma, other], [["Member", state, lemma], ["Bearer", state, "$y"], [role, state, other]])
                     covered = covered or str(lemma) == str(cls)
                     continue
+                sealed = self.sealed_event_of(rid, subj_sym, n_ref, canon)
+                if sealed is not None:                    # a clause sealed under the subject's phrase, the subject in a role
+                    restrict(*sealed)
+                    continue
                 found = self.restriction_of(rid, subj_sym)
                 if found is not None:
                     other = canon(found[1])
@@ -1291,6 +1315,24 @@ class _Emitter:
         pairs = [p for _k, p in sorted((render(p), p) for p in pairs)]
         return ["Event", verb, role, *pairs], body
 
+    def sealed_event_of(self, iid: str, subj_sym: str, n: int, canon):
+        """``(term, body)`` for an attachment of the subject that SEALS a clause in which the subject has a role (the
+        best person to ask: (To subject (And (Member e ask) (Recipient e subject)))): the clause described as a
+        relative clause is (``event_of``) under the attachment's head — the term ``(To (Event ask Recipient))``, the
+        body ``(To $y (And (Member $e ask) (Recipient $e $y)))``. None when the attachment seals no such clause."""
+        found = self.restriction_of(iid, subj_sym)
+        if not found or not isinstance(found[1], list):
+            return None
+        r = self.by_id[iid]
+        for sname, sp in (self.cat[r["t"]].get("slots") or {}).items():
+            if sp["type"] != "refs":
+                continue
+            for ref in r.get(sname) or []:
+                event = self.event_of(ref[1:], subj_sym, n, canon) if is_ref(ref) and ref[1:] in self.by_id else None
+                if event is not None:
+                    return [found[0], event[0]], [[found[0], "$y", ["And", *event[1]]]]
+        return None
+
     def restriction_of(self, iid: str, subj_sym: str):
         """``(head other)`` from the first two-place atom of an instance whose first argument is
         the subject (a tense or a state around it is looked through): (LocatedIn x place) ->
@@ -1386,6 +1428,18 @@ class _Emitter:
 
     # ---------------------------------------------------------------- rendering
     def fill(self, inst: dict, slot: str, spec: dict, element=None, within: bool = False, part: str | None = None):
+        staged = spec.get("staged_by")
+        if staged and part is None and inst.get(staged) not in (None, "") and str(inst[staged]) != str(inst.get("tense") or "present"):
+            # THE THING AS IT WAS AT ANOTHER TIME than its clause's (taller than Marisol was): (Stage thing tense).
+            # An event or a state carries its own tense and is no thing to stage.
+            v = inst.get(slot)
+            target = self.by_id.get(v[1:]) if is_ref(v) else None
+            if not target or self.cat[target["t"]].get("family") != "referent":
+                raise EmitError([f"{inst['t']} {inst['id']}: {staged} is the tense of a THING named in {slot} (the standard as it was then); "
+                                 f"{slot} holds {v!r}, which is none — an event or a state carries its own tense"],
+                                [{"id": inst["id"], "slot": staged}])
+            plain = {k: x for k, x in spec.items() if k != "staged_by"}
+            return ["Stage", self.fill(inst, slot, plain, element, within, part), str(inst[staged])]
         if part in ("narrowed", "narrowing"):
             return self.narrowed_fill(inst, slot, part)
         if part == "mod" and not is_ref(inst.get(slot)):   # a referent is its own symbol: its nouns sit on its instance
@@ -1718,6 +1772,35 @@ class _Emitter:
                         pid = r[s2][1:]
                         if pid in self.sym and pid not in mapping and not self.is_rigid(pid):
                             mapping[pid] = free.pop(0) if free else f"$p{len(mapping)}"
+        # THE CLAUSE SEALED UNDER A PHRASE OF A RANGE (every barrow to mend; every plan to sell the granary) is described
+        # of each member: its event is a variable of the premise, as a relative clause's is, and so is an indefinite it
+        # alone brings in. It is no event of the rule — nothing in the consequent is a function of it (not in ``evars``).
+        sealed = 0
+        for sname, sp in (self.cat[inst["t"]].get("slots") or {}).items():
+            if sp["type"] != "refs":
+                continue
+            for ref in inst.get(sname) or []:
+                if not is_ref(ref) or ref[1:] not in self.by_id or not (self.cat[self.by_id[ref[1:]]["t"]].get("mints") or {}).get("variable"):
+                    continue
+                for a in self.under(ref[1:])[1:]:         # the range's attachments, and theirs
+                    ar = self.by_id.get(a)
+                    for s2, sp2 in ((self.cat[ar["t"]].get("slots") or {}).items() if ar else ()):
+                        if sp2["type"] != "refs":
+                            continue
+                        for c in ar.get(s2) or []:
+                            cid = c[1:] if is_ref(c) else None
+                            sym = self.sym.get(cid)
+                            if not isinstance(sym, str) or sym.startswith("$") or cid in mapping or self.is_rigid(cid):
+                                continue
+                            sealed += 1
+                            mapping[cid] = "$e" if len(evars) + sealed == 1 else f"$e{len(evars) + sealed}"
+                            r = self.by_id[cid]
+                            for s3, sp3 in (self.cat[r["t"]].get("slots") or {}).items():
+                                if sp3["type"] == "filler" and is_ref(r.get(s3)) and not sp3.get("attaches"):
+                                    pid = r[s3][1:]
+                                    psym = self.sym.get(pid)
+                                    if isinstance(psym, str) and not psym.startswith("$") and pid not in mapping and not self.is_rigid(pid):
+                                        mapping[pid] = free.pop(0) if free else f"$p{len(mapping)}"
         return mapping, evars + svars
 
     def attachment_variables(self, scope_iid: str, mapping: dict) -> dict:

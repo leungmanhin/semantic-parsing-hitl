@@ -141,8 +141,12 @@ slots:
                 doc: "the verb lemma (need, resemble, depend, face), joined with its preposition only when the verb means nothing alone (look_like, stand_for); a support verb with its state noun as one symbol (bear_responsibility, have_access); for the copular form the adjective or noun, lemmatized to the singular (married, similar, cousin, friend)"}
   subject:     {type: filler, class: Entity, role: Bearer, required: false,
                 doc: "the bearer of the state: the subject; the by- or with-phrase of a passive or participial form (is surrounded by a hedge: the hedge); the first conjunct of a coordinated subject (Marisol and Odile are cousins: Marisol); a referent id, or a bare lemma for a class-level one (covered with snow); absent in an agentless passive"}
-  object:      {type: filler, class: Entity, role: Theme, required: false,
+  object:      {type: filler, class: Entity, role: Theme, required: false, narrowed_by: [object_props, object_mods],
                 doc: "the other relatum: the object, the prepositional object (depends on the pump, married to Odile, a cousin of Odile), the possessor of a relational noun (Odile's cousin: Odile), the surface subject of a passive or participial form, or the second conjunct of a coordinated subject; a referent id, or a bare lemma for a class-level one (needs water) and for a thing needed, required or deserved that is not a particular one (needs a barrow); absent when the relatum is a clause"}
+  object_props: {type: list, class: Class, restriction: Member, required: false,
+                doc: "with a bare-lemma object, the adjectives on it (requires seasoned timber: seasoned)"}
+  object_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
+                doc: "with a bare-lemma object, the nouns before it (depends on spring tides: spring), as the mods of Nouns before nouns"}
   complement:  {type: refs, class: Proposition, required: false,
                 doc: "the other relatum as an action or a clause: the ids of the instances that state it (deserves to rest: the activity rest with the subject as its actor; involves selling the granary: the transfer); never together with object; the referents it mentions are not listed"}
   preposition: {type: string, required: false,
@@ -165,11 +169,13 @@ emits:
   - atom: "(Member @id {relation})"
   - atom: "(Bearer @id {subject})"
     if_filled: subject
-  - atom: "(Theme @id {object})"             # an asymmetric relation: a bearer and a theme
+  - atom: "(Theme @id {object|mod})"         # an asymmetric relation: a bearer and a theme
     if_filled: object
+    with_head: object                        # requires seasoned timber: timber too
     when: "relation not in symmetric"
-  - atom: "(Bearer @id {object})"            # a symmetric relation: the other relatum is a bearer too
+  - atom: "(Bearer @id {object|mod})"        # a symmetric relation: the other relatum is a bearer too
     if_filled: object
+    with_head: object
     when: "relation in symmetric"
   - atom: "(Theme @id {complement})"        # a clause as the relatum, sealed as one term
     if_filled: complement
@@ -512,3 +518,33 @@ examples:
         - {t: activity, id: v1, verb: sing, actor: "@n1", tense: past}
       unmapped:
         - {span: "staunch", code: G02}
+    - category: positive
+      note: an adjective on a bare-lemma prepositional object — object_props; a class subject narrowed too, under can and hardly
+      text: "Small mills can hardly rely on seasonal streams."
+      instances:
+        - {t: range, id: q1, class: mill, props: [small]}
+        - {t: stative-relation, id: e1, relation: rely, subject: "@q1", object: stream, object_props: [seasonal], preposition: "on", tense: present}
+        - {t: extent, id: a1, event: "@e1", level: hardly}
+        - {t: modal, id: s1, over: ["@e1"], head: Can, surface: can}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@s1"]}
+    - category: positive
+      note: a no generalization — the narrowed object stays in the rule, so the clause is kept
+      text: "No ferret needs damp bedding."
+      instances:
+        - {t: range, id: q1, class: ferret, quantifier: "no"}
+        - {t: stative-relation, id: p1, relation: need, subject: "@q1", object: bedding, object_props: [damp], tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@p1"]}
+    - category: positive
+      note: a yes / no question — the narrowed object is asked as stated
+      text: "Does Lamine need fresh water?"
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: stative-relation, id: p1, relation: need, subject: "@n1", object: water, object_props: [fresh], tense: present}
+        - {t: question, id: a1}
+    - category: contrast
+      note: a particular relatum — the adjective is the witness's own prop, never object_props
+      text: "Teodor needs the new ladder."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: ladder, definite: true, props: [new]}
+        - {t: stative-relation, id: p1, relation: need, subject: "@n1", object: "@x1", tense: present}

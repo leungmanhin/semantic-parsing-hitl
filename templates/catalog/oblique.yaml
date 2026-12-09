@@ -34,11 +34,11 @@ trigger:
     despite what (sang despite the hail), through or along what path (walked through the granary,
     ran across the field), among, amid or between what (sat among the badgers, paced amid the rubble; chose between the
     barrow and the blanket, mediated between Femke and Ludo: head Between, the second in
-    `object2`; between two places is a location), and a cause or a
-    concession stated by a MULTI-WORD preposition (laughed because of the hail, waited owing to
-    the hail, slept on account of the flood, sang thanks to Odile, danced in spite of the hail:
-    the phrase CamelCased is the head — BecauseOf, DueTo, OwingTo, ThanksTo, OnAccountOf,
-    InSpiteOf). The event is parsed with its own template; the oblique names the event, the
+    `object2`; between two places is a location), and a cause, a concession or a standard of
+    comparison stated by a MULTI-WORD preposition (laughed because of the hail, waited owing to
+    the hail, slept on account of the flood, sang thanks to Odile, danced in spite of the hail,
+    dipped compared with the levy: the phrase CamelCased is the head — BecauseOf, DueTo, OwingTo,
+    ThanksTo, OnAccountOf, InSpiteOf, ComparedWith, ComparedTo). The event is parsed with its own template; the oblique names the event, the
     preposition as written (capitalized) and the object. A phrase predicated of an EVENT NOUN by
     be (the closure was due to the hail) attaches to that eventive witness, with the clause's
     tense in `tense`. One instance per phrase. Decide by the question the phrase answers: where,
@@ -105,16 +105,20 @@ trigger:
       a prepositional phrase inside a noun phrase — the man with the beret, a book about badgers:
       a postmodifier of that noun, not an attachment to the event
     - >-
-      a comparison — taller than Marisol, as tall as Pieter: the comparative template; a than-phrase
-      is never an oblique
+      a comparison by than or as — taller than Marisol, as tall as Pieter: the comparative
+      template; a than-phrase is never an oblique
+    - >-
+      compared with or to after an adjective, or before a figure or a time — the hut is small
+      compared with the granary, slipped 3 percent compared with 2 percent, dipped compared with
+      last year: no slot here; report the phrase as unmapped (after an adjective, the whole clause)
     - >-
       a gerund after a temporal preposition — after leaving, before eating: a time relation, its
       clause one of its own; a gerund as the direct object of a verb no template takes it with —
       justified closing the granary, ruled out selling the barrow — or as the subject of a clause
       — selling the barrow saved the farm: no slot yet; report the gerund clause as unmapped (G00)
     - >-
-      a multi-word preposition that is neither a cause nor a concession nor a place — instead of
-      Odile: no head yet; report the phrase as unmapped (on behalf of names the party an event is
+      a multi-word preposition that is neither a cause nor a concession nor a standard of
+      comparison nor a place — instead of Odile: no head yet; report the phrase as unmapped (on behalf of names the party an event is
       done for: the adjunct template's Beneficiary; in front of and next to name places: the
       location or the locative template)
     - >-
@@ -132,8 +136,8 @@ slots:
   event:  {type: filler, class: Event, attaches: true, required: true,
            doc: "the predication the phrase attaches to: the id of the clause's event instance, or of an eventive witness or group when the phrase is predicated of an event noun by be (the closure was due to the hail: the delay)"}
   head:   {type: enum, values: [About, Above, Across, Against, Along, Amid, Among, Around, As, At, Before, Behind, Below, Beneath, Beside, Besides, Between, Beyond, By, Concerning, Despite, Down, Except, For, From, In, Inside, Into, Like, Near, Of, "Off", "On", Onto, Opposite, Out, Outside, Over, Past, Per, Regarding, Round, Through, To, Toward, Towards, Under, Underneath, Unlike, Up, Upon, Via, With, Within, Without,
-                         BecauseOf, DueTo, OwingTo, ThanksTo, OnAccountOf, InSpiteOf], emit_as: {Past: PastPlace},
-           required: true, doc: "the preposition as written, capitalized (about → About, without → Without), a multi-word one CamelCased (because of → BecauseOf, due to → DueTo, owing to → OwingTo, thanks to → ThanksTo, on account of → OnAccountOf, in spite of → InSpiteOf); never a synonym"}
+                         BecauseOf, DueTo, OwingTo, ThanksTo, OnAccountOf, InSpiteOf, ComparedWith, ComparedTo], emit_as: {Past: PastPlace},
+           required: true, doc: "the preposition as written, capitalized (about → About, without → Without), a multi-word one CamelCased (because of → BecauseOf, due to → DueTo, owing to → OwingTo, thanks to → ThanksTo, on account of → OnAccountOf, in spite of → InSpiteOf, compared with → ComparedWith, compared to → ComparedTo); never a synonym"}
   object2: {type: filler, class: Entity, required: false, only_when: "head == Between",
            doc: "with head Between only, the second of the two (mediated between Femke and Ludo: Ludo); the order as written"}
   object: {type: filler, class: Entity, required: false, narrowed_by: [object_props, object_mods],
@@ -173,7 +177,9 @@ notes:
     A multi-word preposition keeps its words as the head (BecauseOf, DueTo, OwingTo, ThanksTo,
     OnAccountOf, InSpiteOf), as despite is Despite; the background rules read each causal one as
     Because, so a why-question worded with Because finds a cause stated by a connective or by a
-    preposition alike, while in spite of stays a concession beside Despite.
+    preposition alike, while in spite of stays a concession beside Despite. Compared with and
+    compared to are ComparedWith and ComparedTo, a standard of comparison as written: no rule
+    reads them, and what the event is set against (a level, a rate, a time) is not stated.
 
 depends_on: []
 composes_with: [negation, modal, generic, location, time, manner, adjunct]
@@ -514,3 +520,59 @@ examples:
         - {t: named-entity, id: n1, name: "Lamine"}
         - {t: activity, id: v1, verb: identify, patient: "@x1", tense: past}
         - {t: oblique, id: a1, event: "@v1", head: As, object: "@n1"}
+    - category: positive
+      note: compared with on a change — a standard of comparison as written, ComparedWith; what is compared is not stated
+      text: "At first, the ferrets' speed declined compared with the maze trials."
+      instances:
+        - {t: group, id: g1, class: ferret, definite: true}
+        - {t: witness, id: x1, class: speed, possessor: "@g1"}
+        - {t: group, id: g2, class: trial, mods: [maze], definite: true}
+        - {t: change-of-state, id: e1, verb: decline, undergoer: "@x1", tense: past}
+        - {t: time, id: t1, event: "@e1", name: at_first}
+        - {t: oblique, id: a1, event: "@e1", head: ComparedWith, object: "@g2"}
+    - category: positive
+      note: compared to — its own head, ComparedTo; a perfect
+      text: "Lamine's catch has fallen compared to the harbour logs."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: catch, possessor: "@n1"}
+        - {t: group, id: g1, class: log, mods: [harbour], definite: true}
+        - {t: change-of-state, id: e1, verb: fall, undergoer: "@x1", tense: present, aspect: perfect}
+        - {t: oblique, id: a1, event: "@e1", head: ComparedTo, object: "@g1"}
+    - category: scoped
+      note: under a denial — the standard is denied with the change, not the change alone
+      text: "Ottoline's yield did not fall compared with the river plots."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: yield, possessor: "@n1"}
+        - {t: group, id: g1, class: plot, mods: [river], definite: true}
+        - {t: change-of-state, id: e1, verb: fall, undergoer: "@x1", tense: past}
+        - {t: oblique, id: a1, event: "@e1", head: ComparedWith, object: "@g1"}
+        - {t: negation, id: s1, over: ["@e1"]}
+    - category: contrast
+      note: the verb compare with its with-phrase — an oblique With on the comparing, not ComparedWith
+      text: "Yusra compared the quilt with the rug."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: witness, id: x2, class: rug, definite: true}
+        - {t: activity, id: v1, verb: compare, actor: "@n1", patient: "@x1", tense: past}
+        - {t: oblique, id: a1, event: "@v1", head: With, object: "@x2"}
+    - category: abstain
+      note: compared with after an adjective — no event to attach to, and the adjective is not stated on its own
+      text: "The shed is narrow compared with the stable."
+      expected: {abstain: true, gap: G00, span: "The shed is narrow compared with the stable"}
+    - category: abstain
+      note: compared to before a figure — the change and its amount stay, the phrase is reported
+      text: "Lamine's rent rose 5 percent compared to 3 percent."
+      expected: {abstain: true, gap: G00, span: "compared to 3 percent"}
+    - category: scoped
+      note: a bare-lemma object with its adjective, on an event a class can hardly do — object_props inside the rule, the clause kept
+      text: "Young herons can hardly react to sudden noises."
+      instances:
+        - {t: range, id: q1, class: heron, props: [young]}
+        - {t: activity, id: e1, verb: react, actor: "@q1", tense: present}
+        - {t: oblique, id: a2, event: "@e1", head: To, object: noise, object_props: [sudden]}
+        - {t: extent, id: a1, event: "@e1", level: hardly}
+        - {t: modal, id: s1, over: ["@e1"], head: Can, surface: can}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@s1"]}

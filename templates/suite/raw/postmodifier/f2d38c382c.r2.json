@@ -1,0 +1,117 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1a5227cc99dc9fd438e8527f0e8244ee7eda7d189e3b7a07532cc4c693ec5172",
+  "item": {
+    "id": "sf2d38c382c",
+    "text": "Three letters to answer are urgent."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139543,
+    "output": 229,
+    "thinking": 497,
+    "total": 140269,
+    "cached": 137494,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139543,
+    "candidatesTokenCount": 229,
+    "totalTokenCount": 140269,
+    "cachedContentTokenCount": 137494,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139543
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137494
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 229
+      }
+    ],
+    "thoughtsTokenCount": 497,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sf2d38c382c\", \"instances\": [{\"t\": \"group\", \"id\": \"g1\", \"class\": \"letter\", \"count\": 3, \"span\": \"Three letters\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"answer\", \"patient\": \"@g1\", \"tense\": \"present\", \"span\": \"answer\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@g1\", \"predicate\": \"urgent\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"Three letters to answer are urgent\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@g1\", \"head\": \"To\", \"complement\": [\"@e1\"], \"span\": \"to answer\"}, {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@g1\", \"over\": [\"@c1\"], \"span\": \"Three letters to answer are urgent\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sf2d38c382c",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "letter",
+        "count": 3,
+        "span": "Three letters"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "answer",
+        "patient": "@g1",
+        "tense": "present",
+        "span": "answer"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@g1",
+        "predicate": "urgent",
+        "form": "adjective",
+        "tense": "present",
+        "span": "Three letters to answer are urgent"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@g1",
+        "head": "To",
+        "complement": [
+          "@e1"
+        ],
+        "span": "to answer"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@g1",
+        "over": [
+          "@c1"
+        ],
+        "span": "Three letters to answer are urgent"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "af0af0dcc509839c6e75432c368decfcff281110c35905b094e44e02516d1e73",
+  "manifest_id": "0a331679d504",
+  "run": 2,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 27,
+    "category": "positive",
+    "text": "Three letters to answer are urgent.",
+    "key": "f2d38c382c"
+  }
+}

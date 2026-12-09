@@ -1,0 +1,99 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "se72f777e9a",
+    "text": "Lamine was the last to speak."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139424,
+    "output": 162,
+    "thinking": 500,
+    "total": 140086,
+    "cached": 137375,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139424,
+    "candidatesTokenCount": 162,
+    "totalTokenCount": 140086,
+    "cachedContentTokenCount": 137375,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139424
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137375
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 162
+      }
+    ],
+    "thoughtsTokenCount": 500,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"se72f777e9a\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"speak\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Lamine was the last to speak\"}, {\"t\": \"superlative\", \"id\": \"s1\", \"subject\": \"@n1\", \"scale\": \"speak\", \"kind\": \"ordinal\", \"last\": true, \"predicative\": true, \"tense\": \"past\", \"span\": \"the last to speak\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "se72f777e9a",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "speak",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Lamine was the last to speak"
+      },
+      {
+        "t": "superlative",
+        "id": "s1",
+        "subject": "@n1",
+        "scale": "speak",
+        "kind": "ordinal",
+        "last": true,
+        "predicative": true,
+        "tense": "past",
+        "span": "the last to speak"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 24,
+    "category": "abstain",
+    "text": "Lamine was the last to speak.",
+    "key": "e72f777e9a"
+  }
+}

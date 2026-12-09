@@ -1,0 +1,98 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s2771a06d7e",
+    "text": "Is Lamine afraid of wild dogs?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139425,
+    "output": 152,
+    "thinking": 366,
+    "total": 139943,
+    "cached": 137376,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139425,
+    "candidatesTokenCount": 152,
+    "totalTokenCount": 139943,
+    "cachedContentTokenCount": 137376,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139425
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137376
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 152
+      }
+    ],
+    "thoughtsTokenCount": 366,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s2771a06d7e\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"adjective-complement\", \"id\": \"p1\", \"bearer\": \"@n1\", \"property\": \"afraid\", \"head\": \"Of\", \"object\": \"dog\", \"object_props\": [\"wild\"], \"tense\": \"present\", \"span\": \"Is Lamine afraid of wild dogs\"}, {\"t\": \"question\", \"id\": \"a1\", \"span\": \"Is Lamine afraid of wild dogs?\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s2771a06d7e",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "adjective-complement",
+        "id": "p1",
+        "bearer": "@n1",
+        "property": "afraid",
+        "head": "Of",
+        "object": "dog",
+        "object_props": [
+          "wild"
+        ],
+        "tense": "present",
+        "span": "Is Lamine afraid of wild dogs"
+      },
+      {
+        "t": "question",
+        "id": "a1",
+        "span": "Is Lamine afraid of wild dogs?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "adjective-complement",
+    "section": "held_out",
+    "index": 40,
+    "category": "positive",
+    "text": "Is Lamine afraid of wild dogs?",
+    "key": "2771a06d7e"
+  }
+}

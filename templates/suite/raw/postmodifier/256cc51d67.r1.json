@@ -1,0 +1,112 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s256cc51d67",
+    "text": "Lamine is the best person to hire."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139425,
+    "output": 232,
+    "thinking": 922,
+    "total": 140579,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139425,
+    "candidatesTokenCount": 232,
+    "totalTokenCount": 140579,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139425
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 232
+      }
+    ],
+    "thoughtsTokenCount": 922,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s256cc51d67\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"hire\", \"patient\": \"@n1\", \"tense\": \"present\", \"span\": \"hire\"},\n    {\"t\": \"superlative\", \"id\": \"s1\", \"subject\": \"@n1\", \"scale\": \"good\", \"class\": \"person\", \"kind\": \"most\", \"predicative\": true, \"tense\": \"present\", \"within\": [\"@a1\"], \"span\": \"Lamine is the best person to hire\"},\n    {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@n1\", \"head\": \"To\", \"complement\": [\"@e1\"], \"span\": \"to hire\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s256cc51d67",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "hire",
+        "patient": "@n1",
+        "tense": "present",
+        "span": "hire"
+      },
+      {
+        "t": "superlative",
+        "id": "s1",
+        "subject": "@n1",
+        "scale": "good",
+        "class": "person",
+        "kind": "most",
+        "predicative": true,
+        "tense": "present",
+        "within": [
+          "@a1"
+        ],
+        "span": "Lamine is the best person to hire"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@n1",
+        "head": "To",
+        "complement": [
+          "@e1"
+        ],
+        "span": "to hire"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 31,
+    "category": "positive",
+    "text": "Lamine is the best person to hire.",
+    "key": "256cc51d67"
+  }
+}

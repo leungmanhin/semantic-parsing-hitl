@@ -1,0 +1,111 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sc3e83ec2cc",
+    "text": "Yusra compared the quilt with the rug."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139423,
+    "output": 312,
+    "thinking": 560,
+    "total": 140295,
+    "cached": 137374,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139423,
+    "candidatesTokenCount": 312,
+    "totalTokenCount": 140295,
+    "cachedContentTokenCount": 137374,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139423
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137374
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 312
+      }
+    ],
+    "thoughtsTokenCount": 560,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sc3e83ec2cc\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Yusra\",\n      \"span\": \"Yusra\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"quilt\",\n      \"definite\": true,\n      \"span\": \"the quilt\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x2\",\n      \"class\": \"rug\",\n      \"definite\": true,\n      \"span\": \"the rug\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"v1\",\n      \"verb\": \"compare\",\n      \"actor\": \"@n1\",\n      \"patient\": \"@x1\",\n      \"tense\": \"past\",\n      \"span\": \"Yusra compared the quilt\"\n    },\n    {\n      \"t\": \"oblique\",\n      \"id\": \"a1\",\n      \"event\": \"@v1\",\n      \"head\": \"With\",\n      \"object\": \"@x2\",\n      \"span\": \"with the rug\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sc3e83ec2cc",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "quilt",
+        "definite": true,
+        "span": "the quilt"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "rug",
+        "definite": true,
+        "span": "the rug"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "compare",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Yusra compared the quilt"
+      },
+      {
+        "t": "oblique",
+        "id": "a1",
+        "event": "@v1",
+        "head": "With",
+        "object": "@x2",
+        "span": "with the rug"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "oblique",
+    "section": "held_out",
+    "index": 42,
+    "category": "contrast",
+    "text": "Yusra compared the quilt with the rug.",
+    "key": "c3e83ec2cc"
+  }
+}

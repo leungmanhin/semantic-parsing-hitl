@@ -1,0 +1,164 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sa2855c4ab1",
+    "text": "The rangers said they will carry out soil tests to check the meadow's boundary."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139432,
+    "output": 688,
+    "thinking": 957,
+    "total": 141077,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139432,
+    "candidatesTokenCount": 688,
+    "totalTokenCount": 141077,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139432
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 688
+      }
+    ],
+    "thoughtsTokenCount": 957,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sa2855c4ab1\",\n  \"instances\": [\n    {\n      \"t\": \"group\",\n      \"id\": \"g1\",\n      \"class\": \"ranger\",\n      \"definite\": true,\n      \"span\": \"The rangers\"\n    },\n    {\n      \"t\": \"mention\",\n      \"id\": \"m1\",\n      \"word\": \"they\",\n      \"span\": \"they\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"meadow\",\n      \"definite\": true,\n      \"span\": \"the meadow\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x2\",\n      \"class\": \"boundary\",\n      \"definite\": true,\n      \"span\": \"the meadow's boundary\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"v1\",\n      \"verb\": \"carry_out\",\n      \"actor\": \"@m1\",\n      \"patient\": \"test\",\n      \"patient_mods\": [\n        \"soil\"\n      ],\n      \"tense\": \"future\",\n      \"span\": \"they will carry out soil tests\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"v2\",\n      \"verb\": \"check\",\n      \"actor\": \"@m1\",\n      \"patient\": \"@x2\",\n      \"tense\": \"present\",\n      \"span\": \"to check the meadow's boundary\"\n    },\n    {\n      \"t\": \"part-whole\",\n      \"id\": \"w1\",\n      \"part\": \"@x2\",\n      \"whole\": \"@x1\",\n      \"word\": \"'s\",\n      \"tense\": \"present\",\n      \"span\": \"the meadow's boundary\"\n    },\n    {\n      \"t\": \"attitude\",\n      \"id\": \"a1\",\n      \"verb\": \"say\",\n      \"holder\": \"@g1\",\n      \"content\": [\n        \"@v1\"\n      ],\n      \"factive\": false,\n      \"tense\": \"past\",\n      \"span\": \"The rangers said they will carry out soil tests to check the meadow's boundary\"\n    },\n    {\n      \"t\": \"purpose\",\n      \"id\": \"k1\",\n      \"head\": \"To\",\n      \"action\": \"@v1\",\n      \"aim\": [\n        \"@v2\"\n      ],\n      \"span\": \"to\"\n    },\n    {\n      \"t\": \"coref\",\n      \"id\": \"c1\",\n      \"mention\": \"@m1\",\n      \"antecedent\": \"@g1\",\n      \"certainty\": \"certain\",\n      \"span\": [\n        \"The rangers\",\n        \"they\"\n      ]\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sa2855c4ab1",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "ranger",
+        "definite": true,
+        "span": "The rangers"
+      },
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "they",
+        "span": "they"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "meadow",
+        "definite": true,
+        "span": "the meadow"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "boundary",
+        "definite": true,
+        "span": "the meadow's boundary"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "carry_out",
+        "actor": "@m1",
+        "patient": "test",
+        "patient_mods": [
+          "soil"
+        ],
+        "tense": "future",
+        "span": "they will carry out soil tests"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "check",
+        "actor": "@m1",
+        "patient": "@x2",
+        "tense": "present",
+        "span": "to check the meadow's boundary"
+      },
+      {
+        "t": "part-whole",
+        "id": "w1",
+        "part": "@x2",
+        "whole": "@x1",
+        "word": "'s",
+        "tense": "present",
+        "span": "the meadow's boundary"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "say",
+        "holder": "@g1",
+        "content": [
+          "@v1"
+        ],
+        "factive": false,
+        "tense": "past",
+        "span": "The rangers said they will carry out soil tests to check the meadow's boundary"
+      },
+      {
+        "t": "purpose",
+        "id": "k1",
+        "head": "To",
+        "action": "@v1",
+        "aim": [
+          "@v2"
+        ],
+        "span": "to"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@g1",
+        "certainty": "certain",
+        "span": [
+          "The rangers",
+          "they"
+        ]
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 38,
+    "category": "positive",
+    "text": "The rangers said they will carry out soil tests to check the meadow's boundary.",
+    "key": "a2855c4ab1"
+  }
+}

@@ -2,7 +2,7 @@
 
 Generated from `templates/atom-type-substrates.json` (schema `atom-type-substrates/1`) by `templates/tmpl/gen_substrate.py`, together with `templates/generated/atom-types.metta`. Do not edit by hand; regenerate with `cd templates && python -m tmpl.gen_substrate`.
 
-183 heads in 15 kinds (8 proposed; 183 with a reviewed type declaration so far). `type-def` is the PeTTa declaration emitted for the head; `?` as the output type means the head is not yet reviewed and is absent from the `.metta` file; `%Undefined%` marks a position the head takes but the JSON does not type.
+186 heads in 15 kinds (8 proposed; 186 with a reviewed type declaration so far). `type-def` is the PeTTa declaration emitted for the head; `?` as the output type means the head is not yet reviewed and is absent from the `.metta` file; `%Undefined%` marks a position the head takes but the JSON does not type.
 
 Every atom is carried as a statement (: <proof-name> <atom> <tv>), tv = (STV strength confidence) or another engine truth value. The carrier is not an atom kind: ':' is never type-declared (it is also PeTTa's type-declaration head) and the truth value is declared by the engine, not by this substrate.
 
@@ -113,7 +113,7 @@ gloss: Volitional doer / subject of an action. A compound-action class symbol un
 head: Bearer
 kind: role
 arity: 2
-type-def: (: Bearer (-> Event Entity Proposition))
+type-def: (: Bearer (-> Event Entity Proposition))  ; and 1 more (per arity / per union alternative)
 gloss: The one a relation holds of — the subject of a stative relation: Bram in 'Bram is Yusra's son', (Bearer state Bram); both relata of a symmetric relation ('Yusra and Lamine are cousins': two Bearer atoms on one state); the mill in 'the mill depends on the stream'. Order: (Bearer state bearer); the other relatum is the Theme. A feeling, a perception or an attitude takes Experiencer; a state of having (own, have, lack) takes Holder.
 
 
@@ -190,7 +190,7 @@ gloss: The landmark a motion passes, crosses or follows as its direct object: (P
 head: Patient
 kind: role
 arity: 2
-type-def: (: Patient (-> Event Entity Proposition))
+type-def: (: Patient (-> Event Entity Proposition))  ; and 1 more (per arity / per union alternative)
 gloss: Object the action creates, destroys, consumes or physically changes. A compound-action class symbol under the compound decomposition ((Patient use_crosswalk crosswalk)) is declared both Class and Event.
 
 
@@ -225,7 +225,7 @@ gloss: Object of a psych/perception state. A compound-action class symbol under 
 head: Theme
 kind: role
 arity: 2
-type-def: (: Theme (-> Event Entity Proposition))  ; and 2 more (per arity / per union alternative)
+type-def: (: Theme (-> Event Entity Proposition))  ; and 3 more (per arity / per union alternative)
 gloss: Object acquired, transferred, moved, possessed, perceived or evaluated unchanged. A compound-action class symbol under the compound decomposition ((Patient use_crosswalk crosswalk)) is declared both Class and Event. Filler: an entity, an actual eventuality (aspectual / continuation complements: "stopped knitting", "kept falling"), or a sealed proposition (attitude / control complements).
 
 
@@ -439,7 +439,7 @@ type-def: (: Still (-> Event Proposition))  ; and 1 more (per arity / per union 
 gloss: Continuative: the eventuality still holds (positive counterpart of cessation).
 
 
-## temporal (27)
+## temporal (28)
 
 head: Before
 kind: temporal
@@ -572,6 +572,13 @@ legacy: (: Quarter (-> Number Number TimeTerm))  ; kept until the re-parse
 gloss: Calendar / fiscal quarter of a time instance: (Quarter t 3) beside (Year t 2003). Legacy constructor form (Quarter 3 2003) kept until the re-parse.
 
 
+head: Stage
+kind: temporal
+arity: 2
+type-def: (: Stage (-> Instance Class Instance))
+gloss: A thing as it was, is or will be at another time than its clause's — a term, not a statement: (Stage sk_trough_1 past), the standard of a comparison whose own clause has another tense (deeper than the trough was). The second argument is past, present or future.
+
+
 head: Start
 kind: temporal
 arity: 2
@@ -639,7 +646,7 @@ legacy: (: Year (-> Number TimeTerm))  ; kept until the re-parse
 gloss: Calendar year of a time instance: (Year t 2026). Legacy constructor form (Year 2026) kept until the re-parse.
 
 
-## relation (20)
+## relation (22)
 
 head: Between
 kind: relation
@@ -653,6 +660,20 @@ kind: relation
 arity: 2
 type-def: (: ClassProperty (-> Class Class Proposition))
 gloss: Non-distributing property of a class/population as a whole. Order: (ClassProperty class property). Opaque: distributes to no member. Also the kind word of a kind-of phrase (the class-statement template): the lurcher is a breed of dog, (ClassProperty lurcher breed) beside (Inheritance lurcher dog) — the lurcher as a whole is a breed, no lurcher is. Emitted by the class-property template; the frozen prompt line writes it as KindProperty.
+
+
+head: ComparedTo
+kind: relation
+arity: 2
+type-def: (: ComparedTo (-> Event Instance Proposition))  ; and 1 more (per arity / per union alternative)
+gloss: A standard of comparison stated by the preposition 'compared to' on the event: (ComparedTo e x); the words are the head, beside ComparedWith; no rule reads it.
+
+
+head: ComparedWith
+kind: relation
+arity: 2
+type-def: (: ComparedWith (-> Event Instance Proposition))  ; and 1 more (per arity / per union alternative)
+gloss: A standard of comparison stated by the preposition 'compared with' on the event: (ComparedWith e x) — e as set against x (declined compared with the trials); the words are the head, beside ComparedTo; no rule reads it, and what is compared (a level, a rate, a time) is not stated.
 
 
 head: ConditionalProperty
@@ -1354,7 +1375,7 @@ Heads the prompt licenses generically; the validator checks position and arity o
 - head of a nominalization class-relation, e.g. (Build dam_builder dam)
 - skolem-function head (sk_<verb>) in a scope construction, e.g. (sk_y $x)
 
-Oblique prepositions (72), all declared `(-> Instance|Class Instance|Class|Proposition Proposition)`: About, Above, Across, After, Against, Along, Alongside, Amid, Among, Around, As, At, BecauseOf, Before, Behind, Below, Beneath, Beside, Besides, Between, Beyond, But, By, Concerning, Despite, Down, DueTo, During, Except, For, From, In, InFrontOf, InSpiteOf, Inside, Into, Like, Near, NextTo, Of, Off, On, OnAccountOf, Onto, Opposite, Out, Outside, Over, OwingTo, PastPlace, Per, Regarding, Round, Since, Than, ThanksTo, Through, Throughout, Till, To, Toward, Towards, Under, Underneath, Unlike, Until, Up, Upon, Via, With, Within, Without.
+Oblique prepositions (74), all declared `(-> Instance|Class Instance|Class|Proposition Proposition)`: About, Above, Across, After, Against, Along, Alongside, Amid, Among, Around, As, At, BecauseOf, Before, Behind, Below, Beneath, Beside, Besides, Between, Beyond, But, By, ComparedTo, ComparedWith, Concerning, Despite, Down, DueTo, During, Except, For, From, In, InFrontOf, InSpiteOf, Inside, Into, Like, Near, NextTo, Of, Off, On, OnAccountOf, Onto, Opposite, Out, Outside, Over, OwingTo, PastPlace, Per, Regarding, Round, Since, Than, ThanksTo, Through, Throughout, Till, To, Toward, Towards, Under, Underneath, Unlike, Until, Up, Upon, Via, With, Within, Without.
 
 ## notes
 

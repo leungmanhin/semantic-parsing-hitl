@@ -4,18 +4,18 @@
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "39072a0ec70406f705930dd88bd4df7196518d38e93ce886e4f605aa78d6e223",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
   "item": {
     "id": "sf2fe46bfd2",
     "text": "Every barrow to mend is heavy."
   },
   "mode": "default",
   "usage": {
-    "input": 133580,
-    "output": 67,
-    "thinking": 564,
-    "total": 134211,
-    "cached": 131531,
+    "input": 139421,
+    "output": 230,
+    "thinking": 644,
+    "total": 140295,
+    "cached": 137372,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -23,55 +23,96 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    }
+    },
+    "service_tier": "flex"
   },
   "raw_usage": {
-    "promptTokenCount": 133580,
-    "candidatesTokenCount": 67,
-    "totalTokenCount": 134211,
-    "cachedContentTokenCount": 131531,
+    "promptTokenCount": 139421,
+    "candidatesTokenCount": 230,
+    "totalTokenCount": 140295,
+    "cachedContentTokenCount": 137372,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 133580
+        "tokenCount": 139421
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 131531
+        "tokenCount": 137372
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 67
+        "tokenCount": 230
       }
     ],
-    "thoughtsTokenCount": 564,
-    "serviceTier": "standard"
+    "thoughtsTokenCount": 644,
+    "serviceTier": "flex"
   },
-  "raw_text": "{\"id\": \"sf2fe46bfd2\", \"instances\": [], \"unmapped\": [{\"span\": \"Every barrow to mend is heavy.\", \"code\": \"G00\", \"construction\": \"A universal generalization whose class is narrowed by an unmappable infinitival relative clause.\"}], \"issues\": []}",
+  "raw_text": "{\"id\": \"sf2fe46bfd2\", \"instances\": [{\"t\": \"range\", \"id\": \"q1\", \"class\": \"barrow\", \"quantifier\": \"every\", \"span\": \"Every barrow\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"mend\", \"patient\": \"@q1\", \"tense\": \"present\", \"span\": \"mend\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@q1\", \"predicate\": \"heavy\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"Every barrow to mend is heavy\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@q1\", \"head\": \"To\", \"complement\": [\"@v1\"], \"span\": \"to mend\"}, {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@c1\"], \"span\": \"Every barrow to mend is heavy\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "sf2fe46bfd2",
-    "instances": [],
-    "unmapped": [
+    "instances": [
       {
-        "span": "Every barrow to mend is heavy.",
-        "code": "G00",
-        "construction": "A universal generalization whose class is narrowed by an unmappable infinitival relative clause."
+        "t": "range",
+        "id": "q1",
+        "class": "barrow",
+        "quantifier": "every",
+        "span": "Every barrow"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "mend",
+        "patient": "@q1",
+        "tense": "present",
+        "span": "mend"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@q1",
+        "predicate": "heavy",
+        "form": "adjective",
+        "tense": "present",
+        "span": "Every barrow to mend is heavy"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@q1",
+        "head": "To",
+        "complement": [
+          "@v1"
+        ],
+        "span": "to mend"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@c1"
+        ],
+        "span": "Every barrow to mend is heavy"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "00734551dbc1c6eed93d6a66d463967092e646369b5039b5d35ce9b5451b2b31",
-  "manifest_id": "ecf62655b0af",
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
   "run": 3,
   "case": {
     "template": "generic",
     "section": "held_out",
     "index": 38,
-    "category": "abstain",
+    "category": "positive",
     "text": "Every barrow to mend is heavy.",
     "key": "f2fe46bfd2"
   }

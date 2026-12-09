@@ -1,0 +1,100 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s9d80784d4c",
+    "text": "Yusra does not own arable land."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139425,
+    "output": 216,
+    "thinking": 420,
+    "total": 140061,
+    "cached": 137376,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139425,
+    "candidatesTokenCount": 216,
+    "totalTokenCount": 140061,
+    "cachedContentTokenCount": 137376,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139425
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137376
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 216
+      }
+    ],
+    "thoughtsTokenCount": 420,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s9d80784d4c\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Yusra\",\n      \"span\": \"Yusra\"\n    },\n    {\n      \"t\": \"possession\",\n      \"id\": \"p1\",\n      \"verb\": \"own\",\n      \"holder\": \"@n1\",\n      \"possessed\": \"land\",\n      \"possessed_props\": [\"arable\"],\n      \"tense\": \"present\",\n      \"span\": \"Yusra does not own arable land\"\n    },\n    {\n      \"t\": \"negation\",\n      \"id\": \"s1\",\n      \"over\": [\"@p1\"],\n      \"span\": \"does not\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s9d80784d4c",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "possession",
+        "id": "p1",
+        "verb": "own",
+        "holder": "@n1",
+        "possessed": "land",
+        "possessed_props": [
+          "arable"
+        ],
+        "tense": "present",
+        "span": "Yusra does not own arable land"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@p1"
+        ],
+        "span": "does not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "possession",
+    "section": "held_out",
+    "index": 13,
+    "category": "scoped",
+    "text": "Yusra does not own arable land.",
+    "key": "9d80784d4c"
+  }
+}

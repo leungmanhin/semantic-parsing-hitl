@@ -1,0 +1,121 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sb613347372",
+    "text": "At first, the ferrets' speed declined compared with the maze trials."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139431,
+    "output": 285,
+    "thinking": 975,
+    "total": 140691,
+    "cached": 137382,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139431,
+    "candidatesTokenCount": 285,
+    "totalTokenCount": 140691,
+    "cachedContentTokenCount": 137382,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139431
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137382
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 285
+      }
+    ],
+    "thoughtsTokenCount": 975,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sb613347372\",\n \"instances\": [\n  {\"t\": \"group\", \"id\": \"g1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"the ferrets\"},\n  {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"speed\", \"possessor\": \"@g1\", \"span\": \"the ferrets' speed\"},\n  {\"t\": \"group\", \"id\": \"g2\", \"class\": \"trial\", \"definite\": true, \"mods\": [\"maze\"], \"span\": \"the maze trials\"},\n  {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"decline\", \"undergoer\": \"@x1\", \"tense\": \"past\", \"span\": \"the ferrets' speed declined\"},\n  {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@c1\", \"name\": \"at_first\", \"span\": \"At first\"},\n  {\"t\": \"oblique\", \"id\": \"a1\", \"event\": \"@c1\", \"head\": \"ComparedWith\", \"object\": \"@g2\", \"span\": \"compared with the maze trials\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "sb613347372",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "ferret",
+        "definite": true,
+        "span": "the ferrets"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "speed",
+        "possessor": "@g1",
+        "span": "the ferrets' speed"
+      },
+      {
+        "t": "group",
+        "id": "g2",
+        "class": "trial",
+        "definite": true,
+        "mods": [
+          "maze"
+        ],
+        "span": "the maze trials"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "decline",
+        "undergoer": "@x1",
+        "tense": "past",
+        "span": "the ferrets' speed declined"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@c1",
+        "name": "at_first",
+        "span": "At first"
+      },
+      {
+        "t": "oblique",
+        "id": "a1",
+        "event": "@c1",
+        "head": "ComparedWith",
+        "object": "@g2",
+        "span": "compared with the maze trials"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "oblique",
+    "section": "held_out",
+    "index": 39,
+    "category": "positive",
+    "text": "At first, the ferrets' speed declined compared with the maze trials.",
+    "key": "b613347372"
+  }
+}

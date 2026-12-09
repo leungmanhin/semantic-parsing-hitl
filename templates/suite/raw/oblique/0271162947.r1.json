@@ -1,0 +1,114 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s0271162947",
+    "text": "Lamine's catch has fallen compared to the harbour logs."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139430,
+    "output": 262,
+    "thinking": 477,
+    "total": 140169,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139430,
+    "candidatesTokenCount": 262,
+    "totalTokenCount": 140169,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139430
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 262
+      }
+    ],
+    "thoughtsTokenCount": 477,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s0271162947\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"catch\", \"possessor\": \"@n1\", \"span\": \"Lamine's catch\"},\n    {\"t\": \"group\", \"id\": \"g1\", \"class\": \"log\", \"definite\": true, \"mods\": [\"harbour\"], \"span\": \"the harbour logs\"},\n    {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"fall\", \"undergoer\": \"@x1\", \"tense\": \"present\", \"aspect\": \"perfect\", \"span\": \"Lamine's catch has fallen\"},\n    {\"t\": \"oblique\", \"id\": \"a1\", \"event\": \"@c1\", \"head\": \"ComparedTo\", \"object\": \"@g1\", \"span\": \"compared to the harbour logs\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s0271162947",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "catch",
+        "possessor": "@n1",
+        "span": "Lamine's catch"
+      },
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "log",
+        "definite": true,
+        "mods": [
+          "harbour"
+        ],
+        "span": "the harbour logs"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "fall",
+        "undergoer": "@x1",
+        "tense": "present",
+        "aspect": "perfect",
+        "span": "Lamine's catch has fallen"
+      },
+      {
+        "t": "oblique",
+        "id": "a1",
+        "event": "@c1",
+        "head": "ComparedTo",
+        "object": "@g1",
+        "span": "compared to the harbour logs"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "oblique",
+    "section": "held_out",
+    "index": 40,
+    "category": "positive",
+    "text": "Lamine's catch has fallen compared to the harbour logs.",
+    "key": "0271162947"
+  }
+}

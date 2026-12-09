@@ -125,7 +125,7 @@
       "arity": 2,
       "arg_types": [
         "Event",
-        "Entity"
+        "Entity|Class"
       ],
       "out": "Proposition",
       "opaque": false,
@@ -461,6 +461,28 @@
       "out": "Proposition",
       "opaque": false,
       "gloss": "A concession stated by the preposition 'in spite of' on the event: (InSpiteOf e x), beside Despite; no rule relates the two."
+    },
+    "ComparedWith": {
+      "kind": "relation",
+      "arity": 2,
+      "arg_types": [
+        "Event",
+        "Instance|Class"
+      ],
+      "out": "Proposition",
+      "opaque": false,
+      "gloss": "A standard of comparison stated by the preposition 'compared with' on the event: (ComparedWith e x) — e as set against x (declined compared with the trials); the words are the head, beside ComparedTo; no rule reads it, and what is compared (a level, a rate, a time) is not stated."
+    },
+    "ComparedTo": {
+      "kind": "relation",
+      "arity": 2,
+      "arg_types": [
+        "Event",
+        "Instance|Class"
+      ],
+      "out": "Proposition",
+      "opaque": false,
+      "gloss": "A standard of comparison stated by the preposition 'compared to' on the event: (ComparedTo e x); the words are the head, beside ComparedWith; no rule reads it."
     },
     "Directive": {
       "kind": "scope",
@@ -1204,7 +1226,7 @@
       "arity": 2,
       "arg_types": [
         "Event",
-        "Entity"
+        "Entity|Class"
       ],
       "out": "Proposition",
       "opaque": false,
@@ -1501,6 +1523,17 @@
       "opaque": false,
       "gloss": "Origin / 'from …' oblique. A compound-action class symbol under the compound decomposition ((Patient use_crosswalk crosswalk)) is declared both Class and Event."
     },
+    "Stage": {
+      "kind": "temporal",
+      "arity": 2,
+      "arg_types": [
+        "Instance",
+        "Class"
+      ],
+      "out": "Instance",
+      "opaque": false,
+      "gloss": "A thing as it was, is or will be at another time than its clause's — a term, not a statement: (Stage sk_trough_1 past), the standard of a comparison whose own clause has another tense (deeper than the trough was). The second argument is past, present or future."
+    },
     "Start": {
       "kind": "temporal",
       "arity": 2,
@@ -1559,7 +1592,7 @@
       "arity": 2,
       "arg_types": [
         "Event",
-        "Entity|Event|Proposition"
+        "Entity|Event|Proposition|Class"
       ],
       "out": "Proposition",
       "opaque": false,
@@ -2126,6 +2159,8 @@
       "Beyond",
       "But",
       "By",
+      "ComparedTo",
+      "ComparedWith",
       "Concerning",
       "Despite",
       "Down",

@@ -1,0 +1,111 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s39b5bdd8e6",
+    "text": "Lamine's rent rose 5 percent compared to 3 percent."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139430,
+    "output": 327,
+    "thinking": 675,
+    "total": 140432,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139430,
+    "candidatesTokenCount": 327,
+    "totalTokenCount": 140432,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139430
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 327
+      }
+    ],
+    "thoughtsTokenCount": 675,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s39b5bdd8e6\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Lamine\",\n      \"span\": \"Lamine\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"rent\",\n      \"possessor\": \"@n1\",\n      \"span\": \"Lamine's rent\"\n    },\n    {\n      \"t\": \"change-of-state\",\n      \"id\": \"c1\",\n      \"verb\": \"rise\",\n      \"undergoer\": \"@x1\",\n      \"tense\": \"past\",\n      \"span\": \"Lamine's rent rose\"\n    },\n    {\n      \"t\": \"measure\",\n      \"id\": \"m1\",\n      \"event\": \"@c1\",\n      \"head\": \"MeasureBy\",\n      \"dimension\": \"unspecified\",\n      \"magnitude\": 5,\n      \"unit\": \"percent\",\n      \"span\": \"5 percent\"\n    }\n  ],\n  \"unmapped\": [\n    {\n      \"span\": \"compared to 3 percent\",\n      \"code\": \"G00\",\n      \"construction\": \"A comparative prepositional phrase before a figure.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s39b5bdd8e6",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "rent",
+        "possessor": "@n1",
+        "span": "Lamine's rent"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "rise",
+        "undergoer": "@x1",
+        "tense": "past",
+        "span": "Lamine's rent rose"
+      },
+      {
+        "t": "measure",
+        "id": "m1",
+        "event": "@c1",
+        "head": "MeasureBy",
+        "dimension": "unspecified",
+        "magnitude": 5,
+        "unit": "percent",
+        "span": "5 percent"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "compared to 3 percent",
+        "code": "G00",
+        "construction": "A comparative prepositional phrase before a figure."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "oblique",
+    "section": "held_out",
+    "index": 44,
+    "category": "abstain",
+    "text": "Lamine's rent rose 5 percent compared to 3 percent.",
+    "key": "39b5bdd8e6"
+  }
+}

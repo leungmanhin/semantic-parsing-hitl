@@ -1,0 +1,107 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s8b866bcb88",
+    "text": "Only Yusra cooks salted eels."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139422,
+    "output": 285,
+    "thinking": 415,
+    "total": 140122,
+    "cached": 137373,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139422,
+    "candidatesTokenCount": 285,
+    "totalTokenCount": 140122,
+    "cachedContentTokenCount": 137373,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139422
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137373
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 285
+      }
+    ],
+    "thoughtsTokenCount": 415,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s8b866bcb88\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Yusra\",\n      \"span\": \"Yusra\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"v1\",\n      \"verb\": \"cook\",\n      \"actor\": \"@n1\",\n      \"patient\": \"eel\",\n      \"patient_props\": [\n        \"salted\"\n      ],\n      \"tense\": \"present\",\n      \"span\": \"Yusra cooks salted eels\"\n    },\n    {\n      \"t\": \"habitual\",\n      \"id\": \"h1\",\n      \"event\": \"@v1\",\n      \"span\": \"Yusra cooks salted eels\"\n    },\n    {\n      \"t\": \"focus\",\n      \"id\": \"f1\",\n      \"head\": \"Only\",\n      \"filler\": \"@n1\",\n      \"event\": \"@v1\",\n      \"surface\": \"only\",\n      \"span\": \"Only\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s8b866bcb88",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "cook",
+        "actor": "@n1",
+        "patient": "eel",
+        "patient_props": [
+          "salted"
+        ],
+        "tense": "present",
+        "span": "Yusra cooks salted eels"
+      },
+      {
+        "t": "habitual",
+        "id": "h1",
+        "event": "@v1",
+        "span": "Yusra cooks salted eels"
+      },
+      {
+        "t": "focus",
+        "id": "f1",
+        "head": "Only",
+        "filler": "@n1",
+        "event": "@v1",
+        "surface": "only",
+        "span": "Only"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 40,
+    "category": "scoped",
+    "text": "Only Yusra cooks salted eels.",
+    "key": "8b866bcb88"
+  }
+}

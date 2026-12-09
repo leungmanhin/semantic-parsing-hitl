@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "0adc5287ef4a2e2370e429ea2c77950ac219af92614de639ac71bae2aa152a52",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
   "item": {
     "id": "s96fb48e2a9",
     "text": "Ottoline is taller than Yusra was."
   },
+  "mode": "default",
   "usage": {
-    "input": 65746,
-    "output": 220,
-    "thinking": null,
-    "total": 65966,
-    "cached": 63693,
+    "input": 139425,
+    "output": 157,
+    "thinking": 204,
+    "total": 139786,
+    "cached": 131072,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -22,33 +23,36 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    }
+    },
+    "service_tier": "flex"
   },
   "raw_usage": {
-    "promptTokenCount": 65746,
-    "candidatesTokenCount": 220,
-    "totalTokenCount": 65966,
-    "cachedContentTokenCount": 63693,
+    "promptTokenCount": 139425,
+    "candidatesTokenCount": 157,
+    "totalTokenCount": 139786,
+    "cachedContentTokenCount": 131072,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 65746
+        "tokenCount": 139425
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 63693
+        "tokenCount": 131072
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 220
+        "tokenCount": 157
       }
-    ]
+    ],
+    "thoughtsTokenCount": 204,
+    "serviceTier": "flex"
   },
-  "raw_text": "{\"id\": \"s96fb48e2a9\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"}], \"unmapped\": [{\"span\": \"Ottoline is taller than Yusra was\", \"code\": \"G00\", \"construction\": \"A comparative construction whose standard is a finite clause with a different tense than the matrix clause.\"}], \"issues\": [{\"code\": \"P00\", \"where\": \"comparative\", \"text\": \"The template says 'a standard that is a clause — taller than Yusra was, older than she looks: no slot here; report the than-phrase as unmapped', but reporting only the than-phrase as unmapped leaves 'Ottoline is taller' with no standard, which cannot be encoded as a comparative without a standard.\"}]}",
+  "raw_text": "{\"id\": \"s96fb48e2a9\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@n1\", \"standard\": \"@n2\", \"scale\": \"tall\", \"relation\": \"more\", \"tense\": \"present\", \"standard_tense\": \"past\", \"span\": \"Ottoline is taller than Yusra was\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "s96fb48e2a9",
     "instances": [
@@ -63,30 +67,30 @@
         "id": "n2",
         "name": "Yusra",
         "span": "Yusra"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@n1",
+        "standard": "@n2",
+        "scale": "tall",
+        "relation": "more",
+        "tense": "present",
+        "standard_tense": "past",
+        "span": "Ottoline is taller than Yusra was"
       }
     ],
-    "unmapped": [
-      {
-        "span": "Ottoline is taller than Yusra was",
-        "code": "G00",
-        "construction": "A comparative construction whose standard is a finite clause with a different tense than the matrix clause."
-      }
-    ],
-    "issues": [
-      {
-        "code": "P00",
-        "where": "comparative",
-        "text": "The template says 'a standard that is a clause — taller than Yusra was, older than she looks: no slot here; report the than-phrase as unmapped', but reporting only the than-phrase as unmapped leaves 'Ottoline is taller' with no standard, which cannot be encoded as a comparative without a standard."
-      }
-    ]
+    "unmapped": [],
+    "issues": []
   },
-  "prompt_body_sha256": "c30354df8e4fc684c45690d37f85851bb984c8e5f7ac77efe6b2d0a54e51b297",
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
   "run": 1,
   "case": {
     "template": "comparative",
     "section": "held_out",
-    "index": 19,
-    "category": "abstain",
+    "index": 20,
+    "category": "positive",
     "text": "Ottoline is taller than Yusra was.",
     "key": "96fb48e2a9"
   }

@@ -49,7 +49,7 @@ CATALOG_DIR = os.path.abspath(os.path.join(HERE, os.pardir, "catalog"))
 SLOT_TYPES = {"id", "lemma", "filler", "refs", "enum", "bool", "string", "number", "int", "list"}
 CLASSED = {"lemma", "filler", "refs"}
 CATEGORIES = {"positive", "contrast", "scoped", "optional", "abstain"}
-SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives", "withdraws", "consumes_when", "restores_when", "in_place_of"}
+SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives", "withdraws", "consumes_when", "restores_when", "in_place_of", "as_state", "staged_by"}
 #: The trigger fields render_prompt renders: text under any other key would never reach the parser.
 TRIGGER_KEYS = {"construction", "verbs", "verbs_note", "surface_forms", "boundary"}
 #: A template's sections. The prompt renders title, trigger, slots, one_of, any_of and the shown
@@ -202,6 +202,12 @@ def check_template(t: dict, path: str) -> list[str]:
             problems.append(f"slot {sname}: bind must name a filler slot of the template")
         if spec.get("attaches") and spec["type"] != "filler":
             problems.append(f"slot {sname}: attaches applies to filler slots only")
+        if "as_state" in spec and not (spec["type"] == "filler" and spec["as_state"] is True and not spec.get("attaches")):
+            problems.append(f"slot {sname}: as_state: true applies to a filler slot that attaches nothing (a flat predication named there is "
+                            f"named as the state of its holding)")
+        if "staged_by" in spec and not (spec["type"] == "filler" and (slots.get(spec["staged_by"]) or {}).get("type") == "enum"):
+            problems.append(f"slot {sname}: staged_by applies to a filler slot and names an enum slot of the template (the tense of the "
+                            f"filler's own clause: with another tense than the instance's the filler is written as a stage)")
         if "state_variable" in spec and not (spec["type"] == "refs" and spec["state_variable"] is True):
             problems.append(f"slot {sname}: state_variable: true applies to refs slots only (the on-demand predications it names bind a state rule)")
         if "narrowed_by" in spec:

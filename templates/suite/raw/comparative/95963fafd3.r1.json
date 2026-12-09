@@ -1,0 +1,123 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s95963fafd3",
+    "text": "Ottoline had been in Aldmoor longer than Teodor."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139427,
+    "output": 319,
+    "thinking": 728,
+    "total": 140474,
+    "cached": 137372,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139427,
+    "candidatesTokenCount": 319,
+    "totalTokenCount": 140474,
+    "cachedContentTokenCount": 137372,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139427
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137372
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 319
+      }
+    ],
+    "thoughtsTokenCount": 728,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s95963fafd3\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Aldmoor\", \"span\": \"Aldmoor\"},\n    {\"t\": \"named-entity\", \"id\": \"n3\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"locative\", \"id\": \"l1\", \"thing\": \"@n1\", \"place\": \"@n2\", \"head\": \"LocatedIn\", \"preposition\": \"in\", \"tense\": \"past\", \"aspect\": \"perfect\", \"span\": \"Ottoline had been in Aldmoor\"},\n    {\"t\": \"locative\", \"id\": \"l2\", \"thing\": \"@n3\", \"place\": \"@n2\", \"head\": \"LocatedIn\", \"preposition\": \"in\", \"tense\": \"past\", \"aspect\": \"perfect\", \"span\": \"Teodor\"},\n    {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@l1\", \"standard\": \"@l2\", \"scale\": \"long\", \"relation\": \"more\", \"span\": \"longer than Teodor\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s95963fafd3",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Aldmoor",
+        "span": "Aldmoor"
+      },
+      {
+        "t": "named-entity",
+        "id": "n3",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "locative",
+        "id": "l1",
+        "thing": "@n1",
+        "place": "@n2",
+        "head": "LocatedIn",
+        "preposition": "in",
+        "tense": "past",
+        "aspect": "perfect",
+        "span": "Ottoline had been in Aldmoor"
+      },
+      {
+        "t": "locative",
+        "id": "l2",
+        "thing": "@n3",
+        "place": "@n2",
+        "head": "LocatedIn",
+        "preposition": "in",
+        "tense": "past",
+        "aspect": "perfect",
+        "span": "Teodor"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@l1",
+        "standard": "@l2",
+        "scale": "long",
+        "relation": "more",
+        "span": "longer than Teodor"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 27,
+    "category": "positive",
+    "text": "Ottoline had been in Aldmoor longer than Teodor.",
+    "key": "95963fafd3"
+  }
+}

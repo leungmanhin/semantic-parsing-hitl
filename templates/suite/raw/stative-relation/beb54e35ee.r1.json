@@ -1,0 +1,105 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sbeb54e35ee",
+    "text": "No ferret needs damp bedding."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139420,
+    "output": 185,
+    "thinking": 292,
+    "total": 139897,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139420,
+    "candidatesTokenCount": 185,
+    "totalTokenCount": 139897,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139420
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 185
+      }
+    ],
+    "thoughtsTokenCount": 292,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sbeb54e35ee\",\n  \"instances\": [\n    {\"t\": \"range\", \"id\": \"q1\", \"class\": \"ferret\", \"quantifier\": \"no\", \"predicate\": \"need\", \"span\": \"No ferret\"},\n    {\"t\": \"stative-relation\", \"id\": \"p1\", \"relation\": \"need\", \"subject\": \"@q1\", \"object\": \"bedding\", \"object_props\": [\"damp\"], \"tense\": \"present\", \"span\": \"No ferret needs damp bedding\"},\n    {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@p1\"], \"span\": \"No ferret needs damp bedding\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sbeb54e35ee",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "ferret",
+        "quantifier": "no",
+        "predicate": "need",
+        "span": "No ferret"
+      },
+      {
+        "t": "stative-relation",
+        "id": "p1",
+        "relation": "need",
+        "subject": "@q1",
+        "object": "bedding",
+        "object_props": [
+          "damp"
+        ],
+        "tense": "present",
+        "span": "No ferret needs damp bedding"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@p1"
+        ],
+        "span": "No ferret needs damp bedding"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "stative-relation",
+    "section": "held_out",
+    "index": 39,
+    "category": "positive",
+    "text": "No ferret needs damp bedding.",
+    "key": "beb54e35ee"
+  }
+}

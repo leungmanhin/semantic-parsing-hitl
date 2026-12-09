@@ -1,0 +1,116 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sc5624faec0",
+    "text": "In exchange we expect Aldmoor to give up rusty cannons."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139426,
+    "output": 343,
+    "thinking": 1064,
+    "total": 140833,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139426,
+    "candidatesTokenCount": 343,
+    "totalTokenCount": 140833,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139426
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 343
+      }
+    ],
+    "thoughtsTokenCount": 1064,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sc5624faec0\",\n  \"instances\": [\n    {\n      \"t\": \"mention\",\n      \"id\": \"m1\",\n      \"word\": \"we\",\n      \"span\": \"we\"\n    },\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Aldmoor\",\n      \"span\": \"Aldmoor\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"v1\",\n      \"verb\": \"give_up\",\n      \"actor\": \"@n1\",\n      \"patient\": \"cannon\",\n      \"patient_props\": [\n        \"rusty\"\n      ],\n      \"tense\": \"present\",\n      \"span\": \"to give up rusty cannons\"\n    },\n    {\n      \"t\": \"attitude\",\n      \"id\": \"a1\",\n      \"verb\": \"expect\",\n      \"holder\": \"@m1\",\n      \"content\": [\n        \"@v1\"\n      ],\n      \"factive\": false,\n      \"tense\": \"present\",\n      \"span\": \"we expect Aldmoor to give up rusty cannons\"\n    }\n  ],\n  \"unmapped\": [\n    {\n      \"span\": \"In exchange\",\n      \"code\": \"G00\",\n      \"construction\": \"An adverbial prepositional phrase with no object.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sc5624faec0",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "we",
+        "span": "we"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Aldmoor",
+        "span": "Aldmoor"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "give_up",
+        "actor": "@n1",
+        "patient": "cannon",
+        "patient_props": [
+          "rusty"
+        ],
+        "tense": "present",
+        "span": "to give up rusty cannons"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "expect",
+        "holder": "@m1",
+        "content": [
+          "@v1"
+        ],
+        "factive": false,
+        "tense": "present",
+        "span": "we expect Aldmoor to give up rusty cannons"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "In exchange",
+        "code": "G00",
+        "construction": "An adverbial prepositional phrase with no object."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 37,
+    "category": "positive",
+    "text": "In exchange we expect Aldmoor to give up rusty cannons.",
+    "key": "c5624faec0"
+  }
+}

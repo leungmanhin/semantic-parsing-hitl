@@ -1,0 +1,95 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1a5227cc99dc9fd438e8527f0e8244ee7eda7d189e3b7a07532cc4c693ec5172",
+  "item": {
+    "id": "s8e1c037b72",
+    "text": "Teodor was charged with conspiracy to burn the mill."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139548,
+    "output": 199,
+    "thinking": 996,
+    "total": 140743,
+    "cached": null,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139548,
+    "candidatesTokenCount": 199,
+    "totalTokenCount": 140743,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139548
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 199
+      }
+    ],
+    "thoughtsTokenCount": 996,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s8e1c037b72\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"charge\", \"patient\": \"@n1\", \"tense\": \"past\", \"span\": \"Teodor was charged\"},\n    {\"t\": \"oblique\", \"id\": \"a1\", \"event\": \"@e1\", \"head\": \"With\", \"object\": \"conspiracy\", \"span\": \"with conspiracy\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"to burn the mill\", \"code\": \"G00\", \"construction\": \"An infinitival complement of a bare-lemma noun.\"}\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s8e1c037b72",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "charge",
+        "patient": "@n1",
+        "tense": "past",
+        "span": "Teodor was charged"
+      },
+      {
+        "t": "oblique",
+        "id": "a1",
+        "event": "@e1",
+        "head": "With",
+        "object": "conspiracy",
+        "span": "with conspiracy"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "to burn the mill",
+        "code": "G00",
+        "construction": "An infinitival complement of a bare-lemma noun."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "af0af0dcc509839c6e75432c368decfcff281110c35905b094e44e02516d1e73",
+  "manifest_id": "0a331679d504",
+  "run": 1,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 34,
+    "category": "abstain",
+    "text": "Teodor was charged with conspiracy to burn the mill.",
+    "key": "8e1c037b72"
+  }
+}

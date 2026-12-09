@@ -237,9 +237,9 @@ relatives:
   charter, known as the Red Book: the Red Book, class charter, the guild its `possessor`), not a second name. A
   naming CLAUSE about a referent that is not itself a name — her name is Odile, the boy is called Ludo — is the
   identity template. An
-  infinitive that gives a noun's content (a plan to sell the granary) is the postmodifier's (To, the clause
-  sealed); one that is a relative clause cut short (a house to rent, the man to ask) and a free relative (what
-  Joost said, whoever wins) are not relative clauses here: report them as unmapped (G00).
+  infinitive that gives a noun's content (a plan to sell the granary) or is a relative clause cut short (a house
+  to rent, the man to ask) is the postmodifier's (To, the clause sealed); a free relative (what Joost said,
+  whoever wins) is not a relative clause here: report it as unmapped (G00).
 
 nouns:
 - >-
@@ -253,7 +253,9 @@ nouns:
   unmapped (G00), unless the noun names an event (below). A BARE-LEMMA FILLER (a non-specific noun in a role slot: sold harbour skiffs → skiff) has no place
   for the words before it unless its template names one (an oblique's or a postmodifier's `object_mods` /
   `object_props`): write the bare lemma and report the words before it as unmapped (G00) — under a negation, a
-  no or few generalization or an only, the whole clause instead (Unmapped spans).
+  no or few generalization or an only, the whole clause instead (Unmapped spans). An epistemic or distancing
+  adjective on it (probable arson) is no property, as on a witness: it goes in no list and is reported as unmapped
+  (G00), the bare lemma kept.
 - >-
   A NAME before a noun (a Brackenford blanket) is its named-entity instance's id in `mods`; a YEAR, a DECADE or a
   CENTURY before a noun (a 1904 almanac, a 1920s radio, an 18th-century clock) is a time instance with no event,

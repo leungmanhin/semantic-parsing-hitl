@@ -604,6 +604,103 @@ class EmitTests(unittest.TestCase):
         self.assertEqual(sum(a.startswith("(Not (And") and "(About sk_talk_1 sk_audit_1)" in a and "(Member sk_audit_1 audit)" in a for a in atoms), 1)
         self.assertFalse(any(a.startswith("(Member sk_audit_1") for a in atoms))
 
+    def test_a_mention_from_inside_a_referents_own_attachment_places_nothing(self):
+        """A clause sealed under a noun's phrase that names the noun itself (a quilt to mend) does not anchor an
+        indefinite at the top level: the noun is bound in the scope its other mentions share — a negation, a modal,
+        a report, a rule — with its phrase; outside every scope nothing changes."""
+        def reading(*rest):
+            return [{"t": "named-entity", "id": "n1", "name": "Yusra"},
+                    {"t": "witness", "id": "x1", "class": "quilt"},
+                    {"t": "activity", "id": "v2", "verb": "mend", "patient": "@x1", "tense": "present"},
+                    {"t": "postmodifier", "id": "a1", "noun": "@x1", "head": "To", "complement": ["@v2"]},
+                    *rest]
+        find = {"t": "acquisition", "id": "v1", "verb": "find", "acquirer": "@n1", "object": "@x1", "tense": "past"}
+        phrase = "(To sk_quilt_1 (And (Member sk_mend_1 mend) (Patient sk_mend_1 sk_quilt_1)))"
+        atoms = atoms_of(E.emit({"id": "plain", "instances": reading(find)}, CATALOG)["statements"])
+        self.assertIn("(Member sk_quilt_1 quilt)", atoms)
+        self.assertIn(phrase, atoms)
+        for scope in ({"t": "negation", "id": "s1", "over": ["@v1"]}, {"t": "modal", "id": "s1", "over": ["@v1"], "head": "Might", "surface": "might"}):
+            atoms = atoms_of(E.emit({"id": scope["t"], "instances": reading(find, scope)}, CATALOG)["statements"])
+            self.assertFalse(any(a.startswith(("(Member sk_quilt_1", "(To sk_quilt_1")) for a in atoms), atoms)
+            self.assertEqual(sum("(Member sk_quilt_1 quilt)" in a and phrase in a and "(Theme sk_find_1 sk_quilt_1)" in a for a in atoms), 1, atoms)
+
+    def test_a_class_narrowed_by_a_sealed_clause_is_described_by_the_members_role(self):
+        """The best person to ask: the comparison class is the persons to ask — the clause sealed under To described
+        by its verb and the member's role, its definition binding the member and the event — never the persons to
+        ask the subject."""
+        best = [{"t": "named-entity", "id": "n1", "name": "Lamine"},
+                {"t": "communication", "id": "c1", "verb": "ask", "addressee": "@n1", "tense": "present"},
+                {"t": "postmodifier", "id": "a1", "noun": "@n1", "head": "To", "complement": ["@c1"]},
+                {"t": "superlative", "id": "s1", "subject": "@n1", "scale": "good", "class": "person", "kind": "most",
+                 "predicative": True, "tense": "present", "within": ["@a1"]}]
+        atoms = atoms_of(E.emit({"id": "best", "instances": best}, CATALOG)["statements"])
+        kind = "(Narrow person (To (Event ask Recipient)))"
+        self.assertIn(f"(Most good sk_lamine_1 {kind})", atoms)
+        self.assertIn(f"(Implication (And (Member $y person) (To $y (And (Member $e ask) (Recipient $e $y)))) (Member $y {kind}))", atoms)
+        self.assertIn("(To sk_lamine_1 (And (Member sk_ask_1 ask) (Recipient sk_ask_1 sk_lamine_1)))", atoms)   # what is said of Lamine stays
+        self.assertEqual([a for a in atoms if "Narrow" in a and "sk_ask_1" in a], [])
+
+    def test_the_clause_sealed_under_a_ranges_phrase_has_its_event_as_a_premise_variable(self):
+        """Every barrow to mend is heavy: the mending is described of each barrow, so the premise binds it — one
+        constant event would fit no other text's barrow; a clause sealed in the CONSEQUENT stays a function of the
+        range (no one has a quilt to mend)."""
+        every = [{"t": "range", "id": "q1", "class": "barrow", "quantifier": "every", "predicate": "heavy"},
+                 {"t": "activity", "id": "v1", "verb": "mend", "patient": "@q1", "tense": "present"},
+                 {"t": "postmodifier", "id": "a1", "noun": "@q1", "head": "To", "complement": ["@v1"]},
+                 {"t": "copular", "id": "c1", "subject": "@q1", "predicate": "heavy", "form": "adjective", "tense": "present"},
+                 {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@c1"]}]
+        atoms = atoms_of(E.emit({"id": "every", "instances": every}, CATALOG)["statements"])
+        self.assertEqual(atoms, ["(Implication (And (Member $x barrow) (To $x (And (Member $e mend) (Patient $e $x)))) (Member $x heavy))"])
+        noone = [{"t": "range", "id": "q1", "class": "person", "quantifier": "no"},
+                 {"t": "witness", "id": "x1", "class": "quilt"},
+                 {"t": "activity", "id": "v2", "verb": "mend", "patient": "@x1", "tense": "present"},
+                 {"t": "postmodifier", "id": "a1", "noun": "@x1", "head": "To", "complement": ["@v2"]},
+                 {"t": "possession", "id": "p1", "verb": "have", "holder": "@q1", "possessed": "@x1", "tense": "present"},
+                 {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@p1"]}]
+        atoms = atoms_of(E.emit({"id": "noone", "instances": noone}, CATALOG)["statements"])
+        self.assertEqual(len(atoms), 1)
+        self.assertIn("(To (sk_quilt $x) (And (Member (sk_mend $x) mend) (Patient (sk_mend $x) (sk_quilt $x))))", atoms[0])
+
+    def test_a_flat_predication_named_as_a_comparisons_side_is_its_state(self):
+        """Had been in Aldmoor longer than Teodor: the two place predications are compared as two events are —
+        each gains the state of its holding, with its tense, and the comparison is over the two states. The
+        comparative's sides say so (as_state); a slot for a thing goes on refusing a clause with no symbol."""
+        longer = [{"t": "named-entity", "id": "n1", "name": "Ottoline"}, {"t": "named-entity", "id": "n2", "name": "Teodor"},
+                  {"t": "named-entity", "id": "n3", "name": "Aldmoor"},
+                  {"t": "locative", "id": "l1", "thing": "@n1", "place": "@n3", "head": "LocatedIn", "preposition": "in", "tense": "past"},
+                  {"t": "locative", "id": "l2", "thing": "@n2", "place": "@n3", "head": "LocatedIn", "preposition": "in", "tense": "past"},
+                  {"t": "comparative", "id": "c1", "subject": "@l1", "standard": "@l2", "scale": "long", "relation": "more"}]
+        atoms = atoms_of(E.emit({"id": "longer", "instances": longer}, CATALOG)["statements"])
+        for a in ("(Holds sk_located_1 (LocatedIn sk_ottoline_1 sk_aldmoor_1))", "(Past sk_located_1)",
+                  "(Holds sk_located_2 (LocatedIn sk_teodor_1 sk_aldmoor_1))", "(Past sk_located_2)",
+                  "(More long sk_located_1 sk_located_2)"):
+            self.assertIn(a, atoms)
+        owner = [*longer[:5], {"t": "possession", "id": "p1", "verb": "own", "holder": "@n1", "possessed": "@l1", "tense": "present"}]
+        with self.assertRaises(E.EmitError) as caught:
+            E.emit({"id": "thing", "instances": owner}, CATALOG)
+        self.assertIn("mints no symbol of its own", str(caught.exception))
+
+    def test_a_standard_in_another_tense_is_the_thing_as_it_was_then(self):
+        """Taller than Yusra was: the standard is written as a stage when its own clause has another tense than the
+        comparison's, inside the comparison's tense; the same tense writes no stage; an event as the standard
+        carries its own tense and is refused."""
+        people = [{"t": "named-entity", "id": "n1", "name": "Ottoline"}, {"t": "named-entity", "id": "n2", "name": "Yusra"}]
+        comparison = {"t": "comparative", "id": "c1", "subject": "@n1", "standard": "@n2", "scale": "tall", "relation": "more"}
+
+        def atoms(**slots):
+            return atoms_of(E.emit({"id": "c", "instances": people + [{**comparison, **slots}]}, CATALOG)["statements"])
+        self.assertIn("(More tall sk_ottoline_1 (Stage sk_yusra_1 past))", atoms(tense="present", standard_tense="past"))
+        self.assertIn("(Past (More tall sk_ottoline_1 (Stage sk_yusra_1 present)))", atoms(tense="past", standard_tense="present"))
+        self.assertIn("(More tall (Stage sk_yusra_1 past) sk_ottoline_1)", atoms(relation="less", tense="present", standard_tense="past"))
+        self.assertIn("(More tall sk_ottoline_1 sk_yusra_1)", atoms(tense="present", standard_tense="present"))
+        swims = people + [{"t": "activity", "id": "v1", "verb": "swim", "actor": "@n1", "tense": "past"},
+                          {"t": "activity", "id": "v2", "verb": "swim", "actor": "@n2", "tense": "past"},
+                          {"t": "comparative", "id": "c1", "subject": "@v1", "standard": "@v2", "scale": "far", "relation": "more",
+                           "standard_tense": "past"}]
+        with self.assertRaises(E.EmitError) as caught:
+            E.emit({"id": "e", "instances": swims}, CATALOG)
+        self.assertIn("carries its own tense", str(caught.exception))
+
     def test_kind_level_claims(self):
         """A kind-level property is one opaque ClassProperty atom, a restricted one a ConditionalProperty
         atom with the restriction (a referent or a lemma), wrapped by tense; a member-level property

@@ -1,0 +1,125 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sbf130dce35",
+    "text": "Several quilts will be available to Calderwick weavers until June 30."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139429,
+    "output": 287,
+    "thinking": 1014,
+    "total": 140730,
+    "cached": 137380,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139429,
+    "candidatesTokenCount": 287,
+    "totalTokenCount": 140730,
+    "cachedContentTokenCount": 137380,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139429
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137380
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 287
+      }
+    ],
+    "thoughtsTokenCount": 1014,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sbf130dce35\", \"instances\": [{\"t\": \"group\", \"id\": \"g1\", \"class\": \"quilt\", \"quantity\": \"several\", \"span\": \"Several quilts\"}, {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Calderwick\", \"span\": \"Calderwick\"}, {\"t\": \"adjective-complement\", \"id\": \"p1\", \"bearer\": \"@g1\", \"property\": \"available\", \"head\": \"To\", \"object\": \"weaver\", \"object_mods\": [\"@n1\"], \"tense\": \"future\", \"span\": \"Several quilts will be available to Calderwick weavers\"}, {\"t\": \"time\", \"id\": \"t1\", \"month\": \"june\", \"day\": 30, \"span\": \"June 30\"}, {\"t\": \"time-relation\", \"id\": \"r1\", \"event\": \"@p1\", \"reference\": \"@t1\", \"head\": \"End\", \"word\": \"until\", \"span\": \"until June 30\"}, {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@g1\", \"over\": [\"@p1\"], \"span\": \"Several quilts will be available to Calderwick weavers\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sbf130dce35",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "quilt",
+        "quantity": "several",
+        "span": "Several quilts"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Calderwick",
+        "span": "Calderwick"
+      },
+      {
+        "t": "adjective-complement",
+        "id": "p1",
+        "bearer": "@g1",
+        "property": "available",
+        "head": "To",
+        "object": "weaver",
+        "object_mods": [
+          "@n1"
+        ],
+        "tense": "future",
+        "span": "Several quilts will be available to Calderwick weavers"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "month": "june",
+        "day": 30,
+        "span": "June 30"
+      },
+      {
+        "t": "time-relation",
+        "id": "r1",
+        "event": "@p1",
+        "reference": "@t1",
+        "head": "End",
+        "word": "until",
+        "span": "until June 30"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@g1",
+        "over": [
+          "@p1"
+        ],
+        "span": "Several quilts will be available to Calderwick weavers"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "adjective-complement",
+    "section": "held_out",
+    "index": 36,
+    "category": "positive",
+    "text": "Several quilts will be available to Calderwick weavers until June 30.",
+    "key": "bf130dce35"
+  }
+}

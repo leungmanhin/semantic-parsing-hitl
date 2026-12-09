@@ -1,0 +1,79 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s432debd319",
+    "text": "The shed is narrow compared with the stable."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139424,
+    "output": 67,
+    "thinking": 450,
+    "total": 139941,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139424,
+    "candidatesTokenCount": 67,
+    "totalTokenCount": 139941,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139424
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 67
+      }
+    ],
+    "thoughtsTokenCount": 450,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s432debd319\",\n \"instances\": [],\n \"unmapped\": [{\"span\": \"The shed is narrow compared with the stable\", \"code\": \"G00\", \"construction\": \"a predicative adjective with a 'compared with' standard\"}],\n \"issues\": []}",
+  "response": {
+    "id": "s432debd319",
+    "instances": [],
+    "unmapped": [
+      {
+        "span": "The shed is narrow compared with the stable",
+        "code": "G00",
+        "construction": "a predicative adjective with a 'compared with' standard"
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "oblique",
+    "section": "held_out",
+    "index": 43,
+    "category": "abstain",
+    "text": "The shed is narrow compared with the stable.",
+    "key": "432debd319"
+  }
+}

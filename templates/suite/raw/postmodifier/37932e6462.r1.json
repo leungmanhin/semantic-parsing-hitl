@@ -1,0 +1,113 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "1a5227cc99dc9fd438e8527f0e8244ee7eda7d189e3b7a07532cc4c693ec5172",
+  "item": {
+    "id": "s37932e6462",
+    "text": "Ottoline received a licence to examine possible fraud."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139547,
+    "output": 287,
+    "thinking": 647,
+    "total": 140481,
+    "cached": null,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139547,
+    "candidatesTokenCount": 287,
+    "totalTokenCount": 140481,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139547
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 287
+      }
+    ],
+    "thoughtsTokenCount": 647,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s37932e6462\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"licence\", \"span\": \"a licence\"},\n    {\"t\": \"acquisition\", \"id\": \"e1\", \"verb\": \"receive\", \"acquirer\": \"@n1\", \"object\": \"@x1\", \"tense\": \"past\", \"span\": \"Ottoline received a licence\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"examine\", \"actor\": \"@n1\", \"patient\": \"fraud\", \"tense\": \"present\", \"span\": \"examine possible fraud\"},\n    {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@x1\", \"head\": \"To\", \"complement\": [\"@v1\"], \"span\": \"to examine possible fraud\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"possible\", \"code\": \"G00\", \"construction\": \"Epistemic adjective modifying a non-specific bare-lemma noun.\"}\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s37932e6462",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "licence",
+        "span": "a licence"
+      },
+      {
+        "t": "acquisition",
+        "id": "e1",
+        "verb": "receive",
+        "acquirer": "@n1",
+        "object": "@x1",
+        "tense": "past",
+        "span": "Ottoline received a licence"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "examine",
+        "actor": "@n1",
+        "patient": "fraud",
+        "tense": "present",
+        "span": "examine possible fraud"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@x1",
+        "head": "To",
+        "complement": [
+          "@v1"
+        ],
+        "span": "to examine possible fraud"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "possible",
+        "code": "G00",
+        "construction": "Epistemic adjective modifying a non-specific bare-lemma noun."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "af0af0dcc509839c6e75432c368decfcff281110c35905b094e44e02516d1e73",
+  "manifest_id": "0a331679d504",
+  "run": 1,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 25,
+    "category": "positive",
+    "text": "Ottoline received a licence to examine possible fraud.",
+    "key": "37932e6462"
+  }
+}

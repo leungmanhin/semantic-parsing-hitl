@@ -1,0 +1,104 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "se6481c9d0c",
+    "text": "Ottoline repairs 1890s clocks."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139427,
+    "output": 188,
+    "thinking": 744,
+    "total": 140359,
+    "cached": 137375,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139427,
+    "candidatesTokenCount": 188,
+    "totalTokenCount": 140359,
+    "cachedContentTokenCount": 137375,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139427
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137375
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 188
+      }
+    ],
+    "thoughtsTokenCount": 744,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"se6481c9d0c\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"repair\", \"actor\": \"@n1\", \"patient\": \"clock\", \"patient_mods\": [\"@t1\"], \"tense\": \"present\", \"span\": \"Ottoline repairs 1890s clocks\"}, {\"t\": \"time\", \"id\": \"t1\", \"decade\": 1890, \"span\": \"1890s\"}, {\"t\": \"habitual\", \"id\": \"h1\", \"event\": \"@v1\", \"span\": \"Ottoline repairs 1890s clocks\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "se6481c9d0c",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "repair",
+        "actor": "@n1",
+        "patient": "clock",
+        "patient_mods": [
+          "@t1"
+        ],
+        "tense": "present",
+        "span": "Ottoline repairs 1890s clocks"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "decade": 1890,
+        "span": "1890s"
+      },
+      {
+        "t": "habitual",
+        "id": "h1",
+        "event": "@v1",
+        "span": "Ottoline repairs 1890s clocks"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 42,
+    "category": "positive",
+    "text": "Ottoline repairs 1890s clocks.",
+    "key": "e6481c9d0c"
+  }
+}

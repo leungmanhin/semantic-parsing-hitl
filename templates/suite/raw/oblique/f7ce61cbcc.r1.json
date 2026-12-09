@@ -1,0 +1,130 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sf7ce61cbcc",
+    "text": "Young herons can hardly react to sudden noises."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139423,
+    "output": 284,
+    "thinking": 505,
+    "total": 140212,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139423,
+    "candidatesTokenCount": 284,
+    "totalTokenCount": 140212,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139423
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 284
+      }
+    ],
+    "thoughtsTokenCount": 505,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sf7ce61cbcc\",\n \"instances\": [\n   {\"t\": \"range\", \"id\": \"q1\", \"class\": \"heron\", \"props\": [\"young\"], \"span\": \"Young herons\"},\n   {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"react\", \"actor\": \"@q1\", \"tense\": \"present\", \"span\": \"Young herons can hardly react\"},\n   {\"t\": \"modal\", \"id\": \"s1\", \"over\": [\"@v1\"], \"head\": \"Can\", \"surface\": \"can\", \"span\": \"can\"},\n   {\"t\": \"extent\", \"id\": \"a1\", \"event\": \"@v1\", \"level\": \"hardly\", \"span\": \"hardly\"},\n   {\"t\": \"oblique\", \"id\": \"a2\", \"event\": \"@v1\", \"head\": \"To\", \"object\": \"noise\", \"object_props\": [\"sudden\"], \"span\": \"to sudden noises\"},\n   {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@s1\"], \"span\": \"Young herons can hardly react to sudden noises\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "sf7ce61cbcc",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "heron",
+        "props": [
+          "young"
+        ],
+        "span": "Young herons"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "react",
+        "actor": "@q1",
+        "tense": "present",
+        "span": "Young herons can hardly react"
+      },
+      {
+        "t": "modal",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "head": "Can",
+        "surface": "can",
+        "span": "can"
+      },
+      {
+        "t": "extent",
+        "id": "a1",
+        "event": "@v1",
+        "level": "hardly",
+        "span": "hardly"
+      },
+      {
+        "t": "oblique",
+        "id": "a2",
+        "event": "@v1",
+        "head": "To",
+        "object": "noise",
+        "object_props": [
+          "sudden"
+        ],
+        "span": "to sudden noises"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@s1"
+        ],
+        "span": "Young herons can hardly react to sudden noises"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 1,
+  "case": {
+    "template": "oblique",
+    "section": "held_out",
+    "index": 45,
+    "category": "scoped",
+    "text": "Young herons can hardly react to sudden noises.",
+    "key": "f7ce61cbcc"
+  }
+}

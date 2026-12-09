@@ -1,0 +1,100 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "s1e41b9c3d6",
+    "text": "Lamine is afraid of the old ferret."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139426,
+    "output": 228,
+    "thinking": 288,
+    "total": 139942,
+    "cached": 137377,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139426,
+    "candidatesTokenCount": 228,
+    "totalTokenCount": 139942,
+    "cachedContentTokenCount": 137377,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139426
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137377
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 228
+      }
+    ],
+    "thoughtsTokenCount": 288,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s1e41b9c3d6\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Lamine\",\n      \"span\": \"Lamine\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"ferret\",\n      \"definite\": true,\n      \"props\": [\"old\"],\n      \"span\": \"the old ferret\"\n    },\n    {\n      \"t\": \"adjective-complement\",\n      \"id\": \"p1\",\n      \"bearer\": \"@n1\",\n      \"property\": \"afraid\",\n      \"head\": \"Of\",\n      \"object\": \"@x1\",\n      \"tense\": \"present\",\n      \"span\": \"Lamine is afraid of the old ferret\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s1e41b9c3d6",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "definite": true,
+        "props": [
+          "old"
+        ],
+        "span": "the old ferret"
+      },
+      {
+        "t": "adjective-complement",
+        "id": "p1",
+        "bearer": "@n1",
+        "property": "afraid",
+        "head": "Of",
+        "object": "@x1",
+        "tense": "present",
+        "span": "Lamine is afraid of the old ferret"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "adjective-complement",
+    "section": "held_out",
+    "index": 42,
+    "category": "contrast",
+    "text": "Lamine is afraid of the old ferret.",
+    "key": "1e41b9c3d6"
+  }
+}

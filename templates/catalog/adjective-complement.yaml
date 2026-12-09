@@ -116,8 +116,12 @@ slots:
                doc: "the adjective, lemmatized (fond, afraid, full, good, modest, famous, interested)"}
   head:       {type: enum, values: [About, At, For, From, In, Of, "On", To, Toward, Towards, With], required: true,
                doc: "the preposition introducing the complement, as written, capitalized (of → Of, at → At); never a synonym"}
-  object:     {type: filler, class: Entity, required: false,
+  object:     {type: filler, class: Entity, required: false, narrowed_by: [object_props, object_mods],
                doc: "the complement as a thing: a referent id (a name, a witness, a group, a resolved pronoun) for a specific one, or a bare lemma for a non-specific or class-level one (good at chess → chess, full of tea → tea, fond of badgers → badger)"}
+  object_props: {type: list, class: Class, restriction: Member, required: false,
+               doc: "with a bare-lemma object, the adjectives on it (full of ripe figs: ripe)"}
+  object_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
+               doc: "with a bare-lemma object, the nouns before it (good at card games: card), as the mods of Nouns before nouns"}
   complement: {type: refs, class: Proposition, required: false, bare_content: true, participant: true,
                doc: "the complement as an action: a gerund (afraid of losing the blanket, tired of waiting, good at baking buns) — its predication with the bearer as its actor, tense present — or the to-infinitive of a quality of the action (hard to mend: the mending with the subject as its patient; important to rest: the resting with no participant), sealed; never together with object; the referents it mentions are not listed"}
   tense:      {type: enum, values: [past, present, future], required: true,
@@ -133,8 +137,9 @@ emits:
   - atom: "(Member @id {property})"
   - atom: "(Experiencer @id {bearer})"
     if_filled: bearer
-  - atom: "({head} @id {object})"             # the complement as a thing, under the preposition
+  - atom: "({head} @id {object|mod})"         # the complement as a thing, under the preposition
     if_filled: object
+    with_head: object                         # full of ripe figs: of figs too
   - atom: "({head} @id {complement})"         # the complement as an action, sealed as one term
     if_filled: complement
   - atom: "(Past @id)"
@@ -412,3 +417,54 @@ examples:
     - category: abstain
       text: "Lamine is in trouble."
       expected: {abstain: true, gap: G00, span: "in trouble"}         # a prepositional idiom, no adjective
+    - category: positive
+      note: a name before a bare-lemma complement — its named-entity id in object_mods; a group bearer, distributed, with an end time
+      text: "Several quilts will be available to Calderwick weavers until June 30."
+      instances:
+        - {t: group, id: g1, class: quilt, quantity: several}
+        - {t: named-entity, id: n1, name: "Calderwick"}
+        - {t: adjective-complement, id: c1, bearer: "@g1", property: available, head: To, object: weaver, object_mods: ["@n1"], tense: future}
+        - {t: time, id: t1, month: june, day: 30}
+        - {t: time-relation, id: r1, event: "@c1", reference: "@t1", head: End, word: until}
+        - {t: distribution, id: d1, group: "@g1", over: ["@c1"]}
+    - category: scoped
+      note: under clausal negation — the narrowed complement is denied with the state, so the clause is kept
+      text: "Teodor is not fond of sour apples."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: adjective-complement, id: p1, bearer: "@n1", property: fond, head: Of, object: apple, object_props: [sour], tense: present}
+        - {t: negation, id: s1, over: ["@p1"]}
+    - category: scoped
+      note: under only — the narrowed complement stays in the clause the focus is on
+      text: "Only Teodor is fond of bitter tea."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: adjective-complement, id: p1, bearer: "@n1", property: fond, head: Of, object: tea, object_props: [bitter], tense: present}
+        - {t: focus, id: f1, head: Only, filler: "@n1", event: "@p1", surface: only}
+    - category: positive
+      note: a no generalization — the narrowed complement stays in the rule, so the clause is kept
+      text: "No heron is sensitive to loud noise."
+      instances:
+        - {t: range, id: q1, class: heron, quantifier: "no"}
+        - {t: adjective-complement, id: p1, bearer: "@q1", property: sensitive, head: To, object: noise, object_props: [loud], tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@p1"]}
+    - category: positive
+      note: a yes / no question — the narrowed complement is asked as stated
+      text: "Is Lamine afraid of wild dogs?"
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: adjective-complement, id: p1, bearer: "@n1", property: afraid, head: Of, object: dog, object_props: [wild], tense: present}
+        - {t: question, id: a1}
+    - category: positive
+      note: a noun before a bare-lemma complement — object_mods; past tense
+      text: "Yusra was keen on folk music."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: adjective-complement, id: p1, bearer: "@n1", property: keen, head: "On", object: music, object_mods: [folk], tense: past}
+    - category: contrast
+      note: a particular complement — the adjective is the witness's own prop, never object_props
+      text: "Lamine is afraid of the old ferret."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: ferret, definite: true, props: [old]}
+        - {t: adjective-complement, id: p1, bearer: "@n1", property: afraid, head: Of, object: "@x1", tense: present}

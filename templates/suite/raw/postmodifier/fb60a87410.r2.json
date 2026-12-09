@@ -1,0 +1,121 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sfb60a87410",
+    "text": "Yusra went to the market to buy a thermos."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139427,
+    "output": 285,
+    "thinking": 620,
+    "total": 140332,
+    "cached": 137378,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139427,
+    "candidatesTokenCount": 285,
+    "totalTokenCount": 140332,
+    "cachedContentTokenCount": 137378,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139427
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137378
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 285
+      }
+    ],
+    "thoughtsTokenCount": 620,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sfb60a87410\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"market\", \"definite\": true, \"span\": \"the market\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"thermos\", \"span\": \"a thermos\"},\n    {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"go\", \"mover\": \"@n1\", \"goal\": \"@x1\", \"tense\": \"past\", \"span\": \"Yusra went to the market\"},\n    {\"t\": \"acquisition\", \"id\": \"e1\", \"verb\": \"buy\", \"acquirer\": \"@n1\", \"object\": \"@x2\", \"tense\": \"present\", \"span\": \"to buy a thermos\"},\n    {\"t\": \"purpose\", \"id\": \"k1\", \"head\": \"To\", \"action\": \"@m1\", \"aim\": [\"@e1\"], \"span\": \"to\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sfb60a87410",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "market",
+        "definite": true,
+        "span": "the market"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "thermos",
+        "span": "a thermos"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "go",
+        "mover": "@n1",
+        "goal": "@x1",
+        "tense": "past",
+        "span": "Yusra went to the market"
+      },
+      {
+        "t": "acquisition",
+        "id": "e1",
+        "verb": "buy",
+        "acquirer": "@n1",
+        "object": "@x2",
+        "tense": "present",
+        "span": "to buy a thermos"
+      },
+      {
+        "t": "purpose",
+        "id": "k1",
+        "head": "To",
+        "action": "@m1",
+        "aim": [
+          "@e1"
+        ],
+        "span": "to"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 2,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 33,
+    "category": "abstain",
+    "text": "Yusra went to the market to buy a thermos.",
+    "key": "fb60a87410"
+  }
+}

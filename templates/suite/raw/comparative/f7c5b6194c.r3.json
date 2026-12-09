@@ -1,0 +1,97 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "item": {
+    "id": "sf7c5b6194c",
+    "text": "Teodor was richer than Bram is."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139424,
+    "output": 176,
+    "thinking": 239,
+    "total": 139839,
+    "cached": 137375,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 139424,
+    "candidatesTokenCount": 176,
+    "totalTokenCount": 139839,
+    "cachedContentTokenCount": 137375,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139424
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137375
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 176
+      }
+    ],
+    "thoughtsTokenCount": 239,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sf7c5b6194c\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@n1\", \"standard\": \"@n2\", \"scale\": \"rich\", \"relation\": \"more\", \"tense\": \"past\", \"standard_tense\": \"present\", \"span\": \"Teodor was richer than Bram is\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sf7c5b6194c",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@n1",
+        "standard": "@n2",
+        "scale": "rich",
+        "relation": "more",
+        "tense": "past",
+        "standard_tense": "present",
+        "span": "Teodor was richer than Bram is"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
+  "manifest_id": "643d39211bdb",
+  "run": 3,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 21,
+    "category": "positive",
+    "text": "Teodor was richer than Bram is.",
+    "key": "f7c5b6194c"
+  }
+}

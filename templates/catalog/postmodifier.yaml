@@ -8,7 +8,12 @@
 # is the witness's possessor, not a postmodifier. A GERUND or a TO-INFINITIVE giving the noun's
 # content (the chance of sailing, a plan to mend the mill) is that clause sealed as one term under
 # the preposition, or under To for the infinitive: (To sk_plan_1 (And (Member sk_mend_1 mend) …)) —
-# what the plan is, not a claim that the mending happens.
+# what the plan is, not a claim that the mending happens. An infinitive that is a RELATIVE CLAUSE
+# cut short (a quilt to mend, the man to ask) is sealed the same way, the noun in the role the gap
+# stands for: (To sk_quilt_1 (And (Member sk_mend_1 mend) (Patient sk_mend_1 sk_quilt_1))) — what
+# the quilt is for, not a claim that anyone mends it; the modal sense (is to, can, should) is the
+# To's and is not chosen. After an ordinal the infinitive states what the noun did (Lamine was the
+# last to speak): the superlative template, the event asserted.
 
 id: postmodifier
 family: attachment
@@ -31,12 +36,19 @@ trigger:
     the noun's CONTENT — the chance of winning the fair, the risk of flooding, a plan to sell
     the granary, Odile's attempt to mend the beret, the right to graze the
     meadow, the decision to close the bazaar — is parsed with its own template, its actor the
-    noun's possessor or the one the text says acts (none when it names no one), tense present,
+    noun's possessor, the one the clause says has or is given the noun (Joost was granted the
+    right to graze the meadow: Joost) or the one the text says acts — none when it names no
+    one —, tense present,
     and listed in `complement`, sealed under the preposition as written (Of, For, At …) or, for
     the infinitive, under To, with no `object`: what the plan or the chance is, not a claim that
     the action happens. An infinitive that is a RELATIVE CLAUSE cut short — a house to rent, the
-    man to ask, much to be done, the first to arrive — gives no content: report it as unmapped
-    (G00).
+    man to ask, a bench to sit on — is sealed the same way, the noun in its role in that clause
+    (the thing rented, the one asked, the object of On) and no actor unless the text names
+    one. On a word that names no thing (much to be done) or on a kind named with no article
+    (accused of intent to flee: the kind stays a bare lemma, no witness is made for it) it is
+    reported as unmapped (G00); one that says why an action is done (rowed to the
+    jetty to fetch a net) is a purpose; one after first, last or an ordinal (the first to
+    arrive) is the superlative template's.
   surface_forms:
     - "the <N> with / without <object>"               # the man with the beret
     - "a <N> with no <object>"                        # a stork with no nest: Without, nest
@@ -70,9 +82,10 @@ trigger:
       a locative predication of that thing (in, at, on, near, under …), not a phrase of this
       class; and a place predicated of a thing — the ledger is on the workbench — likewise
     - >-
-      a reduced relative clause — the rules governing the levy, a skiff moored at the jetty: a
-      clause with the noun in its role (Relative clauses and participles), not a phrase; a
-      by-phrase after a participle (a bowl carved by Joost) is that clause's agent, not By
+      a reduced relative clause with a participle — the rules governing the levy, a skiff moored
+      at the jetty: a clause with the noun in its role (Relative clauses and participles), not a
+      phrase; a by-phrase after a participle (a bowl carved by Joost) is that clause's agent,
+      not By
     - >-
       an of-phrase naming the thing itself — the village of Fennhollow: the name with its class
       (the named-entity template), one referent, not a phrase
@@ -92,7 +105,7 @@ slots:
   object: {type: filler, class: Entity, required: false, narrowed_by: [object_props, object_mods],
            doc: "the phrase's object: a referent id (a witness, a name) for a specific thing, or a bare lemma for a non-specific or class-level one (a book about badgers → badger, a flask without a lid → lid); with head Between the first of the two; absent when the noun's content is a clause (complement)"}
   complement: {type: refs, class: Proposition, required: false, bare_content: true,
-           doc: "a GERUND or a TO-INFINITIVE giving the noun's content (the chance of winning the fair, a plan to sell the granary): the id of its predication, parsed with its own template — its actor the noun's possessor or the one the text says acts, none when it names no one —, tense present; sealed under the head (To for the infinitive), never together with object; the referents it mentions are not listed"}
+           doc: "a GERUND or a TO-INFINITIVE giving the noun's content (the chance of winning the fair, a plan to sell the granary), or a to-infinitive that is a relative clause cut short, the noun in its role there (a house to rent): the id of its predication, parsed with its own template — its actor, for a noun's content, the noun's possessor, the one the clause says has or is given the noun, or the one the text says acts, none when it names no one; for a relative clause cut short none unless the text names one —, tense present; sealed under the head (To for the infinitive), never together with object; the referents it mentions are not listed"}
   object_props: {type: list, class: Class, restriction: Member, required: false,
            doc: "with a bare-lemma object, the adjectives on it (a song about lost sailors: lost)"}
   object_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
@@ -164,6 +177,15 @@ examples:
         - {t: transfer, id: e1, verb: sell, giver: "@n2", object: "@x2", tense: present, span: "sell the granary"}
         - {t: postmodifier, id: a1, noun: "@x1", head: To, complement: ["@e1"], span: "to sell the granary"}
         - {t: psych, id: p1, verb: like, experiencer: "@n1", stimulus: "@x1", tense: past, span: "Marisol liked Pieter's plan to sell the granary"}
+    - category: positive
+      note: a to-infinitive that is a relative clause cut short — sealed under To, the noun in the role the gap stands for (what is filled); nothing says anyone fills it
+      text: "Femke has a flask to fill."
+      instances:
+        - {t: named-entity, id: n1, name: "Femke", span: "Femke"}
+        - {t: witness, id: x1, class: flask, span: "a flask"}
+        - {t: activity, id: v1, verb: fill, patient: "@x1", tense: present, span: "fill"}
+        - {t: postmodifier, id: a1, noun: "@x1", head: To, complement: ["@v1"], span: "to fill"}
+        - {t: possession, id: p1, verb: have, holder: "@n1", possessed: "@x1", tense: present, span: "Femke has a flask to fill"}
     - category: abstain
       text: "Marisol's blanket"
       expected: {abstain: true, template: witness}                    # a possessive: the witness's possessor
@@ -353,3 +375,94 @@ examples:
         - {t: witness, id: x2, class: ferry, definite: true}
         - {t: postmodifier, id: a1, noun: "@x1", head: Concerning, object: "@x2"}
         - {t: activity, id: v1, verb: read, actor: "@n1", patient: "@x1", tense: past}
+    - category: abstain
+      text: "Lamine was the last to speak."
+      expected: {abstain: true, template: superlative}                # the last to V: an ordinal with its event
+    - category: positive
+      note: a to-infinitive giving a received noun's content — sealed under To, its actor the one who receives the noun; the adjective on the bare-lemma object reported
+      text: "Ottoline received a licence to examine possible fraud."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: licence}
+        - {t: acquisition, id: e1, verb: receive, acquirer: "@n1", object: "@x1", tense: past}
+        - {t: activity, id: v1, verb: examine, actor: "@n1", patient: fraud, tense: present}
+        - {t: postmodifier, id: a1, noun: "@x1", head: To, complement: ["@v1"]}
+      unmapped:
+        - {span: "possible", code: G00}
+    - category: positive
+      note: a to-infinitive that is a relative clause cut short — sealed under To, the noun in the role the gap stands for; nothing says anyone mends it, the one who receives it included
+      text: "Yusra received a quilt to mend."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: quilt}
+        - {t: acquisition, id: e1, verb: receive, acquirer: "@n1", object: "@x1", tense: past}
+        - {t: activity, id: v1, verb: mend, patient: "@x1", tense: present}
+        - {t: postmodifier, id: a1, noun: "@x1", head: To, complement: ["@v1"]}
+    - category: positive
+      note: a relative infinitive on a counted group — the group in its role inside the sealed clause; the property holds of each member, the phrase is the group's
+      text: "Three letters to answer are urgent."
+      instances:
+        - {t: group, id: g1, class: letter, count: 3}
+        - {t: activity, id: v1, verb: answer, patient: "@g1", tense: present}
+        - {t: postmodifier, id: a1, noun: "@g1", head: To, complement: ["@v1"]}
+        - {t: copular, id: c1, subject: "@g1", predicate: urgent, form: adjective, tense: present}
+        - {t: distribution, id: d1, group: "@g1", over: ["@c1"]}
+    - category: positive
+      note: a relative infinitive with a stranded preposition — the noun the object of the oblique inside the sealed clause
+      text: "Someone has a rule to abide by."
+      instances:
+        - {t: witness, id: x1, class: person}
+        - {t: witness, id: x2, class: rule}
+        - {t: possession, id: p1, verb: have, holder: "@x1", possessed: "@x2", tense: present}
+        - {t: activity, id: v1, verb: abide, tense: present}
+        - {t: oblique, id: o1, event: "@v1", head: By, object: "@x2"}
+        - {t: postmodifier, id: a1, noun: "@x2", head: To, complement: ["@v1"]}
+    - category: scoped
+      note: an indefinite under a negation carries its relative infinitive inside with it
+      text: "Ottoline doesn't have a rule to abide by."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: rule}
+        - {t: possession, id: p1, verb: have, holder: "@n1", possessed: "@x1", tense: present}
+        - {t: activity, id: v1, verb: abide, tense: present}
+        - {t: oblique, id: o1, event: "@v1", head: By, object: "@x1"}
+        - {t: postmodifier, id: a1, noun: "@x1", head: To, complement: ["@v1"]}
+        - {t: negation, id: s1, over: ["@p1"]}
+    - category: positive
+      note: as a question — the relative infinitive inside the query
+      text: "Does Lamine have a quilt to mend?"
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: quilt}
+        - {t: possession, id: p1, verb: have, holder: "@n1", possessed: "@x1", tense: present}
+        - {t: activity, id: v1, verb: mend, patient: "@x1", tense: present}
+        - {t: postmodifier, id: a1, noun: "@x1", head: To, complement: ["@v1"]}
+        - {t: question, id: a2}
+    - category: positive
+      note: a relative infinitive narrowing a superlative's class — the postmodifier on the subject, listed in within; the class is the persons to hire, the subject in its role inside the sealed clause
+      text: "Lamine is the best person to hire."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: activity, id: v1, verb: hire, patient: "@n1", tense: present}
+        - {t: postmodifier, id: a1, noun: "@n1", head: To, complement: ["@v1"]}
+        - {t: superlative, id: s1, subject: "@n1", scale: good, class: person, kind: most, predicative: true, tense: present, within: ["@a1"]}
+    - category: positive
+      note: a relative infinitive narrowing a superlative's class inside a report — a place noun in no role of the clause, no relation chosen; nothing says the cost is tackled
+      text: "The warden said Aldmoor is the best place to tackle the high cost of winter feed."
+      instances:
+        - {t: witness, id: x1, class: warden, definite: true}
+        - {t: named-entity, id: n1, name: "Aldmoor"}
+        - {t: witness, id: x2, class: cost, definite: true, props: [high]}
+        - {t: postmodifier, id: a2, noun: "@x2", head: Of, object: feed, object_mods: [winter]}
+        - {t: activity, id: v1, verb: tackle, patient: "@x2", tense: present}
+        - {t: postmodifier, id: a1, noun: "@n1", head: To, complement: ["@v1"]}
+        - {t: superlative, id: s1, subject: "@n1", scale: good, class: place, kind: most, predicative: true, tense: present, within: ["@a1"]}
+        - {t: attitude, id: e1, verb: say, holder: "@x1", content: ["@s1"], factive: false, tense: past}
+    - category: abstain
+      note: an infinitive that says why the action is done — a purpose, not a phrase on the noun before it
+      text: "Yusra went to the market to buy a thermos."
+      expected: {abstain: true, template: purpose}
+    - category: abstain
+      note: an infinitive on a noun that names no particular thing (a bare lemma) has no referent to carry it — reported
+      text: "Teodor was charged with conspiracy to burn the mill."
+      expected: {abstain: true, gap: G00, span: "to burn the mill"}
