@@ -152,6 +152,29 @@ cause lies in that text; reword rather than add; and leave what a reply looks li
 - Keep the prompt small: every character of a trigger, a slot's doc or a shown example is sent with every sentence
   anyone parses.
 
+**4a. Hold every case against the whole catalog.** A case fails a paid test as often through its EXPECTED reading
+as through the change: in the first round worked with this brief, half the failing replies were right and the case
+was wrong, and four more cases were read two ways for a reason beside their point.
+- Every part of a case's sentence calls a template of its own. Go through it — the tense, each article, a genitive,
+  a plural, a noun before a noun, the verb's class — name the template each part triggers, and read that template's
+  text and boundary. A dynamic verb in the simple present is a habit (the `habitual` instance; use the past unless
+  the habit is the point). A genitive that names a part is a part-whole link, not a possessor. A noun with no
+  article is a bare lemma, never a witness: a witness states that the thing exists. A verb goes to the template
+  whose `verbs` list holds it.
+- A case tests one point with nothing else in doubt. A sentence that also carries something the instructions do
+  not settle — a collective phrase (a set of), a counted object (an each-member rule, or none), a verb no list
+  holds — is read two ways, and the case fails one run in three for a reason beside its point. A stand-in that
+  mirrors a target inherits what the target carries: keep the mirror the check needs, say in the report what in it
+  is beside the point, and add a case that isolates the point in a short sentence.
+- Write a scoped case — a denial, a modal, "only", a question — as the twin of a positive one, the same sentence
+  with the one change: where the two are read differently, the scope is the cause.
+- Read the statements of every new case (`CHECK.md` prints them) and ask of each what it commits the sentence to.
+  A shape that is new in its position — a noun inside its own sealed clause, a clause where a thing stood — is
+  looked at under a denial, inside a rule (every …), inside a report and as a question before you believe that the
+  base already writes it.
+- An example in a trigger, a note or a boundary line shares no content word with the held-out sentences of the
+  same point: what a case tests is not in the prompt.
+
 **5. Regenerate.** `python -m tmpl.propose regenerate` rewrites the generated files in the order they need.
 
 **6. Write the targets file** (`targets.jsonl`; the format is in the module doc, `python -m tmpl.propose -h`): per
