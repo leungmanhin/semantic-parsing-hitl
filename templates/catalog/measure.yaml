@@ -107,6 +107,13 @@ trigger:
       unmapped (G00); a vague amount of a substance — a lot of water, plenty of hail: the
       witness's own quantity phrase, no measure
     - >-
+      a duration that is not the event's own. How long a HABIT held — visited the bazaar twice a week
+      for three years: no slot yet; report the phrase as unmapped (G00) and keep the frequency (how
+      long EACH occasion lasted is the event's measure as usual: paddled for an hour every
+      morning). How long something did NOT happen — for three days Odile did not sleep: no slot yet,
+      and the denial alone would say more, so report the whole clause (G00); a duration that is
+      itself denied stays inside the denial (the inspection did not last three hours)
+    - >-
       a bare number with neither a dimension nor a unit on a THING — the bridge is 200, the
       ledger was 90: no dimension and no unit to record; report the clause as unmapped (G00); on
       a person it is the age (Odile is 30: old, year)
@@ -495,3 +502,25 @@ examples:
         - {t: measure, id: m1, bearer: "@x1", head: MeasureAtMost, dimension: capacity, magnitude: 40, unit: crate, word: "up to", tense: present}
         - {t: witness, id: x2, class: shed, definite: true}
         - {t: measure, id: m2, bearer: "@x2", head: MeasureAtMost, dimension: capacity, magnitude: 15, unit: unspecified, unit_understood: crate, unit_certainty: certain, word: "up to", tense: present}
+    - category: abstain
+      text: "Yusra swept the yard once a week for two years."
+      expected: {abstain: true, template: frequency}                  # how long the habit held: no measure; the frequency stands (its own case)
+    - category: positive
+      note: how long each occasion lasted — the event's own measure, inside the frequency's rule
+      text: "Wren sang for an hour every evening."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: activity, id: v1, verb: sing, actor: "@n1", tense: past}
+        - {t: measure, id: m1, event: "@v1", head: Measure, dimension: duration, magnitude: 1, unit: hour}
+        - {t: range, id: q1, class: evening, quantifier: every}
+        - {t: frequency, id: f1, occasion: ["@q1"], over: ["@v1"], every: 1, word: "every evening"}
+    - category: abstain
+      text: "For two weeks, Ilse did not sing."
+      expected: {abstain: true, gap: G00, span: "For two weeks, Ilse did not sing"}   # how long something did not happen: no slot yet, the whole clause reported
+    - category: scoped
+      note: a duration that is itself denied — the measure inside the denial
+      text: "The meeting did not last an hour."
+      instances:
+        - {t: witness, id: x1, class: meeting, definite: true, eventive: true}
+        - {t: measure, id: m1, bearer: "@x1", head: Measure, dimension: duration, magnitude: 1, unit: hour, tense: past}
+        - {t: negation, id: s1, over: ["@m1"]}

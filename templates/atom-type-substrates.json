@@ -1376,7 +1376,7 @@
       ],
       "out": "Proposition",
       "opaque": true,
-      "gloss": "Seals an embedded constituent (wh-) question with its wh-word. The wh-word is a bare symbol that doubles as the gap filler inside the body, so its position is unchecked."
+      "gloss": "Seals an embedded constituent (wh-) question with its asked word, which also stands where the answer goes inside the body, so its position is unchecked: a variable the term binds in the emitter's notation, a symbol of its own (asked__who) in what is written for upstream master."
     },
     "ReasonFor": {
       "kind": "relation",
@@ -2169,6 +2169,18 @@
       "out": "Proposition",
       "opaque": false,
       "gloss": "A stated identity: the two phrases pick out one individual (the winner was Pieter; her name was Odile — the mention and the name). The text's claim, not an anaphora judgment (that is Coref); negatable like any predication; the background rule same_coref reads it as a coreference. Order: (Same first-phrase second-phrase)."
+    },
+    "PeriodPart": {
+      "kind": "temporal",
+      "arity": 2,
+      "arg_types": [
+        "TimeTerm",
+        "Class"
+      ],
+      "out": "Proposition",
+      "opaque": false,
+      "gloss": "The part of a period a time instance lies in, a field of the time beside its calendar fields: (PeriodPart t early) — early, mid or late in the finest period the fields or the deictic name (early Monday: (Weekday t monday); the late 1920s: (Decade t 1920); late June 2019: late in June). Such a time is no whole period: it has no granularity class (Member t day) beside it.",
+      "status": "proposed"
     }
   },
   "open_class": {

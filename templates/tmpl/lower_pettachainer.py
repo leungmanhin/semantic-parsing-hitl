@@ -50,7 +50,14 @@ target name, ``pettachainer``, is refused too), and that text is now the notatio
                           a declared head is read from the stored statements alone by EVERY rule — declared, the role
                           itself would stop two rules of a text from chaining through an object (``tmpl.rules``). The
                           ``clause__`` statement goes with its statement: a consumer that withdraws a superseded
-                          statement withdraws it too. NOT lowered here: the background
+                          statement withdraws it too. THE ASKED WORD OF A SEALED QUESTION — in the
+                          notation a variable that the term binds, ``(Theme sk_ask_1 (Question $who P))`` — is written
+                          as a SYMBOL, ``asked__who``, there and where the answer goes inside P (``_asked``): that
+                          engine binds a variable in a rule only — it refuses one in a stored fact, and one inside a
+                          rule would be the rule's own. The symbol belongs to its text as a witness does: a consumer
+                          that keeps two texts' witnesses apart names it too, under the variable's name
+                          (``symbols={"$who": …}``). A QUERY keeps the variable, which finds the stored symbol.
+                          NOT lowered here: the background
                           rules (``tmpl.rules`` writes them for this target) and a band in a question — a later step
                           of the same kind, never a branch inside the emitter: the representation stays the
                           emitter's, the spelling is the target's.
@@ -322,6 +329,20 @@ def _definitions(classes: _Classes) -> list[dict]:
     return out
 
 
+def _asked(term, names: dict | None = None):
+    """A statement's term with the asked word of every sealed question written as a symbol (the module doc):
+    ``(Question $who P)`` → ``(Question asked__who P')``, P' with ``asked__who`` where P has ``$who``. A variable that
+    no question binds — a rule's — is left as it is."""
+    if isinstance(term, list):
+        if len(term) == 3 and term[0] == "Question" and isinstance(term[1], str) and not isinstance(term[1], Str) \
+                and term[1].startswith("$"):
+            names = {**(names or {}), term[1]: "asked__" + term[1][1:]}
+        return [_asked(x, names) for x in term]
+    if names and isinstance(term, str) and not isinstance(term, Str):
+        return names.get(term, term)
+    return term
+
+
 def _text(name: str, term, truth) -> str:
     s, c = truth
     tv = f"(STV {fmt_num(s)} {fmt_num(c)})"
@@ -335,7 +356,7 @@ def statement(record: dict, target: str | None = None, symbols: dict | None = No
     narrowed classes as symbols; their definitions come with ``lower``), under the consumer's names for its symbols
     when given."""
     _check(target)
-    term = _Classes().term(_resolved(record["term"], _check_symbols(symbols)))
+    term = _Classes().term(_asked(_resolved(record["term"], _check_symbols(symbols))))
     return _text(record["name"], term, record["truth"])
 
 
@@ -368,7 +389,7 @@ def lower(emitted: dict, target: str | None = None, symbols: dict | None = None)
     heads = clause_heads(target)
     statements, marks = [], {}
     for r in emitted["records"]:
-        term = classes.term(r["term"])
+        term = classes.term(_asked(r["term"]))
         statements.append(_text(r["name"], term, r["truth"]))
         if marked and r["name"] in marked:
             marks[r["name"]] = marked[r["name"]]

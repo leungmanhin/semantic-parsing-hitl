@@ -601,6 +601,49 @@ class MoreForms(unittest.TestCase):
         self.assertEqual(claims(res), {'(know yusra-1 (whether (open (unresolved "the gate"))))': K.PLAIN})   # and the gate's being open nowhere
         self.assertEqual((res["kept"], res["detail"][-1]["own_heads"]), ([], ["attitude-word", "whether"]))
 
+    def test_a_wh_question_someone_asks_or_holds_binds_its_asked_word(self):
+        """The bare asking is that notation's own form, the asked word bound beside what the clause binds — as in a
+        question of the text's own, the asker in the narrator's place. With another verb, an addressee or a denial,
+        what is asked is OURS in the content's place, (question ($q) P): the asked word is bound there, outside a
+        denial inside the question, and the unit of an asked amount beside the amount."""
+        barn = {"t": "witness", "id": "x1", "class": "barn", "definite": True, "span": "the barn"}
+        who = {"t": "wh", "id": "w1", "word": "who", "span": "who"}
+        mend = {"t": "activity", "id": "v1", "verb": "mend", "actor": "@w1", "patient": "@x1", "tense": "past", "span": "who mended the barn"}
+        mended = f'(exists ($e) (and (mend $e) (agent $e $q) (patient $e (unresolved "the barn")) {PAST}))'
+        res = lowered("Yusra asked who mended the barn.", [
+            name("n1", "Yusra"), barn, who, mend,
+            {"t": "communication", "id": "c1", "verb": "ask", "speaker": "@n1", "question": ["@v1"], "tense": "past",
+             "span": "Yusra asked who mended the barn"}])
+        self.assertEqual(claims(res), {
+            f'(asks yusra-1 (exists ($e $q) (and (mend $e) (agent $e $q) (patient $e (unresolved "the barn")) {PAST})))': K.PLAIN})
+        self.assertEqual(res["kept"], [])
+        knowing = [name("n1", "Corvin"), barn, who, mend,
+                   {"t": "attitude", "id": "a1", "verb": "know", "holder": "@n1", "question": ["@v1"], "factive": True, "tense": "present",
+                    "span": "Corvin knows who mended the barn"}]
+        term = f"(know corvin-1 (question ($q) {mended}))"
+        res = lowered("Corvin knows who mended the barn.", knowing)
+        self.assertEqual((claims(res), res["kept"], res["detail"][-1]["own_heads"]), ({term: K.PLAIN}, [], ["attitude-word", "question"]))
+        res = lowered("Corvin does not know who mended the barn.", knowing + [{"t": "negation", "id": "s1", "over": ["@a1"], "span": "does not"}])
+        self.assertEqual((list(claims(res)), res["kept"]), ([term], []))
+        self.assertLess(claims(res)[term], 0.5)
+        res = lowered("Teodor knows which heron did not fly.", [
+            name("n1", "Teodor"), {"t": "wh", "id": "w1", "word": "which", "class": "heron", "span": "which heron"},
+            {"t": "motion", "id": "m1", "verb": "fly", "mover": "@w1", "tense": "past", "span": "which heron did not fly"},
+            {"t": "negation", "id": "s1", "over": ["@m1"], "span": "did not"},
+            {"t": "attitude", "id": "a1", "verb": "know", "holder": "@n1", "question": ["@s1"], "factive": True, "tense": "present",
+             "span": "Teodor knows which heron did not fly"}])
+        self.assertEqual(claims(res), {
+            f"(know teodor-1 (question ($q) (and (not (exists ($e) (and (fly $e) (agent $e $q) {PAST}))) (heron $q))))": K.PLAIN})
+        res = lowered("Yusra knows how long Lamine slept.", [
+            name("n1", "Yusra"), name("n2", "Lamine"), {"t": "wh", "id": "w1", "word": "how long", "span": "how long"},
+            {"t": "activity", "id": "v1", "verb": "sleep", "actor": "@n2", "tense": "past", "span": "Lamine slept"},
+            {"t": "measure", "id": "m1", "event": "@v1", "head": "Measure", "dimension": "duration", "magnitude": "@w1", "unit": "@w1",
+             "span": "how long"},
+            {"t": "attitude", "id": "a1", "verb": "know", "holder": "@n1", "question": ["@v1"], "factive": True, "tense": "present",
+             "span": "Yusra knows how long Lamine slept"}])
+        self.assertEqual(claims(res), {
+            f"(know yusra-1 (question ($q $q2) (exists ($e) (and (sleep $e) (agent $e lamine-1) (quantity $e (quantity $q $q2)) {PAST}))))": K.PLAIN})
+
     def test_a_share_is_so_many_percent_of_its_whole(self):
         hives = {"t": "group", "id": "g1", "class": "hive", "definite": True, "span": "the hives"}
 

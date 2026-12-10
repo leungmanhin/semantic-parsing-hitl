@@ -31,6 +31,9 @@ claim STRONGER, so the whole claim goes).
    that event, their attachments and links); everything those scopes held — a scope's content never stands without
    its scope, which would assert what the text only supposed, denied or reported; and then the things and loose
    descriptions that nothing kept mentions any more, unless the text presupposes them (a name, a definite).
+   An ASKED WORD inside what someone knows or asks (knows who left, wondered why) is no such thing: it goes when its
+   question goes, and when the word itself is the piece, the knowing or asking goes with it — a question without its
+   asked word would ask something else (whether, for why).
 3. NOTHING THAT IS KEPT MOVES. Leaving one mention of a thing out can change where the emitter writes the thing
    itself (a train seen and not caught: without the seeing it would be written under the negation, "no train was
    caught"). So the emitter's placement of every kept instance (``emit.placement``) is compared before and after;
@@ -125,6 +128,7 @@ class _Reply:
         self.by_id = {r["id"]: r for r in insts if isinstance(r, dict) and isinstance(r.get("id"), str)}
         self.own = set(self.by_id) if own is None else set(own)
         self.placed = E.placement(insts, catalog)             # None: the reply cannot be placed
+        self.asked_in = E.embedded_asked(insts, catalog)[0]   # an asked word -> the instance that seals the question it stands in
 
     def template(self, r: dict) -> dict:
         t = r.get("t")
@@ -161,8 +165,11 @@ class _Reply:
 
     def presupposed(self, r: dict) -> bool:
         """A referent the text takes for granted — a name, a definite, a possessed thing, a pronoun, a time named by
-        a word. (Not a rule's variable: a class ranged over states nothing once its rule is gone.)"""
+        a word. (Not a rule's variable: a class ranged over states nothing once its rule is gone. Nor an asked
+        word: it lives in the question that asks it and goes when that goes.)"""
         t = self.template(r)
+        if (t.get("mints") or {}).get("asked"):
+            return False
         sym_slot = (t.get("mints") or {}).get("symbol")
         return t.get("family") == "referent" and (
             (bool(sym_slot) and r.get(sym_slot) not in (None, "", []))
@@ -273,6 +280,10 @@ class _Reply:
                     changed = True
                 if r["id"] not in gone:
                     continue
+                host = self.asked_in.get(r["id"])
+                if host is not None and host not in gone:    # an asked word left out: what is left of its question asks
+                    gone.add(host)                           # something else, so the knowing or asking goes
+                    changed = True
                 for sname, spec in (self.template(r).get("slots") or {}).items():
                     if E.consumes(spec, r, self.template(r).get("lexicon")):
                         held = {x for x in _refs(r.get(sname)) if x in self.by_id} - gone

@@ -1,0 +1,96 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "sfb9c80cb2b",
+    "text": "The barn was built in the late 16th century."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145587,
+    "output": 167,
+    "thinking": 302,
+    "total": 146056,
+    "cached": 143538,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145587,
+    "candidatesTokenCount": 167,
+    "totalTokenCount": 146056,
+    "cachedContentTokenCount": 143538,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145587
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143538
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 167
+      }
+    ],
+    "thoughtsTokenCount": 302,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sfb9c80cb2b\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"barn\", \"definite\": true, \"span\": \"The barn\"},\n    {\"t\": \"creation\", \"id\": \"e1\", \"verb\": \"build\", \"product\": \"@x1\", \"tense\": \"past\", \"span\": \"The barn was built\"},\n    {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@e1\", \"century\": 16, \"part\": \"late\", \"span\": \"in the late 16th century\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sfb9c80cb2b",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "barn",
+        "definite": true,
+        "span": "The barn"
+      },
+      {
+        "t": "creation",
+        "id": "e1",
+        "verb": "build",
+        "product": "@x1",
+        "tense": "past",
+        "span": "The barn was built"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@e1",
+        "century": 16,
+        "part": "late",
+        "span": "in the late 16th century"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 2,
+  "case": {
+    "template": "time",
+    "section": "held_out",
+    "index": 55,
+    "category": "positive",
+    "text": "The barn was built in the late 16th century.",
+    "key": "fb9c80cb2b"
+  }
+}

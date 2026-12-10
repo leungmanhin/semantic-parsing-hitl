@@ -1,0 +1,95 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "sc25f073454",
+    "text": "Teodor arrived in mid-October."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145583,
+    "output": 140,
+    "thinking": 251,
+    "total": 145974,
+    "cached": 143534,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145583,
+    "candidatesTokenCount": 140,
+    "totalTokenCount": 145974,
+    "cachedContentTokenCount": 143534,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145583
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143534
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140
+      }
+    ],
+    "thoughtsTokenCount": 251,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sc25f073454\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"arrive\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Teodor arrived\"}, {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@m1\", \"month\": \"october\", \"part\": \"mid\", \"span\": \"in mid-October\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sc25f073454",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "arrive",
+        "mover": "@n1",
+        "tense": "past",
+        "span": "Teodor arrived"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@m1",
+        "month": "october",
+        "part": "mid",
+        "span": "in mid-October"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 2,
+  "case": {
+    "template": "time",
+    "section": "held_out",
+    "index": 52,
+    "category": "positive",
+    "text": "Teodor arrived in mid-October.",
+    "key": "c25f073454"
+  }
+}

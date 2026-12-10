@@ -1,0 +1,94 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s393cce5208",
+    "text": "Teodor was a miller then."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145581,
+    "output": 132,
+    "thinking": 414,
+    "total": 146127,
+    "cached": 143528,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145581,
+    "candidatesTokenCount": 132,
+    "totalTokenCount": 146127,
+    "cachedContentTokenCount": 143528,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145581
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143528
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 132
+      }
+    ],
+    "thoughtsTokenCount": 414,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s393cce5208\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@n1\", \"predicate\": \"miller\", \"form\": \"noun\", \"tense\": \"past\", \"span\": \"Teodor was a miller\"}], \"unmapped\": [{\"span\": \"then\", \"code\": \"G02\", \"construction\": \"A time adverb meaning at that time.\"}], \"issues\": []}",
+  "response": {
+    "id": "s393cce5208",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@n1",
+        "predicate": "miller",
+        "form": "noun",
+        "tense": "past",
+        "span": "Teodor was a miller"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "then",
+        "code": "G02",
+        "construction": "A time adverb meaning at that time."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 1,
+  "case": {
+    "template": "time-relation",
+    "section": "held_out",
+    "index": 16,
+    "category": "abstain",
+    "text": "Teodor was a miller then.",
+    "key": "393cce5208"
+  }
+}

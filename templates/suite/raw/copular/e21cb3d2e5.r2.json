@@ -1,0 +1,91 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "se21cb3d2e5",
+    "text": "The smoke was a sign of fire."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145582,
+    "output": 179,
+    "thinking": 311,
+    "total": 146072,
+    "cached": 143533,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145582,
+    "candidatesTokenCount": 179,
+    "totalTokenCount": 146072,
+    "cachedContentTokenCount": 143533,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145582
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143533
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 179
+      }
+    ],
+    "thoughtsTokenCount": 311,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"se21cb3d2e5\",\n  \"instances\": [\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"smoke\",\n      \"definite\": true,\n      \"span\": \"The smoke\"\n    },\n    {\n      \"t\": \"copular\",\n      \"id\": \"c1\",\n      \"subject\": \"@x1\",\n      \"predicate\": \"sign\",\n      \"form\": \"noun\",\n      \"phrase\": \"Of\",\n      \"phrase_object\": \"fire\",\n      \"tense\": \"past\",\n      \"span\": \"The smoke was a sign of fire\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "se21cb3d2e5",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "smoke",
+        "definite": true,
+        "span": "The smoke"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "sign",
+        "form": "noun",
+        "phrase": "Of",
+        "phrase_object": "fire",
+        "tense": "past",
+        "span": "The smoke was a sign of fire"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 2,
+  "case": {
+    "template": "copular",
+    "section": "held_out",
+    "index": 5,
+    "category": "positive",
+    "text": "The smoke was a sign of fire.",
+    "key": "e21cb3d2e5"
+  }
+}

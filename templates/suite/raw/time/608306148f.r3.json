@@ -1,0 +1,103 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s608306148f",
+    "text": "Ines did not leave in early May."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145585,
+    "output": 169,
+    "thinking": 453,
+    "total": 146207,
+    "cached": 143536,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145585,
+    "candidatesTokenCount": 169,
+    "totalTokenCount": 146207,
+    "cachedContentTokenCount": 143536,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145585
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143536
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 169
+      }
+    ],
+    "thoughtsTokenCount": 453,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s608306148f\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"}, {\"t\": \"motion\", \"id\": \"e1\", \"verb\": \"leave\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Ines did not leave\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e1\"], \"span\": \"did not\"}, {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@e1\", \"month\": \"may\", \"part\": \"early\", \"span\": \"in early May\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s608306148f",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "motion",
+        "id": "e1",
+        "verb": "leave",
+        "mover": "@n1",
+        "tense": "past",
+        "span": "Ines did not leave"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@e1"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@e1",
+        "month": "may",
+        "part": "early",
+        "span": "in early May"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 3,
+  "case": {
+    "template": "time",
+    "section": "held_out",
+    "index": 50,
+    "category": "scoped",
+    "text": "Ines did not leave in early May.",
+    "key": "608306148f"
+  }
+}

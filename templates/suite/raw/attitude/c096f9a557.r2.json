@@ -1,0 +1,114 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "sc096f9a557",
+    "text": "Teodor knows which heron did not fly."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145584,
+    "output": 220,
+    "thinking": 909,
+    "total": 146713,
+    "cached": 143535,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145584,
+    "candidatesTokenCount": 220,
+    "totalTokenCount": 146713,
+    "cachedContentTokenCount": 143535,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145584
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143535
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 220
+      }
+    ],
+    "thoughtsTokenCount": 909,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sc096f9a557\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"which\", \"class\": \"heron\", \"span\": \"which heron\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"fly\", \"mover\": \"@w1\", \"tense\": \"past\", \"span\": \"which heron did not fly\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@m1\"], \"span\": \"did not\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"know\", \"holder\": \"@n1\", \"question\": [\"@s1\"], \"factive\": true, \"tense\": \"present\", \"span\": \"Teodor knows which heron did not fly\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sc096f9a557",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "wh",
+        "id": "w1",
+        "word": "which",
+        "class": "heron",
+        "span": "which heron"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "fly",
+        "mover": "@w1",
+        "tense": "past",
+        "span": "which heron did not fly"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@m1"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "know",
+        "holder": "@n1",
+        "question": [
+          "@s1"
+        ],
+        "factive": true,
+        "tense": "present",
+        "span": "Teodor knows which heron did not fly"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 2,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 27,
+    "category": "scoped",
+    "text": "Teodor knows which heron did not fly.",
+    "key": "c096f9a557"
+  }
+}

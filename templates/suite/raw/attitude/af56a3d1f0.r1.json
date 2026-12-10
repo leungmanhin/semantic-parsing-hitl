@@ -1,0 +1,119 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "saf56a3d1f0",
+    "text": "Corvin knows how many ladders Bram mended."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145584,
+    "output": 284,
+    "thinking": 536,
+    "total": 146404,
+    "cached": 143534,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145584,
+    "candidatesTokenCount": 284,
+    "totalTokenCount": 146404,
+    "cachedContentTokenCount": 143534,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145584
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143534
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 284
+      }
+    ],
+    "thoughtsTokenCount": 536,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"saf56a3d1f0\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"how many\", \"span\": \"how many\"},\n    {\"t\": \"group\", \"id\": \"g1\", \"class\": \"ladder\", \"count\": \"@w1\", \"span\": \"how many ladders\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"mend\", \"actor\": \"@n2\", \"patient\": \"@g1\", \"tense\": \"past\", \"span\": \"how many ladders Bram mended\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"know\", \"holder\": \"@n1\", \"question\": [\"@e1\"], \"factive\": true, \"tense\": \"present\", \"span\": \"Corvin knows how many ladders Bram mended\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "saf56a3d1f0",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "wh",
+        "id": "w1",
+        "word": "how many",
+        "span": "how many"
+      },
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "ladder",
+        "count": "@w1",
+        "span": "how many ladders"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "mend",
+        "actor": "@n2",
+        "patient": "@g1",
+        "tense": "past",
+        "span": "how many ladders Bram mended"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "know",
+        "holder": "@n1",
+        "question": [
+          "@e1"
+        ],
+        "factive": true,
+        "tense": "present",
+        "span": "Corvin knows how many ladders Bram mended"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 1,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 30,
+    "category": "positive",
+    "text": "Corvin knows how many ladders Bram mended.",
+    "key": "af56a3d1f0"
+  }
+}

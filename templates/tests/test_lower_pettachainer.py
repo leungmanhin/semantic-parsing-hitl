@@ -346,11 +346,38 @@ class UpstreamMasterTests(unittest.TestCase):
         self.assertEqual(L.query(["Member", "$x", ["Narrow", "report", ["Mod", "progress"]]]),
                          "(: $prf (Member $x (Narrow report (Mod progress))) $tv)")         # the notation: as written
 
+    def test_the_asked_word_of_a_sealed_question_is_a_symbol_there(self):
+        """ "Teodor asked who knows who left." In the notation each question binds its asked word, a variable. That
+        engine binds a variable in a rule only and refuses one in a stored fact, so the lowering writes each word as
+        a symbol, in the question term and where the answer goes — in the statement and in its clause twin; a rule's
+        own variable is untouched; a consumer's name for the word comes first; a query keeps the variable."""
+        inner = ["Question", "$who_2", ["And", ["Member", "sk_leave_1", "leave"], ["Agent", "sk_leave_1", "$who_2"]]]
+        outer = ["Question", "$who", ["And", ["Member", "sk_know_1", "know"], ["Experiencer", "sk_know_1", "$who"],
+                                      ["Theme", "sk_know_1", inner]]]
+        rule = ["Implication", ["Member", "$x", "person"],
+                ["Theme", ["sk_know", "$x"], ["Question", "$how", ["Manner", ["sk_nest", "$x"], "$how"]]]]
+        emitted = {"records": [{"name": "c1_theme", "term": ["Theme", "sk_ask_1", outer], "truth": [1.0, 0.99]},
+                               {"name": "r1_implication", "term": rule, "truth": [0.0, 0.9]}],
+                   "types": {}, "functions": []}
+        asked = ("(Question asked__who (And (Member sk_know_1 know) (Experiencer sk_know_1 asked__who) (Theme sk_know_1 "
+                 "(Question asked__who_2 (And (Member sk_leave_1 leave) (Agent sk_leave_1 asked__who_2))))))")
+        low = LP.lower(emitted, "pettachainer-master")
+        self.assertEqual(low["statements"][:2], [f"(: c1_theme (Theme sk_ask_1 {asked}) (STV 1.0 0.99))",
+                                                 f"(: clause__c1_theme (ThemeClause sk_ask_1 {asked}) (STV 1.0 0.99))"])
+        self.assertIn("(Implication (Member $x person) (Theme (sk_know $x) (Question asked__how (Manner (sk_nest $x) asked__how))))",
+                      low["statements"][2])
+        self.assertEqual(LP.statement(emitted["records"][0], "pettachainer-master"), low["statements"][0])
+        self.assertIn("(Question $who (And", L.notation(emitted)["statements"][0])            # the notation: as written
+        named = LP.lower(emitted, "pettachainer-master", symbols={"$who": "who_t7"})
+        self.assertIn("(Question who_t7 (And (Member sk_know_1 know) (Experiencer sk_know_1 who_t7)", named["statements"][0])
+        self.assertIn("(Question $w (Agent $e $w))", LP.query(["Theme", "sk_ask_1", ["Question", "$w", ["Agent", "$e", "$w"]]], "pettachainer-master"))
+
     def test_every_example_lowers_to_what_upstream_master_accepts_by_its_stated_contracts(self):
         """Over every catalog example: no narrowed class is left in a statement unless it holds a variable, no unary
         Member is left in a definition, every definition is about an interned class, a statement beyond the records'
-        is the clause of a role restated under its clause head directly after its statement, and the lowering is a
-        function of the records (twice the same)."""
+        is the clause of a role restated under its clause head directly after its statement, a statement with no rule
+        in it holds no variable (that engine refuses a stored fact with one), and the lowering is a function of the
+        records (twice the same)."""
         n = narrowed = clauses = 0
         for tid, t in CATALOG.items():
             for section in ("shown", "held_out"):
@@ -374,6 +401,8 @@ class UpstreamMasterTests(unittest.TestCase):
                         _name, term = T.split_statement(st)
                         for sub in _narrow_terms(term):
                             self.assertIn(L.render(sub), low["kept"], (tid, ex["text"], st))
+                        if not any(sub and sub[0] in ("Implication", "Equivalence") for sub in _subterms(term)):
+                            self.assertNotIn("$", st.split(" (STV ")[0].replace('"', ""), (tid, ex["text"]))   # a stored fact: no variable
                     for d in low["definitions"]:
                         name, term = T.split_statement(d)
                         self.assertIn(term[0], ("Inheritance", "NarrowBy"), d)

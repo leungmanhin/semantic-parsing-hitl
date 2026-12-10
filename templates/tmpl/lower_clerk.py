@@ -61,7 +61,10 @@ WHAT CHANGES SHAPE. Our statements are small atoms over the symbols of one text;
                   asking with its asker, ``(asks teodor-1 P)``, when the clause says no more than who asked; with an
                   addressee, under a denial or with another verb the event or the attitude keeps its form and what
                   is asked about is OURS in the content's place, ``(whether P)`` — never P itself, which nobody
-                  states. A kind that is asked for is
+                  states. A WH-QUESTION someone asks, holds or is told (``(Theme e (Question $who P))``) goes the
+                  same two ways: the bare asking is ``(asks teodor-1 P)`` with the asked word bound beside what P
+                  binds, as in a question of the text's own; elsewhere what is asked is OURS in the content's
+                  place, ``(question ($q) P)``, the asked word bound there. A kind that is asked for is
                   the variable in the predicate's place: what is he, ``(exists ($q) ($q lamine-1))``; what did she
                   do, ``(exists ($e $q) (and ($q $e) (agent $e yusra-1)))``. What is LIKED or PERCEIVED, when it
                   is a clause, fills the role the parse gives it (OURS): ``(stimulus $e (exists ($e2) …))``.
@@ -481,6 +484,8 @@ class _Clerk:
             raise ValueError("utterance_time needs its UTC offset: 2026-12-02T09:00:00+08:00")
         self.now = self.at.isoformat(timespec="seconds")
         self.iid_of = {s: i for i, s in em.sym.items() if isinstance(s, str)}
+        self.asked_inside = {s for i in em.embedded for s in [em.sym.get(i)] if isinstance(s, str)} \
+            | {s for s, (i, _part) in em.asked_parts.items() if i in em.embedded}   # the asked words of an embedded question, and their units
         #: a narrowed class (rendered) -> the body over $y of the emitter's rule that defines its members, when it has one
         self.narrow_def = {render(n["term"]): n["body"] for n in (getattr(em, "narrow", None) or {}).values() if n.get("body") is not None}
         self.types = res["types"]
@@ -512,7 +517,7 @@ class _Clerk:
         if not _is_skolem(sym):
             if not isinstance(sym, str) or isinstance(sym, Str):
                 return "literal"
-            if sym.startswith("$"):
+            if sym.startswith("$") and sym not in self.asked_inside:
                 return "var"
             if sym.endswith("_unit") and sym[:-5] in self.iid_of and self.kind(sym[:-5]) == "asked":
                 return "asked"                                    # the unit of an asked amount (how old: sk_how_old_1_unit)
@@ -807,7 +812,7 @@ class _Clerk:
             if isinstance(a, list) and len(a) == 3 and a[0] == "Holds" and self.bound_here(a[1]):
                 self.bind(a[1], env, local)
         for a in flat:                                           # an asked word or an event typed nowhere: bound here too
-            for s in ([a[1]] if isinstance(a, list) and len(a) > 1 else []):
+            for s in ([a[1]] if isinstance(a, list) and len(a) > 1 and a[0] != "Question" else []):
                 if self.kind(s) in ("asked", "event", "state") and _key(s) not in env["vars"]:
                     self.bind(s, env, local)
         for a in flat:                                           # an asked filler (who fed the stork: the agent)
@@ -948,11 +953,12 @@ class _Clerk:
                     if told is None or self.target(told) in {self.target(z) for z in _symbols(content[1])}:
                         gone.update(id(x) for x in mine)          # asked / told someone to: the requesting, the act theirs
                         new[id(a)] = ["Requested", next(x[2] for x in mine if x[0] == "Agent"), content[1]]
-                elif t == "communication" and a[2] == "ask" and isinstance(content, list) and len(content) == 2 \
-                        and content[0] == "Whether" and _is_clause(content[1]) and mentions[_key(s)] == len(mine) \
+                elif t == "communication" and a[2] == "ask" and isinstance(content, list) \
+                        and ((len(content) == 2 and content[0] == "Whether" and _is_clause(content[1]))
+                             or (len(content) == 3 and content[0] == "Question")) and mentions[_key(s)] == len(mine) \
                         and sorted(h for h in heads if h != "Past") == ["Agent", "Member", "Theme"]:
-                    gone.update(id(x) for x in mine)              # asked whether, and no more is said of it: the asking
-                    new[id(a)] = ["Asked", next(x[2] for x in mine if x[0] == "Agent"), content[1]]
+                    gone.update(id(x) for x in mine)              # asked whether, or who, and no more is said of it: the asking
+                    new[id(a)] = ["Asked", next(x[2] for x in mine if x[0] == "Agent"), content[1] if content[0] == "Whether" else content]
                 continue
             if a[0] == "Member" and self.kind(s) == "state" and (self.inst(s) or {}).get("t") in STATE_TEMPLATES:
                 head, first, second = STATE_TEMPLATES[self.inst(s)["t"]]
@@ -1337,6 +1343,10 @@ class _Clerk:
         if h == "Whether" and len(a) == 2 and _is_clause(a[1]):   # what a yes / no question asks about: content, ours
             out.append([self.ours("whether", env), self.clause([a[1]], env)])
             return
+        if h == "Question" and len(a) == 3:                      # what a wh-question asks: content, ours, its asked word bound here
+            local, body, inner = self.asked_words(a, env)
+            out.append([self.ours("question", env), local, self.clause([body], inner)])
+            return
         if h in FOCUS and len(a) == 3 and self.kind(a[2]) == "event" and not _is_clause(a[1]):
             v, ev = self.event(a[2], env, out, events, order)
             ev["roles"].append([self.ours(head_word(h), env), v, self.ref(a[1], env)])
@@ -1375,7 +1385,12 @@ class _Clerk:
             out.append(["requests", self.ref(a[1], env), self.clause([a[2]], env)])
             return
         if h == "Asked":
-            out.append(["asks", self.ref(a[1], env), self.clause([a[2]], env)])
+            local, body, inner = self.asked_words(a[2], env)
+            term = self.clause([body], inner)
+            if local:                                            # the asked words beside what the clause binds, as a question
+                term = ["exists", term[1] + local, term[2]] if isinstance(term, list) and term[:1] == ["exists"] \
+                    else ["exists", local, term]                 # of the text's own writes them
+            out.append(["asks", self.ref(a[1], env), term])
             return
         if h == "Between" and len(a) == 4 and not any(_is_clause(x) for x in a[1:]):
             name = self.ours("between", env)
@@ -1967,6 +1982,15 @@ class _Clerk:
 
     def env(self) -> dict:
         return {"vars": {}, "used": set(), "bound": set(), "event_vars": set(), "own_roles": [], "own_heads": [], "notes": []}
+
+    def asked_words(self, term, env: dict):
+        """``(Question $w P)``, one such term a word → the words' variables, bound in a copy of the environment;
+        P; that environment. A term with no asked word comes back as it is, with nothing bound."""
+        inner, local = {**env, "vars": dict(env["vars"])}, []
+        while isinstance(term, list) and len(term) == 3 and term[0] == "Question":
+            self.bind(term[1], inner, local)
+            term = term[2]
+        return local, term, inner
 
     def ours(self, name: str, env: dict) -> str:
         """A predicate of our own choosing: noted on the claim that uses it."""

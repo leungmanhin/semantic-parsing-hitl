@@ -1,0 +1,102 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s590c7bd8f1",
+    "text": "Yusra rang the bell early."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145582,
+    "output": 173,
+    "thinking": 258,
+    "total": 146013,
+    "cached": 133120,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145582,
+    "candidatesTokenCount": 173,
+    "totalTokenCount": 146013,
+    "cachedContentTokenCount": 133120,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145582
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133120
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 173
+      }
+    ],
+    "thoughtsTokenCount": 258,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s590c7bd8f1\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"bell\", \"definite\": true, \"span\": \"the bell\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"ring\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"Yusra rang the bell\"}, {\"t\": \"manner\", \"id\": \"a1\", \"event\": \"@v1\", \"manner\": \"early\", \"span\": \"early\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s590c7bd8f1",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "bell",
+        "definite": true,
+        "span": "the bell"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "ring",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Yusra rang the bell"
+      },
+      {
+        "t": "manner",
+        "id": "a1",
+        "event": "@v1",
+        "manner": "early",
+        "span": "early"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 1,
+  "case": {
+    "template": "manner",
+    "section": "held_out",
+    "index": 2,
+    "category": "positive",
+    "text": "Yusra rang the bell early.",
+    "key": "590c7bd8f1"
+  }
+}

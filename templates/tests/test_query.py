@@ -68,7 +68,9 @@ class Asking(unittest.TestCase):
                         else Q.ask(insts, CATALOG)
                     self.assertEqual(asked["findings"], [], ex["text"])
                     self.assertTrue(asked["readings"], ex["text"])
-                    want = "choice" if any(i.get("options") for i in insts) else "wh" if any(i["t"] == "wh" for i in insts) else "yes-no"
+                    inner = E.embedded_asked(insts, CATALOG)[0]               # (a word inside what someone else asks is theirs)
+                    want = "choice" if any(i.get("options") for i in insts) else \
+                        "wh" if any(i["t"] == "wh" and i["id"] not in inner for i in insts) else "yes-no"
                     self.assertEqual(asked["form"], want, ex["text"])
                     n += 1
         self.assertGreaterEqual(n, 20)
@@ -190,6 +192,85 @@ class Asking(unittest.TestCase):
                        {"t": "question", "id": "a1"}], CATALOG)
         self.assertIn("(Cardinality $group_1 $how_many)", L.question(count)["queries"][0])
 
+    def test_an_asked_word_inside_what_someone_asks_is_bound_by_that_question(self):
+        """A wh-question someone knows, wonders, asks or is told is the host's ``question`` clause, written as the direct
+        question would be, in a statement with no question instance. Its asked word is a variable that the sealed
+        question binds, at the top of that question: outside a denial inside it, with its own atoms (which N's class,
+        why's reason link, when's time — once), the unit of an asked amount bound beside the amount, and of two
+        questions one inside the other each owns its word. A clause with no asked word is sealed under Whether."""
+        def know(holder, clause, verb="know"):
+            return {"t": "attitude", "id": "a1", "verb": verb, "holder": holder, "question": clause, "factive": True, "tense": "present"}
+
+        def stated(*instances):
+            out = E.emit({"id": "x", "instances": list(instances)}, CATALOG)
+            self.assertEqual(out["unstated"], [])
+            self.assertFalse([d for d in out["declarations"] if "$" in d])       # a bound word is no symbol to declare
+            self.assertFalse([rec["name"] for rec in out["records"] if V.free_variables(rec["term"])])   # … and is bound wherever it stands
+            return " ".join(out["statements"])
+        leave = {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n2", "tense": "past"}
+        which = stated(N("n1", "Teodor"), {"t": "wh", "id": "w1", "word": "which", "class": "heron"},
+                       {"t": "motion", "id": "e1", "verb": "fly", "mover": "@w1", "tense": "past"},
+                       {"t": "negation", "id": "s1", "over": ["@e1"]}, know("@n1", ["@s1"]))
+        self.assertIn("(Theme sk_know_1 (Question $which (And (Not (And (Member sk_fly_1 fly) (Agent sk_fly_1 $which) (Past sk_fly_1))) "
+                      "(Member $which heron))))", which)
+        self.assertNotIn("(: w1_", which)                                         # nothing of the word outside its question
+        why = stated(N("n1", "Ines"), N("n2", "Teodor"), leave, {"t": "negation", "id": "s1", "over": ["@e1"]},
+                     {"t": "wh", "id": "w1", "word": "why", "reason_of": "@e1"}, know("@n1", ["@s1"], "wonder"))
+        self.assertIn("(Question $why (And (Not (And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_teodor_1) (Past sk_leave_1))) "
+                      "(Because sk_leave_1 $why)))", why)
+        when = stated(N("n1", "Ines"), N("n2", "Teodor"), leave, {"t": "wh", "id": "w1", "word": "when", "event": "@e1"}, know("@n1", ["@e1"]))
+        self.assertIn("(Question $when (And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_teodor_1) (Past sk_leave_1) (Time sk_leave_1 $when)))", when)
+        how = stated(N("n1", "Ines"), N("n2", "Teodor"), leave, {"t": "wh", "id": "w1", "word": "how"},
+                     {"t": "manner", "id": "d1", "event": "@e1", "manner": "@w1"}, know("@n1", ["@e1"]))
+        self.assertIn("(Past sk_leave_1) (Manner sk_leave_1 $how)))", how)       # a word in a lemma slot is bound all the same
+        long = stated(N("n1", "Ines"), N("n2", "Teodor"), {"t": "activity", "id": "e1", "verb": "sleep", "actor": "@n2", "tense": "past"},
+                      {"t": "wh", "id": "w1", "word": "how long"},
+                      {"t": "measure", "id": "m1", "event": "@e1", "head": "Measure", "dimension": "duration", "magnitude": "@w1", "unit": "@w1"},
+                      know("@n1", ["@e1"]))
+        self.assertIn("(Question $how_long (Question $how_long_unit (And (Member sk_sleep_1 sleep) (Agent sk_sleep_1 sk_teodor_1) "
+                      "(Past sk_sleep_1) (Measure sk_sleep_1 duration $how_long $how_long_unit))))", long)
+        two = stated(N("n1", "Ines"), N("n2", "Teodor"), {"t": "wh", "id": "w1", "word": "who"}, {"t": "wh", "id": "w2", "word": "who"},
+                     {"t": "motion", "id": "e1", "verb": "leave", "mover": "@w2", "tense": "past"},
+                     {"t": "attitude", "id": "a2", "verb": "know", "holder": "@w1", "question": ["@e1"], "factive": True, "tense": "present"},
+                     {"t": "communication", "id": "c1", "verb": "ask", "speaker": "@n1", "question": ["@a2"], "tense": "past"})
+        nested = ("(Theme sk_ask_1 (Question $who (And (Member sk_know_1 know) (Experiencer sk_know_1 $who) (Theme sk_know_1 "
+                  "(Question $who_2 (And (Member sk_leave_1 leave) (Agent sk_leave_1 $who_2) (Past sk_leave_1)))))))")
+        self.assertIn(nested, two)
+        self.assertIn(nested, stated(                                             # whichever of the two a reply lists first
+            N("n1", "Ines"), N("n2", "Teodor"), {"t": "wh", "id": "w2", "word": "who"}, {"t": "wh", "id": "w1", "word": "who"},
+            {"t": "motion", "id": "e1", "verb": "leave", "mover": "@w2", "tense": "past"},
+            {"t": "attitude", "id": "a2", "verb": "know", "holder": "@w1", "question": ["@e1"], "factive": True, "tense": "present"},
+            {"t": "communication", "id": "c1", "verb": "ask", "speaker": "@n1", "question": ["@a2"], "tense": "past"}))
+        whether = stated(N("n1", "Ines"), N("n2", "Teodor"), leave, know("@n1", ["@e1"]))
+        self.assertIn("(Theme sk_know_1 (Whether (And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_teodor_1) (Past sk_leave_1))))", whether)
+        with self.assertRaises(E.EmitError) as err:                               # a claim holds no asked word: `content` is no question
+            E.emit({"id": "x", "instances": [N("n1", "Ines"), {"t": "wh", "id": "w1", "word": "who"},
+                                             {"t": "motion", "id": "e1", "verb": "leave", "mover": "@w1", "tense": "past"},
+                                             {"t": "attitude", "id": "a1", "verb": "know", "holder": "@n1", "content": ["@e1"],
+                                              "factive": True, "tense": "present"}]}, CATALOG)
+        self.assertIn("asked word", str(err.exception))
+
+    def test_a_question_keeps_an_embedded_asked_word_bound(self):
+        """The text's own asked word is the answer. A word bound inside what someone else asks is none: it stays in
+        the pattern as that question's variable, renamed apart when an answer variable has its name."""
+        ladder = {"t": "witness", "id": "x1", "class": "ladder", "definite": True}
+        mend = {"t": "activity", "id": "e1", "verb": "mend", "actor": "@w2", "patient": "@x1", "tense": "past"}
+        inner = {"t": "wh", "id": "w2", "word": "who"}
+
+        def know(holder):
+            return {"t": "attitude", "id": "a1", "verb": "know", "holder": holder, "question": ["@e1"], "factive": True, "tense": "present"}
+        both = Q.ask([{"t": "wh", "id": "w1", "word": "who"}, ladder, inner, mend, know("@w1"), {"t": "question", "id": "a2"}], CATALOG)
+        self.assertEqual((both["form"], [a["var"] for a in both["asked"]], both["findings"]), ("wh", ["$who"], []))
+        pattern = L.render(both["readings"][0]["pattern"])
+        self.assertIn("(Experiencer $know_1 $who)", pattern)
+        self.assertIn("(Theme $know_1 (Question $who_2 (And (Member $mend_1 mend) (Agent $mend_1 $who_2) (Patient $mend_1 $ladder_1) (Past $mend_1))))",
+                      pattern)
+        swapped = Q.ask([inner, ladder, {"t": "wh", "id": "w1", "word": "who"}, mend, know("@w1"), {"t": "question", "id": "a2"}], CATALOG)
+        self.assertEqual(L.render(swapped["readings"][0]["pattern"]), pattern)   # whichever word the reply lists first
+        yes_no = Q.ask([N("n1", "Corvin"), ladder, inner, mend, know("@n1"), {"t": "question", "id": "a2"}], CATALOG)
+        self.assertEqual((yes_no["form"], yes_no["asked"], yes_no["findings"]), ("yes-no", [], []))
+        self.assertIn("(Theme $know_1 (Question $who (And (Member $mend_1 mend) (Agent $mend_1 $who)", L.render(yes_no["readings"][0]["pattern"]))
+
 
 class QuestionsInABlock(unittest.TestCase):
     def test_a_question_sentence_asks_and_joins_nothing(self):
@@ -227,6 +308,23 @@ class Validation(unittest.TestCase):
         self.assertEqual(res["status"], "ok")
         self.assertIn("lemma-reference", [f["kind"] for f in res["findings"]])
         self.assertIn("(Manner sk_handle_1 sk_way_1)", " ".join(res["statements"]))
+
+    def test_a_sealed_question_binds_its_asked_word(self):
+        """``(Question $w P)`` binds ``$w`` inside P and nothing else: no free variable for the lint. The asked word of
+        an embedded question in a lemma slot (knows how …: the manner) is no lemma-reference, and it is stated — as
+        the variable."""
+        self.assertEqual(V.free_variables(["Theme", "sk_know_1", ["Question", "$who", ["Agent", "sk_leave_1", "$who"]]]), set())
+        self.assertEqual(V.free_variables(["Question", "$who", ["Agent", "$e", "$who"]]), {"$e"})
+        self.assertEqual(V.free_variables(["And", ["Question", "$who", ["Agent", "sk_leave_1", "$who"]], ["Agent", "sk_sing_1", "$who"]]), {"$who"})
+        reply = {"instances": [N("n1", "Teodor"), {"t": "witness", "id": "x1", "class": "ferret", "definite": True},
+                               {"t": "wh", "id": "w1", "word": "how"},
+                               {"t": "motion", "id": "e1", "verb": "escape", "mover": "@x1", "tense": "past"},
+                               {"t": "manner", "id": "d1", "event": "@e1", "manner": "@w1"},
+                               {"t": "attitude", "id": "a1", "verb": "know", "holder": "@n1", "question": ["@e1"], "factive": True,
+                                "tense": "present"}]}
+        res = V.inspect(reply, CATALOG)
+        self.assertEqual((res["status"], [f["kind"] for f in res["findings"]], res["question"]), ("ok", [], False))
+        self.assertIn("(Manner sk_escape_1 $how)", " ".join(res["statements"]))
 
 
 class Scoring(unittest.TestCase):

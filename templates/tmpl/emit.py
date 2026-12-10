@@ -188,7 +188,13 @@ renders a question's instances like a statement's — the question's literal con
 query — and declares an asked referent in a lemma slot with that slot's class.  An asked referent may fill a NUMBER
 slot the same way (``"count": "@w1"``: how many); in a slot marked ``asked_apart: <part>`` (a measure's unit beside
 its magnitude: how much, how long) it is rendered as ``<symbol>_<part>``, a variable of its own in the query, so the
-amount and its unit are two answers.  A ``lexicon`` test on a slot holding
+amount and its unit are two answers.  AN ASKED WORD INSIDE A CLAUSE SOMEONE HOLDS, ASKS OR IS TOLD — a refs slot that a
+shape renders as ``{slot|asked}`` (an attitude's ``question``: knows who fed the ferret) — belongs to that clause,
+whatever the item is: it needs no question instance, and its symbol is a variable (``$who``).  It stands at the top of
+its question, outside every scope inside it (knows which badger did not escape: of badgers), with its own atoms, and
+``{slot|asked}`` writes the clause as ``(Question $who P)``, the term that binds it (one term a word; a unit
+answered apart is a word of its own) — or as ``(Whether P)`` when the clause holds no asked word.  The innermost such
+clause that reaches a word owns it (knows who asked what Pieter sold).  A ``lexicon`` test on a slot holding
 an asked word has no word to look up: it fails, unless the emitter is built with ``unknown_lexicon=True`` (every list
 then holds it); ``tmpl.query`` reads both outcomes.
 
@@ -302,6 +308,11 @@ def parse_shape(atom: str):
     return expr
 
 
+class Phrase(str):
+    """The slot that holds the noun of a phrase narrowing a class (``restriction_head``): a narrower that is no word
+    of a list."""
+
+
 def holds(cond: str, inst: dict, lists: dict | None = None) -> bool:
     """``slot == value`` clauses joined by ``and`` / ``or`` (``or`` binds loosest); ``slot in
     name`` / ``slot not in name`` tests the slot's value against a list of the template's
@@ -372,6 +383,64 @@ def reference_fields(reference_time) -> dict:
     return out
 
 
+def named_in(r: dict, catalog: dict) -> list[str]:
+    """The instances an instance names in its slots."""
+    out = []
+    for sname in (catalog.get(r.get("t")) or {}).get("slots") or {}:
+        v = r.get(sname)
+        out.extend(x[1:] for x in (v if isinstance(v, list) else [v]) if isinstance(x, str) and is_ref(x))
+    return out
+
+
+def embedded_asked(insts: list, catalog: dict) -> tuple[dict, dict]:
+    """The asked words that stand inside a clause which an instance lists in a slot rendered ``{slot|asked}`` (what
+    someone knows, wonders, asks or is told): ``(asked instance -> that instance, that instance -> the ids its
+    question lists)``. The clause reaches what its instances name and what attaches to them (knows WHERE Lamine
+    lives: the place of the living), and an asked word that itself names something of the clause (knows WHY Teodor
+    left: the reason of the leaving). Of two such clauses, one inside the other, the inner one owns the word. The
+    words come back with those of an outer question first (the emitter names them in that order, whatever order a
+    reply lists them in). It reads the instances as they come: a malformed one is skipped here and reported by the
+    emitter's check."""
+    insts = [r for r in insts if isinstance(r, dict) and isinstance(r.get("id"), str) and isinstance(r.get("t"), str)
+             and r["t"] in catalog]
+    by_id = {r["id"]: r for r in insts}
+    asked = {r["id"] for r in insts if (catalog[r["t"]].get("mints") or {}).get("asked")}
+    if not asked:
+        return {}, {}
+    hangs: dict[str, list[str]] = {}
+    for r in insts:
+        for sname, spec in (catalog[r["t"]].get("slots") or {}).items():
+            if spec.get("type") == "filler" and spec.get("attaches") and isinstance(r.get(sname), str) and is_ref(r[sname]):
+                hangs.setdefault(r[sname][1:], []).append(r["id"])
+    owner: dict[str, tuple] = {}
+    clauses: dict[str, list] = {}
+    reached: dict[str, int] = {}                             # an asked word -> how many such clauses reach it (its depth)
+    for host in insts:
+        asking = {m.group(1) for e in catalog[host["t"]].get("emits") or [] if isinstance(e, dict)
+                  for m in CAT._PLACEHOLDER.finditer(str(e.get("atom") or "")) if m.group(2) == "asked"}
+        for sname in sorted(asking):
+            clause = host.get(sname)
+            todo = [x[1:] for x in clause if isinstance(x, str) and is_ref(x)] if isinstance(clause, list) else []
+            listed, seen = list(todo), []
+            while todo:
+                i = todo.pop(0)
+                if i in seen or i == host["id"] or i not in by_id:
+                    continue
+                seen.append(i)
+                todo.extend(named_in(by_id[i], catalog))
+                todo.extend(hangs.get(i, []))
+                if not todo:                                 # … and the asked words that name what was reached
+                    todo.extend(w for w in sorted(asked) if w not in seen and any(x in seen for x in named_in(by_id[w], catalog)))
+            for i in seen:
+                if i in asked:
+                    reached[i] = reached.get(i, 0) + 1
+                if i in asked and (i not in owner or len(seen) < owner[i][0]):
+                    owner[i] = (len(seen), host["id"])
+                    clauses[host["id"]] = listed
+    place = {r["id"]: n for n, r in enumerate(insts)}
+    return {w: owner[w][1] for w in sorted(owner, key=lambda w: (reached[w], place[w]))}, clauses
+
+
 def rigid(r: dict, t: dict) -> bool:
     """A referent that is never scoped or skolemized: a symbol taken from a filled slot (a named
     time), a variable, or a presupposed slot filled (a name, a definite, a possessed witness)."""
@@ -408,6 +477,8 @@ class _Emitter:
         self._within_of: dict[str, list] = {}           # an instance of alternatives -> the outer scope's within terms it took, while its shapes render
         self.narrow: dict[str, dict] = {}               # instance -> its comparison class: {"term": …, "body": …}
         self.asked_parts: dict[str, tuple] = {}         # a part of an asked word answered apart (a measure's unit) -> (wh, part)
+        self.embedded: dict[str, str] = {}              # an asked word inside a clause someone holds or asks -> the instance that lists the clause
+        self.asked_clause: dict[str, list] = {}         # that instance -> the ids its question lists (the bundle its asked words are written in)
         self.stated: set = set()                        # the instances some shape was rendered for (run() starts it afresh)
         self._outer = None                              # the statement being rendered: (its instance, its shape), set by the outermost shapes_of
         self._inside = None                             # … and the instances rendered inside its term so far (``holds``)
@@ -436,6 +507,22 @@ class _Emitter:
         """An asked referent: the thing a question asks for (its template mints ``asked: true``)."""
         r = self.by_id.get(iid)
         return bool(r) and bool((self.cat.get(r.get("t")) or {}).get("mints", {}).get("asked"))
+
+    def asked_term(self, inst: dict, slot: str, spec: dict):
+        """A clause as WHAT IS ASKED (``{slot|asked}``): ``(Whether P)`` for a yes / no question; with asked words
+        inside, ``(Question $w P)`` — each word a variable this term binds, one term a word, the first outermost; the
+        unit of an asked amount (how long: ``$how_long_unit``) is bound right inside its amount."""
+        body = self.bundle(inst.get(slot), inst["id"], spec, slot)
+        words: list[str] = []
+        for w, h in self.embedded.items():
+            if h == inst["id"] and isinstance(self.sym.get(w), str):
+                words.append(self.sym[w])
+                words.extend(s for s, (iid, _part) in sorted(self.asked_parts.items()) if iid == w)
+        if not words:
+            return ["Whether", body]
+        for v in reversed(words):
+            body = ["Question", v, body]
+        return body
 
     def lexicon_of(self, r: dict, t: dict):
         """The template's lexicon lists as this instance's tests read them: a slot holding an asked word is in no
@@ -482,7 +569,7 @@ class _Emitter:
                 problems.append(f"{where}: duplicate id {r['id']}")
             else:
                 seen.add(r["id"])
-            if (t.get("mints") or {}).get("asked") and not questions:
+            if (t.get("mints") or {}).get("asked") and not questions and r.get("id") not in self.embedded:
                 problems.append(f"{where}: an asked word belongs to a question, and this item has no question instance")
             for sname, spec in (t.get("slots") or {}).items():
                 v = r.get(sname)
@@ -577,6 +664,9 @@ class _Emitter:
                 problems.at = {**piece, "slot": sname}
                 if spec.get("only_when") and v not in (None, "", []) and not holds(spec["only_when"], r, self.lexicon_of(r, t)):
                     problems.append(f"{where}: {sname} is filled only when {spec['only_when']}")
+                rh = spec.get("restriction_head")                 # a phrase that narrows a class: its noun here, its head there
+                if rh and (v in (None, "")) != (r.get(rh) in (None, "")):
+                    problems.append(f"{where}: {sname} and {rh} are the noun and the head of one phrase: both are filled, or neither")
                 nb = spec.get("narrowed_by")
                 alone = spec.get("stands_alone") or []           # narrowers whose own shapes take them with no base
                 for lname in ([nb] if isinstance(nb, str) else nb or []):
@@ -741,10 +831,17 @@ class _Emitter:
             n_vars = 1          # a distribution binds its member to $x in its own shape: the ranges start at $y (a generic under a distribution)
         demanded = self.demanded()
         self.alias = self.one_predication()
+        for iid in self.embedded:                         # an asked word inside what someone asks: a variable, bound there;
+            base = "$" + slug(str(self.by_id[iid].get("word") or "wh"))   # an outer question's words are named first
+            var, k = base, 1
+            while var in self.sym.values():
+                k += 1
+                var = f"{base}_{k}"
+            self.sym[iid] = var
         for r in self.insts:
             t = self.cat[r["t"]]
             m = t.get("mints")
-            if not m:
+            if not m or r["id"] in self.embedded:
                 continue
             if r["id"] in self.alias:
                 continue                                  # the same event as the first alternative: its symbol, below
@@ -989,6 +1086,9 @@ class _Emitter:
             # a tie follows, and so does a mention from inside the referent's own attachment: neither places anything
             chains = [enclosing(m) for m in mentions[iid] if m not in self.ties and not follows(m, iid)] or [[]]
             self.home[iid] = next((c for c in chains[0] if all(c in ch for ch in chains)), None)
+        for w, host in self.embedded.items():               # an asked word inside what someone asks: at the top of that question,
+            if w not in self.head_of:                       # outside every scope inside it — as a direct question's is of the text
+                self.home[w] = host                         # (when: the asked time attaches to its event and goes where it goes)
         self.homed_in: dict[str, list[str]] = {}
         for iid, h in self.home.items():
             if h is not None:
@@ -1363,9 +1463,26 @@ class _Emitter:
             return []
         out = []
         for name in ([names] if isinstance(names, str) else names):
-            head = (slots.get(name) or {}).get("restriction", "Mod")
+            nspec = slots.get(name) or {}
+            if nspec.get("restriction_head"):             # a phrase on the noun (a threat to the mill): its head another slot's value
+                head = inst.get(nspec["restriction_head"])
+                if head not in (None, "") and inst.get(name) not in (None, ""):
+                    head = ((slots.get(nspec["restriction_head"]) or {}).get("emit_as") or {}).get(str(head), str(head))
+                    out.append((head, Phrase(name)))               # the head as its slot writes it (Past: PastPlace)
+                continue
+            head = nspec.get("restriction", "Mod")
             out += [(head, v) for v in inst.get(name) or []]
         return out
+
+    def phrase_desc(self, inst: dict, name: str):
+        """What a phrase puts in the narrowed class — (To sk_mill_1), (Of timber): a referent as its symbol (a pronoun
+        its certain antecedent), a bare lemma as its own class, narrowed by its own words when it has any (a genus of
+        water ferns: (Of (Narrow fern (Mod water))))."""
+        v = inst.get(name)
+        if is_ref(v):
+            return self.mod_desc(inst, v)
+        self.declare(v, "Class")
+        return self.mod_term(inst, name) if (self.cat[inst["t"]]["slots"][name].get("narrowed_by")) else v
 
     def mod_desc(self, inst: dict, value):
         """What one modifier puts in the narrowed class: a lemma itself, a name its symbol (a
@@ -1408,7 +1525,8 @@ class _Emitter:
         if pick is not None:                            # one modifier alone: its own narrowed class
             mods = [pick]
         self.declare(cls, "Class")                     # a bare filler narrowed is a class too
-        rs = [[head, self.mod_desc(inst, v) if head == "Mod" else v] for head, v in mods]
+        rs = [[head, self.phrase_desc(inst, v) if isinstance(v, Phrase) else self.mod_desc(inst, v) if head == "Mod" else v]
+              for head, v in mods]
         rs = [r for _k, r in sorted({render(x): x for x in rs}.items())]
         return ["Narrow", cls, rs[0] if len(rs) == 1 else ["And", *rs]]
 
@@ -1453,6 +1571,8 @@ class _Emitter:
             if within:                                   # inside a bundle: the first referenced instance's symbol, through any scope over it
                 first = next((x for x in ([element] if element is not None else (v or [])) if is_ref(x)), None)
                 return self.content_symbol(first[1:], inst, slot) if first else None
+            if part == "asked" and element is None:      # the clause as what is asked: (Whether P) or (Question $w P)
+                return self.asked_term(inst, slot, spec)
             return element if element is not None else self.bundle(v, inst["id"], spec, slot, part)
         apart = self.asked_part(v, spec)
         if apart is not None:                            # the asked amount's unit: a symbol (a variable) of its own
@@ -1593,7 +1713,12 @@ class _Emitter:
             # a modified noun: with_head renders the class alone, then one narrowed class per modifier, then
             # (for two or more) all of them together; mod_each renders one per modifier and nothing else
             if mods and e.get("with_head"):
-                passes = [("bare", None)] + [("pick", m) for m in mods] + ([("all", None)] if len(mods) > 1 else [])
+                passes = [("bare", None)]
+                for m in mods:
+                    if isinstance(m[1], Phrase) and self.mods_of(r, str(m[1])):
+                        passes.append(("plain", m))      # a phrase whose own noun is narrowed: first with that noun alone
+                    passes.append(("pick", m))
+                passes += [("all", None)] if len(mods) > 1 else []
             elif mods and e.get("mod_each"):
                 passes = [("pick", m) for m in mods]
             else:
@@ -1611,8 +1736,10 @@ class _Emitter:
                 for kind, pick in passes:
                     if kind == "bare":
                         self.bare.add((iid, head))
-                    elif kind == "pick":
+                    elif kind in ("pick", "plain"):
                         self.mod_pick[(iid, head)] = pick
+                        if kind == "plain":
+                            self.bare.add((iid, str(pick[1])))
                     try:
                         if "each" in e:
                             slot = e["each"]
@@ -1644,8 +1771,10 @@ class _Emitter:
                             terms.append((self._close(outermost, iid, term), e))
                     finally:
                         self.bare.discard((iid, head))
-                        if kind == "pick":
+                        if kind in ("pick", "plain"):
                             self.mod_pick.pop((iid, head), None)
+                        if kind == "plain":
+                            self.bare.discard((iid, str(pick[1])))
             finally:
                 if outermost:
                     self._outer = None
@@ -1703,14 +1832,20 @@ class _Emitter:
     def attached(self, refs: list, scope_iid: str) -> list[str]:
         """The referents homed at this scope that belong to THIS slot's bundle: those mentioned by
         an instance the slot's references reach (a rule's premise bundle does not carry the
-        conclusion's indefinites)."""
+        conclusion's indefinites) — and, in the bundle of the question this scope seals, that question's
+        asked words (a word in a lemma or a number slot is mentioned by nothing, and why names its event
+        itself; no other bundle of the scope takes them: a factive's empty claim states nothing)."""
         core = set(self.inside(refs, scope_iid, with_homed=False))
         out: list[str] = []
         changed = True
         while changed:
             changed = False
             for iid in self.homed_in.get(scope_iid, []):
-                if iid not in out and any(m in core or m in out for m in self.mentions.get(iid, [])):
+                if iid in out:
+                    continue
+                if any(m in core or m in out for m in self.mentions.get(iid, [])) or \
+                        (self.embedded.get(iid) == scope_iid
+                         and any(is_ref(x) and x[1:] in self.asked_clause.get(scope_iid, ()) for x in refs)):
                     out.append(iid)
                     changed = True
         return out
@@ -2360,6 +2495,7 @@ class _Emitter:
 
     def run(self) -> dict:
         self.prepare()
+        self.embedded, self.asked_clause = embedded_asked(self.insts, self.cat)
         problems = self.check()
         if problems:
             raise EmitError(problems, [{**self.problem_pieces.get(p, {}), "detail": p} for p in problems])

@@ -68,7 +68,6 @@ trigger:
     - "a <N> about / from / to / for <object>"        # a book about badgers; a postcard from Marisol
     - "the <N> of <object>"                           # the destruction of the hut: the noun's own object
     - "a <N> by <author>"                             # a ballad by Femke: By, the author or maker of the thing
-    - "<Name> is a <kind word> of <N>"                # Velloria is a genus of ferns: the copular genus, Of on the name, fern a bare lemma
     - "the <N> between <A> and <B>"                   # the quarrel between Femke and Ludo: Between, Femke the object, Ludo object2
     - "a <N> before <person or body>"                 # a hearing before the magistrate: Before, in whose presence
     - "the <N> of / for / at <V>-ing …"               # the chance of winning the fair: Of, the gerund's clause sealed in `complement`
@@ -324,22 +323,15 @@ examples:
       text: "Teodor voted against the plan."
       expected: {abstain: true, template: oblique}                    # a phrase on the clause
     - category: abstain
+      note: a kind word said of a name — the of-phrase narrows the kind, the copular's phrase; nothing is said of the name by Of
+      text: "Marenthia is a genus of water ferns."
+      expected: {abstain: true, template: copular}
+    - category: abstain
+      text: "Corvisia is a genus of aquatic beetles."
+      expected: {abstain: true, template: copular}
+    - category: abstain
       text: "Yusra drank a cup of tea."
       expected: {abstain: true, template: measure}                   # a measure or container
-    - category: positive
-      note: a kind word said of a name — the copular kind, the of-phrase Of on the name, its noun's mods
-      text: "Marenthia is a genus of water ferns."
-      instances:
-        - {t: named-entity, id: n1, name: "Marenthia"}
-        - {t: copular, id: c1, subject: "@n1", predicate: genus, form: noun, tense: present}
-        - {t: postmodifier, id: a1, noun: "@n1", head: Of, object: fern, object_mods: [water]}
-    - category: positive
-      note: an adjective on a bare-lemma object — its props
-      text: "Corvisia is a genus of aquatic beetles."
-      instances:
-        - {t: named-entity, id: n1, name: "Corvisia"}
-        - {t: copular, id: c1, subject: "@n1", predicate: genus, form: noun, tense: present}
-        - {t: postmodifier, id: a1, noun: "@n1", head: Of, object: beetle, object_props: [aquatic]}
     - category: positive
       note: between two — one phrase, the second in object2
       text: "The feud between Lamine and Teodor ended."

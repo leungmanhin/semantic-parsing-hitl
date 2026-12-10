@@ -82,7 +82,8 @@ trigger:
     - >-
       a duration — for six hours: how long, the measure template; a vague one — all day, for
       years: no slot anywhere; report
-      the phrase as unmapped
+      the phrase as unmapped; how long the habit itself held — twice a week for three years: no slot
+      yet either, that phrase reported and the frequency kept
     - >-
       an if-clause — if the bell rings, the badger hides: the conditional template; a stative
       when-clause — the barrow is brittle when cold — is a condition there too, not a frequency
@@ -529,3 +530,14 @@ examples:
         - {t: location, id: l1, event: "@v1", place: "@x1", head: Location, preposition: in}
         - {t: activity, id: v2, verb: hide, actor: "@x2", tense: present}
         - {t: frequency, id: f1, restrictor: ["@v1"], over: ["@v2"], every: 1, word: Whenever}
+    - category: positive
+      note: how long the habit held has no slot yet — the frequency stands and the phrase is reported (inside the rule it would say that each sweeping lasted two years)
+      text: "Yusra swept the yard once a week for two years."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: yard, definite: true}
+        - {t: activity, id: v1, verb: sweep, actor: "@n1", patient: "@x1", tense: past}
+        - {t: range, id: q1, class: week}
+        - {t: frequency, id: f1, occasion: ["@q1"], over: ["@v1"], times: 1, word: "once a week"}
+      unmapped:
+        - {span: "for two years", code: G00}

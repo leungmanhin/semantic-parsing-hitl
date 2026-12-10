@@ -23,7 +23,9 @@ trigger:
     a bare plural (badgers, storks), a mass noun (slate) or a generic indefinite singular
     (a bobbin is a tool) — and whose predicate is an indefinite noun phrase or an adjective.
     An adjective on the predicate noun (badgers are nocturnal animals) goes in `predicate_props`,
-    a noun before it in `predicate_mods`. A CLASS NOUN WITH AN APPOSITION — kestrels, small
+    a noun before it in `predicate_mods`, and a phrase on it (storks are a threat to frogs) in
+    `phrase` and `phrase_object`, as on a copular's predicate noun: the class it narrows is the
+    predicate. A CLASS NOUN WITH AN APPOSITION — kestrels, small
     falcons, hunt voles — is such a statement beside the clause, definitional, the apposition
     its predicate. The statement is definitional when it states what the class is by definition or taxonomy
     (badgers are mustelids, a bobbin is a tool) and empirical when it generalizes over the
@@ -67,13 +69,13 @@ trigger:
       useless: the generic template, over a range with the phrase as its postmodifier
     - >-
       a NAME before a kind word — Velloria is a genus of ferns: the name is an individual (a
-      named entity), the kind word the copular predicate (genus), and the of-phrase a
-      postmodifier Of on the name, its noun a bare lemma
+      named entity), the kind word the copular predicate (genus), and the of-phrase the
+      copular's `phrase`, its noun a bare lemma
 
 slots:
   id:           {type: id, required: true, doc: "your label for the statement"}
   subject:      {type: lemma, class: Class, required: true, narrowed_by: [subject_props, subject_mods], doc: "the class, lemmatized to the singular (badger, slate, bobbin)"}
-  predicate:    {type: lemma, class: Class, required: false, narrowed_by: [predicate_props, predicate_mods], doc: "the class (mustelid) or the property (curious), lemmatized; absent only for a kind word alone (the kestrel is a species)"}
+  predicate:    {type: lemma, class: Class, required: false, narrowed_by: [predicate_props, predicate_mods, phrase_object], doc: "the class (mustelid) or the property (curious), lemmatized; absent only for a kind word alone (the kestrel is a species)"}
   kind:         {type: lemma, class: Class, required: false,
                  doc: "the kind word of a kind-of phrase, lemmatized (a species of falcon: species; a breed, a genus, a style, a variety of N); kind, type and sort are recorded and state nothing more"}
   subject_props: {type: list, class: Class, restriction: Member, required: false,
@@ -84,6 +86,15 @@ slots:
                  doc: "with form noun, the adjectives on the predicate noun (badgers are nocturnal animals: nocturnal); the class they narrow is the predicate"}
   predicate_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
                  doc: "with form noun, the nouns before the predicate noun (badgers are farm animals: farm), as the mods of Nouns before nouns"}
+  phrase:       {type: enum, values: [About, Above, Across, Against, Along, Among, Around, As, At, Before, Behind, Below, Beneath, Beside, Besides, Between, Beyond, By, Concerning, Despite, Down, Except, For, From, In, Inside, Into, Like, Near, Of, "Off", "On", Onto, Opposite, Out, Outside, Over, Past, Per, Regarding, Round, Through, To, Toward, Towards, Under, Underneath, Unlike, Up, Upon, Via, With, Within, Without], emit_as: {Past: PastPlace},
+                 required: false,
+                 doc: "with form noun, the preposition of a phrase on the predicate noun, as written, capitalized (storks are a threat to frogs: To); never a synonym"}
+  phrase_object: {type: filler, class: Entity, required: false, participant: false, restriction_head: phrase, narrowed_by: [phrase_props, phrase_mods],
+                 doc: "the noun of that phrase: a bare lemma for a class (frogs: frog), a referent id for a specific thing"}
+  phrase_props: {type: list, class: Class, restriction: Member, required: false,
+                 doc: "with a bare-lemma phrase noun, the adjectives on it"}
+  phrase_mods:  {type: list, class: Class, ids: [named-entity, time], required: false,
+                 doc: "with a bare-lemma phrase noun, the nouns before it, as the mods of Nouns before nouns"}
   form:         {type: enum, values: [noun, adjective], required: true,
                  doc: "noun for a class predicate, adjective for a property"}
   definitional: {type: bool, required: true,
@@ -211,6 +222,12 @@ examples:
            definitional: false, quantifier: all, tense: present, span: "All badgers are curious"}
 
   held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: a phrase on the predicate noun of a class statement — the class narrowed by the phrase, the head kept beside
+      text: "Herons are a danger to trout."
+      instances:
+        - {t: class-statement, id: k1, subject: heron, predicate: danger, form: noun, phrase: To, phrase_object: trout,
+           definitional: false, tense: present}
     - category: positive
       note: definitional
       text: "Herons are birds."

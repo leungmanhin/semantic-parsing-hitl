@@ -110,3 +110,6 @@ examples:
         - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.x1", certainty: certain}
         - {t: copular, id: c2, subject: "@m1", predicate: dry, form: adjective, tense: past}
         - {t: negation, id: s1, over: ["@c2"]}
+    - category: abstain
+      text: "For two weeks, Ilse did not sing."
+      expected: {abstain: true, gap: G00, span: "For two weeks, Ilse did not sing"}   # a denial bounded by a duration: without the duration it would say more, so nothing of the clause is written

@@ -1,0 +1,101 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "sb9958d836f",
+    "text": "The heron is a serious danger to the trout."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145585,
+    "output": 167,
+    "thinking": 288,
+    "total": 146040,
+    "cached": 143536,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145585,
+    "candidatesTokenCount": 167,
+    "totalTokenCount": 146040,
+    "cachedContentTokenCount": 143536,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145585
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143536
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 167
+      }
+    ],
+    "thoughtsTokenCount": 288,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sb9958d836f\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"heron\", \"definite\": true, \"span\": \"The heron\"}, {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"trout\", \"definite\": true, \"span\": \"the trout\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"danger\", \"props\": [\"serious\"], \"phrase\": \"To\", \"phrase_object\": \"@x2\", \"form\": \"noun\", \"tense\": \"present\", \"span\": \"The heron is a serious danger to the trout\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sb9958d836f",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "heron",
+        "definite": true,
+        "span": "The heron"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "trout",
+        "definite": true,
+        "span": "the trout"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "danger",
+        "props": [
+          "serious"
+        ],
+        "phrase": "To",
+        "phrase_object": "@x2",
+        "form": "noun",
+        "tense": "present",
+        "span": "The heron is a serious danger to the trout"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 2,
+  "case": {
+    "template": "copular",
+    "section": "held_out",
+    "index": 4,
+    "category": "positive",
+    "text": "The heron is a serious danger to the trout.",
+    "key": "b9958d836f"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s8f0318fe6c",
+    "text": "Does Corvin know who painted the gate?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145584,
+    "output": 275,
+    "thinking": 655,
+    "total": 146514,
+    "cached": 143535,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145584,
+    "candidatesTokenCount": 275,
+    "totalTokenCount": 146514,
+    "cachedContentTokenCount": 143535,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145584
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143535
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 275
+      }
+    ],
+    "thoughtsTokenCount": 655,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s8f0318fe6c\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"who\", \"span\": \"who\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"gate\", \"definite\": true, \"span\": \"the gate\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"paint\", \"actor\": \"@w1\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"who painted the gate\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"know\", \"holder\": \"@n1\", \"question\": [\"@e1\"], \"factive\": true, \"tense\": \"present\", \"span\": \"Does Corvin know who painted the gate\"},\n    {\"t\": \"question\", \"id\": \"q1\", \"span\": \"Does Corvin know who painted the gate?\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s8f0318fe6c",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "wh",
+        "id": "w1",
+        "word": "who",
+        "span": "who"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "gate",
+        "definite": true,
+        "span": "the gate"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "paint",
+        "actor": "@w1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "who painted the gate"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "know",
+        "holder": "@n1",
+        "question": [
+          "@e1"
+        ],
+        "factive": true,
+        "tense": "present",
+        "span": "Does Corvin know who painted the gate"
+      },
+      {
+        "t": "question",
+        "id": "q1",
+        "span": "Does Corvin know who painted the gate?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 3,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 33,
+    "category": "positive",
+    "text": "Does Corvin know who painted the gate?",
+    "key": "8f0318fe6c"
+  }
+}

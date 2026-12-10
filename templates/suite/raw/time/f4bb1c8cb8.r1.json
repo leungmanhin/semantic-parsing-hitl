@@ -1,0 +1,94 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "sf4bb1c8cb8",
+    "text": "Yusra has since moved."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145579,
+    "output": 164,
+    "thinking": 504,
+    "total": 146247,
+    "cached": 133120,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145579,
+    "candidatesTokenCount": 164,
+    "totalTokenCount": 146247,
+    "cachedContentTokenCount": 133120,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145579
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 133120
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 164
+      }
+    ],
+    "thoughtsTokenCount": 504,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sf4bb1c8cb8\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"move\", \"mover\": \"@n1\", \"tense\": \"present\", \"aspect\": \"perfect\", \"span\": \"Yusra has since moved\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"since\", \"code\": \"G02\", \"construction\": \"The adverb 'since' with no object, meaning since then or recently.\"}\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sf4bb1c8cb8",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "move",
+        "mover": "@n1",
+        "tense": "present",
+        "aspect": "perfect",
+        "span": "Yusra has since moved"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "since",
+        "code": "G02",
+        "construction": "The adverb 'since' with no object, meaning since then or recently."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 1,
+  "case": {
+    "template": "time",
+    "section": "held_out",
+    "index": 69,
+    "category": "abstain",
+    "text": "Yusra has since moved.",
+    "key": "f4bb1c8cb8"
+  }
+}

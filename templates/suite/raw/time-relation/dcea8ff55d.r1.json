@@ -1,0 +1,111 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "sdcea8ff55d",
+    "text": "Meanwhile, Wren rowed.",
+    "context_sha256": "39d756128a420245bb35cfaf3eea21b95895ff3483460d47ae3241e37aa43f65"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145712,
+    "output": 214,
+    "thinking": 565,
+    "total": 146491,
+    "cached": 143534,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145712,
+    "candidatesTokenCount": 214,
+    "totalTokenCount": 146491,
+    "cachedContentTokenCount": 143534,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145712
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143534
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 214
+      }
+    ],
+    "thoughtsTokenCount": 565,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sdcea8ff55d\", \"instances\": [{\"t\": \"mention\", \"id\": \"m1\", \"word\": \"meanwhile\", \"span\": \"Meanwhile\"}, {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Wren\", \"span\": \"Wren\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"row\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Wren rowed\"}, {\"t\": \"time-relation\", \"id\": \"r1\", \"event\": \"@e1\", \"reference\": \"@m1\", \"head\": \"During\", \"word\": \"meanwhile\", \"span\": \"Meanwhile\"}, {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@s1.v1\", \"certainty\": \"certain\", \"span\": \"Meanwhile\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sdcea8ff55d",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "meanwhile",
+        "span": "Meanwhile"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Wren",
+        "span": "Wren"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "row",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Wren rowed"
+      },
+      {
+        "t": "time-relation",
+        "id": "r1",
+        "event": "@e1",
+        "reference": "@m1",
+        "head": "During",
+        "word": "meanwhile",
+        "span": "Meanwhile"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@s1.v1",
+        "certainty": "certain",
+        "span": "Meanwhile"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 1,
+  "case": {
+    "template": "time-relation",
+    "section": "held_out",
+    "index": 13,
+    "category": "positive",
+    "text": "Meanwhile, Wren rowed.",
+    "key": "dcea8ff55d"
+  }
+}

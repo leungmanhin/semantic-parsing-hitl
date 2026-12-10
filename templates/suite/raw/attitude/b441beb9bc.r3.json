@@ -1,0 +1,112 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "sb441beb9bc",
+    "text": "Ines wondered why Bram laughed."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145579,
+    "output": 240,
+    "thinking": 531,
+    "total": 146350,
+    "cached": 143530,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145579,
+    "candidatesTokenCount": 240,
+    "totalTokenCount": 146350,
+    "cachedContentTokenCount": 143530,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145579
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143530
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 240
+      }
+    ],
+    "thoughtsTokenCount": 531,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sb441beb9bc\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"why\", \"reason_of\": \"@v1\", \"span\": \"why\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"laugh\", \"actor\": \"@n2\", \"tense\": \"past\", \"span\": \"Bram laughed\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"wonder\", \"holder\": \"@n1\", \"question\": [\"@v1\"], \"factive\": false, \"tense\": \"past\", \"span\": \"Ines wondered why Bram laughed\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sb441beb9bc",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "wh",
+        "id": "w1",
+        "word": "why",
+        "reason_of": "@v1",
+        "span": "why"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "laugh",
+        "actor": "@n2",
+        "tense": "past",
+        "span": "Bram laughed"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "wonder",
+        "holder": "@n1",
+        "question": [
+          "@v1"
+        ],
+        "factive": false,
+        "tense": "past",
+        "span": "Ines wondered why Bram laughed"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 3,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 28,
+    "category": "positive",
+    "text": "Ines wondered why Bram laughed.",
+    "key": "b441beb9bc"
+  }
+}

@@ -126,7 +126,7 @@ def ask(own: list, catalog: dict | None = None, earlier: list | None = None, ref
 
     asked, taken = [], set()
     for r in own:
-        if em.is_asked(r["id"]):
+        if em.is_asked(r["id"]) and r["id"] not in em.embedded:   # (an asked word inside what someone else asks is theirs)
             base = "$" + E.slug(str(r.get("word") or "wh"))
             var, n = base, 1
             while var in taken:
@@ -198,6 +198,17 @@ def _reading(em, records: list, own: list, own_ids: set, asked: list, coref_inst
     names = {a["inst"]: a["var"] for a in asked if not a.get("part")}
     taken = {a["var"] for a in asked}
     variables: dict = {}
+    for i in sorted(em.embedded):                          # an asked word bound inside what someone else asks (Who knows who
+        s = sym.get(i)                                     # left?) is no answer: it keeps its name — unless an answer variable
+        if not isinstance(s, str):                         # has it, and then it is renamed apart, with its unit
+            continue
+        if s in taken:
+            n = 2
+            while f"{s}_{n}" in taken or f"{s}_{n}" in sym.values():
+                n += 1
+            variables[s] = f"{s}_{n}"
+            variables.update({p: f"{s}_{n}_{part}" for p, (iid, part) in em.asked_parts.items() if iid == i})
+        taken.add(variables.get(s, s))
     for s, (iid, part) in em.asked_parts.items():         # an asked amount's unit: its own variable
         var = next((a["var"] for a in asked if a["inst"] == iid and a.get("part") == part), None)
         if var:

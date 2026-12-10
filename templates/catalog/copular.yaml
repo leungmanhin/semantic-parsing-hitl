@@ -28,6 +28,13 @@ trigger:
     and a noun, a name or a year before the predicate noun (is a harbour pilot) is its `mods`;
     former, ex- or retired before it (is a former weaver) sets `former`: the subject was one and
     is not now.
+    A PHRASE ON THE PREDICATE NOUN — is a threat to the hut, is proof of the theft, was a waste of
+    slate, is a genus of marsh orchids — narrows its class as well: the preposition goes in
+    `phrase` and its noun in `phrase_object` (a referent id, or a bare lemma with its own
+    adjectives and nouns in `phrase_props` / `phrase_mods`); the program states the class and the
+    class so narrowed, both inside whatever scope the clause is in. A noun that says what the
+    subject IS TO someone or something — kin, a friend, a role title (a cousin of Marisol, the
+    warden of the mill) — is a stative relation instead.
     Tense is the clause's; present is recorded and emits nothing. A time, a place, a duration,
     a time relation, a link or a focus particle on the clause names this instance as its event,
     as it would a verb's: the program mints the state of the fact holding and attaches to it.
@@ -35,6 +42,7 @@ trigger:
     - "<subject> is a <N>"                     # Pieter is a locksmith
     - "<subject> is <ADJ>"                     # the barrow is crooked
     - "<subject> was / will be <N or ADJ>"     # the tense wraps the atom
+    - "<subject> is a <N> to / of / for … <object>"   # the badger is a threat to the hut: the phrase narrows the class
   boundary:                   # looks like a copular clause but is not one
     - >-
       a class as the subject — badgers are mustelids, slate is a rock, a bobbin is a tool:
@@ -51,7 +59,8 @@ trigger:
     - >-
       a relational adjective or noun with its complement — married to Odile, similar to
       Pieter, a cousin of Marisol, Odile's cousin, friends with Henrike: a stative relation
-      between the two; a quality adjective with a complement — afraid of the badger, fond of
+      between the two (any other noun with a phrase — a threat to the hut, proof of the theft —
+      is this template, the phrase in `phrase`); a quality adjective with a complement — afraid of the badger, fond of
       Odile, full of water, good at chess: the adjective-complement template, a state of the
       subject with its complement
     - >-
@@ -81,13 +90,22 @@ slots:
   id:        {type: id, required: true, doc: "your label for the predication"}
   subject:   {type: filler, class: Entity, required: true,
               doc: "the subject: a referent id (a name, a witness, a group, a resolved pronoun)"}
-  predicate: {type: lemma, class: Class, required: true, narrowed_by: [props, mods],
+  predicate: {type: lemma, class: Class, required: true, narrowed_by: [props, mods, phrase_object],
               doc: "the class (locksmith) or the property (crooked), lemmatized"}
   props:     {type: list, class: Class, restriction: Member, required: false,
               doc: "with form noun, the adjectives inside the predicate noun phrase, each a lemma (is a careful weaver: careful); an adjective on its own (is careful) is form adjective instead"}
   former:    {type: bool, required: false, doc: "with form noun, true when former, ex-, one-time or retired makes the noun something the referent was and no longer is (is a former weaver)"}
   mods:      {type: list, class: Class, ids: [named-entity, time], required: false,
               doc: "with form noun, the nouns, names and years before the head noun that narrow its class (Nouns before nouns): a lemma for a noun (a harbour pilot: harbour; a sea salt grinder: sea_salt), the id of a named-entity instance for a name (a Brackenford blanket), of a time instance for a year, a decade or a century (a 1904 almanac); never an adjective"}
+  phrase:    {type: enum, values: [About, Above, Across, Against, Along, Among, Around, As, At, Before, Behind, Below, Beneath, Beside, Besides, Between, Beyond, By, Concerning, Despite, Down, Except, For, From, In, Inside, Into, Like, Near, Of, "Off", "On", Onto, Opposite, Out, Outside, Over, Past, Per, Regarding, Round, Through, To, Toward, Towards, Under, Underneath, Unlike, Up, Upon, Via, With, Within, Without], emit_as: {Past: PastPlace},
+              required: false,
+              doc: "with form noun, the preposition of a phrase on the predicate noun, as written, capitalized (is a threat to the hut: To; is proof of the theft: Of); never a synonym"}
+  phrase_object: {type: filler, class: Entity, required: false, participant: false, restriction_head: phrase, narrowed_by: [phrase_props, phrase_mods],
+              doc: "the noun of that phrase: a referent id for a specific thing (the hut), or a bare lemma for a non-specific or class-level one (a waste of slate: slate)"}
+  phrase_props: {type: list, class: Class, restriction: Member, required: false,
+              doc: "with a bare-lemma phrase noun, the adjectives on it (a source of seasoned timber: seasoned)"}
+  phrase_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
+              doc: "with a bare-lemma phrase noun, the nouns before it (a genus of marsh orchids: marsh), as the mods of Nouns before nouns"}
   form:      {type: enum, values: [noun, adjective], required: true,
               doc: "noun for a class (is a locksmith), adjective for a property (is crooked)"}
   tense:     {type: enum, values: [past, present, future], required: true,
@@ -183,6 +201,13 @@ examples:
       instances:
         - {t: witness, id: x1, class: inspection, definite: true, span: "The inspection"}
         - {t: copular, id: c1, subject: "@x1", predicate: difficult, form: adjective, tense: past, span: "The inspection was difficult"}
+    - category: positive
+      note: a phrase on the predicate noun — the class, and the class narrowed by the phrase
+      text: "The badger is a threat to the granary."
+      instances:
+        - {t: witness, id: x1, class: badger, definite: true, span: "The badger"}
+        - {t: witness, id: x2, class: granary, definite: true, span: "the granary"}
+        - {t: copular, id: c1, subject: "@x1", predicate: threat, form: noun, phrase: To, phrase_object: "@x2", tense: present, span: "The badger is a threat to the granary"}
     - category: abstain
       text: "Badgers are mustelids."
       expected: {abstain: true, template: class-statement}             # a class as the subject
@@ -194,6 +219,74 @@ examples:
       expected: {abstain: true, template: degree}                     # an adjective with a degree word
 
   held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: a phrase on the predicate noun — the class and the class narrowed by the phrase, the definite barn outside
+      text: "The ferret is a danger to the barn."
+      instances:
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: witness, id: x2, class: barn, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: danger, form: noun, phrase: To, phrase_object: "@x2", tense: present}
+    - category: scoped
+      note: the same denied — the class and the narrowed class are both inside the denial; nothing of the phrase is stated beside it
+      text: "The ferret is not a danger to the barn."
+      instances:
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: witness, id: x2, class: barn, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: danger, form: noun, phrase: To, phrase_object: "@x2", tense: present}
+        - {t: negation, id: s1, over: ["@c1"]}
+    - category: positive
+      note: the same asked — the statement's instances, the question over them
+      text: "Is the ferret a danger to the barn?"
+      instances:
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: witness, id: x2, class: barn, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: danger, form: noun, phrase: To, phrase_object: "@x2", tense: present}
+        - {t: question, id: a1}
+    - category: scoped
+      note: the same believed — sealed in the belief
+      text: "Teodor thinks that the ferret is a danger to the barn."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: witness, id: x2, class: barn, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: danger, form: noun, phrase: To, phrase_object: "@x2", tense: present}
+        - {t: attitude, id: a1, verb: think, holder: "@n1", content: ["@c1"], factive: false, tense: present}
+    - category: positive
+      note: an adjective and a phrase on the predicate noun — each narrows the class alone, and both together; the adjective's own statement follows from its narrowed class
+      text: "The heron is a serious danger to the trout."
+      instances:
+        - {t: witness, id: x1, class: heron, definite: true}
+        - {t: witness, id: x2, class: trout, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: danger, props: [serious], form: noun, phrase: To, phrase_object: "@x2", tense: present}
+    - category: positive
+      note: a mass noun after the preposition — a bare lemma; the past wraps both statements
+      text: "The smoke was a sign of fire."
+      instances:
+        - {t: witness, id: x1, class: smoke, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: sign, form: noun, phrase: Of, phrase_object: fire, tense: past}
+    - category: positive
+      note: a name after the preposition
+      text: "The quilt is a gift for Yusra."
+      instances:
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: copular, id: c1, subject: "@x1", predicate: gift, form: noun, phrase: For, phrase_object: "@n1", tense: present}
+    - category: positive
+      note: a kind word said of a name — the kind narrowed by its of-phrase, the phrase's noun with the noun before it
+      text: "Marenthia is a genus of water ferns."
+      instances:
+        - {t: named-entity, id: n1, name: "Marenthia"}
+        - {t: copular, id: c1, subject: "@n1", predicate: genus, form: noun, phrase: Of, phrase_object: fern, phrase_mods: [water], tense: present}
+    - category: positive
+      note: the same with an adjective on the phrase's noun
+      text: "Corvisia is a genus of aquatic beetles."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvisia"}
+        - {t: copular, id: c1, subject: "@n1", predicate: genus, form: noun, phrase: Of, phrase_object: beetle, phrase_props: [aquatic], tense: present}
+    - category: abstain
+      note: kin with an of-phrase — what Lamine is TO Yusra, a stative relation, no class narrowed
+      text: "Lamine is a cousin of Yusra."
+      expected: {abstain: true, template: stative-relation}
     - category: positive
       note: the property itself — no feeling, no appearance
       text: "Yusra is tired."

@@ -1192,6 +1192,57 @@ class EmitTests(unittest.TestCase):
             CATALOG)["statements"])
         self.assertIn("(Most cheap sk_lamp_1 (Narrow lamp (Member broken)))", lamp)
 
+    def test_a_phrase_on_a_predicate_noun_narrows_its_class_in_every_scope(self):
+        """A danger to the barn: the class, and the class narrowed by the phrase — (Narrow danger (To sk_barn_1)), the
+        preposition its head, a referent as its symbol. Both are INSIDE a denial or a belief (nothing of the phrase
+        is said of the subject beside it), an indefinite noun of the phrase with them; an adjective narrows alone
+        and together with the phrase; a phrase noun with its own narrowers also gives the phrase with the noun
+        alone (a genus of water ferns is a genus of ferns); a head with no noun is refused."""
+        def atoms(insts):
+            return atoms_of(E.emit({"id": "m", "instances": insts}, CATALOG)["statements"])
+        ferret = {"t": "witness", "id": "x1", "class": "ferret", "definite": True}
+        barn = {"t": "witness", "id": "x2", "class": "barn", "definite": True}
+        danger = {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "danger", "form": "noun", "phrase": "To",
+                  "phrase_object": "@x2", "tense": "present"}
+        narrowed = "(Member sk_ferret_1 (Narrow danger (To sk_barn_1)))"
+        plain = atoms([ferret, barn, danger])
+        self.assertIn("(Member sk_ferret_1 danger)", plain)
+        self.assertIn(narrowed, plain)
+        self.assertFalse([a for a in plain if a.startswith("(To ")])            # no phrase said of the subject
+        denied = atoms([ferret, barn, danger, {"t": "negation", "id": "s1", "over": ["@c1"]}])
+        self.assertIn(f"(Not (And (Member sk_ferret_1 danger) {narrowed}))", denied)
+        self.assertNotIn(narrowed, denied)
+        self.assertNotIn("(Member sk_ferret_1 danger)", denied)
+        self.assertIn("(Member sk_barn_1 barn)", denied)                         # the definite barn stays outside
+        a_barn = dict(barn); a_barn.pop("definite")
+        denied = atoms([ferret, a_barn, danger, {"t": "negation", "id": "s1", "over": ["@c1"]}])
+        self.assertIn(f"(Not (And (Member sk_ferret_1 danger) {narrowed} (Member sk_barn_1 barn)))", denied)
+        believed = atoms([{"t": "named-entity", "id": "n1", "name": "Teodor"}, ferret, barn, danger,
+                          {"t": "attitude", "id": "a1", "verb": "think", "holder": "@n1", "content": ["@c1"], "factive": False, "tense": "present"}])
+        self.assertIn(f"(Theme sk_think_1 (And (Member sk_ferret_1 danger) {narrowed}))", believed)
+        self.assertNotIn(narrowed, believed)
+        both = atoms([ferret, barn, {**danger, "props": ["serious"]}])
+        for want in ("(Member sk_ferret_1 danger)", "(Member sk_ferret_1 (Narrow danger (Member serious)))", narrowed,
+                     "(Member sk_ferret_1 (Narrow danger (And (Member serious) (To sk_barn_1))))",
+                     "(Implication (Member sk_ferret_1 (Narrow danger (Member serious))) (Member sk_ferret_1 serious))"):
+            self.assertIn(want, both)
+        past = atoms([{"t": "witness", "id": "x1", "class": "smoke", "definite": True},
+                      {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "sign", "form": "noun", "phrase": "Of",
+                       "phrase_object": "fire", "tense": "past"}])
+        self.assertIn("(Past (Member sk_smoke_1 sign))", past)
+        self.assertIn("(Past (Member sk_smoke_1 (Narrow sign (Of fire))))", past)
+        genus = atoms([{"t": "named-entity", "id": "n1", "name": "Marenthia"},
+                       {"t": "copular", "id": "c1", "subject": "@n1", "predicate": "genus", "form": "noun", "phrase": "Of",
+                        "phrase_object": "fern", "phrase_mods": ["water"], "tense": "present"}])
+        self.assertEqual(genus[1:], ["(Member sk_marenthia_1 genus)", "(Member sk_marenthia_1 (Narrow genus (Of fern)))",
+                                     "(Member sk_marenthia_1 (Narrow genus (Of (Narrow fern (Mod water)))))"])
+        with self.assertRaises(E.EmitError) as ctx:
+            atoms([ferret, {k: v for k, v in danger.items() if k != "phrase_object"}])
+        self.assertIn("both are filled, or neither", str(ctx.exception))
+        of_a_class = atoms([{"t": "class-statement", "id": "k1", "subject": "heron", "predicate": "danger", "form": "noun",
+                             "phrase": "To", "phrase_object": "trout", "definitional": False, "tense": "present"}])
+        self.assertEqual(of_a_class, ["(Inheritance heron danger)", "(Inheritance heron (Narrow danger (To trout)))"])
+
     def test_a_noun_before_a_noun_narrows_the_class_and_keeps_its_head(self):
         """A noun, a name or a year before the head narrows the head's class — (Narrow pilot (Mod
         harbour)), a name as its symbol, a year by its description — and a predicated class keeps its

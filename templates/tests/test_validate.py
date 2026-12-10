@@ -191,6 +191,21 @@ class LintTests(unittest.TestCase):
         self.assertEqual(kinds(V.inspect(reply(dropped), CATALOG, text="Yusra laughed.")),
                          ["content-unaccounted", "dangling-referent"])          # laughed: neither parsed nor reported
 
+    def test_an_asked_word_is_no_lone_referent_where_the_question_names_it(self):
+        """How many: the group's count holds the asked word. Why: the asked word names its event. Neither hangs on
+        the spans covering the text (no text is given here). An asked word that nothing names, and that names
+        nothing, is still reported."""
+        lamine = {"t": "named-entity", "id": "n1", "name": "Lamine"}
+        sell = {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@n1", "object": "@g1", "tense": "past"}
+        many = [{"t": "wh", "id": "w1", "word": "how many"}, {"t": "group", "id": "g1", "class": "quilt", "count": "@w1"},
+                lamine, sell, {"t": "question", "id": "a1"}]
+        self.assertEqual(kinds(V.inspect(reply(many), CATALOG)), [])
+        leave = {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past"}
+        why = [lamine, leave, {"t": "wh", "id": "w1", "word": "why", "reason_of": "@e1"}, {"t": "question", "id": "a1"}]
+        self.assertEqual(kinds(V.inspect(reply(why), CATALOG)), [])
+        lone = [lamine, leave, {"t": "wh", "id": "w1", "word": "who"}, {"t": "question", "id": "a1"}]
+        self.assertEqual(kinds(V.inspect(reply(lone), CATALOG)), ["dangling-referent"])
+
     def test_dangling_name_only_when_nothing_is_unmapped_but_a_witness_always(self):
         names = [{"t": "named-entity", "id": "n1", "name": "Yusra"}]
         res = V.inspect(reply(names), CATALOG)

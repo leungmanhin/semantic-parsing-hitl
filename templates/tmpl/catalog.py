@@ -49,7 +49,7 @@ CATALOG_DIR = os.path.abspath(os.path.join(HERE, os.pardir, "catalog"))
 SLOT_TYPES = {"id", "lemma", "filler", "refs", "enum", "bool", "string", "number", "int", "list"}
 CLASSED = {"lemma", "filler", "refs"}
 CATEGORIES = {"positive", "contrast", "scoped", "optional", "abstain"}
-SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives", "withdraws", "consumes_when", "restores_when", "in_place_of", "as_state", "staged_by"}
+SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "restriction_head", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives", "withdraws", "consumes_when", "restores_when", "in_place_of", "as_state", "staged_by"}
 #: The trigger fields render_prompt renders: text under any other key would never reach the parser.
 TRIGGER_KEYS = {"construction", "verbs", "verbs_note", "surface_forms", "boundary"}
 #: A template's sections. The prompt renders title, trigger, slots, one_of, any_of and the shown
@@ -58,7 +58,7 @@ TEMPLATE_KEYS = {"id", "title", "family", "shape", "status", "trigger", "slots",
                  "examples", "depends_on", "composes_with", "notes", "truth", "presupposed", "lexicon",
                  "narrowing", "period", "distributed"}   # the last three: emitter configuration (superlative, time, measure)
 
-_PLACEHOLDER = re.compile(r"\{([a-z_0-9]+)(?:\|(own|attachments|whole|shared|apart|narrowed|narrowing|mod|opt))?\}")   # {slot}, or {slot|own} / {slot|attachments} / {slot|whole} for a refs slot, {slot|shared} / {slot|apart} for one of alternatives, {slot|narrowed} / {slot|narrowing} under a narrowing, {slot|mod} for a class its nouns narrow
+_PLACEHOLDER = re.compile(r"\{([a-z_0-9]+)(?:\|(own|attachments|whole|shared|apart|narrowed|narrowing|mod|opt|asked))?\}")   # {slot}, or {slot|own} / {slot|attachments} / {slot|whole} for a refs slot, {slot|shared} / {slot|apart} for one of alternatives, {slot|narrowed} / {slot|narrowing} under a narrowing, {slot|mod} for a class its nouns narrow
 
 
 class CatalogError(Exception):
@@ -214,8 +214,13 @@ def check_template(t: dict, path: str) -> list[str]:
             nb = spec["narrowed_by"]
             names = [nb] if isinstance(nb, str) else nb if isinstance(nb, list) else []
             if spec["type"] not in ("lemma", "filler") or not names \
-                    or any((slots.get(n) or {}).get("type") != "list" for n in names):
-                problems.append(f"slot {sname}: narrowed_by applies to a lemma or a filler slot and names one or more list slots of the template")
+                    or any((slots.get(n) or {}).get("type") != "list" and not (slots.get(n) or {}).get("restriction_head") for n in names):
+                problems.append(f"slot {sname}: narrowed_by applies to a lemma or a filler slot and names one or more list slots of the template "
+                                f"(or a filler slot with restriction_head: a phrase's noun)")
+        if "restriction_head" in spec and not (spec["type"] == "filler" and not spec.get("attaches")
+                                               and (slots.get(spec["restriction_head"]) or {}).get("type") == "enum"):
+            problems.append(f"slot {sname}: restriction_head applies to a filler slot that attaches nothing and names an enum slot of the template "
+                            f"(the noun of a phrase that narrows a class, and the slot that holds the phrase's head)")
         if "stands_alone" in spec:
             nb = spec.get("narrowed_by")
             nb = [nb] if isinstance(nb, str) else nb if isinstance(nb, list) else []

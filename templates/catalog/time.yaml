@@ -7,8 +7,9 @@
 # by an offset to the text's reference time, the reserved instance now: (Time event t) (BeforeBy
 # t now 1 day) — a measured distance (three days ago, two weeks after the audit) is the same
 # offset with a number. Like a location, the attachment is part of the clause: negated, modalised
-# and generalised with the event. Relations with no measured distance (before, after, until,
-# since, during), frequencies and durations are not this template.
+# and generalised with the event. A part of a period (early Monday, the late 1920s, mid-July) is
+# one more field of the time: (PeriodPart t early). Relations with no measured distance (before,
+# after, until, since, during), frequencies and durations are not this template.
 
 id: time
 family: attachment
@@ -24,8 +25,8 @@ trigger:
     yesterday, tomorrow, last / this / next week, month or year), a time named by a word (at
     dawn, at night, in autumn, later, this morning), a VAGUE OR SEQUENCE TIME ADVERB named by its
     word (recently, lately, previously, formerly, once meaning formerly, earlier, originally,
-    initially, first, at first, eventually, finally, ultimately, soon, shortly, so far, in the past,
-    and before with nothing after it — had rowed before: the word the time's name, a phrase
+    initially, first, at first, eventually, finally, ultimately, soon, shortly, immediately, so far,
+    in the past, and before with nothing after it — had rowed before: the word the time's name, a phrase
     joined — at_first, so_far, in_the_past; currently and at present are the deictic now), a measured distance from an anchor (three
     days ago, a year ago, in two weeks, two days after the inspection, a week later), or an anaphoric
     phrase naming a time by one the text stated before it (that evening, the same day, the next
@@ -48,12 +49,16 @@ trigger:
     season or a schedule (in week 5) is `week`, with a year when one is stated. AN UNDATED TIME
     DESCRIBED BY A NOUN — on a foggy day, on a cold morning — is a time instance with that noun in
     `noun` and its adjectives in `props` and no calendar field; it attaches to the event like any
-    time (never a witness marked eventive: a day is a time, not an event).
+    time (never a witness marked eventive: a day is a time, not an event). A PART OF A PERIOD —
+    early, mid or late before a date, a weekday, a month, a year, a decade, a century or a deictic
+    (early Monday, in mid-July, in late 2019, the early 1920s, late last week) — is the period's
+    instance with the part in `part`.
   surface_forms:
     - "<clause> in <year / month>"                   # arrived in 2019; left in May
     - "<clause> in the <n>0s / in the <n>th century"   # a decade by its first year (the 1880s → 1880), a century by its number
     - "<clause> on <date / weekday>"                 # baked a bun on 3 May 2019; sold the bobbin on Monday
     - "<clause> on a <adjective> <time noun>"        # slept on a foggy day: noun day, props [foggy]
+    - "<clause> early / mid / late <date, month, year, decade or deictic>"   # left in mid-July: month july, part mid
     - "<clause> at <clock time>"                     # left at 3 pm; arrived at noon
     - "<clause> <deictic>"                           # laughed yesterday; will leave tomorrow; left last week
     - "<clause> <named time>"                        # slept at night; sang at dawn
@@ -85,9 +90,14 @@ trigger:
     - >-
       a place — in the granary, at the bazaar: a location
     - >-
-      a time adverb that is not in the list — immediately, since with nothing after it, just
-      meaning recently: reported as unmapped (G02), never written as a listed word (first is not
-      at_first); again, still, already are aspectual particles
+      a time adverb that is not in the list — since with nothing after it, just meaning recently:
+      reported as unmapped (G02), never written as a listed word (first is not at_first); again,
+      still, already are aspectual particles
+    - >-
+      early or late that is no part of a period — on a verb (came early, set off late): the
+      event's timing against what was expected, the manner template; on a named time or on a
+      time before a noun (late at night, a late 1920s radio): that time without it, the word
+      reported (G00)
     - >-
       tense alone — arrived, will arrive: the event's own template records it; a time instance
       needs a time expression
@@ -107,7 +117,7 @@ slots:
   props:   {type: list, class: Class, required: false,
             doc: "the adjectives on an undated time's noun, each a lemma (a foggy day: foggy)"}
   name:    {type: lemma, class: TimeTerm, required: false,
-            doc: "a time named by a word or a fixed phrase that no deictic word covers, lowercase, joined with underscores: dawn, dusk, morning, afternoon, evening, night, spring, summer, autumn, winter, later, this_morning; a vague or sequence time adverb as written: recently, lately, previously, formerly, once (meaning formerly), earlier, originally, initially, first, at_first, eventually, finally, ultimately, soon, shortly, so_far, in_the_past, before (alone, meaning previously); fill no field beside it"}
+            doc: "a time named by a word or a fixed phrase that no deictic word covers, lowercase, joined with underscores: dawn, dusk, morning, afternoon, evening, night, spring, summer, autumn, winter, later, this_morning; a vague or sequence time adverb as written: recently, lately, previously, formerly, once (meaning formerly), earlier, originally, initially, first, at_first, eventually, finally, ultimately, soon, shortly, immediately, so_far, in_the_past, before (alone, meaning previously); fill no field beside it"}
   offset:  {type: number, required: false,
             doc: "a measured distance from the anchor: the number of units (three days ago → 3, a week later → 1, that evening → 0 day); fill unit and direction with it, no calendar field"}
   unit:    {type: lemma, class: Class, required: false,
@@ -123,6 +133,8 @@ slots:
   weekday: {type: lemma, class: Class, required: false, doc: "the weekday name, lowercase (monday)"}
   hour:    {type: int, required: false, doc: "the clock hour in 24-hour form (3 pm → 15, noon → 12, midnight → 0)"}
   minute:  {type: int, required: false, doc: "the clock minute (2:30 → 30); absent for a whole hour"}
+  part:    {type: enum, class: Class, values: [early, mid, late], required: false,
+            doc: "the part of the period the fields or the deictic name, when early, mid or late stands before it (early Monday, mid-July, the late 1920s, late last week; late June 2019: late in June), on a time an event or a relation is placed at; never with a named time, an offset or a time before a noun"}
   tense:   {type: enum, values: [past, present, future], required: false,
             doc: "only when the time is predicated of an event noun by be or by take place / occur / happen (the session was at noon, the fair took place in May): the clause's tense; otherwise absent, the event's own template records it"}
 
@@ -151,6 +163,8 @@ emits:
     if_filled: hour
   - atom: "(Minute @id {minute})"
     if_filled: minute
+  - atom: "(PeriodPart @id {part})"                        # early / mid / late in the finest period the fields or the deictic name
+    if_filled: part
   - atom: "(BeforeBy @id {anchor} 0 hour)"                 # now: the reference moment itself
     when: "deictic == now"
     declare: {hour: Class}
@@ -206,23 +220,26 @@ emits:
   - atom: "(BeforeBy {anchor} @id {offset} {unit})"       # in two weeks, a week later: the anchor precedes the time
     if_filled: offset
     when: "direction == after"
-  - atom: "(Member @id day)"                               # the stated granularity: a calendar day, a weekday, a day deictic
-    when: "day or weekday or deictic == today or deictic == tonight or deictic == yesterday or deictic == tomorrow"
+  # the stated granularity — none for a part of a period (early Monday is no whole day)
+  - atom: "(Member @id day)"                               # a calendar day, a weekday, a day deictic
+    when: "day and not part or weekday and not part or deictic == today and not part or deictic == tonight and not part or deictic == yesterday and not part or deictic == tomorrow and not part"
     declare: {day: Class}
   - atom: "(Member @id week)"
-    when: "week or deictic == last_week or deictic == this_week or deictic == next_week"
+    when: "week and not part or deictic == last_week and not part or deictic == this_week and not part or deictic == next_week and not part"
     declare: {week: Class}
   - atom: "(Member @id month)"                             # a month with no day
-    when: "month and not day and not weekday or deictic == last_month or deictic == this_month or deictic == next_month"
+    when: "month and not day and not weekday and not part or deictic == last_month and not part or deictic == this_month and not part or deictic == next_month and not part"
     declare: {month: Class}
   - atom: "(Member @id year)"                              # a bare year
-    when: "year and not month and not week and not day and not weekday or deictic == last_year or deictic == this_year or deictic == next_year"
+    when: "year and not month and not week and not day and not weekday and not part or deictic == last_year and not part or deictic == this_year and not part or deictic == next_year and not part"
     declare: {year: Class}
   - atom: "(Member @id decade)"                            # a decade
     if_filled: decade
+    when: "not part"
     declare: {decade: Class}
   - atom: "(Member @id century)"                           # a century
     if_filled: century
+    when: "not part"
     declare: {century: Class}
   - atom: "(Member @id {unit})"                            # an offset: the unit it is counted in
     if_filled: offset
@@ -268,6 +285,14 @@ notes:
   - >-
     The attachment is rendered wherever its event is rendered: "Teodor did not arrive in 2019"
     denies the dated arrival as a whole, and a generalization carries the time into its rule.
+  - >-
+    A part of a period is a field like the others, (PeriodPart t early) beside (Month t march), not
+    a second time related to the first: the fields still hold of the part (early March is in March),
+    so a question about May finds it, and the part sits in the finest period the fields name
+    (late June 2019: late in June). Such a time is no whole day, month or decade, so no
+    granularity class is stated for it: a rule over the days does not instantiate at early
+    Monday. A named time is a shared constant, so a part never goes on one (late at night: the
+    night, late reported).
 
 depends_on: [witness, reference-time]
 composes_with: [negation, modal, generic, distribution, time-relation]
@@ -648,9 +673,13 @@ examples:
         - {t: named-entity, id: n1, name: "Ottoline"}
         - {t: activity, id: v1, verb: teach, actor: "@n1", tense: past}
         - {t: time, id: t1, event: "@v1", name: in_the_past}
-    - category: abstain
+    - category: positive
+      note: immediately — a time adverb of the list, like soon and shortly (it was reported as outside the list before)
       text: "Ottoline immediately left."
-      expected: {abstain: true, gap: G02, span: "immediately"}        # a time adverb outside the list: reported, the clause kept
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: time, id: t1, event: "@m1", name: immediately}
     - category: positive
       note: a weekday before an event noun — the event's time, not a mod
       text: "Yusra attended the Monday session."
@@ -666,3 +695,169 @@ examples:
         - {t: witness, id: x1, class: audit, definite: true, eventive: true}
         - {t: time, id: t1, event: "@x1", month: june, day: 12}
         - {t: measure, id: m1, bearer: "@x1", head: Measure, dimension: duration, magnitude: 3, unit: hour, tense: past}
+    # a part of a period: the period's instance with `part`, no granularity class
+    - category: positive
+      note: early in a month — the month field and the part
+      text: "Ines left in early May."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: time, id: t1, event: "@m1", month: may, part: early}
+    - category: scoped
+      note: the same under a denial — the part denied with the leaving, as the month is
+      text: "Ines did not leave in early May."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: time, id: t1, event: "@m1", month: may, part: early}
+        - {t: negation, id: s1, over: ["@m1"]}
+    - category: positive
+      note: the same as a question — the part inside the query
+      text: "Did Ines leave in early May?"
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: time, id: t1, event: "@m1", month: may, part: early}
+        - {t: question, id: a1}
+    - category: positive
+      note: mid- on a month
+      text: "Teodor arrived in mid-October."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: motion, id: m1, verb: arrive, mover: "@n1", tense: past}
+        - {t: time, id: t1, event: "@m1", month: october, part: mid}
+    - category: positive
+      note: late in a year
+      text: "The shed collapsed in late 1912."
+      instances:
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: change-of-state, id: c1, verb: collapse, undergoer: "@x1", tense: past}
+        - {t: time, id: t1, event: "@c1", year: 1912, part: late}
+    - category: positive
+      note: early in a decade — the twin of a decade alone (The mill opened in the 1950s.)
+      text: "The mill opened in the early 1950s."
+      instances:
+        - {t: witness, id: x1, class: mill, definite: true}
+        - {t: change-of-state, id: c1, verb: open, undergoer: "@x1", tense: past}
+        - {t: time, id: t1, event: "@c1", decade: 1950, part: early}
+    - category: positive
+      note: late in a century
+      text: "The barn was built in the late 16th century."
+      instances:
+        - {t: witness, id: x1, class: barn, definite: true}
+        - {t: creation, id: e1, verb: build, product: "@x1", tense: past}
+        - {t: time, id: t1, event: "@e1", century: 16, part: late}
+    - category: positive
+      note: a part of a weekday as the reference of until — a time with no event
+      text: "Ilse waited until late Tuesday."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v1, verb: wait, actor: "@n1", tense: past}
+        - {t: time, id: t1, weekday: tuesday, part: late}
+        - {t: time-relation, id: r1, event: "@v1", reference: "@t1", head: End, word: until}
+    - category: positive
+      note: a part of a deictic period — the offset from the reference time kept, the part beside it
+      text: "Early next month, Lamine will leave."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: future}
+        - {t: time, id: t1, event: "@m1", deictic: next_month, part: early, anchor: "@now"}
+    - category: positive
+      note: a definite plural subject — the part on the group's leaving, and on each heron's with the distribution
+      text: "The herons left in late October."
+      instances:
+        - {t: group, id: g1, class: heron, definite: true}
+        - {t: motion, id: m1, verb: leave, mover: "@g1", tense: past}
+        - {t: time, id: t1, event: "@m1", month: october, part: late}
+        - {t: distribution, id: d1, group: "@g1", over: ["@m1"]}
+    - category: scoped
+      note: inside a generalization — the part goes into the rule with its time
+      text: "Every heron left in late October."
+      instances:
+        - {t: range, id: q1, class: heron, quantifier: every, predicate: leave}
+        - {t: motion, id: m1, verb: leave, mover: "@q1", tense: past}
+        - {t: time, id: t1, event: "@m1", month: october, part: late}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@m1"]}
+    - category: scoped
+      note: inside a report — the part sealed with the clause it times
+      text: "Lamine said that Yusra left in mid-October."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: named-entity, id: n2, name: "Yusra"}
+        - {t: motion, id: m1, verb: leave, mover: "@n2", tense: past}
+        - {t: time, id: t1, event: "@m1", month: october, part: mid}
+        - {t: attitude, id: a1, verb: say, holder: "@n1", content: ["@m1"], factive: false, tense: past}
+    - category: positive
+      note: a part of a decade as the reference of since, on a participle after a noun — the shape of a dataset sentence
+      text: "The mill, working since the early 1930s, was loud and busy."
+      instances:
+        - {t: witness, id: x1, class: mill, definite: true}
+        - {t: activity, id: e1, verb: work, actor: "@x1", tense: present}
+        - {t: copular, id: c1, subject: "@x1", predicate: loud, form: adjective, tense: past}
+        - {t: copular, id: c2, subject: "@x1", predicate: busy, form: adjective, tense: past}
+        - {t: time, id: t1, decade: 1930, part: early}
+        - {t: time-relation, id: r1, event: "@e1", reference: "@t1", head: Start, word: since}
+    - category: contrast
+      note: early on a named time — the named time is a constant, so no part on it; the word reported
+      text: "Wren swam in the early morning."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: activity, id: v1, verb: swim, actor: "@n1", tense: past}
+        - {t: time, id: t1, event: "@v1", name: morning}
+      unmapped:
+        - {span: "early", code: G00}
+    - category: contrast
+      note: late on a decade before a noun — the modifier is written as the decade alone, so the word is reported
+      text: "Ines bought a late 1930s spindle."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: time, id: t1, decade: 1930}
+        - {t: witness, id: x1, class: spindle, mods: ["@t1"]}
+        - {t: acquisition, id: e1, verb: buy, acquirer: "@n1", object: "@x1", tense: past}
+      unmapped:
+        - {span: "late", code: G00}
+    - category: abstain
+      text: "Yusra rang the bell early."
+      expected: {abstain: true, template: manner}                     # early on a verb: the timing against what was expected
+    - category: abstain
+      text: "A heron in mid dive was fishing."
+      expected: {abstain: true, template: postmodifier}               # mid on a noun that names no time
+    # immediately, the newest word of the list
+    - category: scoped
+      note: immediately under a denial — the twin of Ottoline immediately left
+      text: "Ottoline did not immediately leave."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: time, id: t1, event: "@m1", name: immediately}
+        - {t: negation, id: s1, over: ["@m1"]}
+    - category: scoped
+      note: immediately on a denied state — the program mints the state the time hangs on
+      text: "Bram was not immediately ready."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: copular, id: c1, subject: "@n1", predicate: ready, form: adjective, tense: past}
+        - {t: time, id: t1, event: "@c1", name: immediately}
+        - {t: negation, id: s1, over: ["@c1"]}
+    - category: abstain
+      text: "Ines left immediately after the audit."
+      expected: {abstain: true, gap: G02, span: "immediately"}        # a vague distance beside a time relation (its boundary)
+    - category: abstain
+      text: "Yusra has since moved."
+      expected: {abstain: true, gap: G02, span: "since"}              # since with nothing after it: outside the list, reported
+    # words of the list that had no case
+    - category: positive
+      note: originally — a sequence adverb of the list
+      text: "Originally, Ines sang."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: activity, id: v1, verb: sing, actor: "@n1", tense: past}
+        - {t: time, id: t1, event: "@v1", name: originally}
+    - category: positive
+      note: so far — a phrase of the list, joined
+      text: "So far, Lamine has sold the quilt."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: present, aspect: perfect}
+        - {t: time, id: t1, event: "@e1", name: so_far}

@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "bdb538dabaa3b9ba97a85bf15a6e317187cd19475eff41379e97a1dd9d05ad1b",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
   "item": {
     "id": "s624ab59ffb",
     "text": "Marenthia is a genus of water ferns."
   },
+  "mode": "default",
   "usage": {
-    "input": 105255,
-    "output": 160,
-    "thinking": null,
-    "total": 105415,
-    "cached": 103206,
+    "input": 145583,
+    "output": 188,
+    "thinking": 432,
+    "total": 146203,
+    "cached": 133120,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,30 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 105255,
-    "candidatesTokenCount": 160,
-    "totalTokenCount": 105415,
-    "cachedContentTokenCount": 103206,
+    "promptTokenCount": 145583,
+    "candidatesTokenCount": 188,
+    "totalTokenCount": 146203,
+    "cachedContentTokenCount": 133120,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 105255
+        "tokenCount": 145583
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 103206
+        "tokenCount": 133120
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 160
+        "tokenCount": 188
       }
-    ]
+    ],
+    "thoughtsTokenCount": 432,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s624ab59ffb\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Marenthia\", \"span\": \"Marenthia\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@n1\", \"predicate\": \"genus\", \"form\": \"noun\", \"tense\": \"present\", \"span\": \"Marenthia is a genus\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@n1\", \"head\": \"Of\", \"object\": \"fern\", \"object_mods\": [\"water\"], \"span\": \"of water ferns\"}], \"unmapped\": [], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"s624ab59ffb\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Marenthia\",\n      \"span\": \"Marenthia\"\n    },\n    {\n      \"t\": \"copular\",\n      \"id\": \"c1\",\n      \"subject\": \"@n1\",\n      \"predicate\": \"genus\",\n      \"form\": \"noun\",\n      \"phrase\": \"Of\",\n      \"phrase_object\": \"fern\",\n      \"phrase_mods\": [\"water\"],\n      \"tense\": \"present\",\n      \"span\": \"Marenthia is a genus of water ferns\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "s624ab59ffb",
     "instances": [
@@ -64,32 +67,26 @@
         "subject": "@n1",
         "predicate": "genus",
         "form": "noun",
-        "tense": "present",
-        "span": "Marenthia is a genus"
-      },
-      {
-        "t": "postmodifier",
-        "id": "a1",
-        "noun": "@n1",
-        "head": "Of",
-        "object": "fern",
-        "object_mods": [
+        "phrase": "Of",
+        "phrase_object": "fern",
+        "phrase_mods": [
           "water"
         ],
-        "span": "of water ferns"
+        "tense": "present",
+        "span": "Marenthia is a genus of water ferns"
       }
     ],
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "8ebc6c23bbf6996b7b47d4cc9a9755cfd3b370506148f88119af18d1984e2520",
-  "manifest_id": "b1d20da9dfd7",
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
   "run": 1,
   "case": {
     "template": "postmodifier",
     "section": "held_out",
-    "index": 10,
-    "category": "positive",
+    "index": 15,
+    "category": "abstain",
     "text": "Marenthia is a genus of water ferns.",
     "key": "624ab59ffb"
   }

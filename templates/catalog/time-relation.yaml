@@ -26,7 +26,14 @@ trigger:
     instance with no event of its own. The clause's event is parsed with its own template; the
     relation instance names that event, the reference and the relation as read, and keeps the
     word. One instance per temporal phrase or connective; "from 2015 to 2019" is two, a start and
-    an end. A RANGE written with a dash is the same pair, Start and End — the siege of 1702–1704 (the
+    an end. THEN or MEANWHILE OPENING A SENTENCE (Then Odile knocked. Meanwhile, Pieter slept.)
+    places the clause's event after — meanwhile: during — what an EARLIER sentence told, and the
+    word stands for that event as a pronoun stands for a referent: write a mention instance for it
+    (word then, meanwhile), name that mention as the reference (After, During), and link the
+    mention to the earlier clause's event with a coref instance and its certainty; with no
+    sentence before it the mention has no coref, like a pronoun's. Inside one sentence (Joost
+    ate, then Femke waved) then names the clause before it directly and no mention is written.
+    A RANGE written with a dash is the same pair, Start and End — the siege of 1702–1704 (the
     noun eventive), ruled (1790–1801), on 2–3 May —, and a range in brackets after an office or a
     reign dates that holding or that reign. BETWEEN two times (flooded between 1820 and 1830) is a
     window: TimeAtLeast on the first, TimeAtMost on the second. When the relation is predicated of an event noun by "be" (the inspection was before the
@@ -45,6 +52,7 @@ trigger:
     - "<clause> before / after / while / when / until / since / once / as soon as <clause>"   # laughed after Odile sang; waited while Marisol sang
     - "Before / After / While / When / Until / Once <clause>, <clause>"                 # When Marisol sang, Odile laughed
     - "<clause>, then <clause>"                                                        # Odile sang, then Marisol left
+    - "Then <clause>. / Meanwhile, <clause>."                                          # after, or during, what an earlier sentence told: the word a mention, a coref beside it
     - "<clause> from <time> to / until <time>"                                          # worked from 2015 to 2019: two instances
     - "<event noun> of <time>–<time>; <clause> (<time>–<time>)"                         # the siege of 1702–1704: Start and End
     - "<clause> between <time> and <time>"                                              # flooded between 1820 and 1830: TimeAtLeast and TimeAtMost
@@ -90,6 +98,9 @@ trigger:
       a gerund after a non-temporal preposition — without saying a word, by working hard: not a
       relation in time; the oblique template, the gerund's clause sealed under the preposition
       (instead of leaving: no head yet, reported as unmapped there)
+    - >-
+      then for at that time — Odile was a pupil then, the hut stood empty then: not the sequence
+      word and no relation between two events; report the word as unmapped (G02)
     - >-
       an ordering only the tense implies, with no connective — Odile had left. Marisol arrived.:
       the perfect is the clause's own aspect; no relation is stated
@@ -291,6 +302,76 @@ examples:
         - {t: motion, id: m1, verb: leave, mover: "@n1", tense: future}
         - {t: time, id: t1, weekday: monday}
         - {t: time-relation, id: r1, event: "@m1", reference: "@t1", head: TimeAtLeast, word: "no earlier than"}
+    - category: positive
+      note: then opening a sentence after an earlier one — the word a mention of that sentence's event and the relation's reference; the link beside it with its certainty
+      context:
+        - text: "Teodor washed the quilt."
+          instances:
+            - {t: named-entity, id: n1, name: "Teodor"}
+            - {t: witness, id: x1, class: quilt, definite: true}
+            - {t: activity, id: v1, verb: wash, actor: "@n1", patient: "@x1", tense: past}
+      text: "Then Ottoline left."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: mention, id: m1, word: then}
+        - {t: motion, id: e1, verb: leave, mover: "@n1", tense: past}
+        - {t: time-relation, id: r1, event: "@e1", reference: "@m1", head: After, word: then}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.v1", certainty: certain}
+    - category: scoped
+      note: the same with its clause denied — the relation inside the denial with its event, the link outside at its own truth value
+      context:
+        - text: "Teodor washed the quilt."
+          instances:
+            - {t: named-entity, id: n1, name: "Teodor"}
+            - {t: witness, id: x1, class: quilt, definite: true}
+            - {t: activity, id: v1, verb: wash, actor: "@n1", patient: "@x1", tense: past}
+      text: "Then Ottoline did not leave."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: mention, id: m1, word: then}
+        - {t: motion, id: e1, verb: leave, mover: "@n1", tense: past}
+        - {t: negation, id: s1, over: ["@e1"]}
+        - {t: time-relation, id: r1, event: "@e1", reference: "@m1", head: After, word: then}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.v1", certainty: certain}
+    - category: positive
+      note: meanwhile opening a sentence — during what the earlier sentence told
+      context:
+        - text: "Corvin mended the gate."
+          instances:
+            - {t: named-entity, id: n1, name: "Corvin"}
+            - {t: witness, id: x1, class: gate, definite: true}
+            - {t: activity, id: v1, verb: mend, actor: "@n1", patient: "@x1", tense: past}
+      text: "Meanwhile, Wren rowed."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: mention, id: m1, word: meanwhile}
+        - {t: activity, id: e1, verb: row, actor: "@n1", tense: past}
+        - {t: time-relation, id: r1, event: "@e1", reference: "@m1", head: During, word: meanwhile}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@s1.v1", certainty: certain}
+    - category: positive
+      note: two sentences in one text — the same reading, the antecedent the first sentence's event
+      text: "Lamine swept the barn. Then Bram arrived."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: barn, definite: true}
+        - {t: activity, id: v1, verb: sweep, actor: "@n1", patient: "@x1", tense: past}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: mention, id: m1, word: then}
+        - {t: motion, id: e1, verb: arrive, mover: "@n2", tense: past}
+        - {t: time-relation, id: r1, event: "@e1", reference: "@m1", head: After, word: then}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@v1", certainty: certain}
+    - category: positive
+      note: then with no sentence before it — the mention stands with no link, as a pronoun does
+      text: "Then Yusra sang."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: mention, id: m1, word: then}
+        - {t: activity, id: e1, verb: sing, actor: "@n1", tense: past}
+        - {t: time-relation, id: r1, event: "@e1", reference: "@m1", head: After, word: then}
+    - category: abstain
+      note: then for at that time, at the end of its clause — not the sequence word; the word reported
+      text: "Teodor was a miller then."
+      expected: {abstain: true, gap: G02, span: "then"}
     - category: positive
       note: then — the second clause's event follows the first's
       text: "Lamine sang, then Yusra left."

@@ -129,6 +129,14 @@ examples:
         - {t: activity, id: v1, verb: sing, actor: "@n1", tense: past}
         - {t: manner, id: a1, event: "@v1", manner: well}
     - category: positive
+      note: early on a verb — the timing against what was expected, no part of a period (the claim of time's abstain)
+      text: "Yusra rang the bell early."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: bell, definite: true}
+        - {t: activity, id: v1, verb: ring, actor: "@n1", patient: "@x1", tense: past}
+        - {t: manner, id: a1, event: "@v1", manner: early}
+    - category: positive
       note: on a motion, beside its goal
       text: "Teodor walked slowly to the market."
       instances:

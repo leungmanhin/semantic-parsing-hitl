@@ -19,7 +19,9 @@ trigger:
   construction: >
     A pronoun or a demonstrative used as a noun phrase that stands for something already in the
     text: he, she, it, they, him, her, them, his, its, their, himself, herself, themselves, this,
-    that ("that surprised Marisol"). One instance per occurrence; the word is recorded. The mention
+    that ("that surprised Marisol"); and then or meanwhile opening a sentence, which stands for the
+    event an earlier sentence told (Then Odile knocked: the time-relation template). One instance per
+    occurrence; the word is recorded. The mention
     fills the slot a name or a witness would fill (the actor, the patient, the possessor of a
     witness), and a coref instance links it to the referent's first instance. A repeated name
     (Marisol … Marisol) is a second named-entity instance, and an anaphoric definite (a sluice … the
@@ -28,6 +30,7 @@ trigger:
     - "<pronoun>"                       # he laughed; Marisol saw him
     - "<possessive pronoun> <N>"        # her bobbin: the pronoun is the witness's possessor
     - "<demonstrative> as a noun phrase" # that surprised Marisol
+    - "Then / Meanwhile <clause>"       # the word stands for the event an earlier sentence told
   boundary:                   # looks like a mention but is not one
     - >-
       a relative pronoun opening a relative clause — the stork that ate the frog, the lantern
@@ -52,7 +55,7 @@ trigger:
 
 slots:
   id:   {type: id, required: true, doc: "your label for the mention (m1, m2 …)"}
-  word: {type: string, required: true, doc: "the pronoun or demonstrative as written, lowercase (he, her, it, that)"}
+  word: {type: string, required: true, doc: "the pronoun or demonstrative as written, lowercase (he, her, it, that); then or meanwhile for an earlier event"}
 
 mints: {id: Entity, stem: word}          # sk_he_1, sk_it_1
 

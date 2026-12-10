@@ -1,0 +1,103 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s48a453fa39",
+    "text": "Ilse waited until late Tuesday."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145582,
+    "output": 180,
+    "thinking": 442,
+    "total": 146204,
+    "cached": 143533,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145582,
+    "candidatesTokenCount": 180,
+    "totalTokenCount": 146204,
+    "cachedContentTokenCount": 143533,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145582
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143533
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 180
+      }
+    ],
+    "thoughtsTokenCount": 442,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s48a453fa39\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"wait\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Ilse waited\"}, {\"t\": \"time\", \"id\": \"t1\", \"weekday\": \"tuesday\", \"part\": \"late\", \"span\": \"late Tuesday\"}, {\"t\": \"time-relation\", \"id\": \"r1\", \"event\": \"@v1\", \"reference\": \"@t1\", \"head\": \"End\", \"word\": \"until\", \"span\": \"until late Tuesday\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s48a453fa39",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "wait",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Ilse waited"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "weekday": "tuesday",
+        "part": "late",
+        "span": "late Tuesday"
+      },
+      {
+        "t": "time-relation",
+        "id": "r1",
+        "event": "@v1",
+        "reference": "@t1",
+        "head": "End",
+        "word": "until",
+        "span": "until late Tuesday"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 3,
+  "case": {
+    "template": "time",
+    "section": "held_out",
+    "index": 56,
+    "category": "positive",
+    "text": "Ilse waited until late Tuesday.",
+    "key": "48a453fa39"
+  }
+}

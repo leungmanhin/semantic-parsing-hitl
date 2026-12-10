@@ -4,18 +4,18 @@
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
   "item": {
     "id": "sd506c23beb",
     "text": "Teodor began to like the quilt less."
   },
   "mode": "default",
   "usage": {
-    "input": 142890,
-    "output": 239,
-    "thinking": 474,
-    "total": 143603,
-    "cached": 139264,
+    "input": 145582,
+    "output": 144,
+    "thinking": 826,
+    "total": 146552,
+    "cached": 143533,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -23,36 +23,35 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    },
-    "service_tier": "flex"
+    }
   },
   "raw_usage": {
-    "promptTokenCount": 142890,
-    "candidatesTokenCount": 239,
-    "totalTokenCount": 143603,
-    "cachedContentTokenCount": 139264,
+    "promptTokenCount": 145582,
+    "candidatesTokenCount": 144,
+    "totalTokenCount": 146552,
+    "cachedContentTokenCount": 143533,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 142890
+        "tokenCount": 145582
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 139264
+        "tokenCount": 143533
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 239
+        "tokenCount": 144
       }
     ],
-    "thoughtsTokenCount": 474,
-    "serviceTier": "flex"
+    "thoughtsTokenCount": 826,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\n  \"id\": \"sd506c23beb\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"quilt\", \"definite\": true, \"span\": \"the quilt\"},\n    {\"t\": \"psych\", \"id\": \"p1\", \"verb\": \"like\", \"experiencer\": \"@n1\", \"stimulus\": \"@x1\", \"tense\": \"present\", \"span\": \"to like the quilt\"},\n    {\"t\": \"aspectual\", \"id\": \"e1\", \"verb\": \"begin\", \"complement\": [\"@p1\"], \"tense\": \"past\", \"span\": \"Teodor began to like the quilt\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"less\", \"code\": \"G01\", \"construction\": \"An adverbial comparative with no stated standard.\"}\n  ],\n  \"issues\": []\n}",
+  "raw_text": "{\n  \"id\": \"sd506c23beb\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Teodor\",\n      \"span\": \"Teodor\"\n    }\n  ],\n  \"unmapped\": [\n    {\n      \"span\": \"Teodor began to like the quilt less.\",\n      \"code\": \"G01\",\n      \"construction\": \"An adverbial comparative ('less') with no stated standard, without which the clause is not entailed.\"\n    }\n  ],\n  \"issues\": []\n}",
   "response": {
     "id": "sd506c23beb",
     "instances": [
@@ -61,45 +60,19 @@
         "id": "n1",
         "name": "Teodor",
         "span": "Teodor"
-      },
-      {
-        "t": "witness",
-        "id": "x1",
-        "class": "quilt",
-        "definite": true,
-        "span": "the quilt"
-      },
-      {
-        "t": "psych",
-        "id": "p1",
-        "verb": "like",
-        "experiencer": "@n1",
-        "stimulus": "@x1",
-        "tense": "present",
-        "span": "to like the quilt"
-      },
-      {
-        "t": "aspectual",
-        "id": "e1",
-        "verb": "begin",
-        "complement": [
-          "@p1"
-        ],
-        "tense": "past",
-        "span": "Teodor began to like the quilt"
       }
     ],
     "unmapped": [
       {
-        "span": "less",
+        "span": "Teodor began to like the quilt less.",
         "code": "G01",
-        "construction": "An adverbial comparative with no stated standard."
+        "construction": "An adverbial comparative ('less') with no stated standard, without which the clause is not entailed."
       }
     ],
     "issues": []
   },
-  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
-  "manifest_id": "b54c1a940c50",
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
   "run": 3,
   "case": {
     "template": "aspectual",

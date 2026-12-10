@@ -332,11 +332,14 @@ def truth_lints(dropped: list | None, insts: list) -> list:
 
 def free_variables(term, bound: bool = False) -> set:
     """The variables of a term that no rule binds: a variable is bound when it sits inside an Implication (or
-    an Equivalence), whose two sides share their variables."""
+    an Equivalence), whose two sides share their variables — or is the asked word of a sealed question,
+    ``(Question $w P)``, which binds its first place inside P and nothing else."""
     if isinstance(term, str):
         return {term} if term.startswith("$") and not bound else set()
     if not isinstance(term, list) or not term:
         return set()
+    if term[0] == "Question" and len(term) == 3 and isinstance(term[1], str) and term[1].startswith("$"):
+        return free_variables(term[2], bound) - {term[1]}
     inside = bound or term[0] in ("Implication", "Equivalence")
     out: set = set()
     for x in term:
@@ -404,8 +407,8 @@ def lints(insts: list, catalog: dict, unmapped: list, text: str | None = None, c
     for r in insts:
         for sname, spec in (catalog[r["t"]].get("slots") or {}).items():
             v = r.get(sname)
-            if spec["type"] in ("filler", "lemma") and E.is_ref(v):          # a lemma slot names the asked word of a question
-                mentioned.add(v[1:])
+            if spec["type"] not in ("refs", "list", "id") and E.is_ref(v):   # a lemma or a number slot names the asked word of a
+                mentioned.add(v[1:])                                         # question (how many quilts: the group's count)
             elif spec["type"] in ("refs", "list") and isinstance(v, list):   # a list may name instances (a name before a noun)
                 mentioned.update(x[1:] for x in v if E.is_ref(x))
     by_id = {r["id"]: r for r in list(context or []) + list(insts) if isinstance(r, dict) and "id" in r}
@@ -414,8 +417,8 @@ def lints(insts: list, catalog: dict, unmapped: list, text: str | None = None, c
         t = catalog.get((by_id.get(iid) or {}).get("t")) or {}
         return bool((t.get("mints") or {}).get("asked"))
 
-    def attached(r: dict) -> bool:                  # an instance whose attaching slot is filled (when: the asked time of an event)
-        return any(spec["type"] == "filler" and spec.get("attaches") and E.is_ref(r.get(sname))
+    def attached(r: dict) -> bool:                  # an instance that names a predication itself (when: the asked time of an
+        return any(spec["type"] == "filler" and E.is_ref(r.get(sname))       # event; why: the asked reason of one)
                    for sname, spec in (catalog[r["t"]].get("slots") or {}).items())
 
     def content_of(iid: str, seen: set) -> set:

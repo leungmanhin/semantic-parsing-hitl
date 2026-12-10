@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "b97641834ac85a974ffc64530f6dddebca20f68cc2629df7b23c58b5cc54f45b",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
   "item": {
     "id": "s1ebb2235cb",
     "text": "Yusra asked who mended the barn."
   },
+  "mode": "default",
   "usage": {
-    "input": 123365,
-    "output": 138,
-    "thinking": null,
-    "total": 123503,
-    "cached": 118784,
+    "input": 145582,
+    "output": 316,
+    "thinking": 312,
+    "total": 146210,
+    "cached": 133120,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -22,34 +23,35 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    },
-    "service_tier": "flex"
+    }
   },
   "raw_usage": {
-    "promptTokenCount": 123365,
-    "candidatesTokenCount": 138,
-    "totalTokenCount": 123503,
-    "cachedContentTokenCount": 118784,
+    "promptTokenCount": 145582,
+    "candidatesTokenCount": 316,
+    "totalTokenCount": 146210,
+    "cachedContentTokenCount": 133120,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 123365
+        "tokenCount": 145582
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 118784
+        "tokenCount": 133120
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 138
+        "tokenCount": 316
       }
-    ]
+    ],
+    "thoughtsTokenCount": 312,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s1ebb2235cb\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"communication\", \"id\": \"c1\", \"verb\": \"ask\", \"speaker\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra asked\"}], \"unmapped\": [{\"span\": \"who mended the barn\", \"code\": \"G00\", \"construction\": \"An embedded wh-question as the complement of a verb of asking.\"}], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"s1ebb2235cb\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Yusra\",\n      \"span\": \"Yusra\"\n    },\n    {\n      \"t\": \"wh\",\n      \"id\": \"w1\",\n      \"word\": \"who\",\n      \"span\": \"who\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"barn\",\n      \"definite\": true,\n      \"span\": \"the barn\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"e1\",\n      \"verb\": \"mend\",\n      \"actor\": \"@w1\",\n      \"patient\": \"@x1\",\n      \"tense\": \"past\",\n      \"span\": \"who mended the barn\"\n    },\n    {\n      \"t\": \"communication\",\n      \"id\": \"c1\",\n      \"verb\": \"ask\",\n      \"speaker\": \"@n1\",\n      \"question\": [\"@e1\"],\n      \"tense\": \"past\",\n      \"span\": \"Yusra asked who mended the barn\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "s1ebb2235cb",
     "instances": [
@@ -60,30 +62,49 @@
         "span": "Yusra"
       },
       {
+        "t": "wh",
+        "id": "w1",
+        "word": "who",
+        "span": "who"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "mend",
+        "actor": "@w1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "who mended the barn"
+      },
+      {
         "t": "communication",
         "id": "c1",
         "verb": "ask",
         "speaker": "@n1",
+        "question": [
+          "@e1"
+        ],
         "tense": "past",
-        "span": "Yusra asked"
+        "span": "Yusra asked who mended the barn"
       }
     ],
-    "unmapped": [
-      {
-        "span": "who mended the barn",
-        "code": "G00",
-        "construction": "An embedded wh-question as the complement of a verb of asking."
-      }
-    ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "0129bee729f0d2f81e29b6accfef9b0214884ca2d65381fd88cea9bdc596d7b8",
-  "manifest_id": "9b468a2f6140",
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
   "run": 1,
   "case": {
     "template": "communication",
     "section": "held_out",
-    "index": 16,
+    "index": 19,
     "category": "positive",
     "text": "Yusra asked who mended the barn.",
     "key": "1ebb2235cb"

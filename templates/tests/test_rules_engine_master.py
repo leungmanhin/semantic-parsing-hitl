@@ -268,6 +268,7 @@ class BackgroundRulesOnUpstreamMaster(unittest.TestCase):
                 "(BeforeBy sk_talk_1 sk_it_1 2 day)": "(BeforeBy sk_talk_1 sk_rope_1 2 day)",
                 "(PartOf sk_it_1 sk_kit_1)": "(PartOf sk_rope_1 sk_kit_1)",
                 "(Before sk_it_1 sk_show_1)": "(Before sk_rope_1 sk_show_1)", "(BeforeBy sk_it_1 sk_show_1 2 day)": "(BeforeBy sk_rope_1 sk_show_1 2 day)",
+                "(During sk_it_1 sk_fair_1)": "(During sk_rope_1 sk_fair_1)", "(During sk_row_1 sk_it_1)": "(During sk_row_1 sk_rope_1)",
                 "(Past (MeasureAtMost sk_it_1 weight 4 kilogram))": "(Past (MeasureAtMost sk_rope_1 weight 4 kilogram))"}
         waiting = {"(PartOf sk_knot_1 sk_it_1)": "(PartOf sk_knot_1 sk_rope_1)",          # the whole of a part, the place a thing is in:
                    "(LocatedIn sk_hook_1 sk_it_1)": "(LocatedIn sk_hook_1 sk_rope_1)"}    # not written for this engine (tmpl/rules.py)

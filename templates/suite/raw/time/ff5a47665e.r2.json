@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "07e9833e38ad510a63353d5cab50465d751c1e03906132a5b0d88d4c6938bb86",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
   "item": {
     "id": "sff5a47665e",
     "text": "Ottoline immediately left."
   },
+  "mode": "default",
   "usage": {
-    "input": 129443,
-    "output": 132,
-    "thinking": null,
-    "total": 129575,
-    "cached": 127394,
+    "input": 145580,
+    "output": 194,
+    "thinking": 331,
+    "total": 146105,
+    "cached": 143531,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,31 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 129443,
-    "candidatesTokenCount": 132,
-    "totalTokenCount": 129575,
-    "cachedContentTokenCount": 127394,
+    "promptTokenCount": 145580,
+    "candidatesTokenCount": 194,
+    "totalTokenCount": 146105,
+    "cachedContentTokenCount": 143531,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 129443
+        "tokenCount": 145580
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 127394
+        "tokenCount": 143531
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 132
+        "tokenCount": 194
       }
     ],
+    "thoughtsTokenCount": 331,
     "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"sff5a47665e\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"leave\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Ottoline immediately left\"}], \"unmapped\": [{\"span\": \"immediately\", \"code\": \"G02\", \"construction\": \"A time adverb not in the time template's list.\"}], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"sff5a47665e\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Ottoline\",\n      \"span\": \"Ottoline\"\n    },\n    {\n      \"t\": \"motion\",\n      \"id\": \"e1\",\n      \"verb\": \"leave\",\n      \"mover\": \"@n1\",\n      \"tense\": \"past\",\n      \"span\": \"Ottoline immediately left\"\n    },\n    {\n      \"t\": \"time\",\n      \"id\": \"t1\",\n      \"event\": \"@e1\",\n      \"name\": \"immediately\",\n      \"span\": \"immediately\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "sff5a47665e",
     "instances": [
@@ -61,29 +63,30 @@
       },
       {
         "t": "motion",
-        "id": "m1",
+        "id": "e1",
         "verb": "leave",
         "mover": "@n1",
         "tense": "past",
         "span": "Ottoline immediately left"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "immediately",
-        "code": "G02",
-        "construction": "A time adverb not in the time template's list."
+        "t": "time",
+        "id": "t1",
+        "event": "@e1",
+        "name": "immediately",
+        "span": "immediately"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "100c14a6d5d3bf3453234e5a4209ce64d75932dfc49e897a36bd288f41c9d7a8",
-  "manifest_id": "38fbd19e1dce",
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
   "run": 2,
   "case": {
     "template": "time",
     "section": "held_out",
-    "index": 45,
+    "index": 46,
     "category": "positive",
     "text": "Ottoline immediately left.",
     "key": "ff5a47665e"

@@ -4,18 +4,18 @@
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
   "item": {
     "id": "s0f92c1125c",
     "text": "Ines said there was a possibility that the miller will ride to the barn."
   },
   "mode": "default",
   "usage": {
-    "input": 142900,
-    "output": 311,
-    "thinking": 1275,
-    "total": 144486,
-    "cached": 139264,
+    "input": 145592,
+    "output": 346,
+    "thinking": 843,
+    "total": 146781,
+    "cached": 143543,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -23,36 +23,35 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    },
-    "service_tier": "flex"
+    }
   },
   "raw_usage": {
-    "promptTokenCount": 142900,
-    "candidatesTokenCount": 311,
-    "totalTokenCount": 144486,
-    "cachedContentTokenCount": 139264,
+    "promptTokenCount": 145592,
+    "candidatesTokenCount": 346,
+    "totalTokenCount": 146781,
+    "cachedContentTokenCount": 143543,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 142900
+        "tokenCount": 145592
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 139264
+        "tokenCount": 143543
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 311
+        "tokenCount": 346
       }
     ],
-    "thoughtsTokenCount": 1275,
-    "serviceTier": "flex"
+    "thoughtsTokenCount": 843,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s0f92c1125c\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"possibility\", \"span\": \"a possibility\"}, {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"miller\", \"definite\": true, \"span\": \"the miller\"}, {\"t\": \"witness\", \"id\": \"x3\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"}, {\"t\": \"motion\", \"id\": \"e1\", \"verb\": \"ride\", \"mover\": \"@x2\", \"goal\": \"@x3\", \"tense\": \"future\", \"span\": \"the miller will ride to the barn\"}, {\"t\": \"attitude\", \"id\": \"a2\", \"verb\": \"say\", \"holder\": \"@n1\", \"content\": [\"@x1\"], \"factive\": false, \"tense\": \"past\", \"span\": \"Ines said there was a possibility that the miller will ride to the barn\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@x1\", \"head\": \"That\", \"complement\": [\"@e1\"], \"span\": \"that the miller will ride to the barn\"}], \"unmapped\": [], \"issues\": []}",
+  "raw_text": "{\"id\": \"s0f92c1125c\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"possibility\", \"span\": \"a possibility\"}, {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"miller\", \"definite\": true, \"span\": \"the miller\"}, {\"t\": \"witness\", \"id\": \"x3\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"ride\", \"mover\": \"@x2\", \"goal\": \"@x3\", \"tense\": \"future\", \"span\": \"the miller will ride to the barn\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"say\", \"holder\": \"@n1\", \"content\": [\"@x1\"], \"factive\": false, \"tense\": \"past\", \"span\": \"Ines said there was a possibility that the miller will ride to the barn\"}, {\"t\": \"existential\", \"id\": \"e1\", \"thing\": \"@x1\", \"tense\": \"past\", \"span\": \"there was\"}, {\"t\": \"postmodifier\", \"id\": \"p1\", \"noun\": \"@x1\", \"head\": \"That\", \"complement\": [\"@m1\"], \"span\": \"that the miller will ride to the barn\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "s0f92c1125c",
     "instances": [
@@ -84,7 +83,7 @@
       },
       {
         "t": "motion",
-        "id": "e1",
+        "id": "m1",
         "verb": "ride",
         "mover": "@x2",
         "goal": "@x3",
@@ -93,7 +92,7 @@
       },
       {
         "t": "attitude",
-        "id": "a2",
+        "id": "a1",
         "verb": "say",
         "holder": "@n1",
         "content": [
@@ -104,12 +103,19 @@
         "span": "Ines said there was a possibility that the miller will ride to the barn"
       },
       {
+        "t": "existential",
+        "id": "e1",
+        "thing": "@x1",
+        "tense": "past",
+        "span": "there was"
+      },
+      {
         "t": "postmodifier",
-        "id": "a1",
+        "id": "p1",
         "noun": "@x1",
         "head": "That",
         "complement": [
-          "@e1"
+          "@m1"
         ],
         "span": "that the miller will ride to the barn"
       }
@@ -117,8 +123,8 @@
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
-  "manifest_id": "b54c1a940c50",
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
   "run": 3,
   "case": {
     "template": "postmodifier",

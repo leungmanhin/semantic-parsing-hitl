@@ -1,10 +1,10 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 fce8b0002fd1f91a) · manifest e996f4326b9f · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 4440395150713bde) · manifest 4924d3cc7868 · type check: ran
 
 ## Catalog checks
 
-1782 examples checked; findings: 0
+1845 examples checked; findings: 0
 
 Sentences two templates claim with the same expected atoms (composition, fine):
 - "Ottoline bought the quilt for forty euros." — acquisition, measure
@@ -205,24 +205,24 @@ Mismatches: none
 
 ## aspectual — held_out
 
-24 cases, 72 records (ok 72; stale prompt 72; stale manifest 39, unstamped 33) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+25 cases, 75 records (ok 75; stale prompt 75; stale manifest 42, unstamped 33) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 13 | 39 | 39 | 39 | 39 |
+| positive | 14 | 42 | 42 | 42 | 42 |
 | contrast | 1 | 3 | 3 | 3 | 3 |
 | scoped | 3 | 9 | 9 | 9 | 9 |
 | optional | 1 | 3 | 3 | 3 | 3 |
-| abstain | 6 | 18 | 1 (false fires) | – | 17 |
+| abstain | 6 | 18 | 0 (false fires) | – | 18 |
 
-- selection: fire cases fired 54/54 · abstain cases false fires 1/18
-- fill: exact 54/54 among fires
-- stability: pairwise agreement 0.972 (24 cases, 72 pairs), unanimous 23/24
-- type check: 72/72 emitted parses type
+- selection: fire cases fired 57/57 · abstain cases false fires 0/18
+- fill: exact 57/57 among fires
+- stability: pairwise agreement 1.0 (25 cases, 75 pairs), unanimous 25/25
+- type check: 75/75 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 276/276 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 72 calls · in 7,124,751 · cached 6,947,466 (98% of the input) · out 13,874 · thinking 13,243 (calls with thought tokens: 27)
+- spans: 288/288 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 75 calls · in 7,569,576 · cached 7,387,671 (98% of the input) · out 14,476 · thinking 15,094 (calls with thought tokens: 30)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -230,32 +230,31 @@ Abstain cases (what the parser did, per run):
 - "The audit began." (target `change-of-state`): r1 target_fired [change-of-state×1, witness×1] · r2 target_fired [change-of-state×1, witness×1] · r3 target_fired [change-of-state×1, witness×1]
 - "Lamine made the wax soft." (target `change-of-state`): r1 target_fired [change-of-state×1, named-entity×1, witness×1] · r2 target_fired [change-of-state×1, named-entity×1, witness×1] · r3 target_fired [change-of-state×1, named-entity×1, witness×1]
 - "Lamine kept Teodor from leaving." (target `causative`): r1 target_fired [causative×1, motion×1, named-entity×2] · r2 target_fired [causative×1, motion×1, named-entity×2] · r3 target_fired [causative×1, motion×1, named-entity×2]
-- "Teodor began to like the quilt less." (gap G01): r1 gap_reported [named-entity×1; unmapped G01] · r2 gap_reported [named-entity×1; unmapped G01] · r3 false_fire [aspectual×1, named-entity×1, psych×1, witness×1; unmapped G01]
+- "Teodor began to like the quilt less." (gap G01): r1 gap_reported [named-entity×1; unmapped G01] · r2 gap_reported [named-entity×1; unmapped G01] · r3 gap_reported [named-entity×1; unmapped G01]
 - "Teodor might keep the envelope." (target `possession`): r1 target_fired [modal×1, named-entity×1, possession×1, witness×1] · r2 target_fired [modal×1, named-entity×1, possession×1, witness×1] · r3 target_fired [modal×1, named-entity×1, possession×1, witness×1]
 
-Mismatches:
-- abstain · "Teodor began to like the quilt less." · r3: false_fire · fired: aspectual×1, named-entity×1, psych×1, witness×1
+Mismatches: none
 
 ## attitude — held_out
 
-53 cases, 159 records (ok 159; stale prompt 159; stale manifest 108, unstamped 51) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+67 cases, 201 records (ok 201; stale prompt 201; stale manifest 150, unstamped 51) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 41 | 123 | 123 | 123 | 123 |
+| positive | 52 | 156 | 156 | 156 | 156 |
 | contrast | 2 | 6 | 6 | 6 | 6 |
-| scoped | 6 | 18 | 18 | 18 | 18 |
+| scoped | 9 | 27 | 27 | 27 | 27 |
 | optional | 1 | 3 | 3 | 3 | 3 |
 | abstain | 3 | 9 | 0 (false fires) | – | 9 |
 
-- selection: fire cases fired 150/150 · abstain cases false fires 0/9
-- fill: exact 150/150 among fires
-- stability: pairwise agreement 1.0 (53 cases, 159 pairs), unanimous 53/53
-- type check: 159/159 emitted parses type
+- selection: fire cases fired 192/192 · abstain cases false fires 0/9
+- fill: exact 192/192 among fires
+- stability: pairwise agreement 1.0 (67 cases, 201 pairs), unanimous 67/67
+- type check: 201/201 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 684/684 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 159 calls · in 16,801,770 · cached 15,857,892 (94% of the input) · out 35,598 · thinking 19,155 (calls with thought tokens: 36)
+- spans: 930/930 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 201 calls · in 22,916,280 · cached 21,855,095 (95% of the input) · out 46,835 · thinking 48,434 (calls with thought tokens: 78)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -360,26 +359,26 @@ Mismatches: none
 
 ## class-statement — held_out
 
-32 cases, 96 records (ok 96; stale prompt 96; stale manifest 57, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+33 cases, 99 records (ok 99; stale prompt 99; stale manifest 60, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 22 | 66 | 66 | 66 | 66 |
+| positive | 23 | 69 | 69 | 69 | 69 |
 | contrast | 2 | 6 | 6 | 6 | 6 |
 | scoped | 3 | 9 | 9 | 9 | 9 |
 | abstain | 5 | 15 | 0 (false fires) | – | 15 |
 
-- selection: fire cases fired 81/81 · abstain cases false fires 0/15
-- fill: exact 81/81 among fires
-- stability: pairwise agreement 1.0 (32 cases, 96 pairs), unanimous 32/32
-- type check: 96/96 emitted parses type
+- selection: fire cases fired 84/84 · abstain cases false fires 0/15
+- fill: exact 84/84 among fires
+- stability: pairwise agreement 1.0 (33 cases, 99 pairs), unanimous 33/33
+- type check: 99/99 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): content-unaccounted 3
   - r1 "Yusra washed fabrics such as linen or wool.": content-unaccounted: 'such', 'as': outside every span, neither parsed nor reported
   - r2 "Yusra washed fabrics such as linen or wool.": content-unaccounted: 'such', 'as': outside every span, neither parsed nor reported
   - r3 "Yusra washed fabrics such as linen or wool.": content-unaccounted: 'such', 'as': outside every span, neither parsed nor reported
-- spans: 192/192 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 96 calls · in 9,495,834 · cached 8,967,056 (94% of the input) · out 12,772 · thinking 15,437 (calls with thought tokens: 30)
+- spans: 195/195 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 99 calls · in 9,932,586 · cached 9,397,660 (95% of the input) · out 13,081 · thinking 16,208 (calls with thought tokens: 33)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -393,31 +392,32 @@ Mismatches: none
 
 ## communication — held_out
 
-20 cases, 60 records (ok 60; stale prompt 60; stale manifest 21, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+23 cases, 69 records (ok 69; stale prompt 69; stale manifest 30, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 11 | 33 | 33 | 33 | 33 |
+| positive | 13 | 39 | 39 | 39 | 39 |
 | contrast | 1 | 3 | 3 | 3 | 3 |
-| scoped | 4 | 12 | 12 | 12 | 12 |
+| scoped | 5 | 15 | 14 | 14 | 14 |
 | optional | 2 | 6 | 6 | 6 | 6 |
 | abstain | 2 | 6 | 0 (false fires) | – | 6 |
 
-- selection: fire cases fired 54/54 · abstain cases false fires 0/6
-- fill: exact 54/54 among fires
-- stability: pairwise agreement 1.0 (20 cases, 60 pairs), unanimous 20/20
-- type check: 60/60 emitted parses type
+- selection: fire cases fired 62/63 · abstain cases false fires 0/6
+- fill: exact 62/62 among fires
+- stability: pairwise agreement 0.971 (23 cases, 69 pairs), unanimous 22/23
+- type check: 69/69 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 288/288 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 60 calls · in 4,970,799 · cached 4,650,241 (94% of the input) · out 13,090 · thinking 4,418 (calls with thought tokens: 12)
+- spans: 350/350 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 69 calls · in 6,347,700 · cached 6,000,819 (95% of the input) · out 15,887 · thinking 11,243 (calls with thought tokens: 24)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
 - "Yusra gave Ottoline a call." (gap G00): r1 gap_reported [named-entity×2; unmapped G00] · r2 gap_reported [named-entity×2; unmapped G00] · r3 gap_reported [named-entity×2; unmapped G00]
 - "Lamine handed Teodor an envelope." (target `transfer`): r1 target_fired [named-entity×2, transfer×1, witness×1] · r2 target_fired [named-entity×2, transfer×1, witness×1] · r3 target_fired [named-entity×2, transfer×1, witness×1]
 
-Mismatches: none
+Mismatches:
+- scoped · "Ilse was not told who had won." · r3: communication did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `Not/And/(Member sk_tell_* tell)`, `Not/And/(Past sk_tell_*)`, `Not/And/(Recipient sk_tell_* sk_ilse_*)`, `Not/And/(Theme sk_tell_* _)`, `Not/And/Theme/(Question $who _)`, `Not/And/Theme/Question/And/(Agent sk_win_* $who)`, `Not/And/Theme/Question/And/(Member sk_win_* win)`, `Not/And/Theme/Question/And/(Past sk_win_*)` · kinds: core-link, role, scope, temporal
 
 ## comparative — held_out
 
@@ -546,24 +546,24 @@ Mismatches: none
 
 ## copular — held_out
 
-29 cases, 87 records (ok 87; stale prompt 87; stale manifest 45, unstamped 42) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+39 cases, 117 records (ok 117; stale prompt 117; stale manifest 75, unstamped 42) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 15 | 45 | 45 | 45 | 45 |
+| positive | 22 | 66 | 66 | 66 | 66 |
 | contrast | 1 | 3 | 3 | 3 | 3 |
-| scoped | 7 | 21 | 21 | 21 | 21 |
+| scoped | 9 | 27 | 27 | 27 | 27 |
 | optional | 1 | 3 | 3 | 3 | 3 |
-| abstain | 5 | 15 | 0 (false fires) | – | 15 |
+| abstain | 6 | 18 | 0 (false fires) | – | 18 |
 
-- selection: fire cases fired 72/72 · abstain cases false fires 0/15
-- fill: exact 72/72 among fires
-- stability: pairwise agreement 1.0 (29 cases, 87 pairs), unanimous 29/29
-- type check: 87/87 emitted parses type
+- selection: fire cases fired 99/99 · abstain cases false fires 0/18
+- fill: exact 99/99 among fires
+- stability: pairwise agreement 1.0 (39 cases, 117 pairs), unanimous 39/39
+- type check: 117/117 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 243/243 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 87 calls · in 8,302,188 · cached 8,056,512 (97% of the input) · out 12,988 · thinking 10,845 (calls with thought tokens: 18)
+- spans: 336/336 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 117 calls · in 12,669,705 · cached 12,341,724 (97% of the input) · out 18,513 · thinking 21,185 (calls with thought tokens: 48)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -571,6 +571,7 @@ Abstain cases (what the parser did, per run):
 - "Teodor is the locksmith." (target `identity`): r1 target_fired [identity×1, named-entity×1, witness×1] · r2 target_fired [identity×1, named-entity×1, witness×1] · r3 target_fired [identity×1, named-entity×1, witness×1]
 - "Several potters, such as Ines and Corvin, laughed." (target `part-whole`): r1 target_fired [activity×1, distribution×1, group×1, named-entity×2, part-whole×2] · r2 target_fired [activity×1, distribution×1, group×1, named-entity×2, part-whole×2] · r3 target_fired [activity×1, distribution×1, group×1, named-entity×2, part-whole×2]
 - "Teodor is extremely tired." (target `degree`): r1 target_fired [degree×1, named-entity×1] · r2 target_fired [degree×1, named-entity×1] · r3 target_fired [degree×1, named-entity×1]
+- "Lamine is a cousin of Yusra." (target `stative-relation`): r1 target_fired [named-entity×2, stative-relation×1] · r2 target_fired [named-entity×2, stative-relation×1] · r3 target_fired [named-entity×2, stative-relation×1]
 - "Lamine is fond of Yusra." (target `adjective-complement`): r1 target_fired [adjective-complement×1, named-entity×2] · r2 target_fired [adjective-complement×1, named-entity×2] · r3 target_fired [adjective-complement×1, named-entity×2]
 
 Mismatches: none
@@ -635,20 +636,20 @@ Mismatches: none
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 14 | 42 | 41 | 41 | 41 |
+| positive | 14 | 42 | 42 | 42 | 42 |
 | contrast | 1 | 3 | 3 | 3 | 3 |
 | scoped | 2 | 6 | 6 | 6 | 6 |
 | optional | 3 | 9 | 9 | 9 | 9 |
 | abstain | 4 | 12 | 0 (false fires) | – | 12 |
 
-- selection: fire cases fired 59/60 · abstain cases false fires 0/12
-- fill: exact 59/59 among fires
-- stability: pairwise agreement 0.972 (24 cases, 72 pairs), unanimous 23/24
-- type check: 71/71 emitted parses type
+- selection: fire cases fired 60/60 · abstain cases false fires 0/12
+- fill: exact 60/60 among fires
+- stability: pairwise agreement 1.0 (24 cases, 72 pairs), unanimous 24/24
+- type check: 72/72 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 241/241 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 72 calls · in 5,421,462 · cached 5,272,092 (97% of the input) · out 11,726 · thinking 2,550 (calls with thought tokens: 3)
+- spans: 243/243 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 72 calls · in 5,429,538 · cached 5,281,746 (97% of the input) · out 11,725 · thinking 2,971 (calls with thought tokens: 3)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -657,8 +658,7 @@ Abstain cases (what the parser did, per run):
 - "Ottoline painted the shed." (target `activity`): r1 target_fired [activity×1, named-entity×1, witness×1] · r2 target_fired [activity×1, named-entity×1, witness×1] · r3 target_fired [activity×1, named-entity×1, witness×1]
 - "Lamine made Yusra send the quilt." (target `causative`): r1 target_fired [causative×1, named-entity×2, transfer×1, witness×1] · r2 target_fired [causative×1, named-entity×2, transfer×1, witness×1] · r3 target_fired [causative×1, named-entity×2, transfer×1, witness×1]
 
-Mismatches:
-- positive · "Mixing lye and vinegar produced a foam." · r2: creation did not fire; atoms differ · only expected: `(Member sk_foam_* foam)`, `(Member sk_produce_* produce)`, `(Past sk_produce_*)`, `(Patient sk_produce_* sk_foam_*)` · kinds: core-link, role, temporal
+Mismatches: none
 
 ## degree — held_out
 
@@ -777,49 +777,50 @@ Mismatches: none
 
 ## existential — held_out
 
-9 cases, 27 records (ok 27; stale prompt 27; stale manifest 27, unstamped 0) · gemini-4-hydrogen effort=low
+14 cases, 42 records (ok 42; stale prompt 42; stale manifest 42, unstamped 0) · gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 5 | 15 | 15 | 15 | 15 |
-| scoped | 2 | 6 | 6 | 6 | 6 |
-| abstain | 2 | 6 | 0 (false fires) | – | 6 |
+| positive | 8 | 24 | 24 | 24 | 24 |
+| scoped | 3 | 9 | 9 | 9 | 9 |
+| abstain | 3 | 9 | 0 (false fires) | – | 9 |
 
-- selection: fire cases fired 21/21 · abstain cases false fires 0/6
-- fill: exact 21/21 among fires
-- stability: pairwise agreement 1.0 (9 cases, 27 pairs), unanimous 9/9
-- type check: 24/24 emitted parses type
+- selection: fire cases fired 33/33 · abstain cases false fires 0/9
+- fill: exact 33/33 among fires
+- stability: pairwise agreement 1.0 (14 cases, 42 pairs), unanimous 14/14
+- type check: 36/36 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 66/66 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 27 calls · in 3,858,012 · cached 3,649,235 (95% of the input) · out 4,000 · thinking 11,061 (calls with thought tokens: 27)
+- spans: 93/93 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 42 calls · in 6,041,715 · cached 5,781,379 (96% of the input) · out 5,482 · thinking 16,746 (calls with thought tokens: 42)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
 - "There was a heron on the gate." (target `locative`): r1 target_fired [locative×1, witness×2] · r2 target_fired [locative×1, witness×2] · r3 target_fired [locative×1, witness×2]
+- "There will be a quilt." (gap G00): r1 gap_reported [nothing fired; unmapped G00] · r2 gap_reported [nothing fired; unmapped G00] · r3 gap_reported [nothing fired; unmapped G00]
 - "There was no flood." (gap G00): r1 gap_reported [nothing fired; unmapped G00] · r2 gap_reported [nothing fired; unmapped G00] · r3 gap_reported [nothing fired; unmapped G00]
 
 Mismatches: none
 
 ## extent — held_out
 
-24 cases, 72 records (ok 72; stale prompt 72; stale manifest 27, unstamped 45) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+25 cases, 75 records (ok 75; stale prompt 75; stale manifest 30, unstamped 45) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 12 | 36 | 36 | 36 | 36 |
+| positive | 13 | 39 | 39 | 39 | 39 |
 | scoped | 4 | 12 | 12 | 12 | 12 |
 | optional | 1 | 3 | 3 | 3 | 3 |
 | abstain | 7 | 21 | 0 (false fires) | – | 21 |
 
-- selection: fire cases fired 51/51 · abstain cases false fires 0/21
-- fill: exact 51/51 among fires
-- stability: pairwise agreement 1.0 (24 cases, 72 pairs), unanimous 24/24
-- type check: 69/69 emitted parses type
+- selection: fire cases fired 54/54 · abstain cases false fires 0/21
+- fill: exact 54/54 among fires
+- stability: pairwise agreement 1.0 (25 cases, 75 pairs), unanimous 25/25
+- type check: 72/72 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 273/273 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 72 calls · in 6,158,394 · cached 5,776,550 (94% of the input) · out 13,445 · thinking 8,574 (calls with thought tokens: 18)
+- spans: 285/285 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 75 calls · in 6,595,146 · cached 6,207,154 (94% of the input) · out 14,050 · thinking 9,830 (calls with thought tokens: 21)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -864,22 +865,22 @@ Mismatches: none
 
 ## frequency — held_out
 
-31 cases, 92 records (ok 92; stale prompt 92; stale manifest 8, unstamped 84) · gemini-4-argon effort=low; gemini-4-neon effort=low
+32 cases, 95 records (ok 95; stale prompt 95; stale manifest 11, unstamped 84) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low; gemini-4-neon effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 25 | 74 | 74 | 74 | 74 |
+| positive | 26 | 77 | 77 | 77 | 77 |
 | scoped | 2 | 6 | 6 | 6 | 6 |
 | abstain | 4 | 12 | 0 (false fires) | – | 12 |
 
-- selection: fire cases fired 80/80 · abstain cases false fires 0/12
-- fill: exact 80/80 among fires
-- stability: pairwise agreement 1.0 (31 cases, 91 pairs), unanimous 31/31
-- type check: 92/92 emitted parses type
+- selection: fire cases fired 83/83 · abstain cases false fires 0/12
+- fill: exact 83/83 among fires
+- stability: pairwise agreement 1.0 (32 cases, 94 pairs), unanimous 32/32
+- type check: 95/95 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 389/389 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 92 calls · in 6,319,084 · cached 5,879,362 (93% of the input) · out 17,315 · thinking 1,370 (calls with thought tokens: 2)
+- spans: 404/404 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 95 calls · in 6,755,848 · cached 6,309,976 (93% of the input) · out 18,083 · thinking 3,076 (calls with thought tokens: 5)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -1162,23 +1163,23 @@ Mismatches: none
 
 ## manner — held_out
 
-14 cases, 42 records (ok 42; stale prompt 42; stale manifest 3, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+15 cases, 45 records (ok 45; stale prompt 45; stale manifest 6, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 6 | 18 | 18 | 18 | 18 |
+| positive | 7 | 21 | 21 | 21 | 21 |
 | scoped | 3 | 9 | 9 | 9 | 9 |
 | optional | 1 | 3 | 3 | 3 | 3 |
 | abstain | 4 | 12 | 0 (false fires) | – | 12 |
 
-- selection: fire cases fired 30/30 · abstain cases false fires 0/12
-- fill: exact 30/30 among fires
-- stability: pairwise agreement 1.0 (14 cases, 42 pairs), unanimous 14/14
-- type check: 42/42 emitted parses type
+- selection: fire cases fired 33/33 · abstain cases false fires 0/12
+- fill: exact 33/33 among fires
+- stability: pairwise agreement 1.0 (15 cases, 45 pairs), unanimous 15/15
+- type check: 45/45 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 144/144 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 42 calls · in 2,746,146 · cached 2,599,033 (95% of the input) · out 6,562 · thinking 1,312 (calls with thought tokens: 3)
+- spans: 156/156 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 45 calls · in 3,182,892 · cached 3,019,219 (95% of the input) · out 7,081 · thinking 1,990 (calls with thought tokens: 6)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -1191,22 +1192,22 @@ Mismatches: none
 
 ## measure — held_out
 
-33 cases, 99 records (ok 99; stale prompt 99; stale manifest 36, unstamped 63) · gemini-4-argon effort=low; gemini-4-neon effort=low
+37 cases, 111 records (ok 111; stale prompt 111; stale manifest 48, unstamped 63) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low; gemini-4-neon effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 31 | 93 | 93 | 93 | 93 |
-| scoped | 1 | 3 | 3 | 3 | 3 |
-| abstain | 1 | 3 | 0 (false fires) | – | 3 |
+| positive | 32 | 96 | 96 | 96 | 96 |
+| scoped | 2 | 6 | 6 | 6 | 6 |
+| abstain | 3 | 9 | 0 (false fires) | – | 9 |
 
-- selection: fire cases fired 96/96 · abstain cases false fires 0/3
-- fill: exact 96/96 among fires
-- stability: pairwise agreement 1.0 (33 cases, 99 pairs), unanimous 33/33
-- type check: 99/99 emitted parses type
+- selection: fire cases fired 102/102 · abstain cases false fires 0/9
+- fill: exact 102/102 among fires
+- stability: pairwise agreement 1.0 (37 cases, 111 pairs), unanimous 37/37
+- type check: 111/111 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 276/276 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 99 calls · in 9,750,729 · cached 8,936,727 (92% of the input) · out 16,352 · thinking 11,686 (calls with thought tokens: 24)
+- spans: 318/318 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 111 calls · in 11,497,752 · cached 10,638,329 (93% of the input) · out 18,847 · thinking 18,255 (calls with thought tokens: 36)
 - issues reported by the parser: 4
   - P00 · comparative · r1 "The bridge is more than 200 metres long.": The comparative template says under 'Not this template' both that a comparison against a bare number such as 'more than 200 metres long' uses the measure template and, in another bullet, to report a comparison with a measure as unmapped.
   - P00 · part-whole · r1 "The parcel weighs a pound.": The Not this template section of part-whole and stative-relation state that a measure like 'weighs a pound' has no template yet and should be reported as unmapped (G00), contradicting the measure template which explicitly covers 'weighs <n> <unit>'.
@@ -1214,7 +1215,9 @@ Mismatches: none
   - P00 · part-whole · r3 "The parcel weighs a pound.": The 'Not this template' section of part-whole and stative-relation states that 'weighs a pound, costs a dollar' has no template yet (G00), contradicting the measure template which explicitly covers 'weighs / costs / measures <n> <unit>'.
 
 Abstain cases (what the parser did, per run):
+- "Yusra swept the yard once a week for two years." (target `frequency`): r1 target_fired [activity×1, frequency×1, named-entity×1, range×1, witness×1; unmapped G00] · r2 target_fired [activity×1, frequency×1, named-entity×1, range×1, witness×1; unmapped G00] · r3 target_fired [activity×1, frequency×1, named-entity×1, range×1, witness×1; unmapped G00]
 - "The stew is too hot." (target `degree`): r1 target_fired [degree×1, witness×1] · r2 target_fired [degree×1, witness×1] · r3 target_fired [degree×1, witness×1]
+- "For two weeks, Ilse did not sing." (gap G00): r1 gap_reported [named-entity×1; unmapped G00] · r2 gap_reported [named-entity×1; unmapped G00] · r3 gap_reported [named-entity×1; unmapped G00]
 
 Mismatches: none
 
@@ -1297,25 +1300,26 @@ Mismatches: none
 
 ## negation — held_out
 
-7 cases, 20 records (ok 20; stale prompt 20; stale manifest 17, unstamped 3) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+8 cases, 23 records (ok 23; stale prompt 23; stale manifest 20, unstamped 3) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
 | positive | 6 | 17 | 17 | 17 | 17 |
-| abstain | 1 | 3 | 0 (false fires) | – | 3 |
+| abstain | 2 | 6 | 0 (false fires) | – | 6 |
 
-- selection: fire cases fired 17/17 · abstain cases false fires 0/3
+- selection: fire cases fired 17/17 · abstain cases false fires 0/6
 - fill: exact 17/17 among fires
-- stability: pairwise agreement 1.0 (7 cases, 19 pairs), unanimous 7/7
-- type check: 20/20 emitted parses type
+- stability: pairwise agreement 1.0 (8 cases, 22 pairs), unanimous 8/8
+- type check: 23/23 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 68/68 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 20 calls · in 2,243,033 · cached 1,817,936 (81% of the input) · out 3,374 · thinking 1,927 (calls with thought tokens: 5)
+- spans: 71/71 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 23 calls · in 2,679,788 · cached 2,248,544 (84% of the input) · out 3,719 · thinking 3,240 (calls with thought tokens: 8)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
 - "Teodor did not mend the ladder in exchange for a loaf." (gap G00): r1 gap_reported [named-entity×1; unmapped G00] · r2 gap_reported [named-entity×1; unmapped G00] · r3 gap_reported [named-entity×1; unmapped G00]
+- "For two weeks, Ilse did not sing." (gap G00): r1 gap_reported [named-entity×1; unmapped G00] · r2 gap_reported [named-entity×1; unmapped G00] · r3 gap_reported [named-entity×1; unmapped G00]
 
 Mismatches: none
 
@@ -1535,25 +1539,27 @@ Mismatches: none
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 35 | 105 | 104 | 104 | 104 |
+| positive | 33 | 99 | 99 | 99 | 99 |
 | contrast | 1 | 3 | 3 | 3 | 3 |
 | scoped | 4 | 12 | 12 | 12 | 12 |
-| abstain | 10 | 30 | 0 (false fires) | – | 30 |
+| abstain | 12 | 36 | 0 (false fires) | – | 36 |
 
-- selection: fire cases fired 119/120 · abstain cases false fires 0/30
-- fill: exact 119/119 among fires
-- stability: pairwise agreement 0.987 (50 cases, 150 pairs), unanimous 49/50
+- selection: fire cases fired 114/114 · abstain cases false fires 0/36
+- fill: exact 114/114 among fires
+- stability: pairwise agreement 1.0 (50 cases, 150 pairs), unanimous 50/50
 - type check: 147/147 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 745/745 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 150 calls · in 17,532,102 · cached 16,569,172 (95% of the input) · out 35,885 · thinking 55,592 (calls with thought tokens: 81)
+- spans: 747/747 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 150 calls · in 17,782,146 · cached 16,810,389 (95% of the input) · out 36,150 · thinking 56,860 (calls with thought tokens: 87)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
 - "Teodor voted against the plan." (target `oblique`): r1 target_fired [activity×1, named-entity×1, oblique×1, witness×1] · r2 target_fired [activity×1, named-entity×1, oblique×1, witness×1] · r3 target_fired [activity×1, named-entity×1, oblique×1, witness×1]
+- "Corvisia is a genus of aquatic beetles." (target `copular`): r1 target_fired [copular×1, named-entity×1] · r2 target_fired [copular×1, named-entity×1] · r3 target_fired [copular×1, named-entity×1]
 - "The ferret in the barn slept." (target `locative`): r1 target_fired [activity×1, locative×1, witness×2] · r2 target_fired [activity×1, locative×1, witness×2] · r3 target_fired [activity×1, locative×1, witness×2]
 - "Yusra drank a cup of tea." (target `measure`): r1 target_fired [activity×1, measure×1, named-entity×1, witness×1] · r2 target_fired [activity×1, measure×1, named-entity×1, witness×1] · r3 target_fired [activity×1, measure×1, named-entity×1, witness×1]
+- "Marenthia is a genus of water ferns." (target `copular`): r1 target_fired [copular×1, named-entity×1] · r2 target_fired [copular×1, named-entity×1] · r3 target_fired [copular×1, named-entity×1]
 - "Teodor was charged with conspiracy to burn the mill." (gap G00): r1 gap_reported [activity×1, named-entity×1, oblique×1; unmapped G00] · r2 gap_reported [activity×1, named-entity×1, oblique×1; unmapped G00] · r3 gap_reported [activity×1, named-entity×1, oblique×1; unmapped G00]
 - "There was no sign that the ferret escaped." (gap G00): r1 gap_reported [nothing fired; unmapped G00] · r2 gap_reported [nothing fired; unmapped G00] · r3 gap_reported [nothing fired; unmapped G00]
 - "Ottoline wants evidence that Bram mended the gate." (gap G00): r1 gap_reported [named-entity×2, psych×1; unmapped G00] · r2 gap_reported [named-entity×2, psych×1; unmapped G00] · r3 gap_reported [named-entity×2, psych×1; unmapped G00]
@@ -1562,8 +1568,7 @@ Abstain cases (what the parser did, per run):
 - "Lamine washed the quilt of Teodor." (target `witness`): r1 target_fired [activity×1, named-entity×2, witness×1] · r2 target_fired [activity×1, named-entity×2, witness×1] · r3 target_fired [activity×1, named-entity×2, witness×1]
 - "Yusra went to the market to buy a thermos." (target `purpose`): r1 target_fired [acquisition×1, motion×1, named-entity×1, purpose×1, witness×2] · r2 target_fired [acquisition×1, motion×1, named-entity×1, purpose×1, witness×2] · r3 target_fired [acquisition×1, motion×1, named-entity×1, purpose×1, witness×2]
 
-Mismatches:
-- positive · "Ines said there was a possibility that the miller will ride to the barn." · r2: postmodifier did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `(Member sk_barn_* barn)`, `(Member sk_miller_* miller)`, `(Theme sk_say_* _)`, `Theme/And/(Member sk_possibility_* possibility)`, `Theme/And/(That sk_possibility_* _)`, `Theme/And/That/And/(Agent sk_ride_* sk_miller_*)`, `Theme/And/That/And/(Future sk_ride_*)`, `Theme/And/That/And/(Goal sk_ride_* sk_barn_*)`, `Theme/And/That/And/(Member sk_ride_* ride)` · kinds: core-link, relation, role, temporal
+Mismatches: none
 
 ## psych — held_out
 
@@ -1798,58 +1803,63 @@ Mismatches: none
 
 ## time — held_out
 
-49 cases, 147 records (ok 147; stale prompt 147; stale manifest 57, unstamped 90) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+72 cases, 216 records (ok 216; stale prompt 216; stale manifest 126, unstamped 90) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 41 | 123 | 123 | 123 | 123 |
-| scoped | 3 | 9 | 9 | 9 | 9 |
+| positive | 54 | 162 | 162 | 162 | 162 |
+| contrast | 2 | 6 | 6 | 6 | 6 |
+| scoped | 8 | 24 | 24 | 24 | 24 |
 | optional | 1 | 3 | 3 | 3 | 3 |
-| abstain | 4 | 12 | 0 (false fires) | – | 12 |
+| abstain | 7 | 21 | 0 (false fires) | – | 21 |
 
-- selection: fire cases fired 135/135 · abstain cases false fires 0/12
-- fill: exact 135/135 among fires
-- stability: pairwise agreement 1.0 (49 cases, 147 pairs), unanimous 49/49
-- type check: 147/147 emitted parses type
+- selection: fire cases fired 195/195 · abstain cases false fires 0/21
+- fill: exact 195/195 among fires
+- stability: pairwise agreement 0.986 (72 cases, 216 pairs), unanimous 71/72
+- type check: 216/216 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): content-unaccounted 2
   - r1 "The audit took place on Monday.": content-unaccounted: 'took', 'place': outside every span, neither parsed nor reported
   - r3 "The audit took place on Monday.": content-unaccounted: 'took', 'place': outside every span, neither parsed nor reported
-- spans: 510/510 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 147 calls · in 12,331,989 · cached 11,570,156 (94% of the input) · out 24,558 · thinking 1,602 (calls with thought tokens: 3)
+- spans: 765/765 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 216 calls · in 22,425,681 · cached 21,449,560 (96% of the input) · out 37,748 · thinking 32,211 (calls with thought tokens: 75)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
+- "Ines left immediately after the audit." (gap G02): r1 gap_reported [motion×1, named-entity×1, time-relation×1, witness×1; unmapped G02] · r2 gap_reported [motion×1, named-entity×1, time-relation×1, witness×1; unmapped G02] · r3 gap_reported [motion×1, named-entity×1, time-relation×1, witness×1; unmapped G02]
 - "Teodor reads every day." (target `frequency`): r1 target_fired [activity×1, frequency×1, named-entity×1] · r2 target_fired [activity×1, frequency×1, named-entity×1] · r3 target_fired [activity×1, frequency×1, named-entity×1]
+- "Yusra rang the bell early." (target `manner`): r1 target_fired [activity×1, manner×1, named-entity×1, witness×1] · r2 target_fired [activity×1, manner×1, named-entity×1, witness×1] · r3 target_fired [activity×1, manner×1, named-entity×1, witness×1]
 - "Lamine left after the audit." (target `time-relation`): r1 target_fired [motion×1, named-entity×1, time-relation×1, witness×1] · r2 target_fired [motion×1, named-entity×1, time-relation×1, witness×1] · r3 target_fired [motion×1, named-entity×1, time-relation×1, witness×1]
+- "A heron in mid dive was fishing." (target `postmodifier`): r1 target_fired [activity×1, postmodifier×1, witness×1] · r2 target_fired [activity×1, postmodifier×1, witness×1] · r3 target_fired [activity×1, postmodifier×1, witness×1]
 - "Lamine waited at the market." (target `location`): r1 target_fired [activity×1, location×1, named-entity×1, witness×1] · r2 target_fired [activity×1, location×1, named-entity×1, witness×1] · r3 target_fired [activity×1, location×1, named-entity×1, witness×1]
-- "Ottoline immediately left." (gap G02): r1 gap_reported [motion×1, named-entity×1; unmapped G02] · r2 gap_reported [motion×1, named-entity×1; unmapped G02] · r3 gap_reported [motion×1, named-entity×1; unmapped G02]
+- "Yusra has since moved." (gap G02): r1 gap_reported [motion×1, named-entity×1; unmapped G02] · r2 gap_reported [motion×1, named-entity×1; unmapped G02] · r3 gap_reported [motion×1, named-entity×1; unmapped G02]
 
 Mismatches: none
 
 ## time-relation — held_out
 
-39 cases, 117 records (ok 117; stale prompt 117; stale manifest 24, unstamped 93) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+45 cases, 135 records (ok 135; stale prompt 135; stale manifest 42, unstamped 93) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 32 | 96 | 96 | 96 | 96 |
-| scoped | 3 | 9 | 9 | 9 | 9 |
+| positive | 36 | 108 | 108 | 108 | 108 |
+| scoped | 4 | 12 | 12 | 12 | 12 |
 | optional | 1 | 3 | 3 | 3 | 3 |
-| abstain | 3 | 9 | 0 (false fires) | – | 9 |
+| abstain | 4 | 12 | 0 (false fires) | – | 12 |
 
-- selection: fire cases fired 108/108 · abstain cases false fires 0/9
-- fill: exact 108/108 among fires
-- stability: pairwise agreement 1.0 (39 cases, 117 pairs), unanimous 39/39
-- type check: 117/117 emitted parses type
+- selection: fire cases fired 123/123 · abstain cases false fires 0/12
+- fill: exact 123/123 among fires
+- stability: pairwise agreement 1.0 (45 cases, 135 pairs), unanimous 45/45
+- type check: 135/135 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 555/555 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 117 calls · in 8,838,456 · cached 8,391,868 (95% of the input) · out 26,042 · thinking 2,075 (calls with thought tokens: 3)
+- spans: 645/645 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 135 calls · in 11,460,105 · cached 10,965,962 (96% of the input) · out 30,235 · thinking 11,699 (calls with thought tokens: 21)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
 - "Teodor will leave tomorrow." (target `time`): r1 target_fired [motion×1, named-entity×1, time×1] · r2 target_fired [motion×1, named-entity×1, time×1] · r3 target_fired [motion×1, named-entity×1, time×1]
+- "Teodor was a miller then." (gap G02): r1 gap_reported [copular×1, named-entity×1; unmapped G02] · r2 gap_reported [copular×1, named-entity×1; unmapped G02] · r3 gap_reported [copular×1, named-entity×1; unmapped G02]
 - "Since the ferret slept, Yusra sang." (target `link`): r1 target_fired [activity×2, link×1, named-entity×1, witness×1] · r2 target_fired [activity×2, link×1, named-entity×1, witness×1] · r3 target_fired [activity×2, link×1, named-entity×1, witness×1]
 - "Whenever Yusra sang, the ferret hid." (target `frequency`): r1 target_fired [activity×2, frequency×1, named-entity×1, witness×1] · r2 target_fired [activity×2, frequency×1, named-entity×1, witness×1] · r3 target_fired [activity×2, frequency×1, named-entity×1, witness×1]
 

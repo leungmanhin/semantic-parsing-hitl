@@ -1,0 +1,109 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s9912afa110",
+    "text": "The grey ferret is very near a blue thermos."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145584,
+    "output": 194,
+    "thinking": 436,
+    "total": 146214,
+    "cached": 143535,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145584,
+    "candidatesTokenCount": 194,
+    "totalTokenCount": 146214,
+    "cachedContentTokenCount": 143535,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145584
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143535
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 194
+      }
+    ],
+    "thoughtsTokenCount": 436,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s9912afa110\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"definite\": true, \"props\": [\"grey\"], \"span\": \"The grey ferret\"}, {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"thermos\", \"props\": [\"blue\"], \"span\": \"a blue thermos\"}, {\"t\": \"locative\", \"id\": \"l1\", \"thing\": \"@x1\", \"place\": \"@x2\", \"head\": \"Near\", \"preposition\": \"near\", \"tense\": \"present\", \"span\": \"The grey ferret is very near a blue thermos\"}, {\"t\": \"extent\", \"id\": \"a1\", \"event\": \"@l1\", \"level\": \"very\", \"span\": \"very\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s9912afa110",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "definite": true,
+        "props": [
+          "grey"
+        ],
+        "span": "The grey ferret"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "thermos",
+        "props": [
+          "blue"
+        ],
+        "span": "a blue thermos"
+      },
+      {
+        "t": "locative",
+        "id": "l1",
+        "thing": "@x1",
+        "place": "@x2",
+        "head": "Near",
+        "preposition": "near",
+        "tense": "present",
+        "span": "The grey ferret is very near a blue thermos"
+      },
+      {
+        "t": "extent",
+        "id": "a1",
+        "event": "@l1",
+        "level": "very",
+        "span": "very"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 2,
+  "case": {
+    "template": "extent",
+    "section": "held_out",
+    "index": 23,
+    "category": "positive",
+    "text": "The grey ferret is very near a blue thermos.",
+    "key": "9912afa110"
+  }
+}

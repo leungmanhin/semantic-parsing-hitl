@@ -1,0 +1,141 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s2015dbc130",
+    "text": "No one knows how herons nest."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145582,
+    "output": 350,
+    "thinking": 1133,
+    "total": 147065,
+    "cached": 143533,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145582,
+    "candidatesTokenCount": 350,
+    "totalTokenCount": 147065,
+    "cachedContentTokenCount": 143533,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145582
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143533
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 350
+      }
+    ],
+    "thoughtsTokenCount": 1133,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s2015dbc130\",\n  \"instances\": [\n    {\"t\": \"range\", \"id\": \"q1\", \"class\": \"person\", \"quantifier\": \"no\", \"span\": \"No one\"},\n    {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"how\", \"span\": \"how\"},\n    {\"t\": \"range\", \"id\": \"q2\", \"class\": \"heron\", \"span\": \"herons\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"nest\", \"actor\": \"@q2\", \"tense\": \"present\", \"span\": \"herons nest\"},\n    {\"t\": \"attitude\", \"id\": \"a2\", \"verb\": \"know\", \"holder\": \"@q1\", \"question\": [\"@r2\"], \"factive\": true, \"tense\": \"present\", \"span\": \"No one knows how herons nest\"},\n    {\"t\": \"manner\", \"id\": \"a1\", \"event\": \"@e1\", \"manner\": \"@w1\", \"span\": \"how\"},\n    {\"t\": \"generic\", \"id\": \"r2\", \"ranges\": [\"@q2\"], \"over\": [\"@e1\"], \"span\": \"how herons nest\"},\n    {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@a2\"], \"span\": \"No one knows how herons nest\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s2015dbc130",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "person",
+        "quantifier": "no",
+        "span": "No one"
+      },
+      {
+        "t": "wh",
+        "id": "w1",
+        "word": "how",
+        "span": "how"
+      },
+      {
+        "t": "range",
+        "id": "q2",
+        "class": "heron",
+        "span": "herons"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "nest",
+        "actor": "@q2",
+        "tense": "present",
+        "span": "herons nest"
+      },
+      {
+        "t": "attitude",
+        "id": "a2",
+        "verb": "know",
+        "holder": "@q1",
+        "question": [
+          "@r2"
+        ],
+        "factive": true,
+        "tense": "present",
+        "span": "No one knows how herons nest"
+      },
+      {
+        "t": "manner",
+        "id": "a1",
+        "event": "@e1",
+        "manner": "@w1",
+        "span": "how"
+      },
+      {
+        "t": "generic",
+        "id": "r2",
+        "ranges": [
+          "@q2"
+        ],
+        "over": [
+          "@e1"
+        ],
+        "span": "how herons nest"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@a2"
+        ],
+        "span": "No one knows how herons nest"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 3,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 25,
+    "category": "scoped",
+    "text": "No one knows how herons nest.",
+    "key": "2015dbc130"
+  }
+}

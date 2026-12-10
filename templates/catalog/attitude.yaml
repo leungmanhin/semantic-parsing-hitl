@@ -6,13 +6,14 @@
 # not on their own, so a non-factive attitude asserts nothing about the complement. A factive
 # attitude (know, realize …) presupposes the complement: it is also emitted flat, at the top
 # level, whatever scope the attitude itself sits in — a presupposition projects through
-# negation ("Yusra does not know that P" still says P). A YES / NO QUESTION as the complement
-# (wonders whether P, does not know if P) is listed in `question` instead and sealed under the
-# substrate's Whether: (Theme e (Whether P)) — asked, never stated, so even a factive verb states
-# nothing of it flat. When none of the complement can be kept (a clause no template covers, a
-# wh-question), the attitude stands alone with its content EMPTY — the holder said, believes or
-# wonders something — and the complement is reported as unmapped; a negated attitude with nothing
-# to seal says nothing and is reported whole.
+# negation ("Yusra does not know that P" still says P). A QUESTION as the complement (wonders
+# whether P, does not know if P, knows who left) is listed in `question` instead and sealed:
+# (Theme e (Whether P)) for a yes / no question, (Theme e (Question $who P)) for a wh-question,
+# whose wh instance fills the slot the answer would fill and is written as a variable bound there —
+# asked, never stated, so even a factive verb states nothing of it flat. When none of the
+# complement can be kept (a clause no template covers), the attitude stands alone with its content
+# EMPTY — the holder said, believes or wonders something — and the complement is reported as
+# unmapped; a negated attitude with nothing to seal says nothing and is reported whole.
 
 id: attitude
 family: predication
@@ -79,6 +80,7 @@ trigger:
     - "<clause>, according to <holder>"          # the same, after the clause
     - "<event noun> was <place> <time>, <holder> V-ed"   # the closure was in the granary on Friday, Marisol said: the content names the eventive witness; its place and time follow it
     - "<holder> wonders / knows whether / if <clause>"  # a yes / no question: the clause in `question`, sealed under Whether
+    - "<holder> wonders / knows who / what / which <N> / where / when / why / how … <clause>"  # a wh-question: the clause in `question`, a wh instance in the slot the answer fills
     - "<holder> V that <clause no template covers>"  # the content EMPTY, the clause reported as unmapped (not under a negation)
   boundary:                   # looks like an attitude but is not one
     - >-
@@ -92,8 +94,8 @@ trigger:
       a liking or a dislike of an action — likes to send blankets, enjoys sending blankets: a psych
       state whose stimulus is the clause
     - >-
-      asking — asks whether, asked who left: one asks someone, a communication (a whether or if
-      question its `question`, a wh-question reported); wondering or knowing whether stays here
+      asking — asks whether, asked who left: one asks someone, a communication (the question its
+      `question`); wondering or knowing whether, or who, stays here
     - >-
       an addressee — told Henrike that P, informed Marisol that P: a communication with a
       recipient of the message, not an attitude of the subject alone
@@ -121,9 +123,9 @@ slots:
   holder:  {type: filler, class: Entity, role: Experiencer, required: true,
             doc: "who holds the attitude: the subject; for an attribution, the source named after according to (a person, a body, a document)"}
   content: {type: refs, class: Proposition, required: false,
-            doc: "the complement clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group (the potters each left); for an infinitival complement, its predication with the holder (or the object) as its actor; the referents it mentions are not listed — except an EVENT NOUN predicated of a place or a time by be (the closure was in the granary on Friday, Marisol said), which has no predication: list the eventive witness itself, and its place and time follow it into the seal; an EXISTENTIAL complement (Marisol suspects that there is a stork) is the indefinite witness itself, sealed whole — its existence is the claim; never an attachment (a time, an oblique, a purpose): it follows its head. Left out when none of the complement can be kept (a wh-question, a clause no template covers): the attitude alone, the complement reported as unmapped"}
+            doc: "the complement clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group (the potters each left); for an infinitival complement, its predication with the holder (or the object) as its actor; the referents it mentions are not listed — except an EVENT NOUN predicated of a place or a time by be (the closure was in the granary on Friday, Marisol said), which has no predication: list the eventive witness itself, and its place and time follow it into the seal; an EXISTENTIAL complement (Marisol suspects that there is a stork) is the indefinite witness itself, sealed whole — its existence is the claim; never an attachment (a time, an oblique, a purpose): it follows its head. Left out when none of the complement can be kept (a clause no template covers, a choice between two clauses): the attitude alone, the complement reported as unmapped"}
   question: {type: refs, class: Proposition, required: false,
-             doc: "a YES / NO question as the complement — wonders whether P, does not remember if P: the clause asked about, listed as for `content`; never stated, whatever the verb. A wh-question (who, what, how …) or a choice (whether P or Q) fills neither slot: report it as unmapped (G00)"}
+             doc: "a QUESTION as the complement — wonders whether P, does not remember if P, knows who left: the clause asked about, listed as for `content`; never stated, whatever the verb. A WH-QUESTION (who, what, which N, whose, where, when, why, how, how many …) is written exactly as the direct question would be, with a wh instance in the slot the answer fills (knows who fed the stork: the feeding, its actor the wh instance), and with NO question instance. A choice (whether P or Q) fills neither slot: report it as unmapped (G00)"}
   factive: {type: bool, required: true,
             doc: "true when the verb or adjective presupposes the complement (know, realize, discover, learn, notice, remember, regret; aware, glad, sorry, surprised, upset, proud, happy / angry that), false otherwise (believe, think, suppose, assume, suspect, doubt, hope, fear, expect, claim, say, want, wish, intend, plan, decide, promise, agree; sure, certain, confident, convinced, afraid, worried, and every adjective with a to-infinitive; an attribution, according_to)"}
   tense:   {type: enum, values: [past, present, future], required: true,
@@ -142,7 +144,7 @@ emits:
   - atom: "(Experiencer @id {holder})"
   - atom: "(Theme @id {content})"           # the complement, sealed as one term
     if_filled: content                      # none when nothing of it could be kept
-  - atom: "(Theme @id (Whether {question}))"   # a yes / no question, sealed: asked, never stated —
+  - atom: "(Theme @id {question|asked})"         # a question, sealed — (Whether P), or (Question $who P) when the clause holds a wh instance: asked, never stated —
     if_filled: question                         # no flat statement, whatever `factive` says
   - atom: "{content}"                       # a factive's complement is presupposed: also stated flat,
     each: content                           # one statement per conjunct,
@@ -176,12 +178,15 @@ notes:
     believes or wonders something, with its own time and place; a negated attitude with nothing
     left to seal says nothing, so the whole clause is reported.
   - >-
-    A yes / no question has a slot of its own, not `content`: the factive shape states the content
+    A question has a slot of its own, not `content`: the factive shape states the content
     flat, and knowing WHETHER P presupposes neither P nor its denial. Asking against knowing (wonders
     whether against knows whether) is the verb's own word; `factive` keeps the verb's value and
     states nothing here. The head is the substrate's Whether. A wh-question (knows who left, how it
-    works) needs the asked place bound inside the seal — the substrate's Question head — and the
-    emitter allows an asked word only in a question TEXT; until that exists it stays reported.
+    works) is sealed under the substrate's Question head, its asked word a variable bound there:
+    (Theme e (Question $who P)). The wh instance stands at the top of its question — outside every
+    scope inside it, as a direct question's asked word is outside every scope of the text — with
+    its own atoms (which N's class, why's reason link). Nothing is stated of P or of an answer: that
+    someone left can be cancelled (who, if anyone, left), so even a factive verb states nothing flat.
 
 depends_on: [named-entity, witness, transfer, negation, modal]     # what states the complement
 composes_with: [negation, modal, time]
@@ -514,14 +519,135 @@ examples:
         - {t: witness, id: x1, class: quilt, definite: true}
         - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: present}
         - {t: attitude, id: a1, verb: wonder, holder: "@n1", question: ["@e1"], factive: false, tense: past}
-    - category: contrast
-      note: a wh-question has no slot yet — the attitude alone, its content empty; the question reported
+    - category: positive
+      note: a wh-question as the complement — its clause in question with the wh instance where the answer goes (the manner of the escaping), sealed under Question with the asked word bound; nothing is said of an escape
       text: "Teodor knows how the ferret escaped."
       instances:
         - {t: named-entity, id: n1, name: "Teodor"}
-        - {t: attitude, id: a1, verb: know, holder: "@n1", factive: true, tense: present}
-      unmapped:
-        - {span: "how the ferret escaped", code: G00}
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: wh, id: w1, word: how}
+        - {t: motion, id: e1, verb: escape, mover: "@x1", tense: past}
+        - {t: manner, id: d1, event: "@e1", manner: "@w1"}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@e1"], factive: true, tense: present}
+    - category: scoped
+      note: the same kind denied — the negation over the knowing, the question sealed inside it; who as the clause's actor
+      text: "Corvin does not know who painted the gate."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: wh, id: w1, word: who}
+        - {t: activity, id: e1, verb: paint, actor: "@w1", patient: "@x1", tense: past}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@e1"], factive: true, tense: present}
+        - {t: negation, id: s1, over: ["@a1"]}
+    - category: positive
+      note: a generalization inside the question — the rule over herons sealed under Question, the asked manner one variable for the whole kind
+      text: "Ines knows how herons nest."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: range, id: q1, class: heron}
+        - {t: wh, id: w1, word: how}
+        - {t: activity, id: e1, verb: nest, actor: "@q1", tense: present}
+        - {t: manner, id: d1, event: "@e1", manner: "@w1"}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@e1"]}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@r1"], factive: true, tense: present}
+    - category: scoped
+      note: the same under no one — a rule over person at strength 0, the question with its own rule sealed in the consequent
+      text: "No one knows how herons nest."
+      instances:
+        - {t: range, id: q1, class: person, quantifier: "no", predicate: know}
+        - {t: range, id: q2, class: heron}
+        - {t: wh, id: w1, word: how}
+        - {t: activity, id: e1, verb: nest, actor: "@q2", tense: present}
+        - {t: manner, id: d1, event: "@e1", manner: "@w1"}
+        - {t: generic, id: r2, ranges: ["@q2"], over: ["@e1"]}
+        - {t: attitude, id: a1, verb: know, holder: "@q1", question: ["@r2"], factive: true, tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@a1"]}
+    - category: positive
+      note: which with a noun — the wh carries the class, stated inside the question beside the clause
+      text: "Wren knows which quilt Lamine sold."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: wh, id: w1, word: which, class: quilt}
+        - {t: transfer, id: e1, verb: sell, giver: "@n2", object: "@w1", tense: past}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@e1"], factive: true, tense: present}
+    - category: scoped
+      note: a denial inside the question — the asked word stands outside it (of herons, which one did not fly), still inside the question
+      text: "Teodor knows which heron did not fly."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: wh, id: w1, word: which, class: heron}
+        - {t: motion, id: e1, verb: fly, mover: "@w1", tense: past}
+        - {t: negation, id: s1, over: ["@e1"]}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@s1"], factive: true, tense: present}
+    - category: positive
+      note: why — the wh names the clause's event, and the reason link is written inside the question
+      text: "Ines wondered why Bram laughed."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: activity, id: e1, verb: laugh, actor: "@n2", tense: past}
+        - {t: wh, id: w1, word: why, reason_of: "@e1"}
+        - {t: attitude, id: a1, verb: wonder, holder: "@n1", question: ["@e1"], factive: false, tense: past}
+    - category: positive
+      note: where — a location on the clause's event, its place the wh
+      text: "Wren knows where Ilse sang."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: named-entity, id: n2, name: "Ilse"}
+        - {t: activity, id: e1, verb: sing, actor: "@n2", tense: past}
+        - {t: wh, id: w1, word: where}
+        - {t: location, id: l1, event: "@e1", place: "@w1", head: Location, preposition: where}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@e1"], factive: true, tense: present}
+    - category: positive
+      note: how many — the wh is the group's count, a number bound in the question
+      text: "Corvin knows how many ladders Bram mended."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: wh, id: w1, word: "how many"}
+        - {t: group, id: g1, class: ladder, count: "@w1"}
+        - {t: activity, id: e1, verb: mend, actor: "@n2", patient: "@g1", tense: past}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@e1"], factive: true, tense: present}
+    - category: positive
+      note: how long — the amount and its unit are two asked places, both bound in the question
+      text: "Yusra knows how long Lamine rowed."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: wh, id: w1, word: "how long"}
+        - {t: activity, id: e1, verb: row, actor: "@n2", tense: past}
+        - {t: measure, id: m1, event: "@e1", head: Measure, dimension: duration, magnitude: "@w1", unit: "@w1"}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@e1"], factive: true, tense: present}
+    - category: positive
+      note: what as the clause's object, after a verb of remembering
+      text: "Ilse remembers what Bram washed."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: wh, id: w1, word: what}
+        - {t: activity, id: e1, verb: wash, actor: "@n2", patient: "@w1", tense: past}
+        - {t: attitude, id: a1, verb: remember, holder: "@n1", question: ["@e1"], factive: true, tense: present}
+    - category: positive
+      note: a question TEXT that holds an embedded question — the text asks yes or no; the inner asked word stays bound and is no answer
+      text: "Does Corvin know who painted the gate?"
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: wh, id: w1, word: who}
+        - {t: activity, id: e1, verb: paint, actor: "@w1", patient: "@x1", tense: past}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@e1"], factive: true, tense: present}
+        - {t: question, id: a2}
+    - category: positive
+      note: the text's own asked word beside an embedded one — who knows is the answer; who mended is bound in its question
+      text: "Who knows who mended the ladder?"
+      instances:
+        - {t: wh, id: w1, word: who}
+        - {t: witness, id: x1, class: ladder, definite: true}
+        - {t: wh, id: w2, word: who}
+        - {t: activity, id: e1, verb: mend, actor: "@w2", patient: "@x1", tense: past}
+        - {t: attitude, id: a1, verb: know, holder: "@w1", question: ["@e1"], factive: true, tense: present}
+        - {t: question, id: a2}
     - category: positive
       note: the object acts in the complement
       text: "Teodor expects Lamine to come."

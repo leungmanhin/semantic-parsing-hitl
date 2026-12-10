@@ -4,8 +4,9 @@
 # clause (that Lamine sold the spindle: the ids of the instances that state it, in `content`,
 # rendered sealed inside the Theme exactly as an attitude's complement is). At most one of the
 # two is filled. Telling does not make the message true: the clause is never asserted on its own.
-# A YES / NO QUESTION asked or told (asked Joost whether P, was not told if P) is listed in
-# `question` instead and sealed under the substrate's Whether: (Theme e (Whether P)).
+# A QUESTION asked or told (asked Joost whether P, was not told if P, asked who left) is listed in
+# `question` instead and sealed: (Theme e (Whether P)) for a yes / no question, (Theme e (Question
+# $who P)) for a wh-question, its wh instance a variable bound there.
 
 id: communication
 family: predication
@@ -38,7 +39,8 @@ trigger:
     - "<addressee> was V-ed that <clause>"           # passive: the speaker is unstated
     - "<speaker> asked / told <addressee> to <V2> …"  # a request: the content is an imperative
     - "<addressee> was asked about <topic>"      # a topic alone: neither message nor content; the topic an oblique About on the event
-    - "<speaker> asked <addressee> whether / if <clause>"  # a yes / no question: the clause in `question`, sealed under Whether; a wh-question (who …) is reported, the content EMPTY
+    - "<speaker> asked <addressee> whether / if <clause>"  # a yes / no question: the clause in `question`, sealed under Whether
+    - "<speaker> asked / told <addressee> who / what / which <N> / where / when / why / how … <clause>"  # a wh-question: the clause in `question`, a wh instance in the slot the answer fills
   boundary:                   # looks like a communication but is not one
     - >-
       a reporting verb with no addressee and a CLAUSE — said that P, claimed that P, announced
@@ -68,15 +70,15 @@ slots:
   message:   {type: filler, class: Entity, role: Theme, required: false,
               doc: "the message as a thing: the news, a secret, the result"}
   content:   {type: refs, class: Proposition, required: false,
-              doc: "the message as a clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group, or the imperative instance for a request; the referents it mentions are not listed. Left out when none of the clause can be kept (a wh-question, a clause no template covers): the communication alone, the clause reported as unmapped"}
+              doc: "the message as a clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group, or the imperative instance for a request; the referents it mentions are not listed. Left out when none of the clause can be kept (a clause no template covers, a choice between two clauses): the communication alone, the clause reported as unmapped"}
   question:  {type: refs, class: Proposition, required: false,
-              doc: "a YES / NO question asked or told — asked Henrike whether P, told Joost if P: the clause asked about, listed as for `content`; never stated. A wh-question (who, what, how …) or a choice (whether P or Q) fills no slot: report it as unmapped (G00)"}
+              doc: "a QUESTION asked or told — asked Henrike whether P, told Joost if P, asked who left: the clause asked about, listed as for `content`; never stated. A WH-QUESTION (who, what, which N, whose, where, when, why, how, how many …) is written exactly as the direct question would be, with a wh instance in the slot the answer fills (asked who fed the stork: the feeding, its actor the wh instance), and with NO question instance. A choice (whether P or Q) fills no slot: report it as unmapped (G00)"}
   tense:     {type: enum, values: [past, present, future], required: true,
               doc: "the clause's tense; present is recorded, not inferred"}
   aspect:    {type: enum, values: [simple, progressive, perfect, perfect_progressive, about_to, due_to, would, going_to], required: false, default: simple,
              doc: "simple; progressive for be V-ing; perfect for have V-ed; perfect_progressive for have been V-ing; about_to for be about to V / on the point of V-ing and due_to for be due to V / be to V / be set to V — the PROSPECTIVE aspect, the event upcoming at the clause's time, the word kept as the value (be going to V is the future tense, not a prospective); would for a future seen from a past moment (said the granary would flood, hoped the bridge would hold) and going_to for was / were going to V — the same PROSPECTIVE, with tense past; a would that tells what then happened (would later marry) is the plain past, and a would with no if-clause and no past moment is the modal's Would"}
 
-at_most_one: [[message, content, question]]     # the message is a thing, a clause or a yes / no question, never two; none when only the topic is stated (asked about the flood: an oblique About on the event)
+at_most_one: [[message, content, question]]     # the message is a thing, a clause or a question, never two; none when only the topic is stated (asked about the flood: an oblique About on the event)
 
 mints: {id: Event}
 
@@ -90,7 +92,7 @@ emits:
     if_filled: message
   - atom: "(Theme @id {content})"          # the clause, sealed as one term
     if_filled: content
-  - atom: "(Theme @id (Whether {question}))"   # a yes / no question, sealed: asked, never stated
+  - atom: "(Theme @id {question|asked})"         # a question, sealed — (Whether P), or (Question $who P) when the clause holds a wh instance: asked, never stated
     if_filled: question
   - atom: "(Past @id)"
     when: "tense == past or aspect == perfect or aspect == perfect_progressive"
@@ -111,15 +113,14 @@ notes:
     conveyed to the addressee; the message itself is the Theme, a thing or a sealed clause.
   - >-
     A conveyed clause keeps what the whole sentence still says without its unmapped part
-    (Unmapped spans). When none of it can be kept — a question asked, a clause no template
-    covers — the communication stands alone with its content empty: someone told or asked
+    (Unmapped spans). When none of it can be kept — a clause no template covers, a choice
+    asked — the communication stands alone with its content empty: someone told or asked
     someone something; a negated one with nothing left to seal says nothing.
   - >-
-    A yes / no question asked or told is sealed under Whether in a slot of its own, as in the
-    attitude template: asking whether P says nothing of P, and telling whether P says that an
-    answer was told, not which. A wh-question needs its asked place bound inside the seal (the
-    substrate's Question head) and the emitter allows an asked word only in a question TEXT, so it
-    stays reported until that exists.
+    A question asked or told is sealed in a slot of its own, as in the attitude template — a yes /
+    no question under Whether, a wh-question under Question with its asked word bound inside:
+    asking whether P says nothing of P, and telling whether P, or who left, says that an answer was
+    told, not which.
 
 depends_on: [named-entity, witness, transfer, negation, modal]     # what fills the slots
 composes_with: [negation, modal, time, location]
@@ -348,10 +349,42 @@ examples:
         - {t: communication, id: e1, verb: tell, addressee: "@n1", question: ["@c1"], tense: past}
         - {t: negation, id: s1, over: ["@e1"]}
     - category: positive
-      note: asking with no addressee stated — still a communication (one asks someone); the embedded question reported
+      note: a wh-question asked, with no addressee stated — still a communication (one asks someone); its clause in question with the wh instance as the actor, sealed under Question
       text: "Yusra asked who mended the barn."
       instances:
         - {t: named-entity, id: n1, name: "Yusra"}
-        - {t: communication, id: c1, verb: ask, speaker: "@n1", tense: past}
-      unmapped:
-        - {span: "who mended the barn", code: G00}
+        - {t: witness, id: x1, class: barn, definite: true}
+        - {t: wh, id: w1, word: who}
+        - {t: activity, id: e1, verb: mend, actor: "@w1", patient: "@x1", tense: past}
+        - {t: communication, id: c1, verb: ask, speaker: "@n1", question: ["@e1"], tense: past}
+    - category: positive
+      note: when, asked of an addressee — the wh names the clause's event, and the time link is written inside the question
+      text: "Bram asked Ottoline when Wren arrived."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: named-entity, id: n2, name: "Ottoline"}
+        - {t: named-entity, id: n3, name: "Wren"}
+        - {t: motion, id: e1, verb: arrive, mover: "@n3", tense: past}
+        - {t: wh, id: w1, word: when, event: "@e1"}
+        - {t: communication, id: c1, verb: ask, speaker: "@n1", addressee: "@n2", question: ["@e1"], tense: past}
+    - category: scoped
+      note: a wh-question not told, in the agentless passive — the addressee the subject, no speaker; the negation over the telling, the question sealed inside it
+      text: "Ilse was not told who had won."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: wh, id: w1, word: who}
+        - {t: activity, id: e1, verb: win, actor: "@w1", tense: past, aspect: perfect}
+        - {t: communication, id: c1, verb: tell, addressee: "@n1", question: ["@e1"], tense: past}
+        - {t: negation, id: s1, over: ["@c1"]}
+    - category: positive
+      note: two embedded questions, one inside the other — each asked word is bound by its own question
+      text: "Teodor asked who knew where Bram worked."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: wh, id: w1, word: who}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: activity, id: e1, verb: work, actor: "@n2", tense: past}
+        - {t: wh, id: w2, word: where}
+        - {t: location, id: l1, event: "@e1", place: "@w2", head: Location, preposition: where}
+        - {t: attitude, id: a1, verb: know, holder: "@w1", question: ["@e1"], factive: true, tense: past}
+        - {t: communication, id: c1, verb: ask, speaker: "@n1", question: ["@a1"], tense: past}

@@ -270,6 +270,7 @@
 (: Patient (-> Event Class Proposition))
 (: Pending (-> Event Proposition))
 (: Pending (-> Proposition Proposition))
+(: PeriodPart (-> TimeTerm Class Proposition))
 (: Permitted (-> Event Proposition))
 (: Permitted (-> Proposition Proposition))
 (: Possession (-> Entity Entity Proposition))

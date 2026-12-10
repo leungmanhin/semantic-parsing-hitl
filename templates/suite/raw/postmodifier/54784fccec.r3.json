@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "bdb538dabaa3b9ba97a85bf15a6e317187cd19475eff41379e97a1dd9d05ad1b",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
   "item": {
     "id": "s54784fccec",
     "text": "Corvisia is a genus of aquatic beetles."
   },
+  "mode": "default",
   "usage": {
-    "input": 105255,
-    "output": 162,
-    "thinking": null,
-    "total": 105417,
-    "cached": 103206,
+    "input": 145583,
+    "output": 190,
+    "thinking": 277,
+    "total": 146050,
+    "cached": 143534,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,30 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 105255,
-    "candidatesTokenCount": 162,
-    "totalTokenCount": 105417,
-    "cachedContentTokenCount": 103206,
+    "promptTokenCount": 145583,
+    "candidatesTokenCount": 190,
+    "totalTokenCount": 146050,
+    "cachedContentTokenCount": 143534,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 105255
+        "tokenCount": 145583
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 103206
+        "tokenCount": 143534
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 162
+        "tokenCount": 190
       }
-    ]
+    ],
+    "thoughtsTokenCount": 277,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s54784fccec\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvisia\", \"span\": \"Corvisia\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@n1\", \"predicate\": \"genus\", \"form\": \"noun\", \"tense\": \"present\", \"span\": \"Corvisia is a genus\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@n1\", \"head\": \"Of\", \"object\": \"beetle\", \"object_props\": [\"aquatic\"], \"span\": \"of aquatic beetles\"}], \"unmapped\": [], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"s54784fccec\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Corvisia\",\n      \"span\": \"Corvisia\"\n    },\n    {\n      \"t\": \"copular\",\n      \"id\": \"c1\",\n      \"subject\": \"@n1\",\n      \"predicate\": \"genus\",\n      \"form\": \"noun\",\n      \"phrase\": \"Of\",\n      \"phrase_object\": \"beetle\",\n      \"phrase_props\": [\"aquatic\"],\n      \"tense\": \"present\",\n      \"span\": \"Corvisia is a genus of aquatic beetles\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "s54784fccec",
     "instances": [
@@ -64,32 +67,26 @@
         "subject": "@n1",
         "predicate": "genus",
         "form": "noun",
-        "tense": "present",
-        "span": "Corvisia is a genus"
-      },
-      {
-        "t": "postmodifier",
-        "id": "a1",
-        "noun": "@n1",
-        "head": "Of",
-        "object": "beetle",
-        "object_props": [
+        "phrase": "Of",
+        "phrase_object": "beetle",
+        "phrase_props": [
           "aquatic"
         ],
-        "span": "of aquatic beetles"
+        "tense": "present",
+        "span": "Corvisia is a genus of aquatic beetles"
       }
     ],
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "8ebc6c23bbf6996b7b47d4cc9a9755cfd3b370506148f88119af18d1984e2520",
-  "manifest_id": "b1d20da9dfd7",
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
   "run": 3,
   "case": {
     "template": "postmodifier",
     "section": "held_out",
-    "index": 11,
-    "category": "positive",
+    "index": 16,
+    "category": "abstain",
     "text": "Corvisia is a genus of aquatic beetles.",
     "key": "54784fccec"
   }

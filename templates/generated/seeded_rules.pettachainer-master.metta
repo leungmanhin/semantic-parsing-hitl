@@ -356,6 +356,8 @@
 (: coref_part_future (Implication (And (Future (PartOf $m $w)) (Coref $m $a)) (Future (PartOf $a $w))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; coref_before_first: what a mention comes before, its antecedent comes before (reads: coref, time)
 (: coref_before_first (Implication (And (Before $m $y) (Coref $m $a)) (Before $a $y)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; coref_during_first: what a mention takes place during, its antecedent takes place during (reads: coref, time-relation)
+(: coref_during_first (Implication (And (During $m $y) (Coref $m $a)) (During $a $y)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; coref_beforeby_first: a mention's measured lead is its antecedent's (reads: coref, time)
 (: coref_beforeby_first (Implication (And (BeforeBy $m $y $n $u) (Coref $m $a)) (BeforeBy $a $y $n $u)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; coref_more_first: a comparison said of a mention holds of its antecedent (reads: coref, comparative) — 3 variants: as stated, and with the fact and the conclusion in the past, in the future
@@ -384,6 +386,8 @@
 (: coref_ordinal_future (Implication (And (Coref $m $a) (Future (Ordinal $m $r $s $c))) (Future (Ordinal $a $r $s $c))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; coref_before_second: what comes before a mention comes before its antecedent (reads: coref, time)
 (: coref_before_second (Implication (And (Before $x $m) (Coref $m $a)) (Before $x $a)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; coref_during_second: what takes place during a mention takes place during its antecedent (reads: coref, time-relation)
+(: coref_during_second (Implication (And (During $x $m) (Coref $m $a)) (During $x $a)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; coref_beforeby_second: a measured lead on a mention is one on its antecedent (reads: coref, time)
 (: coref_beforeby_second (Implication (And (BeforeBy $x $m $n $u) (Coref $m $a)) (BeforeBy $x $a $n $u)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; unit_implied: a figure with no unit is in the unit the text is understood to mean (reads: measure) — 3 variants: as stated, and with the fact and the conclusion in the past, in the future

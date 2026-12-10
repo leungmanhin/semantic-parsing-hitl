@@ -1,0 +1,102 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "seac4a7ace6",
+    "text": "Then Yusra sang."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145577,
+    "output": 184,
+    "thinking": 503,
+    "total": 146264,
+    "cached": 143528,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145577,
+    "candidatesTokenCount": 184,
+    "totalTokenCount": 146264,
+    "cachedContentTokenCount": 143528,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145577
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143528
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 184
+      }
+    ],
+    "thoughtsTokenCount": 503,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"seac4a7ace6\",\n \"instances\": [\n   {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"then\", \"span\": \"Then\"},\n   {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n   {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"sing\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra sang\"},\n   {\"t\": \"time-relation\", \"id\": \"r1\", \"event\": \"@e1\", \"reference\": \"@m1\", \"head\": \"After\", \"word\": \"then\", \"span\": \"Then\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "seac4a7ace6",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "then",
+        "span": "Then"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "sing",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Yusra sang"
+      },
+      {
+        "t": "time-relation",
+        "id": "r1",
+        "event": "@e1",
+        "reference": "@m1",
+        "head": "After",
+        "word": "then",
+        "span": "Then"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 3,
+  "case": {
+    "template": "time-relation",
+    "section": "held_out",
+    "index": 15,
+    "category": "positive",
+    "text": "Then Yusra sang.",
+    "key": "eac4a7ace6"
+  }
+}

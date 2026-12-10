@@ -87,6 +87,59 @@ class UpstreamMasterEngineTests(unittest.TestCase):
         refused = _refusals(L.notation(EMITTED)["statements"])
         self.assertEqual(len(refused), 7)                # every statement with a narrowed class but the one inside As
 
+    def test_the_asked_word_of_a_sealed_question_loads_as_a_symbol(self):
+        """ "Yusra asked who mended the barn." The notation's statement holds the asked word as a variable its term
+        binds; this engine refuses a variable in a stored fact. The lowering's statement, the word a symbol, loads,
+        and a question with a variable in the word's place finds it at its truth value."""
+        body = ["And", ["Member", "sk_mend_1", "mend"], ["Agent", "sk_mend_1", "$who"], ["Patient", "sk_mend_1", "sk_barn_1"]]
+        emitted = {"records": [{"name": "c1_member", "term": ["Member", "sk_ask_1", "ask"], "truth": TV},
+                               {"name": "c1_theme", "term": ["Theme", "sk_ask_1", ["Question", "$who", body]], "truth": TV}],
+                   "types": {}, "functions": []}
+        low = LP.lower(emitted, "pettachainer-master")
+        self.assertEqual(len(_refusals(L.notation(emitted)["statements"])), 1)
+        self.assertEqual(_refusals(low["statements"]), [])
+        found = _values(low["statements"], "(: $prf (Theme sk_ask_1 (Question $w (And (Member sk_mend_1 mend) (Agent sk_mend_1 $w) "
+                                           "(Patient sk_mend_1 sk_barn_1)))) $tv)")
+        self.assertEqual([(s, c) for _p, s, c in found], [(1.0, 0.99)])
+
+    def test_every_example_of_the_catalog_loads_whole(self):
+        """Every statement and every definition the lowering writes for the catalog's examples is one this engine
+        stores. A refusal here is a spelling the lowering owes: a narrowed class under Member was one, a variable in
+        a stored fact another (the asked word of a sealed question). Left out: a question text (its records are a
+        query's content), an example read after a context, and an example the emitter itself refuses."""
+        try:
+            from tmpl import catalog as CAT, emit as E
+        except Exception:                                    # the chainer's own environment, without the catalog's needs
+            self.skipTest("needs the catalog (run from the repository's environment)")
+        catalog = CAT.load()
+        base = LP.predicates("pettachainer-master")
+        refused, n, h = [], 0, None
+        for tid in sorted(catalog):
+            for section in ("shown", "held_out"):
+                for ex in (catalog[tid].get("examples") or {}).get(section) or []:
+                    insts = ex.get("instances")
+                    if not insts or ex.get("context") or \
+                            any((catalog.get(i.get("t")) or {}).get("family") == "question" for i in insts if isinstance(i, dict)):
+                        continue
+                    try:
+                        low = LP.lower(E.emit({"id": "x", "instances": insts}, catalog), "pettachainer-master")
+                    except E.EmitError:
+                        continue
+                    if n % 40 == 0:                          # a fresh engine now and then: the texts are unrelated
+                        h = PeTTaChainer()
+                        for name in base:
+                            h.set_positive_only_predicate(name)
+                    for name in low["predicates"]:
+                        h.set_positive_only_predicate(name)
+                    n += 1
+                    for st in low["statements"] + low["definitions"]:
+                        try:
+                            h.add_atom(st.replace("(: ", f"(: e{n}_", 1))   # labels belong to one text: kept apart here
+                        except Exception as exc:
+                            refused.append((tid, ex["text"], st, str(exc)[:80]))
+        self.assertEqual(refused, [])
+        self.assertGreater(n, 1200)
+
     def test_a_things_noun_follows_from_its_narrowed_class(self):
         # the memo is stated only as a Brackenford memo: that it is a memo comes through the kind-of definition
         memo = [v for v in _values(self.kb, "(: $prf (Member sk_memo_1 memo) $tv)") if "kind__sk_memo__mod_sk_brackenford_1" in v[0]]

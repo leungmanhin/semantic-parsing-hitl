@@ -9,6 +9,10 @@
 # program writes the time link (Time e w) as a time instance would. WHY asks for the reason of an
 # event: the wh names the event, and the program writes the reason link (Because e w) as a causal
 # connective would — a statement of its own, outside whatever scope the event sits in.
+# AN EMBEDDED QUESTION (knows who fed the stork, asked where Femke slept) holds the same instance in the
+# same slot, in a statement with no question instance: the clause is the `question` of the attitude or the
+# communication, and the program writes the asked word as a variable bound by the sealed question —
+# (Question $who P) — at the top of that question, outside every scope inside it, with its own atoms.
 # HOW MANY / HOW MUCH / HOW LONG …
 # ask for a number the text states: the wh fills a group's count or a measure's magnitude — and the
 # measure's unit too, which the program answers apart, so the answer is an amount (12 euro).
@@ -23,7 +27,10 @@ trigger:
   construction: >
     The word a QUESTION asks with — who, whom, whose, what, which, where, when, why, how — standing for the
     unknown the question asks about: one instance per asked word, the word recorded, in a TEXT with a
-    question instance. It fills the slot the answer would fill in the statement the question asks about: a
+    question instance — or inside an EMBEDDED question, the clause that someone knows, wonders, asks, is told
+    or finds out (Henrike knows who fed the stork; Joost asked where Femke slept): that clause is the
+    `question` of the attitude or the communication and is written exactly as the direct question would be,
+    in a statement with NO question instance. It fills the slot the answer would fill in the statement the question asks about: a
     participant (Who fed the stork: the one feeding; What did Odile bake: the thing baked; Whom did Pieter
     visit: the one visited), a possessor (Whose blanket did Marisol mend: the blanket's possessor), a place
     (Where did Femke sleep: a location on the sleeping, its place the wh, head Location, preposition where;
@@ -64,7 +71,9 @@ trigger:
       a wh-word opening a relative clause — the badger which escaped, the hut where Femke slept: a relative
       clause, no wh instance
     - >-
-      a wh-word in an embedded question — Pieter asked who fed the stork: no wh instance (the question template)
+      a wh-clause in the place of a THING — Pieter ate what Odile baked (a free relative): no wh instance, the
+      clause reported as unmapped (G00); after a verb of knowing, wondering, asking, telling or finding out the
+      same words are a question (Pieter knows what Odile baked) and take a wh instance
     - >-
       how often: no wh instance yet; report the question as unmapped (G12)
 
@@ -92,7 +101,9 @@ emits:
 notes:
   - >-
     An asked word is never a fact: it appears only in a question, whose instances the program turns
-    into a query (tmpl.query) in which the wh is the answer variable ($who, $which …).
+    into a query (tmpl.query) in which the wh is the answer variable ($who, $which …) — or in an
+    embedded question, where it is a variable bound by that question's own term, (Question $who P),
+    and no answer of the text's.
 
 depends_on: [question]
 composes_with: [question, stative-relation, copular, location, locative, manner]

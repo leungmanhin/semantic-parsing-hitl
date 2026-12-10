@@ -1,0 +1,85 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "sd055e4227b",
+    "text": "Ilse was not told who had won."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145584,
+    "output": 101,
+    "thinking": 966,
+    "total": 146651,
+    "cached": 143535,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145584,
+    "candidatesTokenCount": 101,
+    "totalTokenCount": 146651,
+    "cachedContentTokenCount": 143535,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145584
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143535
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 101
+      }
+    ],
+    "thoughtsTokenCount": 966,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sd055e4227b\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"}], \"unmapped\": [{\"span\": \"Ilse was not told who had won.\", \"code\": \"G00\", \"construction\": \"Negated communication with an unmapped intransitive 'win' in the embedded wh-question.\"}], \"issues\": []}",
+  "response": {
+    "id": "sd055e4227b",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ilse",
+        "span": "Ilse"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "Ilse was not told who had won.",
+        "code": "G00",
+        "construction": "Negated communication with an unmapped intransitive 'win' in the embedded wh-question."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 3,
+  "case": {
+    "template": "communication",
+    "section": "held_out",
+    "index": 21,
+    "category": "scoped",
+    "text": "Ilse was not told who had won.",
+    "key": "d055e4227b"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s88c1c6ddb3",
+    "text": "Bram asked Ottoline when Wren arrived."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145582,
+    "output": 276,
+    "thinking": 574,
+    "total": 146432,
+    "cached": 143533,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145582,
+    "candidatesTokenCount": 276,
+    "totalTokenCount": 146432,
+    "cachedContentTokenCount": 143533,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145582
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143533
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 276
+      }
+    ],
+    "thoughtsTokenCount": 574,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s88c1c6ddb3\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"named-entity\", \"id\": \"n3\", \"name\": \"Wren\", \"span\": \"Wren\"},\n    {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"when\", \"event\": \"@m1\", \"span\": \"when\"},\n    {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"arrive\", \"mover\": \"@n3\", \"tense\": \"past\", \"span\": \"Wren arrived\"},\n    {\"t\": \"communication\", \"id\": \"c1\", \"verb\": \"ask\", \"speaker\": \"@n1\", \"addressee\": \"@n2\", \"question\": [\"@m1\"], \"tense\": \"past\", \"span\": \"Bram asked Ottoline when Wren arrived\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s88c1c6ddb3",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "named-entity",
+        "id": "n3",
+        "name": "Wren",
+        "span": "Wren"
+      },
+      {
+        "t": "wh",
+        "id": "w1",
+        "word": "when",
+        "event": "@m1",
+        "span": "when"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "arrive",
+        "mover": "@n3",
+        "tense": "past",
+        "span": "Wren arrived"
+      },
+      {
+        "t": "communication",
+        "id": "c1",
+        "verb": "ask",
+        "speaker": "@n1",
+        "addressee": "@n2",
+        "question": [
+          "@m1"
+        ],
+        "tense": "past",
+        "span": "Bram asked Ottoline when Wren arrived"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 2,
+  "case": {
+    "template": "communication",
+    "section": "held_out",
+    "index": 20,
+    "category": "positive",
+    "text": "Bram asked Ottoline when Wren arrived.",
+    "key": "88c1c6ddb3"
+  }
+}

@@ -251,6 +251,13 @@ rules:
     truth: {strength: 1.0, confidence: 0.99}
     semantics: deductive
     reads: [coref, time]
+  - id: coref_during_first
+    meaning: what a mention takes place during, its antecedent takes place during
+    premises: ["(During $m $y)", "(Coref $m $a)"]
+    conclusion: "(During $a $y)"
+    truth: {strength: 1.0, confidence: 0.99}
+    semantics: deductive
+    reads: [coref, time-relation]
   - id: coref_beforeby_first
     meaning: a mention's measured lead is its antecedent's
     premises: ["(BeforeBy $m $y $n $u)", "(Coref $m $a)"]
@@ -338,6 +345,13 @@ rules:
     truth: {strength: 1.0, confidence: 0.99}
     semantics: deductive
     reads: [coref, time]
+  - id: coref_during_second
+    meaning: what takes place during a mention takes place during its antecedent
+    premises: ["(During $x $m)", "(Coref $m $a)"]
+    conclusion: "(During $x $a)"
+    truth: {strength: 1.0, confidence: 0.99}
+    semantics: deductive
+    reads: [coref, time-relation]
   - id: coref_beforeby_second
     meaning: a measured lead on a mention is one on its antecedent
     premises: ["(BeforeBy $x $m $n $u)", "(Coref $m $a)"]

@@ -1,0 +1,118 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s7e468d398f",
+    "text": "Who knows who mended the ladder?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145584,
+    "output": 271,
+    "thinking": 647,
+    "total": 146502,
+    "cached": 143535,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145584,
+    "candidatesTokenCount": 271,
+    "totalTokenCount": 146502,
+    "cachedContentTokenCount": 143535,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145584
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143535
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 271
+      }
+    ],
+    "thoughtsTokenCount": 647,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s7e468d398f\",\n  \"instances\": [\n    {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"who\", \"span\": \"Who\"},\n    {\"t\": \"wh\", \"id\": \"w2\", \"word\": \"who\", \"span\": \"who\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ladder\", \"definite\": true, \"span\": \"the ladder\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"mend\", \"actor\": \"@w2\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"who mended the ladder\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"know\", \"holder\": \"@w1\", \"question\": [\"@e1\"], \"factive\": true, \"tense\": \"present\", \"span\": \"Who knows who mended the ladder\"},\n    {\"t\": \"question\", \"id\": \"a2\", \"span\": \"Who knows who mended the ladder?\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s7e468d398f",
+    "instances": [
+      {
+        "t": "wh",
+        "id": "w1",
+        "word": "who",
+        "span": "Who"
+      },
+      {
+        "t": "wh",
+        "id": "w2",
+        "word": "who",
+        "span": "who"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ladder",
+        "definite": true,
+        "span": "the ladder"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "mend",
+        "actor": "@w2",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "who mended the ladder"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "know",
+        "holder": "@w1",
+        "question": [
+          "@e1"
+        ],
+        "factive": true,
+        "tense": "present",
+        "span": "Who knows who mended the ladder"
+      },
+      {
+        "t": "question",
+        "id": "a2",
+        "span": "Who knows who mended the ladder?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 3,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 34,
+    "category": "positive",
+    "text": "Who knows who mended the ladder?",
+    "key": "7e468d398f"
+  }
+}

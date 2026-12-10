@@ -1,0 +1,98 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "sf288aa7f56",
+    "text": "The ferret is a danger to the barn."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145583,
+    "output": 179,
+    "thinking": 273,
+    "total": 146035,
+    "cached": 143534,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145583,
+    "candidatesTokenCount": 179,
+    "totalTokenCount": 146035,
+    "cachedContentTokenCount": 143534,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145583
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143534
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 179
+      }
+    ],
+    "thoughtsTokenCount": 273,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sf288aa7f56\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"The ferret\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"danger\", \"form\": \"noun\", \"phrase\": \"To\", \"phrase_object\": \"@x2\", \"tense\": \"present\", \"span\": \"The ferret is a danger to the barn\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sf288aa7f56",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "definite": true,
+        "span": "The ferret"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "danger",
+        "form": "noun",
+        "phrase": "To",
+        "phrase_object": "@x2",
+        "tense": "present",
+        "span": "The ferret is a danger to the barn"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 2,
+  "case": {
+    "template": "copular",
+    "section": "held_out",
+    "index": 0,
+    "category": "positive",
+    "text": "The ferret is a danger to the barn.",
+    "key": "f288aa7f56"
+  }
+}

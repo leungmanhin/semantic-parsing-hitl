@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 cd6aebf3521443dd · 68 templates
+catalog sha256 24e736c7a561639a · 68 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -130,10 +130,11 @@ fences.
   TEXT (a negation, a modal, a hedge, a rule).
 - The TEXT refers to a REFERENT of the CONTEXT only through coreference. A mention in the TEXT
   of a referent the CONTEXT introduced — a pronoun, a repeated name, an anaphoric definite (a
-  badger … the badger), a demonstrative for an event — is a later mention as always (Identifiers
-  and fillers): its own instance in the TEXT, filling its slots there, and a `coref` whose
-  antecedent is that referent's FIRST instance, written with its qualified id. With "[s1]
-  Marisol mended the blanket." in the CONTEXT, the TEXT "She left." is:
+  badger … the badger), a demonstrative for an event, then or meanwhile opening the TEXT (the
+  event an earlier sentence told) — is a later mention as always (Identifiers and fillers): its
+  own instance in the TEXT, filling its slots there, and a `coref` whose antecedent is that
+  referent's FIRST instance, written with its qualified id. With "[s1] Marisol mended the
+  blanket." in the CONTEXT, the TEXT "She left." is:
     {"t": "mention", "id": "m1", "word": "she", "span": "She"},
     {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@s1.n1", "certainty": "certain", "span": "She"},
     {"t": "motion", "id": "e1", "verb": "leave", "mover": "@m1", "tense": "past", "span": "She left"}
@@ -654,16 +655,19 @@ Not this template. TEXT: Badgers are curious. — use `class-statement`.
 
 When: A pronoun or a demonstrative used as a noun phrase that stands for something already in
 the text: he, she, it, they, him, her, them, his, its, their, himself, herself, themselves,
-this, that ("that surprised Marisol"). One instance per occurrence; the word is recorded. The
-mention fills the slot a name or a witness would fill (the actor, the patient, the possessor of
-a witness), and a coref instance links it to the referent's first instance. A repeated name
-(Marisol … Marisol) is a second named-entity instance, and an anaphoric definite (a sluice … the
-sluice) a second witness, each with its own coref instance: they are not mentions.
+this, that ("that surprised Marisol"); and then or meanwhile opening a sentence, which stands
+for the event an earlier sentence told (Then Odile knocked: the time-relation template). One
+instance per occurrence; the word is recorded. The mention fills the slot a name or a witness
+would fill (the actor, the patient, the possessor of a witness), and a coref instance links it
+to the referent's first instance. A repeated name (Marisol … Marisol) is a second named-entity
+instance, and an anaphoric definite (a sluice … the sluice) a second witness, each with its own
+coref instance: they are not mentions.
 
 Forms:
 - <pronoun>
 - <possessive pronoun> <N>
 - <demonstrative> as a noun phrase
+- Then / Meanwhile <clause>
 
 Not this template:
 - a relative pronoun opening a relative clause — the stork that ate the frog, the lantern that
@@ -686,7 +690,7 @@ Slots:
 - `t` (required): "mention"
 - `id` (required; your label for this instance): your label for the mention (m1, m2 …).
 - `word` (required; a string): the pronoun or demonstrative as written, lowercase (he, her, it,
-  that).
+  that); then or meanwhile for an earlier event.
 
 ### named-entity — A proper name introducing a rigid referent
 
@@ -1006,32 +1010,36 @@ Slots:
 
 When: The word a QUESTION asks with — who, whom, whose, what, which, where, when, why, how —
 standing for the unknown the question asks about: one instance per asked word, the word
-recorded, in a TEXT with a question instance. It fills the slot the answer would fill in the
-statement the question asks about: a participant (Who fed the stork: the one feeding; What did
-Odile bake: the thing baked; Whom did Pieter visit: the one visited), a possessor (Whose blanket
-did Marisol mend: the blanket's possessor), a place (Where did Femke sleep: a location on the
-sleeping, its place the wh, head Location, preposition where; Where is the lantern: a locative,
-its place the wh, head LocatedIn, preposition where). WHICH or WHAT before a noun (which badger,
-what tool) asks for an individual of that kind: the noun's lemma is the wh's `class`, and the wh
-fills the slot (Which badger escaped: the wh with class badger is the one that moved). When the
-question asks for a CLASS, a PROPERTY, a RELATION or a VERB — What is Odile? What is Joost to
-Anouk? How is Joost related to Anouk? What did Henrike do? — the wh fills that lemma slot,
-written as its reference ("predicate": "@w1", "relation": "@w1", "verb": "@w1"): the answer is a
-word. How is X related to Y? and What is X to Y? ask for the relation: the stative relation with
-the wh as its relation, X the subject and Y the object. Who is X's <relative>? (Who is Anouk's
-son?) asks for the bearer of that relation: the stative relation with the noun as its relation,
-the wh the subject and X the object, no witness for the noun. WHEN asks for the time of an
-event: the wh's `event` names the predication, with no time instance. WHY asks for the reason of
-an event (Why did Femke leave?): the wh's `reason_of` names the predication, with no link
-instance. HOW asking for a manner (How did Pieter feed the stork?) fills the manner template's
-word. HOW MANY, or HOW with an adjective of measure (how much, how long, how old, how tall, how
-high, how wide, how deep, how far), asks for a NUMBER, with the words in `word` (how many, how
-much …): the wh fills the number slot as its reference. How many N: the group of the noun, its
-count the wh (How many bobbins did Odile sell: the group of bobbins, "count": "@w1"). An amount:
-the measure, its magnitude AND its unit the wh (How much did the lantern cost: "magnitude":
-"@w1", "unit": "@w1"), unless the question names the unit (How many hours did Pieter wait:
-"unit": hour); its dimension the word a statement would write (how long: duration for an event,
-long for a thing; how old: old; how much with cost or weigh: cost or weight).
+recorded, in a TEXT with a question instance — or inside an EMBEDDED question, the clause that
+someone knows, wonders, asks, is told or finds out (Henrike knows who fed the stork; Joost asked
+where Femke slept): that clause is the `question` of the attitude or the communication and is
+written exactly as the direct question would be, in a statement with NO question instance. It
+fills the slot the answer would fill in the statement the question asks about: a participant
+(Who fed the stork: the one feeding; What did Odile bake: the thing baked; Whom did Pieter
+visit: the one visited), a possessor (Whose blanket did Marisol mend: the blanket's possessor),
+a place (Where did Femke sleep: a location on the sleeping, its place the wh, head Location,
+preposition where; Where is the lantern: a locative, its place the wh, head LocatedIn,
+preposition where). WHICH or WHAT before a noun (which badger, what tool) asks for an individual
+of that kind: the noun's lemma is the wh's `class`, and the wh fills the slot (Which badger
+escaped: the wh with class badger is the one that moved). When the question asks for a CLASS, a
+PROPERTY, a RELATION or a VERB — What is Odile? What is Joost to Anouk? How is Joost related to
+Anouk? What did Henrike do? — the wh fills that lemma slot, written as its reference
+("predicate": "@w1", "relation": "@w1", "verb": "@w1"): the answer is a word. How is X related
+to Y? and What is X to Y? ask for the relation: the stative relation with the wh as its
+relation, X the subject and Y the object. Who is X's <relative>? (Who is Anouk's son?) asks for
+the bearer of that relation: the stative relation with the noun as its relation, the wh the
+subject and X the object, no witness for the noun. WHEN asks for the time of an event: the wh's
+`event` names the predication, with no time instance. WHY asks for the reason of an event (Why
+did Femke leave?): the wh's `reason_of` names the predication, with no link instance. HOW asking
+for a manner (How did Pieter feed the stork?) fills the manner template's word. HOW MANY, or HOW
+with an adjective of measure (how much, how long, how old, how tall, how high, how wide, how
+deep, how far), asks for a NUMBER, with the words in `word` (how many, how much …): the wh fills
+the number slot as its reference. How many N: the group of the noun, its count the wh (How many
+bobbins did Odile sell: the group of bobbins, "count": "@w1"). An amount: the measure, its
+magnitude AND its unit the wh (How much did the lantern cost: "magnitude": "@w1", "unit":
+"@w1"), unless the question names the unit (How many hours did Pieter wait: "unit": hour); its
+dimension the word a statement would write (how long: duration for an event, long for a thing;
+how old: old; how much with cost or weigh: cost or weight).
 
 Forms:
 - Who / What <V> …?
@@ -1048,8 +1056,10 @@ Forms:
 Not this template:
 - a wh-word opening a relative clause — the badger which escaped, the hut where Femke slept: a
   relative clause, no wh instance
-- a wh-word in an embedded question — Pieter asked who fed the stork: no wh instance (the
-  question template)
+- a wh-clause in the place of a THING — Pieter ate what Odile baked (a free relative): no wh
+  instance, the clause reported as unmapped (G00); after a verb of knowing, wondering, asking,
+  telling or finding out the same words are a question (Pieter knows what Odile baked) and take
+  a wh instance
 - how often: no wh instance yet; report the question as unmapped (G12)
 
 Slots:
@@ -1907,6 +1917,7 @@ Forms:
 - <clause>, according to <holder>
 - <event noun> was <place> <time>, <holder> V-ed
 - <holder> wonders / knows whether / if <clause>
+- <holder> wonders / knows who / what / which <N> / where / when / why / how … <clause>
 - <holder> V that <clause no template covers>
 
 Not this template:
@@ -1917,8 +1928,8 @@ Not this template:
   failed to arrive: a control verb, whose implication about the action is recorded there
 - a liking or a dislike of an action — likes to send blankets, enjoys sending blankets: a psych
   state whose stimulus is the clause
-- asking — asks whether, asked who left: one asks someone, a communication (a whether or if
-  question its `question`, a wh-question reported); wondering or knowing whether stays here
+- asking — asks whether, asked who left: one asks someone, a communication (the question its
+  `question`); wondering or knowing whether, or who, stays here
 - an addressee — told Henrike that P, informed Marisol that P: a communication with a recipient
   of the message, not an attitude of the subject alone
 - a parenthetical or discourse use — I think, you know, as far as I know: no attitude is
@@ -1955,12 +1966,15 @@ Slots:
   itself, and its place and time follow it into the seal; an EXISTENTIAL complement (Marisol
   suspects that there is a stork) is the indefinite witness itself, sealed whole — its existence
   is the claim; never an attachment (a time, an oblique, a purpose): it follows its head. Left
-  out when none of the complement can be kept (a wh-question, a clause no template covers): the
-  attitude alone, the complement reported as unmapped.
-- `question` (optional; a list of "@id" of the instances that state the clause): a YES / NO
-  question as the complement — wonders whether P, does not remember if P: the clause asked
-  about, listed as for `content`; never stated, whatever the verb. A wh-question (who, what, how
-  …) or a choice (whether P or Q) fills neither slot: report it as unmapped (G00).
+  out when none of the complement can be kept (a clause no template covers, a choice between two
+  clauses): the attitude alone, the complement reported as unmapped.
+- `question` (optional; a list of "@id" of the instances that state the clause): a QUESTION as
+  the complement — wonders whether P, does not remember if P, knows who left: the clause asked
+  about, listed as for `content`; never stated, whatever the verb. A WH-QUESTION (who, what,
+  which N, whose, where, when, why, how, how many …) is written exactly as the direct question
+  would be, with a wh instance in the slot the answer fills (knows who fed the stork: the
+  feeding, its actor the wh instance), and with NO question instance. A choice (whether P or Q)
+  fills neither slot: report it as unmapped (G00).
 - `factive` (required; true / false): true when the verb or adjective presupposes the complement
   (know, realize, discover, learn, notice, remember, regret; aware, glad, sorry, surprised,
   upset, proud, happy / angry that), false otherwise (believe, think, suppose, assume, suspect,
@@ -2520,20 +2534,21 @@ When: A clause with "be" as its main verb whose subject names a class rather tha
 — a bare plural (badgers, storks), a mass noun (slate) or a generic indefinite singular (a
 bobbin is a tool) — and whose predicate is an indefinite noun phrase or an adjective. An
 adjective on the predicate noun (badgers are nocturnal animals) goes in `predicate_props`, a
-noun before it in `predicate_mods`. A CLASS NOUN WITH AN APPOSITION — kestrels, small falcons,
-hunt voles — is such a statement beside the clause, definitional, the apposition its predicate.
-The statement is definitional when it states what the class is by definition or taxonomy
-(badgers are mustelids, a bobbin is a tool) and empirical when it generalizes over the class's
-members (badgers are curious). A quantifier word on the subject (all, every, any, most, many,
-few, no) belongs to the statement: record it as written; the program sets the strength from it
-and keeps the word beside the statement. A time relation, a date or a deictic time, a link or a
-focus particle on the statement as such (bobbins were cheap until 1900) names this instance as
-its event, and the program mints the state of the statement holding. A KIND-OF PHRASE — the
-kestrel is a species of falcon, a ristretto is a kind of espresso — is a definitional statement
-whose predicate is the of-phrase's noun (form noun) and whose `kind` is the kind word: the class
-as a whole is of that kind (the kestrel is a species — no single kestrel is), its members are of
-the of-phrase's class; with no of-phrase (the kestrel is a species) `kind` stands alone, with no
-predicate.
+noun before it in `predicate_mods`, and a phrase on it (storks are a threat to frogs) in
+`phrase` and `phrase_object`, as on a copular's predicate noun: the class it narrows is the
+predicate. A CLASS NOUN WITH AN APPOSITION — kestrels, small falcons, hunt voles — is such a
+statement beside the clause, definitional, the apposition its predicate. The statement is
+definitional when it states what the class is by definition or taxonomy (badgers are mustelids,
+a bobbin is a tool) and empirical when it generalizes over the class's members (badgers are
+curious). A quantifier word on the subject (all, every, any, most, many, few, no) belongs to the
+statement: record it as written; the program sets the strength from it and keeps the word beside
+the statement. A time relation, a date or a deictic time, a link or a focus particle on the
+statement as such (bobbins were cheap until 1900) names this instance as its event, and the
+program mints the state of the statement holding. A KIND-OF PHRASE — the kestrel is a species of
+falcon, a ristretto is a kind of espresso — is a definitional statement whose predicate is the
+of-phrase's noun (form noun) and whose `kind` is the kind word: the class as a whole is of that
+kind (the kestrel is a species — no single kestrel is), its members are of the of-phrase's
+class; with no of-phrase (the kestrel is a species) `kind` stands alone, with no predicate.
 
 Forms:
 - <class>s are <N>s
@@ -2559,8 +2574,8 @@ Not this template:
 - a phrase of the postmodifier template after the subject's noun — any pail with a dent is
   useless: the generic template, over a range with the phrase as its postmodifier
 - a NAME before a kind word — Velloria is a genus of ferns: the name is an individual (a named
-  entity), the kind word the copular predicate (genus), and the of-phrase a postmodifier Of on
-  the name, its noun a bare lemma
+  entity), the kind word the copular predicate (genus), and the of-phrase the copular's
+  `phrase`, its noun a bare lemma
 
 Slots:
 
@@ -2583,6 +2598,20 @@ Slots:
 - `predicate_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
   with form noun, the nouns before the predicate noun (badgers are farm animals: farm), as the
   mods of Nouns before nouns.
+- `phrase` (optional; one of: About, Above, Across, Against, Along, Among, Around, As, At,
+  Before, Behind, Below, Beneath, Beside, Besides, Between, Beyond, By, Concerning, Despite,
+  Down, Except, For, From, In, Inside, Into, Like, Near, Of, Off, On, Onto, Opposite, Out,
+  Outside, Over, Past, Per, Regarding, Round, Through, To, Toward, Towards, Under, Underneath,
+  Unlike, Up, Upon, Via, With, Within, Without): with form noun, the preposition of a phrase on
+  the predicate noun, as written, capitalized (storks are a threat to frogs: To); never a
+  synonym.
+- `phrase_object` (optional; "@id" of a referent instance, or a bare lemma for a non-specific
+  filler): the noun of that phrase: a bare lemma for a class (frogs: frog), a referent id for a
+  specific thing.
+- `phrase_props` (optional; a list of lemmas): with a bare-lemma phrase noun, the adjectives on
+  it.
+- `phrase_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
+  with a bare-lemma phrase noun, the nouns before it, as the mods of Nouns before nouns.
 - `form` (required; one of: noun, adjective): noun for a class predicate, adjective for a
   property.
 - `definitional` (required; true / false): true for a definitional or taxonomic claim (badgers
@@ -2659,6 +2688,8 @@ Forms:
 - <speaker> asked / told <addressee> to <V2> …
 - <addressee> was asked about <topic>
 - <speaker> asked <addressee> whether / if <clause>
+- <speaker> asked / told <addressee> who / what / which <N> / where / when / why / how …
+  <clause>
 
 Not this template:
 - a reporting verb with no addressee and a CLAUSE — said that P, claimed that P, announced that
@@ -2692,12 +2723,16 @@ Slots:
   clause: the ids of the instances that state it, that is its predication or the scope operator
   (negation, modal) over that predication, and the distribution instance when the clause says
   something of each member of a group, or the imperative instance for a request; the referents
-  it mentions are not listed. Left out when none of the clause can be kept (a wh-question, a
-  clause no template covers): the communication alone, the clause reported as unmapped.
-- `question` (optional; a list of "@id" of the instances that state the clause): a YES / NO
-  question asked or told — asked Henrike whether P, told Joost if P: the clause asked about,
-  listed as for `content`; never stated. A wh-question (who, what, how …) or a choice (whether P
-  or Q) fills no slot: report it as unmapped (G00).
+  it mentions are not listed. Left out when none of the clause can be kept (a clause no template
+  covers, a choice between two clauses): the communication alone, the clause reported as
+  unmapped.
+- `question` (optional; a list of "@id" of the instances that state the clause): a QUESTION
+  asked or told — asked Henrike whether P, told Joost if P, asked who left: the clause asked
+  about, listed as for `content`; never stated. A WH-QUESTION (who, what, which N, whose, where,
+  when, why, how, how many …) is written exactly as the direct question would be, with a wh
+  instance in the slot the answer fills (asked who fed the stork: the feeding, its actor the wh
+  instance), and with NO question instance. A choice (whether P or Q) fills no slot: report it
+  as unmapped (G00).
 - `tense` (required; one of: past, present, future): the clause's tense; present is recorded,
   not inferred.
 - `aspect` (optional; one of: simple, progressive, perfect, perfect_progressive, about_to,
@@ -2828,7 +2863,9 @@ Not this template:
   properties; no comparison
 - a predicative or adverbial comparative with no stated standard — prices ended lower, this one
   is better, Pieter ran faster: nothing fills the standard; the rest of the clause is parsed and
-  the comparative reported as unmapped (G01)
+  the comparative reported as unmapped (G01). Where the comparative grades the predicate itself
+  and not how an event went (trusts Odile less, enjoys the bazaar more), the clause without it
+  says what the sentence does not: report the clause whole (G01)
 - a superlative or an ordinal — the tallest weaver, one of the oldest orchards, the third
   climber: the superlative template
 - a degree word with no standard — very tall, too tall, tall enough, tall for a weaver: a degree
@@ -3131,14 +3168,22 @@ template's business. The predicate's head is the class or the property; an adjec
 predicate noun phrase (is a careful weaver) is that noun's `props`, never a second copular
 instance, and a noun, a name or a year before the predicate noun (is a harbour pilot) is its
 `mods`; former, ex- or retired before it (is a former weaver) sets `former`: the subject was one
-and is not now. Tense is the clause's; present is recorded and emits nothing. A time, a place, a
-duration, a time relation, a link or a focus particle on the clause names this instance as its
-event, as it would a verb's: the program mints the state of the fact holding and attaches to it.
+and is not now. A PHRASE ON THE PREDICATE NOUN — is a threat to the hut, is proof of the theft,
+was a waste of slate, is a genus of marsh orchids — narrows its class as well: the preposition
+goes in `phrase` and its noun in `phrase_object` (a referent id, or a bare lemma with its own
+adjectives and nouns in `phrase_props` / `phrase_mods`); the program states the class and the
+class so narrowed, both inside whatever scope the clause is in. A noun that says what the
+subject IS TO someone or something — kin, a friend, a role title (a cousin of Marisol, the
+warden of the mill) — is a stative relation instead. Tense is the clause's; present is recorded
+and emits nothing. A time, a place, a duration, a time relation, a link or a focus particle on
+the clause names this instance as its event, as it would a verb's: the program mints the state
+of the fact holding and attaches to it.
 
 Forms:
 - <subject> is a <N>
 - <subject> is <ADJ>
 - <subject> was / will be <N or ADJ>
+- <subject> is a <N> to / of / for … <object>
 
 Not this template:
 - a class as the subject — badgers are mustelids, slate is a rock, a bobbin is a tool: a
@@ -3151,9 +3196,11 @@ Not this template:
   remains open, stayed warm: a continuation, the aspectual template over this template's
   instance; became a locksmith, got tired: a change of state
 - a relational adjective or noun with its complement — married to Odile, similar to Pieter, a
-  cousin of Marisol, Odile's cousin, friends with Henrike: a stative relation between the two; a
-  quality adjective with a complement — afraid of the badger, fond of Odile, full of water, good
-  at chess: the adjective-complement template, a state of the subject with its complement
+  cousin of Marisol, Odile's cousin, friends with Henrike: a stative relation between the two
+  (any other noun with a phrase — a threat to the hut, proof of the theft — is this template,
+  the phrase in `phrase`); a quality adjective with a complement — afraid of the badger, fond of
+  Odile, full of water, good at chess: the adjective-complement template, a state of the subject
+  with its complement
 - a definite or a name as the predicate — is the locksmith, is Pieter: an identity statement,
   not a class or a property — the identity template (a possessed relational noun — is Odile's
   cousin — is a stative relation)
@@ -3188,6 +3235,21 @@ Slots:
   nouns): a lemma for a noun (a harbour pilot: harbour; a sea salt grinder: sea_salt), the id of
   a named-entity instance for a name (a Brackenford blanket), of a time instance for a year, a
   decade or a century (a 1904 almanac); never an adjective.
+- `phrase` (optional; one of: About, Above, Across, Against, Along, Among, Around, As, At,
+  Before, Behind, Below, Beneath, Beside, Besides, Between, Beyond, By, Concerning, Despite,
+  Down, Except, For, From, In, Inside, Into, Like, Near, Of, Off, On, Onto, Opposite, Out,
+  Outside, Over, Past, Per, Regarding, Round, Through, To, Toward, Towards, Under, Underneath,
+  Unlike, Up, Upon, Via, With, Within, Without): with form noun, the preposition of a phrase on
+  the predicate noun, as written, capitalized (is a threat to the hut: To; is proof of the
+  theft: Of); never a synonym.
+- `phrase_object` (optional; "@id" of a referent instance, or a bare lemma for a non-specific
+  filler): the noun of that phrase: a referent id for a specific thing (the hut), or a bare
+  lemma for a non-specific or class-level one (a waste of slate: slate).
+- `phrase_props` (optional; a list of lemmas): with a bare-lemma phrase noun, the adjectives on
+  it (a source of seasoned timber: seasoned).
+- `phrase_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
+  with a bare-lemma phrase noun, the nouns before it (a genus of marsh orchids: marsh), as the
+  mods of Nouns before nouns.
 - `form` (required; one of: noun, adjective): noun for a class (is a locksmith), adjective for a
   property (is crooked).
 - `tense` (required; one of: past, present, future): the clause's tense; present is recorded,
@@ -3221,6 +3283,23 @@ The program renders these instances as:
 
     (Member sk_inspection_1 inspection)
     (Past (Member sk_inspection_1 difficult))
+
+Example (a phrase on the predicate noun — the class, and the class narrowed by the phrase). TEXT: The badger is a threat to the granary.
+
+Instances:
+
+    [
+      {"t": "witness", "id": "x1", "class": "badger", "definite": true, "span": "The badger"},
+      {"t": "witness", "id": "x2", "class": "granary", "definite": true, "span": "the granary"},
+      {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "threat", "form": "noun", "phrase": "To", "phrase_object": "@x2", "tense": "present", "span": "The badger is a threat to the granary"}
+    ]
+
+The program renders these instances as:
+
+    (Member sk_badger_1 badger)
+    (Member sk_granary_1 granary)
+    (Member sk_badger_1 threat)
+    (Member sk_badger_1 (Narrow threat (To sk_granary_1)))
 
 Not this template. TEXT: Badgers are mustelids. — use `class-statement`.
 
@@ -3762,6 +3841,12 @@ Not this template:
 - a vague duration with no number — all day, for years: no slot here; report the phrase as
   unmapped (G00); a vague amount of a substance — a lot of water, plenty of hail: the witness's
   own quantity phrase, no measure
+- a duration that is not the event's own. How long a HABIT held — visited the bazaar twice a
+  week for three years: no slot yet; report the phrase as unmapped (G00) and keep the frequency
+  (how long EACH occasion lasted is the event's measure as usual: paddled for an hour every
+  morning). How long something did NOT happen — for three days Odile did not sleep: no slot yet,
+  and the denial alone would say more, so report the whole clause (G00); a duration that is
+  itself denied stays inside the denial (the inspection did not last three hours)
 - a bare number with neither a dimension nor a unit on a THING — the bridge is 200, the ledger
   was 90: no dimension and no unit to record; report the clause as unmapped (G00); on a person
   it is the age (Odile is 30: old, year)
@@ -4694,6 +4779,9 @@ Forms:
 - <X> deserves to <V> / involves <V>-ing …
 
 Not this template:
+- a noun with a phrase that names no kin, friend or role — is a threat to the hut, is proof of
+  the theft, was a waste of slate: what KIND of thing the subject is, the class narrowed by the
+  phrase; the copular's `phrase`
 - an appearance or a sensation with a property — looks tired, sounds odd, tastes salty: the
   evidential template; look like / sound like with a noun phrase — looks like a prison — is a
   resemblance, here (look_like, sound_like)
@@ -6674,8 +6762,9 @@ Not this template:
   slot here; report the phrase as unmapped
 - a phrase on a predicate noun — is a first move toward the fair, is the glazier on the jury: no
   event to attach to; on the definite of an identity it is that witness's own phrase, as in any
-  noun phrase, on a superlative it is in `within`, and after a / an it is reported as unmapped
-  (G00) unless another template takes it (a cousin of, a village in)
+  noun phrase, on a superlative it is in `within`, after a / an it narrows the predicate's class
+  (the copular's `phrase`; a cousin of: a stative relation), and on an ordinal (a first move
+  toward the fair) it is reported as unmapped (G00)
 
 Slots:
 
@@ -6885,7 +6974,6 @@ Forms:
 - a <N> about / from / to / for <object>
 - the <N> of <object>
 - a <N> by <author>
-- <Name> is a <kind word> of <N>
 - the <N> between <A> and <B>
 - a <N> before <person or body>
 - the <N> of / for / at <V>-ing …
@@ -7119,37 +7207,41 @@ at midnight), a deictic relative to the moment the text speaks from (now, today,
 yesterday, tomorrow, last / this / next week, month or year), a time named by a word (at dawn,
 at night, in autumn, later, this morning), a VAGUE OR SEQUENCE TIME ADVERB named by its word
 (recently, lately, previously, formerly, once meaning formerly, earlier, originally, initially,
-first, at first, eventually, finally, ultimately, soon, shortly, so far, in the past, and before
-with nothing after it — had rowed before: the word the time's name, a phrase joined — at_first,
-so_far, in_the_past; currently and at present are the deictic now), a measured distance from an
-anchor (three days ago, a year ago, in two weeks, two days after the inspection, a week later),
-or an anaphoric phrase naming a time by one the text stated before it (that evening, the same
-day, the next day, the following morning, the week after). The event is parsed with its own
-template; the time instance names that event and describes the time: a date or a clock time by
-its fields (year, decade, century, month, week, day, weekday, hour, minute), a deictic by the
-`deictic` word with the reference time as its anchor, a measured distance by its `offset`,
-`unit` and `direction` from its anchor (the reference time for ago / from now / in n units; a
-stated event or time for before / after it and for later / earlier), an anaphoric phrase
-likewise from the antecedent event or time (offset 0 for that / the same, 1 for next / following
-/ after, a day part as a second instance), a named time by its name. One instance per time
-expression; a day part beside a date or an offset (Monday morning, the following morning) is a
-second instance. A time no clause places an event at — the reference of a time relation (before
-noon), the edge of a window (within three days), a year before a noun that names no event (a
-1904 almanac: named in the noun's mods) — is an instance with no event. When the time is
-predicated of an event noun by "be" or by take place / occur / happen (the session is at noon,
-the inspection was on Monday, the fair took place in May: these verbs have no event of their
-own), the noun is a witness marked eventive, the time attaches to it, and this instance records
-the clause's tense. Coordinated dates (in 1810 and 1811) are one instance each on the event. A
-NUMBERED WEEK of a season or a schedule (in week 5) is `week`, with a year when one is stated.
-AN UNDATED TIME DESCRIBED BY A NOUN — on a foggy day, on a cold morning — is a time instance
-with that noun in `noun` and its adjectives in `props` and no calendar field; it attaches to the
-event like any time (never a witness marked eventive: a day is a time, not an event).
+first, at first, eventually, finally, ultimately, soon, shortly, immediately, so far, in the
+past, and before with nothing after it — had rowed before: the word the time's name, a phrase
+joined — at_first, so_far, in_the_past; currently and at present are the deictic now), a
+measured distance from an anchor (three days ago, a year ago, in two weeks, two days after the
+inspection, a week later), or an anaphoric phrase naming a time by one the text stated before it
+(that evening, the same day, the next day, the following morning, the week after). The event is
+parsed with its own template; the time instance names that event and describes the time: a date
+or a clock time by its fields (year, decade, century, month, week, day, weekday, hour, minute),
+a deictic by the `deictic` word with the reference time as its anchor, a measured distance by
+its `offset`, `unit` and `direction` from its anchor (the reference time for ago / from now / in
+n units; a stated event or time for before / after it and for later / earlier), an anaphoric
+phrase likewise from the antecedent event or time (offset 0 for that / the same, 1 for next /
+following / after, a day part as a second instance), a named time by its name. One instance per
+time expression; a day part beside a date or an offset (Monday morning, the following morning)
+is a second instance. A time no clause places an event at — the reference of a time relation
+(before noon), the edge of a window (within three days), a year before a noun that names no
+event (a 1904 almanac: named in the noun's mods) — is an instance with no event. When the time
+is predicated of an event noun by "be" or by take place / occur / happen (the session is at
+noon, the inspection was on Monday, the fair took place in May: these verbs have no event of
+their own), the noun is a witness marked eventive, the time attaches to it, and this instance
+records the clause's tense. Coordinated dates (in 1810 and 1811) are one instance each on the
+event. A NUMBERED WEEK of a season or a schedule (in week 5) is `week`, with a year when one is
+stated. AN UNDATED TIME DESCRIBED BY A NOUN — on a foggy day, on a cold morning — is a time
+instance with that noun in `noun` and its adjectives in `props` and no calendar field; it
+attaches to the event like any time (never a witness marked eventive: a day is a time, not an
+event). A PART OF A PERIOD — early, mid or late before a date, a weekday, a month, a year, a
+decade, a century or a deictic (early Monday, in mid-July, in late 2019, the early 1920s, late
+last week) — is the period's instance with the part in `part`.
 
 Forms:
 - <clause> in <year / month>
 - <clause> in the <n>0s / in the <n>th century
 - <clause> on <date / weekday>
 - <clause> on a <adjective> <time noun>
+- <clause> early / mid / late <date, month, year, decade or deictic>
 - <clause> at <clock time>
 - <clause> <deictic>
 - <clause> <named time>
@@ -7175,9 +7267,12 @@ Not this template:
 - an approximate time — around noon, about 3 pm: record the time, report the approximator as
   unmapped
 - a place — in the granary, at the bazaar: a location
-- a time adverb that is not in the list — immediately, since with nothing after it, just meaning
-  recently: reported as unmapped (G02), never written as a listed word (first is not at_first);
-  again, still, already are aspectual particles
+- a time adverb that is not in the list — since with nothing after it, just meaning recently:
+  reported as unmapped (G02), never written as a listed word (first is not at_first); again,
+  still, already are aspectual particles
+- early or late that is no part of a period — on a verb (came early, set off late): the event's
+  timing against what was expected, the manner template; on a named time or on a time before a
+  noun (late at night, a late 1920s radio): that time without it, the word reported (G00)
 - tense alone — arrived, will arrive: the event's own template records it; a time instance needs
   a time expression
 
@@ -7215,8 +7310,8 @@ Slots:
   covers, lowercase, joined with underscores: dawn, dusk, morning, afternoon, evening, night,
   spring, summer, autumn, winter, later, this_morning; a vague or sequence time adverb as
   written: recently, lately, previously, formerly, once (meaning formerly), earlier, originally,
-  initially, first, at_first, eventually, finally, ultimately, soon, shortly, so_far,
-  in_the_past, before (alone, meaning previously); fill no field beside it.
+  initially, first, at_first, eventually, finally, ultimately, soon, shortly, immediately,
+  so_far, in_the_past, before (alone, meaning previously); fill no field beside it.
 - `offset` (optional; a number): a measured distance from the anchor: the number of units (three
   days ago → 3, a week later → 1, that evening → 0 day); fill unit and direction with it, no
   calendar field.
@@ -7238,6 +7333,10 @@ Slots:
 - `hour` (optional; an integer): the clock hour in 24-hour form (3 pm → 15, noon → 12, midnight
   → 0).
 - `minute` (optional; an integer): the clock minute (2:30 → 30); absent for a whole hour.
+- `part` (optional; one of: early, mid, late): the part of the period the fields or the deictic
+  name, when early, mid or late stands before it (early Monday, mid-July, the late 1920s, late
+  last week; late June 2019: late in June), on a time an event or a relation is placed at; never
+  with a named time, an offset or a time before a noun.
 - `tense` (optional; one of: past, present, future): only when the time is predicated of an
   event noun by be or by take place / occur / happen (the session was at noon, the fair took
   place in May): the clause's tense; otherwise absent, the event's own template records it.
@@ -7318,27 +7417,35 @@ eventive — or a time: a date, a clock time or a named time (before noon, since
 dawn), a time instance with no event of its own. The clause's event is parsed with its own
 template; the relation instance names that event, the reference and the relation as read, and
 keeps the word. One instance per temporal phrase or connective; "from 2015 to 2019" is two, a
-start and an end. A RANGE written with a dash is the same pair, Start and End — the siege of
-1702–1704 (the noun eventive), ruled (1790–1801), on 2–3 May —, and a range in brackets after an
-office or a reign dates that holding or that reign. BETWEEN two times (flooded between 1820 and
-1830) is a window: TimeAtLeast on the first, TimeAtMost on the second. When the relation is
-predicated of an event noun by "be" (the inspection was before the session), the noun is a
-witness marked eventive, the relation attaches to it, and the instance records the clause's
-tense. A gerund clause after a temporal preposition (after leaving the granary, before eating)
-is a clause of its own: parse it with its verb's template, its actor the main clause's subject
-unless the phrase states one (after Marisol's leaving), its tense the main clause's, and name
-its event as the reference. A window — within three days, in the past three weeks, in the last
-two years — is a bound on a time at an offset: a time instance with no event, offset from its
-anchor (three days after now; six months before now), and the relation TimeAtMost (within) or
-TimeAtLeast (in the past / last) on it. The span is the connective alone when the reference is a
-clause (the clause's words have their own span), the whole phrase when the reference is a noun
-phrase or a time (after the inspection, until dawn, by Monday, within three days).
+start and an end. THEN or MEANWHILE OPENING A SENTENCE (Then Odile knocked. Meanwhile, Pieter
+slept.) places the clause's event after — meanwhile: during — what an EARLIER sentence told, and
+the word stands for that event as a pronoun stands for a referent: write a mention instance for
+it (word then, meanwhile), name that mention as the reference (After, During), and link the
+mention to the earlier clause's event with a coref instance and its certainty; with no sentence
+before it the mention has no coref, like a pronoun's. Inside one sentence (Joost ate, then Femke
+waved) then names the clause before it directly and no mention is written. A RANGE written with
+a dash is the same pair, Start and End — the siege of 1702–1704 (the noun eventive), ruled
+(1790–1801), on 2–3 May —, and a range in brackets after an office or a reign dates that holding
+or that reign. BETWEEN two times (flooded between 1820 and 1830) is a window: TimeAtLeast on the
+first, TimeAtMost on the second. When the relation is predicated of an event noun by "be" (the
+inspection was before the session), the noun is a witness marked eventive, the relation attaches
+to it, and the instance records the clause's tense. A gerund clause after a temporal preposition
+(after leaving the granary, before eating) is a clause of its own: parse it with its verb's
+template, its actor the main clause's subject unless the phrase states one (after Marisol's
+leaving), its tense the main clause's, and name its event as the reference. A window — within
+three days, in the past three weeks, in the last two years — is a bound on a time at an offset:
+a time instance with no event, offset from its anchor (three days after now; six months before
+now), and the relation TimeAtMost (within) or TimeAtLeast (in the past / last) on it. The span
+is the connective alone when the reference is a clause (the clause's words have their own span),
+the whole phrase when the reference is a noun phrase or a time (after the inspection, until
+dawn, by Monday, within three days).
 
 Forms:
 - <clause> before / after / until / since / by / during <event noun or time>
 - <clause> before / after / while / when / until / since / once / as soon as <clause>
 - Before / After / While / When / Until / Once <clause>, <clause>
 - <clause>, then <clause>
+- Then <clause>. / Meanwhile, <clause>.
 - <clause> from <time> to / until <time>
 - <event noun> of <time>–<time>; <clause> (<time>–<time>)
 - <clause> between <time> and <time>
@@ -7374,6 +7481,8 @@ Not this template:
 - a gerund after a non-temporal preposition — without saying a word, by working hard: not a
   relation in time; the oblique template, the gerund's clause sealed under the preposition
   (instead of leaving: no head yet, reported as unmapped there)
+- then for at that time — Odile was a pupil then, the hut stood empty then: not the sequence
+  word and no relation between two events; report the word as unmapped (G02)
 - an ordering only the tense implies, with no connective — Odile had left. Marisol arrived.: the
   perfect is the clause's own aspect; no relation is stated
 - a vague distance beside the relation — long before the inspection, shortly after noon, just
@@ -7827,7 +7936,8 @@ Not this template:
 - again, still, already, yet — laughed again, still waits: an aspectual particle, a
   presupposition about an earlier state, not how often
 - a duration — for six hours: how long, the measure template; a vague one — all day, for years:
-  no slot anywhere; report the phrase as unmapped
+  no slot anywhere; report the phrase as unmapped; how long the habit itself held — twice a week
+  for three years: no slot yet either, that phrase reported and the frequency kept
 - an if-clause — if the bell rings, the badger hides: the conditional template; a stative
   when-clause — the barrow is brittle when cold — is a condition there too, not a frequency
 - a habit with no frequency expression — Marisol swims, Odile used to sing: the habitual
@@ -8056,22 +8166,24 @@ Not this template. TEXT: All badgers are curious. — use `class-statement`.
 
 When: The judgement that a later mention stands for a referent introduced earlier in the text: a
 pronoun (he, it, her), a repeated name (Marisol … Marisol), an anaphoric definite (a sluice …
-the sluice), a demonstrative for an event (that surprised Marisol). State it as an instance
-naming the later mention, the referent's FIRST instance in the text, and the certainty: certain
-when only one antecedent fits, likely when one fits clearly better than another, unsure when the
-text leaves it open, unlikely for the other candidate when you state both. One instance per
-later mention; for an open choice between two candidates, one instance per candidate. A PLURAL
-PRONOUN THAT TAKES UP SEVERAL SEPARATE THINGS (Odile washed a kettle and a lamp and dried them:
-them is the kettle and the lamp together) is none of those things: write one instance per thing,
-each with `part: true` — the thing is ONE OF those the pronoun covers — and never a plain link
-to each, which would say that the pronoun is that thing and so make the two things one. A plural
-pronoun for ONE group (the potters … they) is a plain link to the group, as usual.
+the sluice), a demonstrative for an event (that surprised Marisol), then or meanwhile opening a
+sentence (the event the earlier sentence told). State it as an instance naming the later
+mention, the referent's FIRST instance in the text, and the certainty: certain when only one
+antecedent fits, likely when one fits clearly better than another, unsure when the text leaves
+it open, unlikely for the other candidate when you state both. One instance per later mention;
+for an open choice between two candidates, one instance per candidate. A PLURAL PRONOUN THAT
+TAKES UP SEVERAL SEPARATE THINGS (Odile washed a kettle and a lamp and dried them: them is the
+kettle and the lamp together) is none of those things: write one instance per thing, each with
+`part: true` — the thing is ONE OF those the pronoun covers — and never a plain link to each,
+which would say that the pronoun is that thing and so make the two things one. A plural pronoun
+for ONE group (the potters … they) is a plain link to the group, as usual.
 
 Forms:
 - <N> … <pronoun>
 - <Name> … <Name>
 - a <N> … the <N>
 - <clause>. That <V> …
+- <clause>. Then / Meanwhile <clause>
 - <N> and <N> … they / them
 
 Not this template:
@@ -8723,9 +8835,9 @@ Forms:
 Not this template:
 - an embedded or indirect question — Pieter asked who fed the stork; Odile wonders whether it
   rained: a statement about asking or wondering, not a question; no question instance (the
-  asking is a communication, the wondering an attitude; a whether or if question is their
-  `question`, and a wh-question or a choice leaves their content empty and is reported as
-  unmapped, G00)
+  asking is a communication, the wondering an attitude; the question asked or wondered — whether
+  or if, or a wh-question with its wh instance — is their `question`; a choice leaves their
+  content empty and is reported as unmapped, G00)
 - a question tag after a statement — the badger is asleep, isn't it?: the statement as stated,
   the tag reported as unmapped (G02)
 - a request worded as a question — Could you open the hatch?: the speaker asks the hearer to

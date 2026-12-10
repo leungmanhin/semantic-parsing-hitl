@@ -1,0 +1,120 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "item": {
+    "id": "s18e83240b3",
+    "text": "Yusra swept the yard once a week for two years."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 145588,
+    "output": 245,
+    "thinking": 609,
+    "total": 146442,
+    "cached": 143536,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 145588,
+    "candidatesTokenCount": 245,
+    "totalTokenCount": 146442,
+    "cachedContentTokenCount": 143536,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145588
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143536
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 245
+      }
+    ],
+    "thoughtsTokenCount": 609,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s18e83240b3\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"yard\", \"definite\": true, \"span\": \"the yard\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"sweep\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"Yusra swept the yard\"}, {\"t\": \"range\", \"id\": \"q1\", \"class\": \"week\", \"span\": \"a week\"}, {\"t\": \"frequency\", \"id\": \"f1\", \"occasion\": [\"@q1\"], \"over\": [\"@v1\"], \"times\": 1, \"word\": \"once a week\", \"span\": \"once a week\"}], \"unmapped\": [{\"span\": \"for two years\", \"code\": \"G00\", \"construction\": \"a duration saying how long a habit held\"}], \"issues\": []}",
+  "response": {
+    "id": "s18e83240b3",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "yard",
+        "definite": true,
+        "span": "the yard"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "sweep",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Yusra swept the yard"
+      },
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "week",
+        "span": "a week"
+      },
+      {
+        "t": "frequency",
+        "id": "f1",
+        "occasion": [
+          "@q1"
+        ],
+        "over": [
+          "@v1"
+        ],
+        "times": 1,
+        "word": "once a week",
+        "span": "once a week"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "for two years",
+        "code": "G00",
+        "construction": "a duration saying how long a habit held"
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
+  "manifest_id": "9e47399787db",
+  "run": 1,
+  "case": {
+    "template": "frequency",
+    "section": "held_out",
+    "index": 31,
+    "category": "positive",
+    "text": "Yusra swept the yard once a week for two years.",
+    "key": "18e83240b3"
+  }
+}

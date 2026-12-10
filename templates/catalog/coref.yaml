@@ -20,7 +20,8 @@ trigger:
   construction: >
     The judgement that a later mention stands for a referent introduced earlier in the text: a
     pronoun (he, it, her), a repeated name (Marisol … Marisol), an anaphoric definite (a sluice … the
-    sluice), a demonstrative for an event (that surprised Marisol). State it as an instance naming
+    sluice), a demonstrative for an event (that surprised Marisol), then or meanwhile opening a
+    sentence (the event the earlier sentence told). State it as an instance naming
     the later mention, the referent's FIRST instance in the text, and the certainty: certain when
     only one antecedent fits, likely when one fits clearly better than another, unsure when the
     text leaves it open, unlikely for the other candidate when you state both. One instance per
@@ -36,6 +37,7 @@ trigger:
     - "<Name> … <Name>"                 # Marisol laughed. Marisol left.
     - "a <N> … the <N>"                 # a badger arrived; the badger slept
     - "<clause>. That <V> …"            # Pieter arrived. That frightened Marisol.
+    - "<clause>. Then / Meanwhile <clause>"   # the word stands for the first clause's event
     - "<N> and <N> … they / them"       # several separate things: one instance per thing, each part: true
   boundary:                   # looks like coreference but is not one
     - >-
