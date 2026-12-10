@@ -23,7 +23,7 @@ try:
 except Exception:  # pragma: no cover
     HAVE_PETTA = False
 
-from tmpl import typecheck  # noqa: E402
+from tmpl import typecheck, wellformed  # noqa: E402
 
 class ArityLintTests(unittest.TestCase):
     """No engine needed: the substrate's own heads. The sets are PINNED — a new head at two arities fails here,
@@ -54,6 +54,18 @@ class ArityLintTests(unittest.TestCase):
         self.assertEqual(typecheck.expected_types(heads["Past"], 1), ["Event|Proposition"])           # no preposition now
 
 
+class TheStructuralHalfAgrees(unittest.TestCase):
+    """No engine needed: what the type check reports for the term's structure, ``tmpl.wellformed`` finds too, and it
+    finds nothing in what the type check accepts."""
+
+    def test_on_the_statements_of_this_file(self):
+        for statement in GOOD:
+            self.assertEqual(wellformed.problems(typecheck.parse(statement)[2]), [], statement)
+        for statement in BAD:
+            structural = typecheck.parse(statement)[1] in STRUCTURAL
+            self.assertEqual(bool(wellformed.problems(typecheck.parse(statement)[2])), structural, statement)
+
+
 DECLS = ["(: e1 Event)", "(: e1 Instance)", "(: marta Entity)", "(: marta Instance)", "(: cook Class)"]
 GOOD = [
     "(: ok1 (Member e1 cook) (STV 1.0 0.9))",
@@ -70,7 +82,16 @@ BAD = [
     "(: bad5 (Time e1 marta) (STV 1.0 0.9))",              # an entity as a time
     "(: bad6 (And (Member e1 cook)) (STV 1.0 0.9))",       # arity-1 bundle (the kiln case)
     "(: bad7 (Theme e1 (Member cook e1)) (STV 1.0 0.9))",  # bad atom nested under a seal
+    "(: bad8 (Not (And)) (STV 1.0 0.9))",                  # an empty bundle under a denial
+    "(: bad9 (Theme e1 (And)) (STV 1.0 0.9))",             # … and as a clause
+    "(: bad10 (Implication (Past e1) (And)) (STV 1.0 0.9))",   # … and as the body of a rule
+    "(: bad11 (Time e1 None) (STV 1.0 0.9))",              # a slot a shape needed, left out: the program's None
+    "(: bad12 (Agent e1) (STV 1.0 0.9))",                  # an argument dropped
 ]
+#: the bad shapes that are a matter of the term's STRUCTURE (a bundle of none or of one, an argument missing, a leaf
+#: that is no leaf): what ``tmpl.wellformed`` finds with no engine — the default mode's emitter refuses a reply that
+#: would state one, the improvise mode writes it and this check reports it. The others need the types.
+STRUCTURAL = ("bad6", "bad8", "bad9", "bad10", "bad11", "bad12")
 
 
 def run(records, extra_args=()):

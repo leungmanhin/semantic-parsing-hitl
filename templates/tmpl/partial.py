@@ -43,6 +43,13 @@ claim STRONGER, so the whole claim goes).
 So what is stated is what the whole reply would have stated, less the conjuncts of what was left out — never a
 stronger claim, never a scope's content without its scope, never a rule's variable outside its rule.
 
+A STATEMENT THAT IS NOT WELL FORMED IS NO SUCH PIECE: the emitter CAN write it. The default mode refuses a reply one
+of whose statements would not be well formed (``tmpl.wellformed``: a slot a shape needs left out — ``(BeforeBy
+sk_now_1 sk_time_1 3 None)`` —, a clause with nothing left in it — ``(Not (And))``). Here the emitter is asked for the
+statement as it comes (``well_formed_only=False``) and the type check reports it, a ``type`` finding beside the
+statement: those who use this mode would rather have it so than lose the instance that states it, and what hangs
+on that instance, for one malformed atom.
+
 0. WHAT CANNOT BE PLACED AT ALL goes first, before anything is weighed: an instance of no template the reply is read
    with (not the catalog's, and not one the reply declares in a form that can be read), an instance with no id, two
    instances under one id. Nothing is known of what such an instance was — a description, a scope that only supposed
@@ -507,7 +514,7 @@ def emit(item: dict, catalog: dict | None = None, own=None, unread=()) -> tuple[
     placed_first = len(left)
     for _ in range(ROUNDS + 1):
         try:
-            return E.emit({**item, "instances": insts}, catalog), left, insts
+            return E.emit({**item, "instances": insts}, catalog, well_formed_only=False), left, insts
         except E.EmitError as exc:
             first = first or exc
             reply = _Reply(insts, catalog, own)

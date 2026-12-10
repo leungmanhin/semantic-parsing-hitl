@@ -561,11 +561,13 @@ def follows(term, truth, whole):
     return False
 
 
-def records(insts, same, shared=None):
+def records(insts, same, shared=None, well_formed_only=True):
     """The records with every symbol named after the instance that mints it (a counter may shift when an instance
     goes): ``same`` — a mention is the thing the WHOLE reply's certain link resolves it to (a comparison class is
-    written with the antecedent's symbol); ``shared`` — the instances of the whole reply that mint one symbol."""
-    out, em = E.run_emitter({"id": "item", "instances": insts}, CATALOG)
+    written with the antecedent's symbol); ``shared`` — the instances of the whole reply that mint one symbol.
+    ``well_formed_only=False``: the emitter as the improvise mode asks it (``tmpl.partial``) — what a cut leaves may
+    hold a statement that is not well formed, written as it comes (a rule whose body went with the piece)."""
+    out, em = E.run_emitter({"id": "item", "instances": insts}, CATALOG, well_formed_only=well_formed_only)
     if shared is None:
         first: dict = {}
         for i, s in em.sym.items():
@@ -628,7 +630,7 @@ class WhatIsKeptSaysNoMoreThanTheWholeReply(unittest.TestCase):
                 done = reply.settle(cut) if cut is not None else None
                 if done is None:
                     continue                                     # it would refuse the reply whole, as today
-                rest, _shared = records(done[0], same, shared)   # the rest is a reply the emitter accepts
+                rest, _shared = records(done[0], same, shared, well_formed_only=False)   # the rest is a reply the emitter accepts
                 more = [t for t, tv in rest if not follows(t, tv, whole)]
                 self.assertEqual(more, [], f"{tid}: {ex['text']!r} without {piece} ({done[2]}: {done[1]})")
                 cuts += 1
@@ -655,7 +657,7 @@ class WhatIsKeptSaysNoMoreThanTheWholeReply(unittest.TestCase):
                     refused += 1                                 # it cannot go on: refused whole, as it was
                     continue
                 self.assertTrue(left and insts[n]["id"] in left[0]["ids"], ex["text"])
-                rest, _shared = records(kept, same, shared)
+                rest, _shared = records(kept, same, shared, well_formed_only=False)
                 more = [t for t, tv in rest if not follows(t, tv, whole)]
                 self.assertEqual(more, [], f"{tid}: {ex['text']!r} with {insts[n]['id']} of no template (left out: {[x['ids'] for x in left]})")
                 cuts += 1
@@ -712,6 +714,30 @@ class ThePolicyCoversTheCatalog(unittest.TestCase):
         self.assertEqual(SP.MODES, ("default", "improvise"))
         for function in (V.inspect, V.validate, SP.validate_reply):
             self.assertIs(inspect.signature(function).parameters["imagine"].default, False, function.__name__)
+
+
+class AStatementThatIsNotWellFormedIsWrittenAsItComes(unittest.TestCase):
+    def test_the_rule_whose_body_went_with_the_piece_stays_and_so_does_its_group(self):
+        """The three audits were on Monday, the time unusable. The time is left out and reported; the group is
+        stated; and the rule over the audits stays with nothing left in its body — ``(Implication (PartOf $x
+        sk_group_1) (And))``. That statement is not well formed: this mode writes it as it comes and the type
+        check reports it (tests/test_typecheck.py), where the default mode would refuse the reply."""
+        insts = [{"t": "group", "id": "g1", "class": "audit", "definite": True, "count": 3, "eventive": True, "span": "The three audits"},
+                 {"t": "time", "id": "t1", "event": "@g1", "weekday": "monday", "tense": "past", "weird": 1, "span": "on Monday"},
+                 {"t": "distribution", "id": "d1", "group": "@g1", "over": ["@g1"], "span": "The three audits were on Monday"}]
+        out, left, kept = go(insts)
+        self.assertEqual([x["ids"] for x in left], [["t1"]])
+        self.assertEqual([r["id"] for r in kept], ["g1", "d1"])
+        self.assertEqual(out["statements"], ["(: g1_groupof (GroupOf sk_group_1 audit) (STV 1.0 0.99))",
+                                             "(: g1_cardinality (Cardinality sk_group_1 3) (STV 1.0 0.99))",
+                                             "(: d1_implication (Implication (PartOf $x sk_group_1) (And)) (STV 1.0 0.9))"])
+        with self.assertRaises(E.EmitError) as cm:                         # the default mode states no such rule
+            E.emit({"id": "item", "instances": kept}, CATALOG)
+        self.assertIn("nothing states that clause", cm.exception.args[0][0])
+        # with its time usable nothing is left out and the rule has its body
+        whole, none, _ = go([{k: v for k, v in r.items() if k != "weird"} for r in insts])
+        self.assertEqual(none, [])
+        self.assertTrue(any("Implication" in s and "monday" in s for s in whole["statements"]), whole["statements"])
 
 
 if __name__ == "__main__":

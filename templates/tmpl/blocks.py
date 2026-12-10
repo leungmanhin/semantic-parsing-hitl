@@ -358,7 +358,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
                 rec["findings"].append({"kind": "template", "detail": "a TEXT that asks declares templates of its own ("
                                         + ", ".join(t["id"] for t in imagined) + "): whatever its question holds, the answer must match"})
             try:
-                asked = Q.ask(s["instances"], catalog_k, accepted, reference_time)
+                asked = Q.ask(s["instances"], catalog_k, accepted, reference_time, well_formed_only=not partial)
             except E.EmitError as exc:
                 rec["status"] = "malformed"
                 details = exc.args[0] if exc.args and isinstance(exc.args[0], list) else [str(exc)]
@@ -415,6 +415,8 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
         for r in rec["records"]:
             stands[issued[r["name"]]["content"]] = r["name"]
         rec["statements"] = [NOTATION.statement(r) for r in rec["records"]]
+        if partial:                                      # that mode writes a statement as it comes: said of every one
+            rec["findings"] += V.wellformed_findings(rec["records"])   # that is not well formed (the validator's finding)
         # the links by which this sentence revises an earlier claim (the module doc), and what each took with it
         own_ids = {i.get("id") for i in kept if isinstance(i, dict)}
         enclosed = {v["inst"]: set(v["holds"]) for v in em.get("revisions") or []}

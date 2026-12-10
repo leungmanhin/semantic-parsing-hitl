@@ -898,6 +898,51 @@ class EmitTests(unittest.TestCase):
         self.assertTrue(any(s.startswith("(: p1_of (Of sk_audit_1 sk_forge_1)") for s in out["statements"]), out["statements"])
         self.assertNotIn("(Of sk_audit_1", next(s for s in out["statements"] if "(Theme " in s))
 
+    def test_an_event_noun_as_a_clause_with_nothing_said_of_it_is_refused(self):
+        """A presupposed event noun that a scope lists as its content states what attaches to it as its event.
+        With no time, place or phrase on it there is no clause: the check refuses the entry and names the piece
+        (the emitter used to write an empty conjunction — ``(Not (And))`` under a denial). A phrase that takes
+        the noun as a thing (of the forge) states no clause either; an indefinite event noun is an existential
+        claim, sealed whole, and needs nothing more. The improvise mode asks for the statement as it comes."""
+        audit = {"t": "witness", "id": "x1", "class": "audit", "definite": True, "eventive": True}
+        audits = {"t": "group", "id": "g1", "class": "audit", "definite": True, "count": 3, "eventive": True}
+        holders = [
+            ([audit], {"t": "negation", "id": "s1", "over": ["@x1"]}, "over", "@x1"),
+            ([audit], {"t": "modal", "id": "s1", "over": ["@x1"], "head": "Might", "surface": "might"}, "over", "@x1"),
+            ([audit, {"t": "named-entity", "id": "n1", "name": "Ilse"}],
+             {"t": "attitude", "id": "s1", "verb": "say", "holder": "@n1", "content": ["@x1"], "factive": False, "tense": "past"},
+             "content", "@x1"),
+            ([audits], {"t": "distribution", "id": "s1", "group": "@g1", "over": ["@g1"]}, "over", "@g1"),
+        ]
+        for referents, holder, slot, entry in holders:
+            with self.assertRaises(E.EmitError, msg=holder["t"]) as cm:
+                E.emit({"id": "t", "instances": referents + [holder]}, CATALOG)
+            self.assertIn("nothing states that clause", cm.exception.args[0][0], holder["t"])
+            piece = cm.exception.pieces[0]
+            self.assertEqual((piece["id"], piece["slot"], piece["entry"]), ("s1", slot, entry), holder["t"])
+            as_it_comes = E.emit({"id": "t", "instances": referents + [holder]}, CATALOG, well_formed_only=False)
+            self.assertTrue([s for s in as_it_comes["statements"] if s.startswith("(: s1_") and "(And)" in s], as_it_comes["statements"])
+            monday = {"t": "time", "id": "t1", "event": entry, "weekday": "monday", "tense": "past"}
+            out = E.emit({"id": "t", "instances": referents + [monday, holder]}, CATALOG)        # with its time: a clause
+            self.assertFalse([s for s in out["statements"] if "(And)" in s], out["statements"])
+            self.assertTrue(any("monday" in s for s in out["statements"]), out["statements"])
+        forge = {"t": "witness", "id": "x3", "class": "forge", "definite": True}
+        of = {"t": "postmodifier", "id": "p1", "noun": "@x1", "head": "Of", "object": "@x3"}
+        with self.assertRaises(E.EmitError) as cm:                                               # a phrase on the THING: no clause
+            E.emit({"id": "t", "instances": [audit, forge, of, {"t": "negation", "id": "s1", "over": ["@x1"]}]}, CATALOG)
+        self.assertIn("nothing states that clause", cm.exception.args[0][0])
+        fire = {"t": "witness", "id": "x1", "class": "fire", "eventive": True}                  # indefinite: its existence is denied
+        out = E.emit({"id": "t", "instances": [fire, {"t": "negation", "id": "s1", "over": ["@x1"]}]}, CATALOG)
+        self.assertTrue(any(s.startswith("(: s1_not (Not (Member sk_fire_1 fire))") for s in out["statements"]), out["statements"])
+        # the catalog's own case with a place and a time keeps saying both; with the place alone it is still a clause
+        insts = [dict(i) for i in example("attitude", "The audit was in the hall on Sunday, Yusra said.")["instances"]]
+        out = E.emit({"id": "t", "instances": [i for i in insts if i["t"] != "time"]}, CATALOG)
+        theme = next(s for s in out["statements"] if "(Theme " in s)
+        self.assertIn("(Location sk_audit_1 sk_hall_1)", theme)
+        with self.assertRaises(E.EmitError) as cm:
+            E.emit({"id": "t", "instances": [i for i in insts if i["t"] not in ("time", "location")]}, CATALOG)
+        self.assertIn("nothing states that clause", cm.exception.args[0][0])
+
     def test_a_scope_under_a_distribution_nests_its_skolem_functions(self):
         """A rule or a reported clause under a distribution: an event skolemized by both scopes is a function of
         both variables, in order (the member, then the inner binder); a range bound by a scope nested inside

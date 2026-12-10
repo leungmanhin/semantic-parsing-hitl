@@ -94,11 +94,14 @@ def _variables(term) -> set:
     return {x for x in _leaves(term) if isinstance(x, str) and not isinstance(x, E.Str) and x.startswith("$")}
 
 
-def ask(own: list, catalog: dict | None = None, earlier: list | None = None, reference_time=None) -> dict:
+def ask(own: list, catalog: dict | None = None, earlier: list | None = None, reference_time=None,
+        well_formed_only: bool = True) -> dict:
     """A question's instances (``own``; qualified ids in a block) read after the ``earlier`` instances of its text
     (qualified, or none) → ``{"form", "question", "asked", "readings", "findings"}``. Each reading is ``{"option",
     "lexicon", "resolution", "certainty", "conjuncts", "definitions", "pattern"}``; ``asked`` lists the answer
-    variables. Raises QueryError when there is no question instance and EmitError when the instances are malformed."""
+    variables. Raises QueryError when there is no question instance and EmitError when the instances are malformed —
+    or would state what is not well formed (``tmpl.wellformed``), unless ``well_formed_only`` is False: the improvise
+    mode's, which asks with the statements as they come (``emit.emit``)."""
     catalog = catalog or CAT.load()
     earlier = [dict(r) for r in earlier or [] if isinstance(r, dict)]
     own = [dict(r) for r in own or [] if isinstance(r, dict)]
@@ -109,10 +112,10 @@ def ask(own: list, catalog: dict | None = None, earlier: list | None = None, ref
     item = {"id": "question", "instances": earlier + own}
     if reference_time is not None:
         item["reference_time"] = reference_time
-    result, em = E.run_emitter(item, catalog)
+    result, em = E.run_emitter(item, catalog, well_formed_only=well_formed_only)
     emissions = [(None, result, em)]
     if em.asks_lexicon():                                  # a lexicon test reads an asked word: both outcomes
-        r2, em2 = E.run_emitter(item, catalog, unknown_lexicon=True)
+        r2, em2 = E.run_emitter(item, catalog, unknown_lexicon=True, well_formed_only=well_formed_only)
         emissions = [(False, result, em), (True, r2, em2)]
 
     findings: list[dict] = []

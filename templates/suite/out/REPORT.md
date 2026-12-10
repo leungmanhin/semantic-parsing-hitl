@@ -1,6 +1,6 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 4440395150713bde) · manifest 4924d3cc7868 · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 4440395150713bde) · manifest 068a23433d4c · type check: ran
 
 ## Catalog checks
 

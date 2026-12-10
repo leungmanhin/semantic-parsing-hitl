@@ -787,7 +787,7 @@ def validate_reply(reply: dict, reference_time=None, text: str | None = None, im
     keep["advisory"] = sorted(getattr(V, "ADVISORY_LINTS", ()))   # the kinds that are printed and never fail the command
     if res.get("question") and res.get("status") == "ok":   # a question states nothing: what the chainer gets is its query
         from tmpl import lower as NOTATION, query as Q
-        asked = Q.ask(res["instances"], None, None, reference_time)
+        asked = Q.ask(res["instances"], None, None, reference_time, well_formed_only=not imagine)
         keep["queries"] = NOTATION.question(asked)["queries"]
         keep["query_findings"] = asked["findings"]
     return keep

@@ -2492,7 +2492,7 @@ def proposals(item: dict, catalog: dict | None = None, *, speaker: str, utteranc
         catalog, _problems, imagined = IM.catalog_for(item, catalog)
         _emitted, left, stated = P.emit({**item, "instances": insts}, catalog, unread=P.unread_templates(item.get("templates"), imagined))
         item = {**item, "instances": stated}
-    res, em = E.run_emitter(item, catalog)
+    res, em = E.run_emitter(item, catalog, well_formed_only=not improvise)   # that mode's statements: as they come
     out = _Clerk(res, em, speaker=speaker, utterance_time=utterance_time, text=text if text is not None else item.get("text"),
                  addressee=addressee, bindings=bindings, improvise=improvise).run()
     if improvise:                                             # what the parser said of its own parse, as fields (tmpl.marks)

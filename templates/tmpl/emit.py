@@ -233,6 +233,7 @@ import unicodedata
 
 from . import catalog as CAT
 from . import lower as NOTATION
+from . import wellformed as WF
 from .lower import Str, fmt_num, render  # noqa: F401  (the term syntax, shared by the lowerings; re-exported)
 
 DEFAULT_STV = (1.0, 0.99)
@@ -454,8 +455,10 @@ _LEXICON_TEST = re.compile(r"([a-z_0-9]+)\s+(?:not\s+)?in\s+[a-z_]+")
 
 
 class _Emitter:
-    def __init__(self, item: dict, catalog: dict, unknown_lexicon: bool | None = None):
+    def __init__(self, item: dict, catalog: dict, unknown_lexicon: bool | None = None, well_formed_only: bool = True):
         self.unknown_lexicon = unknown_lexicon           # a lexicon test on an asked word: True puts it in every list
+        self.well_formed_only = well_formed_only         # False (the improvise mode): a statement that is not well formed is
+                                                         # written as it comes, for the type check to report (``tmpl.wellformed``)
         self.pending_within: list = []
         self.bare: set = set()                           # (instance, slot) pairs rendered with the class alone (a twin)
         self.mod_pick: dict = {}                         # (instance, slot) -> the one modifier a pass renders
@@ -619,6 +622,13 @@ class _Emitter:
                             and rigid(target, self.cat[target["t"]]):          # an indefinite witness is an existential claim, sealed whole
                         problems.append(f"{where}: {sname} lists {ref}, a presupposed referent: the content is a predication, a scope operator, "
                                         f"an eventive witness whose place and time state the clause, or an indefinite witness whose existence is the claim")
+                    elif self.well_formed_only and spec["type"] == "refs" and not spec.get("withdraws") \
+                            and (self.cat.get(target.get("t")) or {}).get("family") == "referent" and target.get("eventive") \
+                            and self.is_rigid(ref[1:]) and not self.said_of_event(ref[1:]):
+                        # the clause would be an empty conjunction; said here by its slot, before the statement is made
+                        # (a claim that is taken back has its own refusal: ``held_elsewhere``)
+                        problems.append(f"{where}: {sname} lists {ref}, an event noun's referent standing as a clause, and nothing states that "
+                                        f"clause: no time, place or phrase attaches to {ref} as its event")
             for sname, spec in (t.get("slots") or {}).items():
                 v = r.get(sname)
                 if spec["type"] == "refs" and spec.get("alternatives") and isinstance(v, list) and v:
@@ -697,8 +707,12 @@ class _Emitter:
         return list(dict.fromkeys(problems))
 
     def scope_cycles(self) -> list[str]:
-        """A scope over itself, directly or through other scopes, could never be rendered."""
+        """A scope over itself, directly or through other scopes, could never be rendered — nor could an instance
+        that is written inside itself: a scope writes its content and a head is written with its attachments
+        (and an attachment with what it carries), so a clause listed by the very phrase that hangs on it has no
+        end (``written``: the second graph)."""
         edges: dict[str, list[str]] = {}
+        written: dict[str, list[str]] = {}
         for r in self.insts:
             t = self.cat.get(r.get("t"))
             if t is None or "id" not in r:
@@ -706,8 +720,12 @@ class _Emitter:
             for sname, spec in (t.get("slots") or {}).items():
                 if spec["type"] == "refs" and isinstance(r.get(sname), list):
                     edges.setdefault(r["id"], []).extend(x[1:] for x in r[sname] if is_ref(x))
+                    written.setdefault(r["id"], []).extend(x[1:] for x in r[sname] if is_ref(x))
                 if spec["type"] == "filler" and spec.get("attaches") and is_ref(r.get(sname)):
                     edges.setdefault(r["id"], []).append(r[sname][1:])
+                    written.setdefault(r[sname][1:], []).append(r["id"])
+                if spec["type"] == "filler" and spec.get("carries") and is_ref(r.get(sname)):
+                    written.setdefault(r["id"], []).append(r[sname][1:])
         problems, state = [], {}
 
         def visit(node, path):
@@ -724,7 +742,12 @@ class _Emitter:
         for node in edges:
             if node not in state:
                 visit(node, [])
-        return problems
+        found = {frozenset(p.split(": ", 1)[1].split(" -> ")) for p in problems}
+        edges, state, first = written, {}, len(problems)     # … and the same walk over what is written inside what
+        for node in list(edges):
+            if node not in state:
+                visit(node, [])
+        return problems[:first] + [p for p in problems[first:] if frozenset(p.split(": ", 1)[1].split(" -> ")) not in found]
 
     # ---------------------------------------------------------------- symbols
     def demanded(self) -> set:
@@ -879,6 +902,14 @@ class _Emitter:
         r = self.by_id[aid]
         return any(spec["type"] == "filler" and spec.get("attaches") and is_ref(r.get(sname)) and "Event" in str(spec.get("class", ""))
                    for sname, spec in (self.cat[r["t"]].get("slots") or {}).items())
+
+    def said_of_event(self, rid: str) -> bool:
+        """Whether some instance attaches to ``rid`` as its EVENT (``attaches_as_event``): what a presupposed event
+        noun states when it stands as a clause. Read from the instances as they come, so the check can ask it
+        before the homes are computed."""
+        return any(spec["type"] == "filler" and spec.get("attaches") and r.get(sname) == "@" + rid and "Event" in str(spec.get("class", ""))
+                   for r in self.insts if isinstance(r, dict)
+                   for sname, spec in ((self.cat.get(r.get("t")) or {}).get("slots") or {}).items())
 
     # ---------------------------------------------------------------- homes
     def is_rigid(self, iid: str) -> bool:
@@ -2005,6 +2036,7 @@ class _Emitter:
         the slot, symbols are overlaid while rendering; with ``as_variable`` predications in the
         scope, their events are variables, and ``part`` selects a predication's own atoms, its
         attachments (skolemized over the event) or both (``whole``: the attachments' symbols variables)."""
+        refs = refs or []                                  # a list slot the reply leaves out lists nothing
         overlay = None
         mapping, evars = self.event_variables(scope_iid)
         participants = list(mapping)                     # the events and their participants, before the attachments' symbols
@@ -2313,8 +2345,13 @@ class _Emitter:
         the noun phrase and the predicate both hold the word). At another truth value it is another claim: kept.
         The record keeps ``holds``: the instances rendered inside the statement (``shapes_of``), and the instance of
         a second writing of it — the one statement is written from that instance too."""
-        head = term[0] if isinstance(term, list) else str(term)
         stv = (float(stv[0]), float(stv[1])) if stv else self.truth_of(inst)
+        if self.well_formed_only:                         # the default mode: what is not well formed is not written
+            wrong = WF.problems(term) + WF.truth_problems(stv)   # (``tmpl.wellformed``: an empty bundle, a leaked None, a
+            if wrong:                                     # dropped argument — whatever produced it)
+                raise EmitError([f"{owner} {inst}: the statement {WF.shown(term)} is not well formed — {'; '.join(wrong)}"],
+                                [{"id": inst}])
+        head = term[0] if isinstance(term, list) else str(term)
         key = (render(term), stv[0], stv[1])
         holds = self._holds.pop(id(term), [])
         if key in self._written:
@@ -2550,19 +2587,22 @@ class _Emitter:
                 "unmapped": self.item.get("unmapped") or []}
 
 
-def emit(item: dict, catalog: dict | None = None) -> dict:
-    """Instances -> statements + declarations. Raises EmitError on malformed instances."""
+def emit(item: dict, catalog: dict | None = None, well_formed_only: bool = True) -> dict:
+    """Instances -> statements + declarations. Raises EmitError on malformed instances — and on a statement that
+    would not be well formed (``tmpl.wellformed``: an empty bundle, a slot a shape needs left out), naming the
+    instance that would have stated it. ``well_formed_only=False`` is the improvise mode's (``tmpl.partial``): such a
+    statement is written as it comes, and the type check reports it."""
     if catalog is None:
         catalog = CAT.load()
-    return _Emitter(item, catalog).run()
+    return _Emitter(item, catalog, well_formed_only=well_formed_only).run()
 
 
-def run_emitter(item: dict, catalog: dict | None = None, unknown_lexicon: bool | None = None):
+def run_emitter(item: dict, catalog: dict | None = None, unknown_lexicon: bool | None = None, well_formed_only: bool = True):
     """``(result, emitter)``: the emission and the emitter that made it, for a caller that reads its tables — the
     symbols, the attachments, the scopes (``tmpl.query`` turns a question's records into a query). Raises EmitError."""
     if catalog is None:
         catalog = CAT.load()
-    em = _Emitter(item, catalog, unknown_lexicon)
+    em = _Emitter(item, catalog, unknown_lexicon, well_formed_only)
     return em.run(), em
 
 
@@ -2580,10 +2620,13 @@ def placement(instances: list, catalog: dict) -> dict | None:
     that is only a description, a flat predication whose state something asks for)}`` — read without emitting
     anything; None when the instances cannot be placed at all (an unknown template, an instance with no id).
     ``tmpl.partial`` compares it before and after leaving a piece out: nothing that is kept may be written
-    anywhere else, or otherwise, than the whole reply would have written it."""
+    anywhere else, or otherwise, than the whole reply would have written it. None, too, for a reply with an
+    instance written inside itself (``scope_cycles``): its homes have no end."""
     em = _Emitter({"instances": instances}, catalog)
     try:
         em.prepare()
+        if em.scope_cycles():
+            return None
         em.compute_homes()
         em.compute_description_only()
         asked_for = {i for i in em.demanded() if i in em.by_id and (em.cat[em.by_id[i]["t"]].get("mints") or {}).get("on_demand")}

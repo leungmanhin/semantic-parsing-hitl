@@ -300,20 +300,28 @@ class LintTests(unittest.TestCase):
         self.assertTrue(any(p.startswith("slot class: verbatim: true applies to a string slot") for p in problems), problems)
 
     def test_bare_predication_and_empty_optional_scope(self):
-        cat = copy.deepcopy(CATALOG)
-        t = copy.deepcopy(cat["transfer"])
-        t["id"] = "weather"
-        t["slots"] = {k: dict(v, required=False) for k, v in t["slots"].items()}
-        t["slots"]["id"]["required"] = True
-        t["slots"]["verb"]["required"] = True
-        t["slots"]["tense"]["required"] = True
-        cat["weather"] = t
-        cat["negation"] = copy.deepcopy(cat["negation"])
-        cat["negation"]["slots"]["over"]["required"] = False
-        insts = [{"t": "weather", "id": "e1", "verb": "rain", "tense": "past"}, {"t": "negation", "id": "s1", "over": []}]
-        res = V.inspect(reply(insts), cat)
+        """A predication with no participant and a scope over nothing are reported, and what they state is well
+        formed: a saying with no clause has no Theme. (Until 2026-12-10 this test read a made-up template whose
+        statements were ``(Theme sk_rain_1 None)`` and ``(Not (And))``, and looked at the lints alone.)"""
+        insts = [{"t": "activity", "id": "e1", "verb": "rain", "tense": "past"},
+                 {"t": "named-entity", "id": "n1", "name": "Ilse"},
+                 {"t": "attitude", "id": "a1", "verb": "say", "holder": "@n1", "content": [], "factive": False, "tense": "past"}]
+        res = V.inspect(reply(insts), CATALOG)
         self.assertEqual(res["status"], "ok")
         self.assertEqual(kinds(res), ["bare-predication", "empty-scope"])
+        self.assertFalse([s for s in res["statements"] if "None" in s or "(And)" in s], res["statements"])
+        # a catalog that let a denial be over nothing would write (Not (And)): the default mode refuses the
+        # statement, the improvise mode writes it as it comes (the type check reports it)
+        cat = copy.deepcopy(CATALOG)
+        cat["negation"]["slots"]["over"]["required"] = False
+        over_nothing = reply([insts[0], {"t": "negation", "id": "s1", "over": []}])
+        res = V.inspect(over_nothing, cat)
+        self.assertEqual(res["status"], "malformed")
+        self.assertIn("the statement (Not (And)) is not well formed", res["findings"][0]["detail"])
+        res = V.inspect(over_nothing, cat, imagine=True)
+        self.assertEqual((res["status"], res["left_out"]), ("ok", []))
+        self.assertTrue(any(s.startswith("(: s1_not (Not (And)) ") for s in res["statements"]), res["statements"])
+        self.assertIn("not-well-formed", kinds(res))                    # … and says so, with no engine
 
 
 class ScopeAndLinkLintTests(unittest.TestCase):

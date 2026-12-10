@@ -19,7 +19,11 @@ Checks, in order:
 * instances — the emitter's own checks: unknown template, missing or duplicate id, missing
   required slot, bad enum value, unknown slot, dangling reference, a filler pointing at an
   instance that mints no symbol, a scope cycle.  Any of these stops the record here
-  (status ``malformed``);
+  (status ``malformed``) — and so does, without ``imagine``, a statement that would not be well formed
+  (``tmpl.wellformed``: an empty bundle, a slot a shape needs left out): the finding names the statement and the
+  instance that would have stated it. With ``imagine`` such a statement is written as it comes, with a
+  ``not-well-formed`` finding beside it — whether or not C9 runs, and where C9 does not look (it reports most of
+  them as ``type`` too; not one inside a narrowed class's description, which it leaves unchecked);
 * graph lints on well-formed instances: a witness no other instance mentions, or a name no
   instance mentions while nothing is reported unmapped (``dangling-referent``: a witness is
   introduced only by a covered clause, a name may stand alone beside an unmapped span; when the
@@ -91,7 +95,7 @@ import os
 import re
 import tempfile
 
-from . import catalog as CAT, emit as E, imagine as IM, marks as MK, partial as P, typecheck as T
+from . import catalog as CAT, emit as E, imagine as IM, marks as MK, partial as P, typecheck as T, wellformed as WF
 
 HARD_TYPE_FINDINGS = ("type", "type-conflict", "parse-error")
 
@@ -194,6 +198,8 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
     res["revisions"] = revision_entries(out.get("revisions"), cleaned, catalog, out["records"])   # the links, as data
     res["findings"].extend(revision_lints(out.get("revisions"), cleaned))
     res["findings"].extend(statement_lints(res["statements"], res["detail"]))
+    if imagine:                                           # that mode writes it as it comes: said of every such statement
+        res["findings"].extend(wellformed_findings(out["records"]))
     if text is not None:
         res["findings"].extend(span_lints(cleaned, text))
         res["findings"].extend(verbatim_lints(cleaned, catalog, text))
@@ -344,6 +350,21 @@ def free_variables(term, bound: bool = False) -> set:
     out: set = set()
     for x in term:
         out |= free_variables(x, inside)
+    return out
+
+
+def wellformed_findings(records: list | None) -> list:
+    """``not-well-formed``: a statement that was written as it comes and is not well formed (``tmpl.wellformed``: an
+    empty bundle, a slot a shape needs left out, an instance reference left where a word should be) — the improvise
+    mode's; the default mode refuses the reply instead. Said of every such statement, with no engine: C9 reports
+    most of them too (``type``), not one inside a narrowed class's description, and none where it does not run."""
+    out = []
+    for r in records or []:
+        wrong = WF.record_problems(r)
+        if wrong:
+            out.append({"kind": "not-well-formed", "instance": r.get("inst"), "statement": r.get("name"),
+                        "detail": f"{r.get('owner')} {r.get('inst')}: the statement {WF.shown(r.get('term'))} is not well formed — "
+                                  f"{'; '.join(wrong)}"})
     return out
 
 
