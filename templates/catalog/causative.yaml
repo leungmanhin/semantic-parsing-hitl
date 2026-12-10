@@ -259,11 +259,21 @@ examples:
       text: "Let's go to the market."
       expected: {abstain: true, gap: G00, span: "Let's go to the market"}   # a hortative
     - category: positive
-      note: a caused clause no template covers — the making stays with its causer, the clause empty and reported
+      note: keep with an object as the caused clause — the causee keeps the shed in its state, the keeping sealed under the making (this case reported the clause as G09 before the aspectual's keeper)
       text: "Lamine made Teodor keep the shed warm."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: named-entity, id: n2, name: "Teodor"}
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: warm, form: adjective, tense: present}
+        - {t: aspectual, id: e2, verb: keep, keeper: "@n2", complement: ["@c1"], tense: present}
+        - {t: causative, id: e1, verb: make, causer: "@n1", complement: ["@e2"], implication: positive, tense: past}
+    - category: positive
+      note: a caused clause no template covers — the making stays with its causer, the clause empty and reported
+      text: "Lamine made Teodor like the quilt less."
       instances:
         - {t: named-entity, id: n1, name: "Lamine"}
         - {t: named-entity, id: n2, name: "Teodor"}
         - {t: causative, id: e1, verb: make, causer: "@n1", implication: positive, tense: past}
       unmapped:
-        - {span: "keep the shed warm", code: G09}
+        - {span: "like the quilt less", code: G01}

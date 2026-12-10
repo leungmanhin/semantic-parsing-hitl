@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "b97641834ac85a974ffc64530f6dddebca20f68cc2629df7b23c58b5cc54f45b",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
   "item": {
     "id": "s409eb9629c",
     "text": "Ottoline promised to keep the shed open."
   },
+  "mode": "default",
   "usage": {
-    "input": 123367,
-    "output": 136,
-    "thinking": null,
-    "total": 123503,
-    "cached": null,
+    "input": 142892,
+    "output": 351,
+    "thinking": 594,
+    "total": 143837,
+    "cached": 139264,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -26,23 +27,32 @@
     "service_tier": "flex"
   },
   "raw_usage": {
-    "promptTokenCount": 123367,
-    "candidatesTokenCount": 136,
-    "totalTokenCount": 123503,
+    "promptTokenCount": 142892,
+    "candidatesTokenCount": 351,
+    "totalTokenCount": 143837,
+    "cachedContentTokenCount": 139264,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 123367
+        "tokenCount": 142892
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 136
+        "tokenCount": 351
       }
-    ]
+    ],
+    "thoughtsTokenCount": 594,
+    "serviceTier": "flex"
   },
-  "raw_text": "{\"id\": \"s409eb9629c\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"promise\", \"holder\": \"@n1\", \"factive\": false, \"tense\": \"past\", \"span\": \"Ottoline promised\"}], \"unmapped\": [{\"span\": \"to keep the shed open\", \"code\": \"G09\", \"construction\": \"keep with an object and a property\"}], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"s409eb9629c\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Ottoline\",\n      \"span\": \"Ottoline\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"shed\",\n      \"definite\": true,\n      \"span\": \"the shed\"\n    },\n    {\n      \"t\": \"copular\",\n      \"id\": \"c1\",\n      \"subject\": \"@x1\",\n      \"predicate\": \"open\",\n      \"form\": \"adjective\",\n      \"tense\": \"present\",\n      \"span\": \"open\"\n    },\n    {\n      \"t\": \"aspectual\",\n      \"id\": \"e1\",\n      \"verb\": \"keep\",\n      \"keeper\": \"@n1\",\n      \"complement\": [\"@c1\"],\n      \"tense\": \"present\",\n      \"span\": \"to keep the shed open\"\n    },\n    {\n      \"t\": \"attitude\",\n      \"id\": \"a1\",\n      \"verb\": \"promise\",\n      \"holder\": \"@n1\",\n      \"content\": [\"@e1\"],\n      \"factive\": false,\n      \"tense\": \"past\",\n      \"span\": \"Ottoline promised to keep the shed open\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "s409eb9629c",
     "instances": [
@@ -53,31 +63,55 @@
         "span": "Ottoline"
       },
       {
+        "t": "witness",
+        "id": "x1",
+        "class": "shed",
+        "definite": true,
+        "span": "the shed"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "open",
+        "form": "adjective",
+        "tense": "present",
+        "span": "open"
+      },
+      {
+        "t": "aspectual",
+        "id": "e1",
+        "verb": "keep",
+        "keeper": "@n1",
+        "complement": [
+          "@c1"
+        ],
+        "tense": "present",
+        "span": "to keep the shed open"
+      },
+      {
         "t": "attitude",
         "id": "a1",
         "verb": "promise",
         "holder": "@n1",
+        "content": [
+          "@e1"
+        ],
         "factive": false,
         "tense": "past",
-        "span": "Ottoline promised"
+        "span": "Ottoline promised to keep the shed open"
       }
     ],
-    "unmapped": [
-      {
-        "span": "to keep the shed open",
-        "code": "G09",
-        "construction": "keep with an object and a property"
-      }
-    ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "0129bee729f0d2f81e29b6accfef9b0214884ca2d65381fd88cea9bdc596d7b8",
-  "manifest_id": "9b468a2f6140",
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
   "run": 1,
   "case": {
     "template": "attitude",
     "section": "held_out",
-    "index": 36,
+    "index": 43,
     "category": "positive",
     "text": "Ottoline promised to keep the shed open.",
     "key": "409eb9629c"

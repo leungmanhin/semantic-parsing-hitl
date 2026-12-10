@@ -1,0 +1,154 @@
+# Template: act  (a gerund clause as the subject of a clause: "Painting the gate protected the shed", "Sweeping the barn is dull")
+#
+# A gerund clause standing where a noun phrase stands — the subject of a clause — names an ACT,
+# which the main clause speaks of. The act is a referent of its own: the clause is parsed with
+# its own template (tense present, its actor the possessor before the gerund and nobody
+# otherwise) and sealed under the act's head, (Act sk_act_1 (And (Member sk_paint_1 paint)
+# (Patient sk_paint_1 sk_gate_1))); the act fills the subject's slot of the main clause like any
+# referent, (Agent sk_protect_1 sk_act_1). Nothing says that such an act took place: "painting
+# the gate protected the shed" presupposes a painting, "sweeping the barn is dull" states none;
+# the parse records neither, as a gerund under a preposition records neither.
+
+id: act
+family: referent
+shape: referent
+title: A gerund clause as the subject of a clause
+status: draft
+
+trigger:
+  construction: >
+    A GERUND CLAUSE as the SUBJECT of a clause — selling the barrow saved the farm, mending
+    blankets is tedious: the clause names an ACT, and the main clause says something of it. Parse
+    the gerund's clause with its own template, tense present, its actor the possessor before the
+    gerund (Pieter's selling the barrow: Pieter) and nobody otherwise; then write this instance
+    with the clause's predication in `clause`. The act is a referent: its id fills the subject's
+    slot of the main clause's template, as a witness's would — an action's actor, a relation's
+    subject, a copular subject, the stimulus of a verb of feeling (mending blankets annoys
+    Henrike). Nothing says that the act took place.
+  surface_forms:
+    - "<V>-ing … <verb> …"                 # selling the barrow saved the farm
+    - "<V>-ing … is <ADJ> / a <N>"         # mending blankets is tedious
+    - "<possessor>'s <V>-ing … <verb> …"   # Pieter's selling the barrow: Pieter acts
+  boundary:                   # looks like a gerund subject but is not one
+    - >-
+      a gerund after a preposition or as the complement of a verb that takes one — afraid of
+      losing, without locking the hatch, enjoys knitting, involves selling the granary: that
+      template's own `complement`
+    - >-
+      a deontic adjective on a gerund — smoking is forbidden: the norm over the act, no act
+    - >-
+      a participial clause before or after the main clause — Fearing the storm, Femke left: a
+      clause whose actor is the main clause's subject (Relative clauses and participles)
+
+slots:
+  id:     {type: id, required: true, doc: "your label for the act (x1, x2 …)"}
+  clause: {type: refs, class: Proposition, required: true, bare_content: true,
+           doc: "the gerund's clause: the id of its predication, parsed with its own template, tense present; the referents it mentions are not listed"}
+
+mints: {id: Entity, literal: act}        # sk_act_1
+
+presupposed: [clause]                    # an act a clause names is there whatever scope speaks of it; that it took place is not said
+
+emits:
+  - atom: "(Act @id {clause})"
+
+notes:
+  - >-
+    The act is a referent like a witness, so every template's subject slot takes it unchanged —
+    an action's Agent, a relation's Bearer, a copular subject. A gerund that is a verb's or a
+    preposition's complement keeps that template's own `complement` (sealed in the role): the
+    act is the subject's form only.
+  - >-
+    Whether the act took place is not stated: a background rule per verb (a past cause states
+    the act it names) would be a rule, not a parse.
+
+depends_on: []
+composes_with: [negation, modal, generic, coref]
+
+examples:
+  shown:                     # rendered into the prompt
+    - category: positive
+      note: the act is a referent — its clause sealed under it, its id the main clause's subject
+      text: "Selling the barrow saved the farm."
+      instances:
+        - {t: act, id: x1, clause: ["@e1"], span: "Selling the barrow"}
+        - {t: witness, id: x2, class: barrow, definite: true, span: "the barrow"}
+        - {t: witness, id: x3, class: farm, definite: true, span: "the farm"}
+        - {t: transfer, id: e1, verb: sell, object: "@x2", tense: present, span: "Selling the barrow"}
+        - {t: activity, id: v1, verb: save, actor: "@x1", patient: "@x3", tense: past, span: "Selling the barrow saved the farm"}
+
+  held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: an episodic past — the act the Agent; nothing says the painting took place
+      text: "Painting the gate protected the shed."
+      instances:
+        - {t: act, id: x1, clause: ["@v1"]}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: witness, id: x3, class: shed, definite: true}
+        - {t: activity, id: v1, verb: paint, patient: "@x2", tense: present}
+        - {t: activity, id: v2, verb: protect, actor: "@x1", patient: "@x3", tense: past}
+    - category: scoped
+      note: the twin under a denial — the act stays a referent, the protecting is denied
+      text: "Painting the gate did not protect the shed."
+      instances:
+        - {t: act, id: x1, clause: ["@v1"]}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: witness, id: x3, class: shed, definite: true}
+        - {t: activity, id: v1, verb: paint, patient: "@x2", tense: present}
+        - {t: activity, id: v2, verb: protect, actor: "@x1", patient: "@x3", tense: past}
+        - {t: negation, id: s1, over: ["@v2"]}
+    - category: positive
+      note: a stative relation — the act the Bearer; a bare plural inside the act
+      text: "Feeding herons requires patience."
+      instances:
+        - {t: act, id: x1, clause: ["@v1"]}
+        - {t: activity, id: v1, verb: feed, patient: heron, tense: present}
+        - {t: stative-relation, id: p1, relation: require, subject: "@x1", object: patience, tense: present}
+    - category: positive
+      note: a copular adjective — the act the subject
+      text: "Sweeping the barn is dull."
+      instances:
+        - {t: act, id: x1, clause: ["@v1"]}
+        - {t: witness, id: x2, class: barn, definite: true}
+        - {t: activity, id: v1, verb: sweep, patient: "@x2", tense: present}
+        - {t: copular, id: c1, subject: "@x1", predicate: dull, form: adjective, tense: present}
+    - category: positive
+      note: a possessive before the gerund — its subject (drag is a motion, so its mover; the crate the thing moved)
+      text: "Bram's dragging the crate cracked the ladder."
+      instances:
+        - {t: act, id: x1, clause: ["@v1"]}
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: witness, id: x3, class: crate, definite: true}
+        - {t: witness, id: x2, class: ladder, definite: true}
+        - {t: motion, id: v1, verb: drag, mover: "@n1", moved: "@x3", tense: present}
+        - {t: change-of-state, id: e1, verb: crack, agent: "@x1", undergoer: "@x2", tense: past}
+    - category: positive
+      note: a relation between two gerunds — the subject the act, the other relatum the relation's complement
+      text: "Waxing the sled is similar to polishing with mittens."
+      instances:
+        - {t: act, id: x1, clause: ["@v1"]}
+        - {t: witness, id: x2, class: sled, definite: true}
+        - {t: activity, id: v1, verb: wax, patient: "@x2", tense: present}
+        - {t: activity, id: v2, verb: polish, tense: present}
+        - {t: adjunct, id: a1, event: "@v2", participant: mitten, head: Instrument, preposition: with}
+        - {t: stative-relation, id: p1, relation: similar, subject: "@x1", complement: ["@v2"], preposition: to, tense: present}
+    - category: positive
+      note: an indefinite inside the act — its witness lives in the seal
+      text: "Repairing an old quilt requires patience."
+      instances:
+        - {t: act, id: x1, clause: ["@v1"]}
+        - {t: witness, id: x2, class: quilt, props: [old]}
+        - {t: activity, id: v1, verb: repair, patient: "@x2", tense: present}
+        - {t: stative-relation, id: p1, relation: require, subject: "@x1", object: patience, tense: present}
+    - category: positive
+      note: a verb of feeling with a gerund subject — the act is the stimulus, a referent; not the psych template's own complement (what the experiencer likes doing)
+      text: "Scrubbing the ladder bothered Ilse."
+      instances:
+        - {t: act, id: x1, clause: ["@v1"]}
+        - {t: witness, id: x2, class: ladder, definite: true}
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v1, verb: scrub, patient: "@x2", tense: present}
+        - {t: psych, id: p1, verb: bother, experiencer: "@n1", stimulus: "@x1", tense: past}
+    - category: abstain
+      text: "Fishing is prohibited in the marsh."
+      expected: {abstain: true, template: norm}                       # a deontic adjective on a gerund: the norm over the act

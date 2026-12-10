@@ -1,0 +1,96 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e0dd2b29192cc0b2817e128b33d74c4dcad9c4146600ad1371c33609269e9af8",
+  "item": {
+    "id": "s37057a7521",
+    "text": "The herons did not quarrel."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139709,
+    "output": 156,
+    "thinking": 398,
+    "total": 140263,
+    "cached": 137660,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 139709,
+    "candidatesTokenCount": 156,
+    "totalTokenCount": 140263,
+    "cachedContentTokenCount": 137660,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139709
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137660
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156
+      }
+    ],
+    "thoughtsTokenCount": 398,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s37057a7521\",\n  \"instances\": [\n    {\"t\": \"group\", \"id\": \"g1\", \"class\": \"heron\", \"definite\": true, \"span\": \"The herons\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"quarrel\", \"actor\": \"@g1\", \"tense\": \"past\", \"span\": \"The herons did not quarrel\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"did not\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s37057a7521",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "heron",
+        "definite": true,
+        "span": "The herons"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "quarrel",
+        "actor": "@g1",
+        "tense": "past",
+        "span": "The herons did not quarrel"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "did not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "7348677b19b813082064bc2b344a734d13a3c8a167c2b0f3c500793ae7f65a70",
+  "manifest_id": "90f9daeb5ebb",
+  "run": 3,
+  "case": {
+    "template": "group",
+    "section": "held_out",
+    "index": 24,
+    "category": "scoped",
+    "text": "The herons did not quarrel.",
+    "key": "37057a7521"
+  }
+}

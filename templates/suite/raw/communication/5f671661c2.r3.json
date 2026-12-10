@@ -1,0 +1,107 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s5f671661c2",
+    "text": "Teodor asked if the ferret had escaped."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142893,
+    "output": 191,
+    "thinking": 420,
+    "total": 143504,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142893,
+    "candidatesTokenCount": 191,
+    "totalTokenCount": 143504,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142893
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 191
+      }
+    ],
+    "thoughtsTokenCount": 420,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s5f671661c2\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"the ferret\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"escape\", \"mover\": \"@x1\", \"tense\": \"past\", \"aspect\": \"perfect\", \"span\": \"the ferret had escaped\"}, {\"t\": \"communication\", \"id\": \"c1\", \"verb\": \"ask\", \"speaker\": \"@n1\", \"question\": [\"@m1\"], \"tense\": \"past\", \"span\": \"Teodor asked if the ferret had escaped\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s5f671661c2",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "definite": true,
+        "span": "the ferret"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "escape",
+        "mover": "@x1",
+        "tense": "past",
+        "aspect": "perfect",
+        "span": "the ferret had escaped"
+      },
+      {
+        "t": "communication",
+        "id": "c1",
+        "verb": "ask",
+        "speaker": "@n1",
+        "question": [
+          "@m1"
+        ],
+        "tense": "past",
+        "span": "Teodor asked if the ferret had escaped"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "communication",
+    "section": "held_out",
+    "index": 17,
+    "category": "positive",
+    "text": "Teodor asked if the ferret had escaped.",
+    "key": "5f671661c2"
+  }
+}

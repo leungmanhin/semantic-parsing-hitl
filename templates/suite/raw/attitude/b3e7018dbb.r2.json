@@ -1,0 +1,108 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sb3e7018dbb",
+    "text": "Yusra knows whether the gate is open."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142890,
+    "output": 220,
+    "thinking": 658,
+    "total": 143768,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142890,
+    "candidatesTokenCount": 220,
+    "totalTokenCount": 143768,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142890
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 220
+      }
+    ],
+    "thoughtsTokenCount": 658,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sb3e7018dbb\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"gate\", \"definite\": true, \"span\": \"the gate\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"open\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"the gate is open\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"know\", \"holder\": \"@n1\", \"question\": [\"@c1\"], \"factive\": true, \"tense\": \"present\", \"span\": \"Yusra knows whether the gate is open\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sb3e7018dbb",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "gate",
+        "definite": true,
+        "span": "the gate"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "open",
+        "form": "adjective",
+        "tense": "present",
+        "span": "the gate is open"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "know",
+        "holder": "@n1",
+        "question": [
+          "@c1"
+        ],
+        "factive": true,
+        "tense": "present",
+        "span": "Yusra knows whether the gate is open"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 17,
+    "category": "positive",
+    "text": "Yusra knows whether the gate is open.",
+    "key": "b3e7018dbb"
+  }
+}

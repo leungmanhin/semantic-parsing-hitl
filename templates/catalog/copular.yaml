@@ -63,7 +63,8 @@ trigger:
       individual on its own and has no slot yet; report it as unmapped (former, ex- and retired
       are `former`)
     - >-
-      "there is / there are" — there is a flask: an existential, which is the referent alone;
+      "there is / there are" — there is a flask: an existential, the referent with the existential
+      template's instance and no predication;
       there is no N … is the negative generalization no N … (the generic template)
     - >-
       an adjective with a degree word — is very crooked, was almost full, is tall for a weaver:
@@ -333,3 +334,42 @@ examples:
       instances:
         - {t: witness, id: x1, class: ladder, definite: true}
         - {t: copular, id: c1, subject: "@x1", predicate: different, form: adjective, tense: present}
+    - category: positive
+      note: a name listed as an example of a bare-lemma patient — a copular instance beside the clause, present; the clause keeps its class noun as it stands
+      text: "Lamine helped farmers such as Bram."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: activity, id: v1, verb: help, actor: "@n1", patient: farmer, tense: past}
+        - {t: copular, id: c1, subject: "@n2", predicate: farmer, form: noun, tense: present}
+    - category: scoped
+      note: the same under a denial — the clause denied, the name's class stated beside it
+      text: "Lamine did not help farmers such as Bram."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: activity, id: v1, verb: help, actor: "@n1", patient: farmer, tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: copular, id: c1, subject: "@n2", predicate: farmer, form: noun, tense: present}
+    - category: scoped
+      note: a name as an example inside what someone said — the copular instance goes into the report's content with the clause, the holder's word
+      text: "Bram said that Lamine helped farmers such as Ines."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: named-entity, id: n3, name: "Ines"}
+        - {t: activity, id: v1, verb: help, actor: "@n2", patient: farmer, tense: past}
+        - {t: copular, id: c1, subject: "@n3", predicate: farmer, form: noun, tense: present}
+        - {t: attitude, id: a1, verb: say, holder: "@n1", content: ["@v1", "@c1"], factive: false, tense: past}
+    - category: positive
+      note: a name as an example of a class noun with an adjective — the name is of the class noun alone (a mill); the adjective stays with the clause's own class
+      text: "Lamine repaired ruined mills such as Calderwick Mill."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: named-entity, id: n2, name: "Calderwick Mill"}
+        - {t: activity, id: v1, verb: repair, actor: "@n1", patient: mill, patient_props: [ruined], tense: past}
+        - {t: copular, id: c1, subject: "@n2", predicate: mill, form: noun, tense: present}
+    - category: abstain
+      note: named members after a group — the part-whole template's link to the group, not a class
+      text: "Several potters, such as Ines and Corvin, laughed."
+      expected: {abstain: true, template: part-whole}

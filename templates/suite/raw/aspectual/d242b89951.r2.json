@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "b97641834ac85a974ffc64530f6dddebca20f68cc2629df7b23c58b5cc54f45b",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
   "item": {
     "id": "sd242b89951",
     "text": "Teodor began to keep the barn warm."
   },
+  "mode": "default",
   "usage": {
-    "input": 123367,
-    "output": 102,
-    "thinking": null,
-    "total": 123469,
-    "cached": 121318,
+    "input": 142892,
+    "output": 232,
+    "thinking": 570,
+    "total": 143694,
+    "cached": 140843,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -26,30 +27,32 @@
     "service_tier": "flex"
   },
   "raw_usage": {
-    "promptTokenCount": 123367,
-    "candidatesTokenCount": 102,
-    "totalTokenCount": 123469,
-    "cachedContentTokenCount": 121318,
+    "promptTokenCount": 142892,
+    "candidatesTokenCount": 232,
+    "totalTokenCount": 143694,
+    "cachedContentTokenCount": 140843,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 123367
+        "tokenCount": 142892
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 121318
+        "tokenCount": 140843
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 102
+        "tokenCount": 232
       }
-    ]
+    ],
+    "thoughtsTokenCount": 570,
+    "serviceTier": "flex"
   },
-  "raw_text": "{\"id\": \"sd242b89951\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}], \"unmapped\": [{\"span\": \"Teodor began to keep the barn warm\", \"code\": \"G09\", \"construction\": \"An aspectual clause whose complement is 'keep' with an object and a property.\"}], \"issues\": []}",
+  "raw_text": "{\"id\": \"sd242b89951\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"warm\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"warm\"}, {\"t\": \"aspectual\", \"id\": \"e1\", \"verb\": \"keep\", \"keeper\": \"@n1\", \"complement\": [\"@c1\"], \"tense\": \"present\", \"span\": \"to keep the barn warm\"}, {\"t\": \"aspectual\", \"id\": \"e2\", \"verb\": \"begin\", \"complement\": [\"@e1\"], \"tense\": \"past\", \"span\": \"Teodor began to keep the barn warm\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "sd242b89951",
     "instances": [
@@ -58,25 +61,56 @@
         "id": "n1",
         "name": "Teodor",
         "span": "Teodor"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "Teodor began to keep the barn warm",
-        "code": "G09",
-        "construction": "An aspectual clause whose complement is 'keep' with an object and a property."
+        "t": "witness",
+        "id": "x1",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "warm",
+        "form": "adjective",
+        "tense": "present",
+        "span": "warm"
+      },
+      {
+        "t": "aspectual",
+        "id": "e1",
+        "verb": "keep",
+        "keeper": "@n1",
+        "complement": [
+          "@c1"
+        ],
+        "tense": "present",
+        "span": "to keep the barn warm"
+      },
+      {
+        "t": "aspectual",
+        "id": "e2",
+        "verb": "begin",
+        "complement": [
+          "@e1"
+        ],
+        "tense": "past",
+        "span": "Teodor began to keep the barn warm"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "0129bee729f0d2f81e29b6accfef9b0214884ca2d65381fd88cea9bdc596d7b8",
-  "manifest_id": "9b468a2f6140",
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
   "run": 2,
   "case": {
     "template": "aspectual",
     "section": "held_out",
     "index": 11,
-    "category": "abstain",
+    "category": "positive",
     "text": "Teodor began to keep the barn warm.",
     "key": "d242b89951"
   }

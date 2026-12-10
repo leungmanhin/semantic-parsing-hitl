@@ -1,0 +1,112 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s7b5b935763",
+    "text": "Scrubbing the ladder bothered Ilse."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142892,
+    "output": 243,
+    "thinking": 627,
+    "total": 143762,
+    "cached": 140843,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142892,
+    "candidatesTokenCount": 243,
+    "totalTokenCount": 143762,
+    "cachedContentTokenCount": 140843,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142892
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140843
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 243
+      }
+    ],
+    "thoughtsTokenCount": 627,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s7b5b935763\",\n  \"instances\": [\n    {\"t\": \"act\", \"id\": \"x1\", \"clause\": [\"@e1\"], \"span\": \"Scrubbing the ladder\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"ladder\", \"definite\": true, \"span\": \"the ladder\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"scrub\", \"patient\": \"@x2\", \"tense\": \"present\", \"span\": \"Scrubbing the ladder\"},\n    {\"t\": \"psych\", \"id\": \"p1\", \"verb\": \"bother\", \"experiencer\": \"@n1\", \"stimulus\": \"@x1\", \"tense\": \"past\", \"span\": \"Scrubbing the ladder bothered Ilse\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s7b5b935763",
+    "instances": [
+      {
+        "t": "act",
+        "id": "x1",
+        "clause": [
+          "@e1"
+        ],
+        "span": "Scrubbing the ladder"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "ladder",
+        "definite": true,
+        "span": "the ladder"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "scrub",
+        "patient": "@x2",
+        "tense": "present",
+        "span": "Scrubbing the ladder"
+      },
+      {
+        "t": "psych",
+        "id": "p1",
+        "verb": "bother",
+        "experiencer": "@n1",
+        "stimulus": "@x1",
+        "tense": "past",
+        "span": "Scrubbing the ladder bothered Ilse"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "act",
+    "section": "held_out",
+    "index": 7,
+    "category": "positive",
+    "text": "Scrubbing the ladder bothered Ilse.",
+    "key": "7b5b935763"
+  }
+}

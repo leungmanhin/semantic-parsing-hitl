@@ -8,6 +8,14 @@
 # heads; what they have in common is a consumer's business. The first argument is the main
 # clause (the clause the connective's clause attaches to), the second the connective's own
 # clause; for a coordinating connective (so, but, yet, therefore) that is the text's order.
+#
+# A connective that relates its sentence to an EARLIER one (But …, However …, So …; or Y, however,
+# …) has its main clause in that sentence — the one before it in a text parsed whole, or a sentence
+# of the CONTEXT, named by its qualified id (@s1.e1). WHICH earlier clause it relates to is the
+# parser's resolution, so that link carries a `certainty` on the coref dial: its strength is the
+# certainty's, its confidence 0.9, and the text may leave two candidates open (one link each). A
+# link inside one sentence has no certainty and stays at (1.0, 0.99). A sentence read alone has
+# nothing before it: the connective is reported (G05).
 
 id: link
 family: link
@@ -19,19 +27,23 @@ trigger:
   construction: >
     Two clauses joined by a connective that states why, in spite of what, or in contrast to what:
     because, since (causal), so, therefore, thus, consequently, as a result, although, even
-    though, despite (with a clause), but, yet. Each clause is parsed with its own template; the
+    though, despite (with a clause), but, yet, however, nevertheless. Each clause is parsed with its own template; the
     link instance names the two event instances — the predication instances themselves, even
     when a clause is negated or under a modal (the negation or modal instance stays over the
     clause; the link points at the event) — and the connective. The main clause comes
     first: for "X because / since / although / even though Y", X is the main clause whether it
-    comes first or after a fronted Y; for "X, so / but / yet / therefore Y" and for a connective
-    opening the next sentence ("… . Therefore Y."), the first clause is the main one and the
-    connective's clause the second. One instance per connective.
+    comes first or after a fronted Y; for "X, so / but / yet / therefore Y", the first clause is
+    the main one and the connective's clause the second. A connective that relates its sentence to
+    an EARLIER one — opening it ("… . But Y.") or inside it ("… . Y, however, …") — has its main
+    clause there, in the TEXT or in the CONTEXT (its qualified id): which clause is your
+    resolution, so that link gets a `certainty`, as a coref does, and where the text leaves two
+    open, one instance per candidate. A link inside one sentence has none. One instance per
+    connective.
   surface_forms:
     - "<X> because / since / although / even though <Y>"   # X is the main clause
     - "Because / Although <Y>, <X>"                        # fronted: X is still the main clause
     - "<X>, so / but / yet <Y>"                            # the first clause is the main one
-    - "<X>. Therefore / As a result / Consequently, <Y>."  # across sentences: the same
+    - "<X>. But / However / Therefore / As a result, <Y>."  # across sentences: the main clause in the earlier one, with a certainty
   boundary:                   # looks like a link but is not one
     - >-
       a temporal connective — after, before, when, while, until, once, as soon as, then, since
@@ -41,8 +53,8 @@ trigger:
       due to the inspection, thanks to Odile: an oblique on the event with the phrase as its head
       (Despite, BecauseOf, DueTo, ThanksTo); the rules read a causal one as Because
     - >-
-      a connective opening the text with nothing before it — "But Odile left.": no first
-      clause to relate; parse the clause and report the connective (G05)
+      a connective opening the text with nothing before it, no CONTEXT either — "But Odile
+      left.": no first clause to relate; parse the clause and report the connective (G05)
     - >-
       a copular, locative, degree, comparative, class-statement, part-whole or measure clause as
       an endpoint — Marisol left because the hatch was open, the barrow is crooked because it is
@@ -66,12 +78,22 @@ trigger:
 
 slots:
   id:   {type: id, required: true, doc: "your label for the link (k1, k2 …)"}
-  head: {type: enum, values: [Because, Since, So, Therefore, Thus, Consequently, AsAResult, Although, EvenThough, Despite, But, Yet, As], required: true,
+  head: {type: enum, values: [Because, Since, So, Therefore, Thus, Consequently, AsAResult, Although, EvenThough, Despite, But, Yet, However, Nevertheless, As], required: true,
          doc: "the connective as written, one word in CamelCase: as a result → AsAResult, even though → EvenThough; since and as only in their causal sense (as the hut was locked, Henrike waited); a temporal as or since is a time relation"}
   main: {type: filler, class: Event, required: true,
-         doc: "the main clause's event: the id of its PREDICATION instance (an activity, a motion, an attitude …) — never the id of a negation or modal instance over it, even when the clause is negated — the clause the connective's clause attaches to (X in 'X because Y', even when Y is fronted), or the first clause for so / but / yet / therefore"}
+         doc: "the main clause's event: the id of its PREDICATION instance (an activity, a motion, an attitude …) — never the id of a negation or modal instance over it, even when the clause is negated — the clause the connective's clause attaches to (X in 'X because Y', even when Y is fronted), or the first clause for so / but / yet / therefore; for a connective relating its sentence to an earlier one, a clause of that sentence (in the CONTEXT, its qualified id: @s1.e1)"}
   sub:  {type: filler, class: Event, required: true,
          doc: "the connective's own clause's event: the id of its predication instance (never of a negation or modal over it): Y in 'X because Y', the second clause for so / but / yet / therefore"}
+  certainty: {type: enum, values: [certain, likely, unsure, unlikely], required: false,
+              doc: "only when `main` is in an earlier sentence than the connective: how sure the text makes it that the connective relates to THIS clause (certain when one clause fits; unsure for each of two the text leaves open); absent for a link inside one sentence; the program sets the strength from it"}
+
+truth:                       # a link to an earlier sentence is the parser's resolution: the coref dial; inside one sentence (no certainty) the plain (1.0, 0.99)
+  strength:
+    - {slot: certainty, values: {certain: 0.99, likely: 0.8, unsure: 0.5, unlikely: 0.2}}
+    - 1.0
+  confidence:
+    - {slot: certainty, values: {certain: 0.9, likely: 0.9, unsure: 0.9, unlikely: 0.9}}
+    - 0.99
 
 emits:
   - atom: "({head} {main} {sub})"
@@ -80,7 +102,11 @@ notes:
   - >-
     Both events are asserted on their own; the link adds the stated relation and nothing else.
     It is a definitional record of what the text said, at full confidence, not a causal claim
-    the parse vouches for.
+    the parse vouches for. A link whose main clause is in an earlier sentence is also the
+    parser's resolution of which clause the connective takes up: it is stated at the strength of
+    its `certainty` (certain 0.99, likely 0.8, unsure 0.5, unlikely 0.2) and confidence 0.9, as a
+    coref link is, and two candidate clauses are two links. Both readings of one text agree: the
+    same two sentences parsed whole or one after the other give the link at the same truth value.
   - >-
     An endpoint may be any instance that mints an event — an activity, a transfer, a motion, a
     change of state, a psych state, an attitude (thought the ferret was tired, so he left: the
@@ -189,23 +215,23 @@ examples:
         - {t: motion, id: m1, verb: leave, mover: "@n2", tense: past}
         - {t: link, id: k1, head: Yet, main: "@v1", sub: "@m1"}
     - category: positive
-      note: a connective opening the next sentence — the previous sentence's event is the main one
+      note: a connective opening the next sentence — the previous sentence's event is the main one, and which clause that is the parser's resolution, with its certainty
       text: "The ferret slept. Therefore Yusra sang."
       instances:
         - {t: witness, id: x1, class: ferret, definite: true}
         - {t: named-entity, id: n1, name: "Yusra"}
         - {t: activity, id: v1, verb: sleep, actor: "@x1", tense: past}
         - {t: activity, id: v2, verb: sing, actor: "@n1", tense: past}
-        - {t: link, id: k1, head: Therefore, main: "@v1", sub: "@v2"}
+        - {t: link, id: k1, head: Therefore, main: "@v1", sub: "@v2", certainty: certain}
     - category: positive
-      note: a multi-word connective
+      note: a multi-word connective opening the next sentence — the link to the earlier clause with its certainty
       text: "Lamine laughed. As a result, Yusra sang."
       instances:
         - {t: named-entity, id: n1, name: "Lamine"}
         - {t: named-entity, id: n2, name: "Yusra"}
         - {t: activity, id: v1, verb: laugh, actor: "@n1", tense: past}
         - {t: activity, id: v2, verb: sing, actor: "@n2", tense: past}
-        - {t: link, id: k1, head: AsAResult, main: "@v1", sub: "@v2"}
+        - {t: link, id: k1, head: AsAResult, main: "@v1", sub: "@v2", certainty: certain}
     - category: positive
       text: "Even though Lamine waited, Teodor left."
       instances:
@@ -296,3 +322,203 @@ examples:
         - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: past}
         - {t: motion, id: m1, verb: leave, mover: "@x2", tense: past}
         - {t: link, id: k1, head: As, main: "@m1", sub: "@c1"}
+    # so … that: a that-clause of result after so and an adjective. Both clauses are asserted; the degree
+    # instance is the main clause (the program mints the state of the graded fact holding), the that-clause
+    # the second, as for a coordinating so.
+    - category: positive
+      note: so … that — the degree instance is the main clause, its state minted; both clauses asserted
+      text: "The barn was so cold that Lamine left."
+      instances:
+        - {t: witness, id: x1, class: barn, definite: true}
+        - {t: degree, id: d1, bearer: "@x1", scale: cold, level: so, tense: past}
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: link, id: k1, head: So, main: "@d1", sub: "@m1"}
+    - category: positive
+      note: so … that in the present with a state as the result — both states minted
+      text: "The shed is so dark that Corvin is afraid."
+      instances:
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: degree, id: d1, bearer: "@x1", scale: dark, level: so, tense: present}
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: copular, id: c1, subject: "@n1", predicate: afraid, form: adjective, tense: present}
+        - {t: link, id: k1, head: So, main: "@d1", sub: "@c1"}
+    - category: positive
+      note: so … that — the twin of the denied result below
+      text: "The orchard was so quiet that Ilse sang."
+      instances:
+        - {t: witness, id: x1, class: orchard, definite: true}
+        - {t: degree, id: d1, bearer: "@x1", scale: quiet, level: so, tense: past}
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v1, verb: sing, actor: "@n1", tense: past}
+        - {t: link, id: k1, head: So, main: "@d1", sub: "@v1"}
+    - category: scoped
+      note: a denied result clause — negated as usual; the link names its event and stays at the top level
+      text: "The orchard was so quiet that Ilse did not sing."
+      instances:
+        - {t: witness, id: x1, class: orchard, definite: true}
+        - {t: degree, id: d1, bearer: "@x1", scale: quiet, level: so, tense: past}
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v1, verb: sing, actor: "@n1", tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: link, id: k1, head: So, main: "@d1", sub: "@v1"}
+    - category: positive
+      note: a plural in the result clause — the distribution names the predication, and so does the link
+      text: "The loft was so warm that the ferrets rested."
+      instances:
+        - {t: witness, id: x1, class: loft, definite: true}
+        - {t: degree, id: d1, bearer: "@x1", scale: warm, level: so, tense: past}
+        - {t: group, id: g1, class: ferret, definite: true}
+        - {t: activity, id: v1, verb: rest, actor: "@g1", tense: past}
+        - {t: distribution, id: r1, group: "@g1", over: ["@v1"]}
+        - {t: link, id: k1, head: So, main: "@d1", sub: "@v1"}
+    - category: positive
+      note: an attitude as the result clause whose complement no template keeps (a restriction under only) — the attitude alone, the complement reported
+      text: "The quarrel is so bitter that they agreed to meet only on condition of secrecy."
+      instances:
+        - {t: witness, id: x1, class: quarrel, definite: true}
+        - {t: degree, id: d1, bearer: "@x1", scale: bitter, level: so, tense: present}
+        - {t: mention, id: m1, word: they}
+        - {t: attitude, id: a1, verb: agree, holder: "@m1", factive: false, tense: past}
+        - {t: link, id: k1, head: So, main: "@d1", sub: "@a1"}
+      unmapped:
+        - {span: "to meet only on condition of secrecy", code: G00}
+    - category: abstain
+      text: "Lamine was too weak to row."
+      expected: {abstain: true, gap: G00, span: "to row"}            # the consequence of too: the degree kept, the infinitive reported
+    - category: abstain
+      text: "Lamine left so that Yusra could sleep."
+      expected: {abstain: true, template: purpose}                    # so that: an aim, nothing says it came about
+    - category: abstain
+      text: "Teodor was so sure that Lamine left."
+      expected: {abstain: true, template: attitude}                   # the adjective's own that-clause, not a result
+    - category: positive
+      note: read after a context — a connective opening the sentence takes its main clause from the earlier sentence, by its qualified id; which clause is the parser's resolution, with its certainty
+      context:
+        - text: "Teodor washed the quilt."
+          instances:
+            - {t: named-entity, id: n1, name: "Teodor"}
+            - {t: witness, id: x1, class: quilt, definite: true}
+            - {t: activity, id: v1, verb: wash, actor: "@n1", patient: "@x1", tense: past}
+      text: "But Ottoline waved."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: activity, id: m1, verb: wave, actor: "@n1", tense: past}
+        - {t: link, id: k1, head: But, main: "@s1.v1", sub: "@m1", certainty: certain}
+    - category: scoped
+      note: the twin of the case before with its clause denied — the negation stays over the clause, the link names its event
+      context:
+        - text: "Teodor washed the quilt."
+          instances:
+            - {t: named-entity, id: n1, name: "Teodor"}
+            - {t: witness, id: x1, class: quilt, definite: true}
+            - {t: activity, id: v1, verb: wash, actor: "@n1", patient: "@x1", tense: past}
+      text: "But Ottoline did not wave."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: activity, id: m1, verb: wave, actor: "@n1", tense: past}
+        - {t: negation, id: s1, over: ["@m1"]}
+        - {t: link, id: k1, head: But, main: "@s1.v1", sub: "@m1", certainty: certain}
+    - category: positive
+      note: two sentences parsed whole — the link to the earlier sentence carries a certainty, as after a context
+      text: "Teodor washed the ladder. But Ottoline waved."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: ladder, definite: true}
+        - {t: activity, id: v1, verb: wash, actor: "@n1", patient: "@x1", tense: past}
+        - {t: named-entity, id: n2, name: "Ottoline"}
+        - {t: activity, id: m1, verb: wave, actor: "@n2", tense: past}
+        - {t: link, id: k1, head: But, main: "@v1", sub: "@m1", certainty: certain}
+    - category: contrast
+      note: the twin of the case before in one sentence — a link inside a sentence has no certainty
+      text: "Teodor washed the ladder, but Ottoline waved."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: ladder, definite: true}
+        - {t: activity, id: v1, verb: wash, actor: "@n1", patient: "@x1", tense: past}
+        - {t: named-entity, id: n2, name: "Ottoline"}
+        - {t: activity, id: m1, verb: wave, actor: "@n2", tense: past}
+        - {t: link, id: k1, head: But, main: "@v1", sub: "@m1"}
+    - category: positive
+      note: however opening the sentence, read after a context
+      context:
+        - text: "Yusra cooked."
+          instances:
+            - {t: named-entity, id: n1, name: "Yusra"}
+            - {t: activity, id: v1, verb: cook, actor: "@n1", tense: past}
+      text: "However, Lamine returned."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: motion, id: m1, verb: return, mover: "@n1", tense: past}
+        - {t: link, id: k1, head: However, main: "@s1.v1", sub: "@m1", certainty: certain}
+    - category: positive
+      note: however inside the sentence — its main clause is still the earlier sentence's
+      context:
+        - text: "Ines sold the spindle."
+          instances:
+            - {t: named-entity, id: n1, name: "Ines"}
+            - {t: witness, id: x1, class: spindle, definite: true}
+            - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: past}
+      text: "Lamine, however, waited."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: activity, id: v1, verb: wait, actor: "@n1", tense: past}
+        - {t: link, id: k1, head: However, main: "@s1.e1", sub: "@v1", certainty: certain}
+    - category: positive
+      note: so opening the sentence, its own clause in the future
+      context:
+        - text: "The ferret escaped."
+          instances:
+            - {t: witness, id: x1, class: ferret, definite: true}
+            - {t: motion, id: m1, verb: escape, mover: "@x1", tense: past}
+      text: "So Yusra will wait."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: activity, id: v1, verb: wait, actor: "@n1", tense: future}
+        - {t: link, id: k1, head: So, main: "@s1.m1", sub: "@v1", certainty: certain}
+    - category: positive
+      note: nevertheless opening the sentence; the repeated name is linked as always
+      context:
+        - text: "Ines warned Wren."
+          instances:
+            - {t: named-entity, id: n1, name: "Ines"}
+            - {t: named-entity, id: n2, name: "Wren"}
+            - {t: communication, id: e1, verb: warn, speaker: "@n1", addressee: "@n2", tense: past}
+      text: "Nevertheless, Wren swam."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: coref, id: c1, mention: "@n1", antecedent: "@s1.n2", certainty: certain}
+        - {t: motion, id: m1, verb: swim, mover: "@n1", tense: past}
+        - {t: link, id: k1, head: Nevertheless, main: "@s1.e1", sub: "@m1", certainty: certain}
+    - category: positive
+      note: the earlier clause is a copular one — the program mints its state, stated with the later sentence
+      context:
+        - text: "The barn was cold."
+          instances:
+            - {t: witness, id: x1, class: barn, definite: true}
+            - {t: copular, id: c1, subject: "@x1", predicate: cold, form: adjective, tense: past}
+      text: "So Yusra left."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: link, id: k1, head: So, main: "@s1.c1", sub: "@m1", certainty: certain}
+    - category: positive
+      note: a stand-in for a dataset sentence — but opening a sentence read after a context; the subject's property, its from-phrase and "the opposite" are beside the point
+      context:
+        - text: "The old survey praised the barn."
+          instances:
+            - {t: witness, id: x1, class: survey, definite: true, props: [old]}
+            - {t: witness, id: x2, class: barn, definite: true}
+            - {t: activity, id: v1, verb: praise, actor: "@x1", patient: "@x2", tense: past}
+      text: "But the new survey, from the Aldmoor Guild, said the opposite."
+      instances:
+        - {t: witness, id: x1, class: survey, definite: true, props: [new]}
+        - {t: named-entity, id: n1, name: "Aldmoor Guild"}
+        - {t: witness, id: x2, class: opposite, definite: true}
+        - {t: communication, id: e1, verb: say, speaker: "@x1", message: "@x2", tense: past}
+        - {t: postmodifier, id: a1, noun: "@x1", head: From, object: "@n1"}
+        - {t: link, id: k1, head: But, main: "@s1.v1", sub: "@e1", certainty: certain}
+    - category: abstain
+      note: read alone, with no context — nothing comes before the connective, so it is reported (G05) and the clause parsed
+      text: "However, the heron flew."
+      expected: {abstain: true, gap: G05, span: "However"}

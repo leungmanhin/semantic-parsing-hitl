@@ -1,0 +1,118 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e0dd2b29192cc0b2817e128b33d74c4dcad9c4146600ad1371c33609269e9af8",
+  "item": {
+    "id": "s1398088ba3",
+    "text": "The quarrel is so bitter that they agreed to meet only on condition of secrecy."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139717,
+    "output": 290,
+    "thinking": 1284,
+    "total": 141291,
+    "cached": 137668,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 139717,
+    "candidatesTokenCount": 290,
+    "totalTokenCount": 141291,
+    "cachedContentTokenCount": 137668,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139717
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137668
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 290
+      }
+    ],
+    "thoughtsTokenCount": 1284,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s1398088ba3\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"quarrel\", \"definite\": true, \"span\": \"The quarrel\"},\n    {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"they\", \"span\": \"they\"},\n    {\"t\": \"degree\", \"id\": \"d1\", \"bearer\": \"@x1\", \"scale\": \"bitter\", \"level\": \"so\", \"tense\": \"present\", \"span\": \"The quarrel is so bitter\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"agree\", \"holder\": \"@m1\", \"factive\": false, \"tense\": \"past\", \"span\": \"they agreed\"},\n    {\"t\": \"link\", \"id\": \"k1\", \"head\": \"So\", \"main\": \"@d1\", \"sub\": \"@a1\", \"span\": \"that\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"to meet only on condition of secrecy\", \"code\": \"G00\", \"construction\": \"An infinitival complement restricted by 'only on condition of', which no template covers.\"}\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s1398088ba3",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "quarrel",
+        "definite": true,
+        "span": "The quarrel"
+      },
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "they",
+        "span": "they"
+      },
+      {
+        "t": "degree",
+        "id": "d1",
+        "bearer": "@x1",
+        "scale": "bitter",
+        "level": "so",
+        "tense": "present",
+        "span": "The quarrel is so bitter"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "agree",
+        "holder": "@m1",
+        "factive": false,
+        "tense": "past",
+        "span": "they agreed"
+      },
+      {
+        "t": "link",
+        "id": "k1",
+        "head": "So",
+        "main": "@d1",
+        "sub": "@a1",
+        "span": "that"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "to meet only on condition of secrecy",
+        "code": "G00",
+        "construction": "An infinitival complement restricted by 'only on condition of', which no template covers."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "7348677b19b813082064bc2b344a734d13a3c8a167c2b0f3c500793ae7f65a70",
+  "manifest_id": "90f9daeb5ebb",
+  "run": 2,
+  "case": {
+    "template": "link",
+    "section": "held_out",
+    "index": 24,
+    "category": "positive",
+    "text": "The quarrel is so bitter that they agreed to meet only on condition of secrecy.",
+    "key": "1398088ba3"
+  }
+}

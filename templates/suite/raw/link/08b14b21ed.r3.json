@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "282ecb7055f19a6ab9bcdeea5210dce3b02264a4dec67f4e321fa68d84ad557c",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
   "item": {
     "id": "s08b14b21ed",
     "text": "Lamine laughed. As a result, Yusra sang."
   },
+  "mode": "default",
   "usage": {
-    "input": 56512,
-    "output": 218,
-    "thinking": null,
-    "total": 56730,
-    "cached": 54463,
+    "input": 142895,
+    "output": 247,
+    "thinking": 388,
+    "total": 143530,
+    "cached": 139264,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -22,33 +23,36 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    }
+    },
+    "service_tier": "flex"
   },
   "raw_usage": {
-    "promptTokenCount": 56512,
-    "candidatesTokenCount": 218,
-    "totalTokenCount": 56730,
-    "cachedContentTokenCount": 54463,
+    "promptTokenCount": 142895,
+    "candidatesTokenCount": 247,
+    "totalTokenCount": 143530,
+    "cachedContentTokenCount": 139264,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 56512
+        "tokenCount": 142895
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 54463
+        "tokenCount": 139264
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 218
+        "tokenCount": 247
       }
-    ]
+    ],
+    "thoughtsTokenCount": 388,
+    "serviceTier": "flex"
   },
-  "raw_text": "{\"id\": \"s08b14b21ed\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"laugh\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Lamine laughed\"}, {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"sing\", \"actor\": \"@n2\", \"tense\": \"past\", \"span\": \"Yusra sang\"}, {\"t\": \"link\", \"id\": \"k1\", \"head\": \"AsAResult\", \"main\": \"@e1\", \"sub\": \"@e2\", \"span\": \"As a result\"}], \"unmapped\": [], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"s08b14b21ed\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"laugh\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Lamine laughed\"},\n    {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"sing\", \"actor\": \"@n2\", \"tense\": \"past\", \"span\": \"Yusra sang\"},\n    {\"t\": \"link\", \"id\": \"k1\", \"head\": \"AsAResult\", \"main\": \"@e1\", \"sub\": \"@e2\", \"certainty\": \"certain\", \"span\": \"As a result\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "s08b14b21ed",
     "instances": [
@@ -86,18 +90,20 @@
         "head": "AsAResult",
         "main": "@e1",
         "sub": "@e2",
+        "certainty": "certain",
         "span": "As a result"
       }
     ],
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "79893629ea5a1b2bda824f8f3750fda661e2a6b859302cbecd5389a48d33a9ea",
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
   "run": 3,
   "case": {
     "template": "link",
     "section": "held_out",
-    "index": 5,
+    "index": 6,
     "category": "positive",
     "text": "Lamine laughed. As a result, Yusra sang.",
     "key": "08b14b21ed"

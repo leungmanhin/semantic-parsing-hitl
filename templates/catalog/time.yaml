@@ -439,6 +439,12 @@ examples:
       instances:
         - {t: witness, id: x1, class: audit, definite: true, eventive: true}
         - {t: time, id: t1, event: "@x1", weekday: monday, tense: past}
+    - category: positive
+      note: an existential of an event noun with a time — the time records the tense (no existential instance beside it)
+      text: "There was a fire on Thursday."
+      instances:
+        - {t: witness, id: x1, class: fire, eventive: true}
+        - {t: time, id: t1, event: "@x1", weekday: thursday, tense: past}
     - category: optional
       note: a fronted time
       text: "In 2019, Teodor arrived."

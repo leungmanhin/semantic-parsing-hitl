@@ -1,0 +1,115 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s3de528171f",
+    "text": "The story that they are giants is untrue."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142892,
+    "output": 245,
+    "thinking": 395,
+    "total": 143532,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142892,
+    "candidatesTokenCount": 245,
+    "totalTokenCount": 143532,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142892
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 245
+      }
+    ],
+    "thoughtsTokenCount": 395,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s3de528171f\",\n \"instances\": [\n   {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"story\", \"definite\": true, \"span\": \"The story\"},\n   {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"they\", \"span\": \"they\"},\n   {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@m1\", \"predicate\": \"giant\", \"form\": \"noun\", \"tense\": \"present\", \"span\": \"they are giants\"},\n   {\"t\": \"copular\", \"id\": \"c2\", \"subject\": \"@x1\", \"predicate\": \"untrue\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"The story that they are giants is untrue\"},\n   {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@x1\", \"head\": \"That\", \"complement\": [\"@c1\"], \"span\": \"that they are giants\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "s3de528171f",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "story",
+        "definite": true,
+        "span": "The story"
+      },
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "they",
+        "span": "they"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@m1",
+        "predicate": "giant",
+        "form": "noun",
+        "tense": "present",
+        "span": "they are giants"
+      },
+      {
+        "t": "copular",
+        "id": "c2",
+        "subject": "@x1",
+        "predicate": "untrue",
+        "form": "adjective",
+        "tense": "present",
+        "span": "The story that they are giants is untrue"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@x1",
+        "head": "That",
+        "complement": [
+          "@c1"
+        ],
+        "span": "that they are giants"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 37,
+    "category": "positive",
+    "text": "The story that they are giants is untrue.",
+    "key": "3de528171f"
+  }
+}

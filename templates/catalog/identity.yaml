@@ -161,6 +161,70 @@ examples:
         - {t: witness, id: x1, class: owner, definite: true}
         - {t: named-entity, id: n1, name: "Ottoline"}
         - {t: identity, id: i1, subject: "@x1", object: "@n1"}
+    - category: positive
+      note: a definite predicate with a phrase of its own — the witness's phrase, as in any noun phrase — the postmodifier, its preposition as written
+      text: "Lamine is the shipwright on the crew."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: shipwright, definite: true}
+        - {t: witness, id: x2, class: crew, definite: true}
+        - {t: postmodifier, id: w1, noun: "@x1", head: "On", object: "@x2"}
+        - {t: identity, id: i1, subject: "@n1", object: "@x1"}
+    - category: positive
+      note: the same denied — the identity is denied; the definite and its phrase are presupposed and stay outside
+      text: "Lamine is not the shipwright on the crew."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: shipwright, definite: true}
+        - {t: witness, id: x2, class: crew, definite: true}
+        - {t: postmodifier, id: w1, noun: "@x1", head: "On", object: "@x2"}
+        - {t: identity, id: i1, subject: "@n1", object: "@x1"}
+        - {t: negation, id: s1, over: ["@i1"]}
+    - category: positive
+      note: the same asked — the statement's instances, the question over them
+      text: "Is Lamine the shipwright on the crew?"
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: shipwright, definite: true}
+        - {t: witness, id: x2, class: crew, definite: true}
+        - {t: postmodifier, id: w1, noun: "@x1", head: "On", object: "@x2"}
+        - {t: identity, id: i1, subject: "@n1", object: "@x1"}
+        - {t: question, id: a1}
+    - category: positive
+      note: the same in the past — an identity has no tense, a link inside a noun phrase is present
+      text: "Lamine was the shipwright on the crew."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: shipwright, definite: true}
+        - {t: witness, id: x2, class: crew, definite: true}
+        - {t: postmodifier, id: w1, noun: "@x1", head: "On", object: "@x2"}
+        - {t: identity, id: i1, subject: "@n1", object: "@x1"}
+    - category: positive
+      note: a definite predicate with a with-phrase — the postmodifier of the witness
+      text: "Ines is the girl with the thermos."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: girl, definite: true}
+        - {t: witness, id: x2, class: thermos, definite: true}
+        - {t: postmodifier, id: a1, noun: "@x1", head: With, object: "@x2"}
+        - {t: identity, id: i1, subject: "@n1", object: "@x1"}
+    - category: positive
+      note: an adjective on the definite predicate and a phrase with a named body — the witness's props, the postmodifier to the name
+      text: "Teodor is the senior Whig on the Calderwick Harbour Board."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: whig, definite: true, props: [senior]}
+        - {t: named-entity, id: n2, name: "Calderwick Harbour Board"}
+        - {t: postmodifier, id: w1, noun: "@x1", head: "On", object: "@n2"}
+        - {t: identity, id: i1, subject: "@n1", object: "@x1"}
+    - category: abstain
+      note: an indefinite predicate with a place phrase — a class, and a locative on the subject; no identity
+      text: "Calderwick is a village in Norfolk."
+      expected: {abstain: true, template: locative}
+    - category: abstain
+      note: a definite role title with an of-phrase — a stative relation; no identity
+      text: "Yusra is the mayor of Calderwick."
+      expected: {abstain: true, template: stative-relation}
     - category: abstain
       text: "30 + 15 = 45."
       expected: {abstain: true, gap: G14, span: "30 + 15 = 45"}       # an equation over numbers is notation, not an identity

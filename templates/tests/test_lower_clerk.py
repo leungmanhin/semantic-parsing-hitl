@@ -530,6 +530,77 @@ class MoreForms(unittest.TestCase):
         self.assertEqual((res["kept"], res["detail"][-1]["own_roles"]), ([], ["experiencer", "stimulus"]))    # both roles are ours, and marked
         self.assertEqual(K.CLAUSE_ROLES, {"Theme": "content", "Stimulus": "stimulus"})                # under any other role a clause has no form
 
+    def test_a_nouns_content_clause_and_the_act_a_gerund_names_are_a_thing_and_a_clause(self):
+        """No preposition stands between the thing and its clause, so the head's own word does, marked as ours — the
+        form a preposition over a thing and a clause already has (a plan to mend the mill). The clause is what the
+        claim or the act IS: it is content there, and stated on its own only when the noun presupposes it."""
+        gate = {"t": "witness", "id": "x2", "class": "gate", "definite": True, "span": "the gate"}
+        mended = f'(exists ($e) (and (mend $e) (agent $e bram-1) (patient $e (unresolved "the gate")) {PAST}))'
+        res = lowered("Teodor rejected the claim that Bram mended the gate.", [
+            name("n1", "Teodor"), name("n2", "Bram"), {"t": "witness", "id": "x1", "class": "claim", "definite": True, "span": "the claim"}, gate,
+            {"t": "activity", "id": "v1", "verb": "mend", "actor": "@n2", "patient": "@x2", "tense": "past", "span": "Bram mended the gate"},
+            {"t": "postmodifier", "id": "a1", "noun": "@x1", "head": "That", "complement": ["@v1"], "span": "that Bram mended the gate"},
+            {"t": "activity", "id": "v2", "verb": "reject", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Teodor rejected the claim"}])
+        self.assertEqual(claims(res), {
+            f'(that (unresolved "the claim") {mended})': K.PLAIN,
+            f'(exists ($e) (and (reject $e) (agent $e teodor-1) (patient $e (unresolved "the claim")) {PAST}))': K.PLAIN})
+        self.assertNotIn(mended, claims(res))                         # nobody states the mending
+        self.assertEqual((res["kept"], [d["own_heads"] for d in res["detail"] if d["own_heads"]]), ([], [["that"]]))
+        open_ = f'(truth-scope (open (unresolved "the gate")) (interval (unresolved) (prior-to "{AT}")))'
+        res = lowered("The discovery that the gate was open upset Teodor.", [
+            name("n1", "Teodor"), {"t": "witness", "id": "x1", "class": "discovery", "definite": True, "span": "The discovery"}, gate,
+            {"t": "copular", "id": "c1", "subject": "@x2", "predicate": "open", "form": "adjective", "tense": "past", "span": "the gate was open"},
+            {"t": "postmodifier", "id": "a1", "noun": "@x1", "head": "That", "complement": ["@c1"], "factive": True, "span": "that the gate was open"},
+            {"t": "psych", "id": "p1", "verb": "upset", "experiencer": "@n1", "stimulus": "@x1", "tense": "past",
+             "span": "The discovery that the gate was open upset Teodor"}])
+        self.assertEqual(res["kept"], [])
+        self.assertEqual(claims(res)[f'(that (unresolved "the discovery") {open_})'], K.PLAIN)
+        self.assertEqual(claims(res)[open_], K.PLAIN)                 # a noun that presupposes its clause: stated as well
+        res = lowered("Painting the gate protected the shed.", [
+            {"t": "act", "id": "x1", "clause": ["@v1"], "span": "Painting the gate"}, gate,
+            {"t": "witness", "id": "x3", "class": "shed", "definite": True, "span": "the shed"},
+            {"t": "activity", "id": "v1", "verb": "paint", "patient": "@x2", "tense": "present", "span": "Painting the gate"},
+            {"t": "activity", "id": "v2", "verb": "protect", "actor": "@x1", "patient": "@x3", "tense": "past", "span": "Painting the gate protected the shed"}])
+        self.assertEqual(claims(res), {
+            '(act (unresolved "painting the gate") (exists ($e) (and (paint $e) (patient $e (unresolved "the gate")))))': K.PLAIN,
+            f'(exists ($e) (and (protect $e) (agent $e (unresolved "painting the gate")) (patient $e (unresolved "the shed")) {PAST}))': K.PLAIN})
+        self.assertEqual((res["kept"], [d["own_heads"] for d in res["detail"] if d["own_heads"]]), ([], [["act"]]))
+        self.assertEqual(K.CONTENT_OF, {"That", "Act"})
+
+    def test_a_yes_no_question_someone_asks_or_holds_is_never_its_clause_stated(self):
+        """An asking of which the text says no more than who asked is that notation's own form, as a question of the
+        text's own is; with an addressee, under a denial or with another verb the event or the attitude keeps its
+        form and what is asked about is OURS in the content's place. No claim ever states the clause — after know
+        too, where a that-clause would be stated."""
+        ferret = {"t": "witness", "id": "x1", "class": "ferret", "definite": True, "span": "the ferret"}
+        res = lowered("Teodor asked if the ferret had escaped.", [
+            name("n1", "Teodor"), ferret,
+            {"t": "motion", "id": "m1", "verb": "escape", "mover": "@x1", "tense": "past", "aspect": "perfect", "span": "the ferret had escaped"},
+            {"t": "communication", "id": "c1", "verb": "ask", "speaker": "@n1", "question": ["@m1"], "tense": "past",
+             "span": "Teodor asked if the ferret had escaped"}])
+        self.assertEqual(claims(res), {
+            f'(asks teodor-1 (exists ($e) (and (escape $e) (agent $e (unresolved "the ferret")) {PAST})))': K.PLAIN})
+        self.assertEqual(res["kept"], [])
+        mill = {"t": "witness", "id": "x1", "class": "mill", "definite": True, "span": "the mill"}
+        asking = [name("n1", "Ottoline"), name("n2", "Lamine"), mill,
+                  {"t": "copular", "id": "k1", "subject": "@x1", "predicate": "open", "form": "adjective", "tense": "past", "span": "the mill was open"},
+                  {"t": "communication", "id": "c1", "verb": "ask", "speaker": "@n1", "addressee": "@n2", "question": ["@k1"], "tense": "past",
+                   "span": "Ottoline asked Lamine whether the mill was open"}]
+        was_open = f'(truth-scope (open (unresolved "the mill")) (interval (unresolved) (prior-to "{AT}")))'
+        term = f"(exists ($e) (and (ask $e) (agent $e ottoline-1) (recipient $e lamine-1) (content $e (whether {was_open})) {PAST}))"
+        res = lowered("Ottoline asked Lamine whether the mill was open.", asking)
+        self.assertEqual((claims(res), res["kept"], res["detail"][-1]["own_heads"]), ({term: K.PLAIN}, [], ["whether"]))
+        res = lowered("Ottoline did not ask Lamine whether the mill was open.", asking + [{"t": "negation", "id": "s1", "over": ["@c1"], "span": "did not"}])
+        self.assertEqual((list(claims(res)), res["kept"]), ([term], []))
+        self.assertLess(claims(res)[term], 0.5)
+        res = lowered("Yusra knows whether the gate is open.", [
+            name("n1", "Yusra"), {"t": "witness", "id": "x1", "class": "gate", "definite": True, "span": "the gate"},
+            {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "open", "form": "adjective", "tense": "present", "span": "the gate is open"},
+            {"t": "attitude", "id": "a1", "verb": "know", "holder": "@n1", "question": ["@c1"], "factive": True, "tense": "present",
+             "span": "Yusra knows whether the gate is open"}])
+        self.assertEqual(claims(res), {'(know yusra-1 (whether (open (unresolved "the gate"))))': K.PLAIN})   # and the gate's being open nowhere
+        self.assertEqual((res["kept"], res["detail"][-1]["own_heads"]), ([], ["attitude-word", "whether"]))
+
     def test_a_share_is_so_many_percent_of_its_whole(self):
         hives = {"t": "group", "id": "g1", "class": "hive", "definite": True, "span": "the hives"}
 

@@ -2198,16 +2198,22 @@ class _Emitter:
     def held(self) -> dict:
         """``holds`` (the module doc): statement name → the instances it is written from beside its own. An instance
         that no statement is written from — it has no shape of its own to state and nothing renders it — is held by
-        the statements that name its symbol: nowhere else does it show."""
+        the statements that name its symbol: nowhere else does it show. An ATTACHMENT no statement is written from
+        (it has no symbol, and every atom of its shape waits for a slot or a tense this instance does not have: an
+        existential of a thing, or in the present) reads a clause that has no content but its head's: it is held by
+        the statements that name its HEAD's symbol."""
         reached = {s["inst"] for s in self.out} | {i for s in self.out for i in s["holds"]}
         def names(term, sym) -> bool:
             return term == sym or (isinstance(term, list) and any(names(x, sym) for x in term))
         for r in self.insts:
             iid = r.get("id")
-            if iid in reached or iid not in self.stated or iid not in self.sym:
+            if iid in reached or iid not in self.stated:
+                continue
+            sym = self.sym.get(iid) or self.sym.get(self.attach_head(r) or "")
+            if sym is None:
                 continue
             for s in self.out:
-                if names(s["term"], self.sym[iid]):
+                if names(s["term"], sym):
                     s["holds"].append(iid)
         return {s["name"]: list(s["holds"]) for s in self.out if s["holds"]}
 

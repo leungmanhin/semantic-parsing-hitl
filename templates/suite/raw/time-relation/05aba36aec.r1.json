@@ -1,0 +1,104 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s05aba36aec",
+    "text": "When Teodor departed, there was a quarrel."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142890,
+    "output": 182,
+    "thinking": 749,
+    "total": 143821,
+    "cached": 140840,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 142890,
+    "candidatesTokenCount": 182,
+    "totalTokenCount": 143821,
+    "cachedContentTokenCount": 140840,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142890
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140840
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 182
+      }
+    ],
+    "thoughtsTokenCount": 749,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s05aba36aec\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"quarrel\", \"eventive\": true, \"span\": \"a quarrel\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"depart\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Teodor departed\"}, {\"t\": \"time-relation\", \"id\": \"r1\", \"event\": \"@x1\", \"reference\": \"@m1\", \"head\": \"During\", \"word\": \"When\", \"tense\": \"past\", \"span\": \"When\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s05aba36aec",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "quarrel",
+        "eventive": true,
+        "span": "a quarrel"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "depart",
+        "mover": "@n1",
+        "tense": "past",
+        "span": "Teodor departed"
+      },
+      {
+        "t": "time-relation",
+        "id": "r1",
+        "event": "@x1",
+        "reference": "@m1",
+        "head": "During",
+        "word": "When",
+        "tense": "past",
+        "span": "When"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "time-relation",
+    "section": "held_out",
+    "index": 5,
+    "category": "positive",
+    "text": "When Teodor departed, there was a quarrel.",
+    "key": "05aba36aec"
+  }
+}

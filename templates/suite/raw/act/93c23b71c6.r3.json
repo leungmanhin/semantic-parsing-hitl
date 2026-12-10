@@ -1,0 +1,108 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s93c23b71c6",
+    "text": "Repairing an old quilt requires patience."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142892,
+    "output": 285,
+    "thinking": 651,
+    "total": 143828,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142892,
+    "candidatesTokenCount": 285,
+    "totalTokenCount": 143828,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142892
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 285
+      }
+    ],
+    "thoughtsTokenCount": 651,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s93c23b71c6\",\n  \"instances\": [\n    {\n      \"t\": \"act\",\n      \"id\": \"x1\",\n      \"clause\": [\n        \"@e1\"\n      ],\n      \"span\": \"Repairing an old quilt\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x2\",\n      \"class\": \"quilt\",\n      \"props\": [\n        \"old\"\n      ],\n      \"span\": \"an old quilt\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"e1\",\n      \"verb\": \"repair\",\n      \"patient\": \"@x2\",\n      \"tense\": \"present\",\n      \"span\": \"Repairing an old quilt\"\n    },\n    {\n      \"t\": \"stative-relation\",\n      \"id\": \"p1\",\n      \"relation\": \"require\",\n      \"subject\": \"@x1\",\n      \"object\": \"patience\",\n      \"tense\": \"present\",\n      \"span\": \"Repairing an old quilt requires patience\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s93c23b71c6",
+    "instances": [
+      {
+        "t": "act",
+        "id": "x1",
+        "clause": [
+          "@e1"
+        ],
+        "span": "Repairing an old quilt"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "quilt",
+        "props": [
+          "old"
+        ],
+        "span": "an old quilt"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "repair",
+        "patient": "@x2",
+        "tense": "present",
+        "span": "Repairing an old quilt"
+      },
+      {
+        "t": "stative-relation",
+        "id": "p1",
+        "relation": "require",
+        "subject": "@x1",
+        "object": "patience",
+        "tense": "present",
+        "span": "Repairing an old quilt requires patience"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "act",
+    "section": "held_out",
+    "index": 6,
+    "category": "positive",
+    "text": "Repairing an old quilt requires patience.",
+    "key": "93c23b71c6"
+  }
+}

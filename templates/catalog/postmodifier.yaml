@@ -13,7 +13,14 @@
 # stands for: (To sk_quilt_1 (And (Member sk_mend_1 mend) (Patient sk_mend_1 sk_quilt_1))) — what
 # the quilt is for, not a claim that anyone mends it; the modal sense (is to, can, should) is the
 # To's and is not chosen. After an ordinal the infinitive states what the noun did (Lamine was the
-# last to speak): the superlative template, the event asserted.
+# last to speak): the superlative template, the event asserted. A FINITE CLAUSE giving the noun's
+# content (the claim that Lamine left) is sealed the same way under That, the complementizer as
+# written as a preposition is (also when that is left out), the clause with its own subject and
+# tense: (That sk_claim_1 (And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_lamine_1) (Past
+# sk_leave_1))) — what the claim says, not that Lamine left. A noun that presupposes its clause
+# (the fact that …) is marked `factive`, and the clause is then also stated at the top level, as
+# a factive verb's complement is (the attitude template). A finite RELATIVE clause on the same
+# nouns (the claim that Lamine made) has a gap the noun fills: a clause of its own, never sealed.
 
 id: postmodifier
 family: attachment
@@ -41,14 +48,18 @@ trigger:
     one —, tense present,
     and listed in `complement`, sealed under the preposition as written (Of, For, At …) or, for
     the infinitive, under To, with no `object`: what the plan or the chance is, not a claim that
-    the action happens. An infinitive that is a RELATIVE CLAUSE cut short — a house to rent, the
+    the action happens. A FINITE CLAUSE giving the content — the rumour that Odile sold the hut —
+    is listed the same way under That (also with that left out), with its own subject and tense:
+    what the rumour says, not that Odile sold it; `factive` is true after a noun that presupposes
+    it (the fact that …). An infinitive that is a RELATIVE CLAUSE cut short — a house to rent, the
     man to ask, a bench to sit on — is sealed the same way, the noun in its role in that clause
     (the thing rented, the one asked, the object of On) and no actor unless the text names
-    one. On a word that names no thing (much to be done) or on a kind named with no article
-    (accused of intent to flee: the kind stays a bare lemma, no witness is made for it) it is
-    reported as unmapped (G00); one that says why an action is done (rowed to the
-    jetty to fetch a net) is a purpose; one after first, last or an ordinal (the first to
-    arrive) is the superlative template's.
+    one. On a word that names no thing (much to be done), on a kind named with no article
+    (accused of intent to flee, had proof that …: the kind stays a bare lemma, no witness is made
+    for it) or on a no N that nothing else is said of (there was no hint that …: no range without
+    its rule, the whole clause) such a clause is reported as unmapped (G00); one that says why
+    an action is done (rowed to the jetty to fetch a net) is a purpose; one after first, last or
+    an ordinal (the first to arrive) is the superlative template's.
   surface_forms:
     - "the <N> with / without <object>"               # the man with the beret
     - "a <N> with no <object>"                        # a stork with no nest: Without, nest
@@ -62,6 +73,7 @@ trigger:
     - "a <N> before <person or body>"                 # a hearing before the magistrate: Before, in whose presence
     - "the <N> of / for / at <V>-ing …"               # the chance of winning the fair: Of, the gerund's clause sealed in `complement`
     - "a <N> to <V> …"                                # a plan to sell the granary: To, the infinitive's clause sealed in `complement`
+    - "the <N> that <clause>"                         # the rumour that Odile sold the hut: That, the clause sealed in `complement`, its own tense
   boundary:                   # looks like a postmodifier but is not one
     - >-
       a possessive of-phrase or genitive — the blanket of Marisol, Marisol's blanket, the sister of
@@ -87,6 +99,9 @@ trigger:
       phrase; a by-phrase after a participle (a bowl carved by Joost) is that clause's agent,
       not By
     - >-
+      a finite relative clause — the rumour that Odile spread, a gap the noun fills: a clause of
+      its own (Relative clauses and participles), not sealed as an infinitive one is
+    - >-
       an of-phrase naming the thing itself — the village of Fennhollow: the name with its class
       (the named-entity template), one referent, not a phrase
     - >-
@@ -100,12 +115,14 @@ slots:
   id:     {type: id, required: true, doc: "your label for the attachment (a1, a2 …)"}
   noun:   {type: filler, class: Entity, attaches: true, required: true,
            doc: "the referent the phrase modifies: the id of its witness, named-entity, group or range instance"}
-  head:   {type: enum, values: [About, Above, Across, Against, Along, Among, Around, As, At, Before, Behind, Below, Beneath, Beside, Besides, Between, Beyond, By, Concerning, Despite, Down, Except, For, From, In, Inside, Into, Like, Near, Of, "Off", "On", Onto, Opposite, Out, Outside, Over, Past, Per, Regarding, Round, Through, To, Toward, Towards, Under, Underneath, Unlike, Up, Upon, Via, With, Within, Without], emit_as: {Past: PastPlace},
-           required: true, doc: "the preposition as written, capitalized (with → With, about → About); never a synonym"}
+  head:   {type: enum, values: [About, Above, Across, Against, Along, Among, Around, As, At, Before, Behind, Below, Beneath, Beside, Besides, Between, Beyond, By, Concerning, Despite, Down, Except, For, From, In, Inside, Into, Like, Near, Of, "Off", "On", Onto, Opposite, Out, Outside, Over, Past, Per, Regarding, Round, That, Through, To, Toward, Towards, Under, Underneath, Unlike, Up, Upon, Via, With, Within, Without], emit_as: {Past: PastPlace},
+           required: true, doc: "the preposition as written, capitalized (with → With, about → About); never a synonym; That for a finite clause giving the noun's content"}
   object: {type: filler, class: Entity, required: false, narrowed_by: [object_props, object_mods],
            doc: "the phrase's object: a referent id (a witness, a name) for a specific thing, or a bare lemma for a non-specific or class-level one (a book about badgers → badger, a flask without a lid → lid); with head Between the first of the two; absent when the noun's content is a clause (complement)"}
   complement: {type: refs, class: Proposition, required: false, bare_content: true,
-           doc: "a GERUND or a TO-INFINITIVE giving the noun's content (the chance of winning the fair, a plan to sell the granary), or a to-infinitive that is a relative clause cut short, the noun in its role there (a house to rent): the id of its predication, parsed with its own template — its actor, for a noun's content, the noun's possessor, the one the clause says has or is given the noun, or the one the text says acts, none when it names no one; for a relative clause cut short none unless the text names one —, tense present; sealed under the head (To for the infinitive), never together with object; the referents it mentions are not listed"}
+           doc: "a GERUND, a TO-INFINITIVE or a FINITE CLAUSE giving the noun's content (the chance of winning the fair, a plan to sell the granary, the rumour that Odile sold the hut), or a to-infinitive that is a relative clause cut short, the noun in its role there (a house to rent): the ids that state it (its predication or the negation or modal over it, and the distribution when it says something of each member of a group), parsed with its own template — a gerund's or an infinitive's actor, for a noun's content, the noun's possessor, the one the clause says has or is given the noun, or the one the text says acts, none when it names no one; for a relative clause cut short none unless the text names one —, tense present; a finite clause keeps its own subject and tense; sealed under the head (To for the infinitive, That for the finite clause), never together with object; the referents it mentions are not listed"}
+  factive: {type: bool, required: false, only_when: "head == That",
+           doc: "with That only: true when the noun presupposes its clause (the fact that …), which is then also stated on its own, as after know; left out otherwise"}
   object_props: {type: list, class: Class, restriction: Member, required: false,
            doc: "with a bare-lemma object, the adjectives on it (a song about lost sailors: lost)"}
   object_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
@@ -121,6 +138,10 @@ emits:
     with_head: object                # a book about harbour pilots is about pilots too
   - atom: "({head} {noun} {complement})"   # the noun's content as a clause, sealed as one term
     if_filled: complement
+  - atom: "{complement}"                    # a factive noun's clause is presupposed: also stated flat,
+    each: complement                        # one statement per conjunct,
+    when: "factive == true"
+    project: true                           # at the top level whatever scope the noun sits in
 
 notes:
   - >-
@@ -466,3 +487,143 @@ examples:
       note: an infinitive on a noun that names no particular thing (a bare lemma) has no referent to carry it — reported
       text: "Teodor was charged with conspiracy to burn the mill."
       expected: {abstain: true, gap: G00, span: "to burn the mill"}
+    - category: positive
+      note: a finite clause giving a possessed noun's content — sealed under That with its own subject and tense; the claim is the possessor's, nothing says the gate was mended
+      text: "Yusra's claim that Bram mended the gate is untrue."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: claim, possessor: "@n1"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: activity, id: v1, verb: mend, actor: "@n2", patient: "@x2", tense: past}
+        - {t: copular, id: c1, subject: "@x1", predicate: untrue, form: adjective, tense: present}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@v1"]}
+    - category: scoped
+      note: the same with a denial inside the finite clause — the negation is what the claim says, sealed under That
+      text: "Yusra's claim that Bram did not mend the gate is untrue."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: claim, possessor: "@n1"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: activity, id: v1, verb: mend, actor: "@n2", patient: "@x2", tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: copular, id: c1, subject: "@x1", predicate: untrue, form: adjective, tense: present}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@s1"]}
+    - category: positive
+      note: a plural pronoun with no antecedent in the finite clause — a mention, no coref; its noun predicate said of what the pronoun names, sealed with the clause (no both, each or all, so no distribution)
+      text: "The story that they are giants is untrue."
+      instances:
+        - {t: witness, id: x1, class: story, definite: true}
+        - {t: mention, id: m1, word: they}
+        - {t: copular, id: c2, subject: "@m1", predicate: giant, form: noun, tense: present}
+        - {t: copular, id: c1, subject: "@x1", predicate: untrue, form: adjective, tense: present}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@c2"]}
+    - category: positive
+      note: a finite content clause on an object — the claim rejected, its content sealed
+      text: "Teodor rejected the claim that Bram mended the gate."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: claim, definite: true}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: activity, id: v1, verb: reject, actor: "@n1", patient: "@x1", tense: past}
+        - {t: activity, id: v2, verb: mend, actor: "@n2", patient: "@x2", tense: past}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@v2"]}
+    - category: positive
+      note: the same with that left out — still the noun's content, under That
+      text: "Teodor rejected the claim Bram mended the gate."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: claim, definite: true}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: activity, id: v1, verb: reject, actor: "@n1", patient: "@x1", tense: past}
+        - {t: activity, id: v2, verb: mend, actor: "@n2", patient: "@x2", tense: past}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@v2"]}
+    - category: positive
+      note: a finite content clause on an indefinite noun
+      text: "Teodor read a report that Ilse arrived."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: report}
+        - {t: named-entity, id: n2, name: "Ilse"}
+        - {t: activity, id: v1, verb: read, actor: "@n1", patient: "@x1", tense: past}
+        - {t: motion, id: m1, verb: arrive, mover: "@n2", tense: past}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@m1"]}
+    - category: scoped
+      note: an indefinite under a denial carries its content clause inside with it
+      text: "Teodor did not read a report that Ilse arrived."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: report}
+        - {t: named-entity, id: n2, name: "Ilse"}
+        - {t: activity, id: v1, verb: read, actor: "@n1", patient: "@x1", tense: past}
+        - {t: motion, id: m1, verb: arrive, mover: "@n2", tense: past}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@m1"]}
+        - {t: negation, id: s1, over: ["@v1"]}
+    - category: positive
+      note: as a question — the content clause inside the query
+      text: "Did Teodor read a report that Ilse arrived?"
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: report}
+        - {t: named-entity, id: n2, name: "Ilse"}
+        - {t: activity, id: v1, verb: read, actor: "@n1", patient: "@x1", tense: past}
+        - {t: motion, id: m1, verb: arrive, mover: "@n2", tense: past}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@m1"]}
+        - {t: question, id: a2}
+    - category: positive
+      note: a plural noun with a content clause, in the past — the phrase is the group's, the property each member's
+      text: "The reports that Ilse arrived were untrue."
+      instances:
+        - {t: group, id: g1, class: report, definite: true}
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: motion, id: m1, verb: arrive, mover: "@n1", tense: past}
+        - {t: copular, id: c1, subject: "@g1", predicate: untrue, form: adjective, tense: past}
+        - {t: postmodifier, id: a1, noun: "@g1", head: That, complement: ["@m1"]}
+        - {t: distribution, id: d1, group: "@g1", over: ["@c1"]}
+    - category: positive
+      note: inside a report, on an existential — the witness sealed whole with its content clause; nothing of the riding is asserted
+      text: "Ines said there was a possibility that the miller will ride to the barn."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: possibility}
+        - {t: existential, id: e1, thing: "@x1", tense: past}
+        - {t: witness, id: x2, class: miller, definite: true}
+        - {t: witness, id: x3, class: barn, definite: true}
+        - {t: motion, id: m1, verb: ride, mover: "@x2", goal: "@x3", tense: future}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@m1"]}
+        - {t: attitude, id: a2, verb: say, holder: "@n1", content: ["@x1"], factive: false, tense: past}
+    - category: positive
+      note: a noun that presupposes its clause — factive, the clause also stated on its own
+      text: "The discovery that the gate was open upset Teodor."
+      instances:
+        - {t: witness, id: x1, class: discovery, definite: true}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: copular, id: c1, subject: "@x2", predicate: open, form: adjective, tense: past}
+        - {t: psych, id: p1, verb: upset, experiencer: "@n1", stimulus: "@x1", tense: past}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@c1"], factive: true}
+    - category: contrast
+      note: the noun changes and presupposes nothing — factive left out, the clause sealed only
+      text: "The report that the gate was open upset Teodor."
+      instances:
+        - {t: witness, id: x1, class: report, definite: true}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: copular, id: c1, subject: "@x2", predicate: open, form: adjective, tense: past}
+        - {t: psych, id: p1, verb: upset, experiencer: "@n1", stimulus: "@x1", tense: past}
+        - {t: postmodifier, id: a1, noun: "@x1", head: That, complement: ["@c1"]}
+    - category: abstain
+      note: a finite RELATIVE clause on a noun that can take content — the noun fills the gap (the thing read); the clause is asserted on its own, nothing sealed
+      text: "The report that Bram read was untrue."
+      expected: {abstain: true, template: activity}
+    - category: abstain
+      note: a content clause on a kind named with no article — no referent to carry it; the clause reported, the wanting kept
+      text: "Ottoline wants evidence that Bram mended the gate."
+      expected: {abstain: true, gap: G00, span: "that Bram mended the gate"}
+    - category: abstain
+      note: a no N that nothing else is said of — no range without its rule, so nothing carries the content clause; the whole clause reported
+      text: "There was no sign that the ferret escaped."
+      expected: {abstain: true, gap: G00, span: "There was no sign that the ferret escaped"}

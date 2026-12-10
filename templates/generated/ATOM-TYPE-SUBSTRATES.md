@@ -2,7 +2,7 @@
 
 Generated from `templates/atom-type-substrates.json` (schema `atom-type-substrates/1`) by `templates/tmpl/gen_substrate.py`, together with `templates/generated/atom-types.metta`. Do not edit by hand; regenerate with `cd templates && python -m tmpl.gen_substrate`.
 
-186 heads in 15 kinds (8 proposed; 186 with a reviewed type declaration so far). `type-def` is the PeTTa declaration emitted for the head; `?` as the output type means the head is not yet reviewed and is absent from the `.metta` file; `%Undefined%` marks a position the head takes but the JSON does not type.
+190 heads in 15 kinds (8 proposed; 190 with a reviewed type declaration so far). `type-def` is the PeTTa declaration emitted for the head; `?` as the output type means the head is not yet reviewed and is absent from the `.metta` file; `%Undefined%` marks a position the head takes but the JSON does not type.
 
 Every atom is carried as a statement (: <proof-name> <atom> <tv>), tv = (STV strength confidence) or another engine truth value. The carrier is not an atom kind: ':' is never type-declared (it is also PeTTa's type-declaration head) and the truth value is declared by the engine, not by this substrate.
 
@@ -646,7 +646,14 @@ legacy: (: Year (-> Number TimeTerm))  ; kept until the re-parse
 gloss: Calendar year of a time instance: (Year t 2026). Legacy constructor form (Year 2026) kept until the re-parse.
 
 
-## relation (22)
+## relation (24)
+
+head: Act
+kind: relation
+arity: 2
+type-def: (: Act (-> Entity Proposition Proposition))
+gloss: An act named by a gerund clause used as a noun phrase: (Act a P) — a is the act the sealed clause P describes ('selling the barrow saved the farm': (Act sk_act_1 (And (Member sk_sell_1 sell) (Theme sk_sell_1 sk_barrow_1))), the act then a filler like any referent, (Agent sk_save_1 sk_act_1)). P is not asserted: nothing says that such an act took place.
+
 
 head: Between
 kind: relation
@@ -801,6 +808,13 @@ kind: relation
 arity: 2
 type-def: (: SubsetOf (-> Entity Entity Proposition))
 gloss: A quantified subset group of a definite superset group. Order: (SubsetOf subset-group superset-group); both are group individuals.
+
+
+head: That
+kind: relation
+arity: 2
+type-def: (: That (-> Instance Proposition Proposition))  ; and 1 more (per arity / per union alternative)
+gloss: A noun's content given by a finite clause, on the noun's referent: (That sk_claim_1 P), the claim that P — the postmodifier template, the complementizer as written as a preposition is (also when that is left out). P is the clause SEALED as one term with its own tense; nothing of it is asserted by this atom. A noun that presupposes its clause (the fact that P) has P stated beside it by the parse (`factive`), as a factive verb's complement is. Order: (That noun clause).
 
 
 ## measure (20)
@@ -1066,7 +1080,7 @@ type-def: (: WeekdayNumber (-> Class Number Proposition))
 gloss: Seeded lexicon fact giving a weekday name its number (monday=1). Background fact (seeded), never parser output.
 
 
-## discourse (23)
+## discourse (25)
 
 head: Although
 kind: discourse
@@ -1131,6 +1145,13 @@ type-def: (: EvenThough (-> Event Event Proposition))
 gloss: Concessive connective 'even though'. Order: (Connective main-clause-eventuality subordinate-eventuality); a copular endpoint is reified as a state witness. The head is the surface connective itself, never normalized.
 
 
+head: However
+kind: discourse
+arity: 2
+type-def: (: However (-> Event Event Proposition))
+gloss: Adversative connective 'however', like But; mostly across sentences, the main clause in an earlier one (its truth value the certainty of that reading). Order: (Connective main-clause-eventuality subordinate-eventuality); a copular endpoint is reified as a state witness. The head is the surface connective itself, never normalized.
+
+
 head: InOrderThat
 kind: discourse
 arity: 2
@@ -1150,6 +1171,13 @@ kind: discourse
 arity: 2
 type-def: (: InSpiteOf (-> Event Instance Proposition))
 gloss: A concession stated by the preposition 'in spite of' on the event: (InSpiteOf e x), beside Despite; no rule relates the two.
+
+
+head: Nevertheless
+kind: discourse
+arity: 2
+type-def: (: Nevertheless (-> Event Event Proposition))
+gloss: Concessive connective 'nevertheless' (the main clause notwithstanding, the subordinate one holds); mostly across sentences, the main clause in an earlier one (its truth value the certainty of that reading). Order: (Connective main-clause-eventuality subordinate-eventuality); a copular endpoint is reified as a state witness. The head is the surface connective itself, never normalized.
 
 
 head: OnAccountOf

@@ -431,3 +431,44 @@ examples:
         - {t: named-entity, id: n1, name: "Teodor"}
         - {t: witness, id: x1, class: eel, definite: true, props: [frozen]}
         - {t: activity, id: v1, verb: cook, actor: "@n1", patient: "@x1", tense: past}
+    - category: positive
+      note: a further object after along with — one predication per conjunct, as with and
+      text: "Ines ate bread, along with cheese."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: activity, id: v1, verb: eat, actor: "@n1", patient: bread, tense: past}
+        - {t: activity, id: v2, verb: eat, actor: "@n1", patient: cheese, tense: past}
+    - category: positive
+      note: a further particular object after as well as — one predication per conjunct
+      text: "Teodor washed the quilt, as well as the rug."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: witness, id: x2, class: rug, definite: true}
+        - {t: activity, id: v1, verb: wash, actor: "@n1", patient: "@x1", tense: past}
+        - {t: activity, id: v2, verb: wash, actor: "@n1", patient: "@x2", tense: past}
+    - category: positive
+      note: in addition to with no comma — the same; one predication per conjunct
+      text: "Yusra cleaned the shed in addition to the barn."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: witness, id: x2, class: barn, definite: true}
+        - {t: activity, id: v1, verb: clean, actor: "@n1", patient: "@x1", tense: past}
+        - {t: activity, id: v2, verb: clean, actor: "@n1", patient: "@x2", tense: past}
+    - category: contrast
+      note: along with a companion who takes part with the subject — the adjunct's CoAgent, not a second conjunct
+      text: "Lamine fished along with Yusra."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: named-entity, id: n2, name: "Yusra"}
+        - {t: activity, id: v1, verb: fish, actor: "@n1", tense: past}
+        - {t: adjunct, id: a1, event: "@v1", participant: "@n2", head: CoAgent, preposition: along_with}
+    - category: positive
+      note: a finite relative clause on a noun that can take content — the noun fills the gap (the thing read) and the clause is asserted; nothing is sealed (the postmodifier's That is for a clause with no gap)
+      text: "The report that Bram read was untrue."
+      instances:
+        - {t: witness, id: x1, class: report, definite: true}
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: activity, id: v1, verb: read, actor: "@n1", patient: "@x1", tense: past}
+        - {t: copular, id: c1, subject: "@x1", predicate: untrue, form: adjective, tense: past}

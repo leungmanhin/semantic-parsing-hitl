@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "b97641834ac85a974ffc64530f6dddebca20f68cc2629df7b23c58b5cc54f45b",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
   "item": {
     "id": "sfff9e2fd09",
     "text": "Lamine made Teodor keep the shed warm."
   },
+  "mode": "default",
   "usage": {
-    "input": 123366,
-    "output": 185,
-    "thinking": null,
-    "total": 123551,
-    "cached": 121316,
+    "input": 142891,
+    "output": 397,
+    "thinking": 746,
+    "total": 144034,
+    "cached": 139264,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -26,30 +27,32 @@
     "service_tier": "flex"
   },
   "raw_usage": {
-    "promptTokenCount": 123366,
-    "candidatesTokenCount": 185,
-    "totalTokenCount": 123551,
-    "cachedContentTokenCount": 121316,
+    "promptTokenCount": 142891,
+    "candidatesTokenCount": 397,
+    "totalTokenCount": 144034,
+    "cachedContentTokenCount": 139264,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 123366
+        "tokenCount": 142891
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 121316
+        "tokenCount": 139264
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 185
+        "tokenCount": 397
       }
-    ]
+    ],
+    "thoughtsTokenCount": 746,
+    "serviceTier": "flex"
   },
-  "raw_text": "{\"id\": \"sfff9e2fd09\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"causative\", \"id\": \"e1\", \"verb\": \"make\", \"causer\": \"@n1\", \"implication\": \"positive\", \"tense\": \"past\", \"span\": \"Lamine made Teodor\"}], \"unmapped\": [{\"span\": \"Teodor keep the shed warm\", \"code\": \"G09\", \"construction\": \"keep with an object and a property ('keep the shed warm'): a causer keeping another thing in a state.\"}], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"sfff9e2fd09\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Lamine\",\n      \"span\": \"Lamine\"\n    },\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n2\",\n      \"name\": \"Teodor\",\n      \"span\": \"Teodor\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"shed\",\n      \"definite\": true,\n      \"span\": \"the shed\"\n    },\n    {\n      \"t\": \"copular\",\n      \"id\": \"c1\",\n      \"subject\": \"@x1\",\n      \"predicate\": \"warm\",\n      \"form\": \"adjective\",\n      \"tense\": \"present\",\n      \"span\": \"warm\"\n    },\n    {\n      \"t\": \"aspectual\",\n      \"id\": \"e2\",\n      \"verb\": \"keep\",\n      \"keeper\": \"@n2\",\n      \"complement\": [\"@c1\"],\n      \"tense\": \"present\",\n      \"span\": \"Teodor keep the shed warm\"\n    },\n    {\n      \"t\": \"causative\",\n      \"id\": \"e1\",\n      \"verb\": \"make\",\n      \"causer\": \"@n1\",\n      \"complement\": [\"@e2\"],\n      \"implication\": \"positive\",\n      \"tense\": \"past\",\n      \"span\": \"Lamine made Teodor keep the shed warm\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "sfff9e2fd09",
     "instances": [
@@ -66,26 +69,50 @@
         "span": "Teodor"
       },
       {
+        "t": "witness",
+        "id": "x1",
+        "class": "shed",
+        "definite": true,
+        "span": "the shed"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "warm",
+        "form": "adjective",
+        "tense": "present",
+        "span": "warm"
+      },
+      {
+        "t": "aspectual",
+        "id": "e2",
+        "verb": "keep",
+        "keeper": "@n2",
+        "complement": [
+          "@c1"
+        ],
+        "tense": "present",
+        "span": "Teodor keep the shed warm"
+      },
+      {
         "t": "causative",
         "id": "e1",
         "verb": "make",
         "causer": "@n1",
+        "complement": [
+          "@e2"
+        ],
         "implication": "positive",
         "tense": "past",
-        "span": "Lamine made Teodor"
+        "span": "Lamine made Teodor keep the shed warm"
       }
     ],
-    "unmapped": [
-      {
-        "span": "Teodor keep the shed warm",
-        "code": "G09",
-        "construction": "keep with an object and a property ('keep the shed warm'): a causer keeping another thing in a state."
-      }
-    ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "0129bee729f0d2f81e29b6accfef9b0214884ca2d65381fd88cea9bdc596d7b8",
-  "manifest_id": "9b468a2f6140",
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
   "run": 3,
   "case": {
     "template": "causative",

@@ -1,0 +1,88 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e0dd2b29192cc0b2817e128b33d74c4dcad9c4146600ad1371c33609269e9af8",
+  "item": {
+    "id": "sf57575d647",
+    "text": "The herons quarrelled."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139707,
+    "output": 124,
+    "thinking": 363,
+    "total": 140194,
+    "cached": 137658,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 139707,
+    "candidatesTokenCount": 124,
+    "totalTokenCount": 140194,
+    "cachedContentTokenCount": 137658,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139707
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137658
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 124
+      }
+    ],
+    "thoughtsTokenCount": 363,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sf57575d647\",\n  \"instances\": [\n    {\"t\": \"group\", \"id\": \"g1\", \"class\": \"heron\", \"definite\": true, \"span\": \"The herons\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"quarrel\", \"actor\": \"@g1\", \"tense\": \"past\", \"span\": \"The herons quarrelled\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sf57575d647",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "heron",
+        "definite": true,
+        "span": "The herons"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "quarrel",
+        "actor": "@g1",
+        "tense": "past",
+        "span": "The herons quarrelled"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "7348677b19b813082064bc2b344a734d13a3c8a167c2b0f3c500793ae7f65a70",
+  "manifest_id": "90f9daeb5ebb",
+  "run": 3,
+  "case": {
+    "template": "group",
+    "section": "held_out",
+    "index": 23,
+    "category": "contrast",
+    "text": "The herons quarrelled.",
+    "key": "f57575d647"
+  }
+}

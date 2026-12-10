@@ -42,8 +42,9 @@ trigger:
       conjunct with the other conjunct in the role (Odile thanked Henrike, Henrike thanked Odile),
       and no reciprocal instance
     - >-
-      a plural acting together with no reciprocal word — the storks met, the badgers argued: an
-      act that holds only of them together; report the clause as unmapped
+      a plural acting together with no reciprocal word — the storks met, the badgers argued: a
+      collective predicate, the group in its role, with no distribution and no reciprocal instance;
+      after coordinated names, report the clause as unmapped (Identifiers and fillers)
 
 slots:
   id:    {type: id, required: true, doc: "your label for the reciprocal (rc1, rc2 …)"}
@@ -80,6 +81,15 @@ notes:
     before). Read as a property of the group it would say that the group is different and
     nothing of its members. A noun after the adjective is the group's own copular predicate,
     distributed to each member as any predicate of a group is.
+  - >-
+    A group acting together with no reciprocal word (the storks met, the badgers argued) is no
+    reciprocal: the verb states one act of the group as a whole, a collective predicate as the
+    distribution template names them (surrounded, gathered, met), so the group fills the role and
+    neither a distribution nor this mark is written — what the members did to one another is the
+    verb's meaning, not a word of the text to mark. With "each other" the text states the pairing
+    itself, and this template marks it. After coordinated names there is no group to fill the
+    role, and the shared text (Identifiers and fillers) reports the clause; how such a clause
+    could be carried is still open.
 
 depends_on: [group]
 composes_with: [negation, modal, location, adjunct]
@@ -163,3 +173,19 @@ examples:
       note: coordinated names with a relational noun — the stative relation's coordinated form, no group and no reciprocal
       text: "Yusra and Teodor are friends."
       expected: {abstain: true, template: stative-relation}
+    - category: abstain
+      note: a group acting together with no reciprocal word — a collective predicate of the group (the group template), no reciprocal
+      text: "The herons quarrelled."
+      expected: {abstain: true, template: group}
+    - category: positive
+      note: the twin with the reciprocal word — the pairing stated, the group the companion and the event marked
+      text: "The herons quarrelled with each other."
+      instances:
+        - {t: group, id: g1, class: heron, definite: true}
+        - {t: activity, id: v1, verb: quarrel, actor: "@g1", tense: past}
+        - {t: adjunct, id: a1, event: "@v1", participant: "@g1", head: CoAgent, preposition: with}
+        - {t: reciprocal, id: rc1, event: "@v1", word: "each other"}
+    - category: abstain
+      note: coordinated names acting together with no reciprocal word — no group to fill the role; the clause reported (Identifiers and fillers), the names kept
+      text: "Yusra and Teodor quarrelled."
+      expected: {abstain: true, gap: G00, span: "Yusra and Teodor quarrelled"}

@@ -1,0 +1,112 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sd506c23beb",
+    "text": "Teodor began to like the quilt less."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142890,
+    "output": 239,
+    "thinking": 474,
+    "total": 143603,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142890,
+    "candidatesTokenCount": 239,
+    "totalTokenCount": 143603,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142890
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 239
+      }
+    ],
+    "thoughtsTokenCount": 474,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sd506c23beb\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"quilt\", \"definite\": true, \"span\": \"the quilt\"},\n    {\"t\": \"psych\", \"id\": \"p1\", \"verb\": \"like\", \"experiencer\": \"@n1\", \"stimulus\": \"@x1\", \"tense\": \"present\", \"span\": \"to like the quilt\"},\n    {\"t\": \"aspectual\", \"id\": \"e1\", \"verb\": \"begin\", \"complement\": [\"@p1\"], \"tense\": \"past\", \"span\": \"Teodor began to like the quilt\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"less\", \"code\": \"G01\", \"construction\": \"An adverbial comparative with no stated standard.\"}\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sd506c23beb",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "quilt",
+        "definite": true,
+        "span": "the quilt"
+      },
+      {
+        "t": "psych",
+        "id": "p1",
+        "verb": "like",
+        "experiencer": "@n1",
+        "stimulus": "@x1",
+        "tense": "present",
+        "span": "to like the quilt"
+      },
+      {
+        "t": "aspectual",
+        "id": "e1",
+        "verb": "begin",
+        "complement": [
+          "@p1"
+        ],
+        "tense": "past",
+        "span": "Teodor began to like the quilt"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "less",
+        "code": "G01",
+        "construction": "An adverbial comparative with no stated standard."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "aspectual",
+    "section": "held_out",
+    "index": 12,
+    "category": "abstain",
+    "text": "Teodor began to like the quilt less.",
+    "key": "d506c23beb"
+  }
+}

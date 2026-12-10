@@ -1,0 +1,109 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sc37cd294e6",
+    "text": "Yusra washed fabrics such as linen or wool."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142892,
+    "output": 211,
+    "thinking": 532,
+    "total": 143635,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142892,
+    "candidatesTokenCount": 211,
+    "totalTokenCount": 143635,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142892
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 211
+      }
+    ],
+    "thoughtsTokenCount": 532,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sc37cd294e6\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"wash\", \"actor\": \"@n1\", \"patient\": \"fabric\", \"tense\": \"past\", \"span\": \"Yusra washed fabrics\"}, {\"t\": \"class-statement\", \"id\": \"k1\", \"subject\": \"linen\", \"predicate\": \"fabric\", \"form\": \"noun\", \"definitional\": true, \"tense\": \"present\", \"span\": \"linen\"}, {\"t\": \"class-statement\", \"id\": \"k2\", \"subject\": \"wool\", \"predicate\": \"fabric\", \"form\": \"noun\", \"definitional\": true, \"tense\": \"present\", \"span\": \"wool\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sc37cd294e6",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "wash",
+        "actor": "@n1",
+        "patient": "fabric",
+        "tense": "past",
+        "span": "Yusra washed fabrics"
+      },
+      {
+        "t": "class-statement",
+        "id": "k1",
+        "subject": "linen",
+        "predicate": "fabric",
+        "form": "noun",
+        "definitional": true,
+        "tense": "present",
+        "span": "linen"
+      },
+      {
+        "t": "class-statement",
+        "id": "k2",
+        "subject": "wool",
+        "predicate": "fabric",
+        "form": "noun",
+        "definitional": true,
+        "tense": "present",
+        "span": "wool"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "alternative",
+    "section": "held_out",
+    "index": 12,
+    "category": "abstain",
+    "text": "Yusra washed fabrics such as linen or wool.",
+    "key": "c37cd294e6"
+  }
+}

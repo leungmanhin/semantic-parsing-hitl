@@ -1,0 +1,125 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s780931f0cd",
+    "text": "Waxing the sled is similar to polishing with mittens."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142894,
+    "output": 397,
+    "thinking": 834,
+    "total": 144125,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142894,
+    "candidatesTokenCount": 397,
+    "totalTokenCount": 144125,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142894
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 397
+      }
+    ],
+    "thoughtsTokenCount": 834,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s780931f0cd\",\n  \"instances\": [\n    {\n      \"t\": \"act\",\n      \"id\": \"x1\",\n      \"clause\": [\"@e1\"],\n      \"span\": \"Waxing the sled\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x2\",\n      \"class\": \"sled\",\n      \"definite\": true,\n      \"span\": \"the sled\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"e1\",\n      \"verb\": \"wax\",\n      \"patient\": \"@x2\",\n      \"tense\": \"present\",\n      \"span\": \"Waxing the sled\"\n    },\n    {\n      \"t\": \"stative-relation\",\n      \"id\": \"p1\",\n      \"relation\": \"similar\",\n      \"subject\": \"@x1\",\n      \"complement\": [\"@e2\"],\n      \"preposition\": \"to\",\n      \"tense\": \"present\",\n      \"span\": \"Waxing the sled is similar to polishing with mittens\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"e2\",\n      \"verb\": \"polish\",\n      \"tense\": \"present\",\n      \"span\": \"polishing\"\n    },\n    {\n      \"t\": \"adjunct\",\n      \"id\": \"a1\",\n      \"event\": \"@e2\",\n      \"participant\": \"mitten\",\n      \"head\": \"Instrument\",\n      \"preposition\": \"with\",\n      \"span\": \"with mittens\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s780931f0cd",
+    "instances": [
+      {
+        "t": "act",
+        "id": "x1",
+        "clause": [
+          "@e1"
+        ],
+        "span": "Waxing the sled"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "sled",
+        "definite": true,
+        "span": "the sled"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "wax",
+        "patient": "@x2",
+        "tense": "present",
+        "span": "Waxing the sled"
+      },
+      {
+        "t": "stative-relation",
+        "id": "p1",
+        "relation": "similar",
+        "subject": "@x1",
+        "complement": [
+          "@e2"
+        ],
+        "preposition": "to",
+        "tense": "present",
+        "span": "Waxing the sled is similar to polishing with mittens"
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "polish",
+        "tense": "present",
+        "span": "polishing"
+      },
+      {
+        "t": "adjunct",
+        "id": "a1",
+        "event": "@e2",
+        "participant": "mitten",
+        "head": "Instrument",
+        "preposition": "with",
+        "span": "with mittens"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "act",
+    "section": "held_out",
+    "index": 5,
+    "category": "positive",
+    "text": "Waxing the sled is similar to polishing with mittens.",
+    "key": "780931f0cd"
+  }
+}

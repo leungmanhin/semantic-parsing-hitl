@@ -1,0 +1,107 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s6701f875a2",
+    "text": "Lamine repaired ruined mills such as Calderwick Mill."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142895,
+    "output": 223,
+    "thinking": 690,
+    "total": 143808,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142895,
+    "candidatesTokenCount": 223,
+    "totalTokenCount": 143808,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142895
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 223
+      }
+    ],
+    "thoughtsTokenCount": 690,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s6701f875a2\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Calderwick Mill\", \"span\": \"Calderwick Mill\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"repair\", \"actor\": \"@n1\", \"patient\": \"mill\", \"patient_props\": [\"ruined\"], \"tense\": \"past\", \"span\": \"Lamine repaired ruined mills\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@n2\", \"predicate\": \"mill\", \"form\": \"noun\", \"tense\": \"present\", \"span\": \"mills such as Calderwick Mill\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s6701f875a2",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Calderwick Mill",
+        "span": "Calderwick Mill"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "repair",
+        "actor": "@n1",
+        "patient": "mill",
+        "patient_props": [
+          "ruined"
+        ],
+        "tense": "past",
+        "span": "Lamine repaired ruined mills"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@n2",
+        "predicate": "mill",
+        "form": "noun",
+        "tense": "present",
+        "span": "mills such as Calderwick Mill"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "copular",
+    "section": "held_out",
+    "index": 27,
+    "category": "positive",
+    "text": "Lamine repaired ruined mills such as Calderwick Mill.",
+    "key": "6701f875a2"
+  }
+}

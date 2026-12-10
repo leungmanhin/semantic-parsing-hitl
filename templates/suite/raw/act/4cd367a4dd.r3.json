@@ -1,0 +1,106 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s4cd367a4dd",
+    "text": "Sweeping the barn is dull."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142889,
+    "output": 195,
+    "thinking": 270,
+    "total": 143354,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142889,
+    "candidatesTokenCount": 195,
+    "totalTokenCount": 143354,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142889
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 195
+      }
+    ],
+    "thoughtsTokenCount": 270,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s4cd367a4dd\",\n \"instances\": [\n   {\"t\": \"act\", \"id\": \"x1\", \"clause\": [\"@e1\"], \"span\": \"Sweeping the barn\"},\n   {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"},\n   {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"sweep\", \"patient\": \"@x2\", \"tense\": \"present\", \"span\": \"Sweeping the barn\"},\n   {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"dull\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"Sweeping the barn is dull\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "s4cd367a4dd",
+    "instances": [
+      {
+        "t": "act",
+        "id": "x1",
+        "clause": [
+          "@e1"
+        ],
+        "span": "Sweeping the barn"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "sweep",
+        "patient": "@x2",
+        "tense": "present",
+        "span": "Sweeping the barn"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "dull",
+        "form": "adjective",
+        "tense": "present",
+        "span": "Sweeping the barn is dull"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "act",
+    "section": "held_out",
+    "index": 3,
+    "category": "positive",
+    "text": "Sweeping the barn is dull.",
+    "key": "4cd367a4dd"
+  }
+}

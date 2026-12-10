@@ -1,0 +1,113 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s81e843a923",
+    "text": "No one knows whether the gate is open."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142893,
+    "output": 266,
+    "thinking": 790,
+    "total": 143949,
+    "cached": null,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142893,
+    "candidatesTokenCount": 266,
+    "totalTokenCount": 143949,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142893
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 266
+      }
+    ],
+    "thoughtsTokenCount": 790,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s81e843a923\",\n  \"instances\": [\n    {\"t\": \"range\", \"id\": \"q1\", \"class\": \"person\", \"quantifier\": \"no\", \"span\": \"No one\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"gate\", \"definite\": true, \"span\": \"the gate\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"open\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"the gate is open\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"know\", \"holder\": \"@q1\", \"question\": [\"@c1\"], \"factive\": true, \"tense\": \"present\", \"span\": \"No one knows whether the gate is open\"},\n    {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@a1\"], \"span\": \"No one knows whether the gate is open\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s81e843a923",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "person",
+        "quantifier": "no",
+        "span": "No one"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "gate",
+        "definite": true,
+        "span": "the gate"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "open",
+        "form": "adjective",
+        "tense": "present",
+        "span": "the gate is open"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "know",
+        "holder": "@q1",
+        "question": [
+          "@c1"
+        ],
+        "factive": true,
+        "tense": "present",
+        "span": "No one knows whether the gate is open"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@a1"
+        ],
+        "span": "No one knows whether the gate is open"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 19,
+    "category": "scoped",
+    "text": "No one knows whether the gate is open.",
+    "key": "81e843a923"
+  }
+}

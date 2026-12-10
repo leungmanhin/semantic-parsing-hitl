@@ -47,7 +47,8 @@ trigger:
     - >-
       how or how far — walked slowly, jumped high, ran far: a manner or an extent, not a direction
     - >-
-      together or apart — stood close together, drifted apart: no slot; report the word as unmapped (G02)
+      together or apart — stood together, drifted apart: not a direction; together is a manner, apart
+      has no slot: report it as unmapped (G02)
 
 slots:
   id:    {type: id, required: true, doc: "your label for the direction (d1, d2 …)"}
@@ -117,3 +118,7 @@ examples:
       note: the same word with an object — an oblique, no direction
       text: "The ferret ran around the hut."
       expected: {abstain: true, template: oblique}
+    - category: abstain
+      note: together — a manner word (the manner template), no direction
+      text: "The ferrets waited together."
+      expected: {abstain: true, template: manner}

@@ -337,3 +337,61 @@ examples:
         - {t: range, id: q1, class: stoat}
         - {t: activity, id: v1, verb: eat, actor: "@q1", patient: egg, tense: present}
         - {t: generic, id: r1, ranges: ["@q1"], over: ["@v1"]}
+    - category: positive
+      note: a kind listed as an example of a bare-lemma patient — a definitional class statement beside the clause, which keeps its class noun as it stands
+      text: "Ines cleaned tools such as chisels."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: activity, id: v1, verb: clean, actor: "@n1", patient: tool, tense: past}
+        - {t: class-statement, id: k1, subject: chisel, predicate: tool, form: noun, definitional: true, tense: present}
+    - category: positive
+      note: two kinds joined by or — one class statement per example, no alternative
+      text: "Yusra washed fabrics such as linen or wool."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: activity, id: v1, verb: wash, actor: "@n1", patient: fabric, tense: past}
+        - {t: class-statement, id: k1, subject: linen, predicate: fabric, form: noun, definitional: true, tense: present}
+        - {t: class-statement, id: k2, subject: wool, predicate: fabric, form: noun, definitional: true, tense: present}
+    - category: positive
+      note: a kind after like on a bare-lemma patient — an example, a class statement
+      text: "Yusra cooked fish like trout."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: activity, id: v1, verb: cook, actor: "@n1", patient: fish, tense: past}
+        - {t: class-statement, id: k1, subject: trout, predicate: fish, form: noun, definitional: true, tense: present}
+    - category: positive
+      note: a kind after including, between commas — an example, a class statement
+      text: "Ilse repaired boats, including dinghies."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v1, verb: repair, actor: "@n1", patient: boat, tense: past}
+        - {t: class-statement, id: k1, subject: dinghy, predicate: boat, form: noun, definitional: true, tense: present}
+    - category: positive
+      note: a kind as an example of a rule's narrowed class, between commas — the class statement beside the rule, the rule over the class as it stands
+      text: "Large hounds, such as mastiffs, eat meat."
+      instances:
+        - {t: range, id: q1, class: hound, props: [large]}
+        - {t: activity, id: v1, verb: eat, actor: "@q1", patient: meat, tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@v1"]}
+        - {t: class-statement, id: k1, subject: mastiff, predicate: hound, form: noun, definitional: true, tense: present}
+    - category: scoped
+      note: the same under a denial — the rule denies, the example's class statement stands beside it
+      text: "Large hounds, such as mastiffs, do not eat meat."
+      instances:
+        - {t: range, id: q1, class: hound, props: [large]}
+        - {t: activity, id: v1, verb: eat, actor: "@q1", patient: meat, tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@s1"]}
+        - {t: class-statement, id: k1, subject: mastiff, predicate: hound, form: noun, definitional: true, tense: present}
+    - category: abstain
+      note: like after a verb with no class noun before it — a likeness of the clause, the oblique's Like; no example
+      text: "Yusra sang like a bird."
+      expected: {abstain: true, template: oblique}
+    - category: contrast
+      note: a wider class set off by commas alone — an apposition, the class noun the subject; not a list of examples
+      text: "Herons, tall waders, eat frogs."
+      instances:
+        - {t: class-statement, id: c1, subject: heron, predicate: wader, predicate_props: [tall], form: noun, definitional: true, tense: present}
+        - {t: range, id: q1, class: heron}
+        - {t: activity, id: v1, verb: eat, actor: "@q1", patient: frog, tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@v1"]}

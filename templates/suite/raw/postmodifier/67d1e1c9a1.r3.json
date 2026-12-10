@@ -1,0 +1,123 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s67d1e1c9a1",
+    "text": "The reports that Ilse arrived were untrue."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142893,
+    "output": 267,
+    "thinking": 596,
+    "total": 143756,
+    "cached": 140844,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142893,
+    "candidatesTokenCount": 267,
+    "totalTokenCount": 143756,
+    "cachedContentTokenCount": 140844,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142893
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140844
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 267
+      }
+    ],
+    "thoughtsTokenCount": 596,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s67d1e1c9a1\", \"instances\": [{\"t\": \"group\", \"id\": \"g1\", \"class\": \"report\", \"definite\": true, \"span\": \"The reports\"}, {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"arrive\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Ilse arrived\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@g1\", \"predicate\": \"untrue\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"The reports that Ilse arrived were untrue\"}, {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@g1\", \"head\": \"That\", \"complement\": [\"@m1\"], \"span\": \"that Ilse arrived\"}, {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@g1\", \"over\": [\"@c1\"], \"span\": \"The reports that Ilse arrived were untrue\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s67d1e1c9a1",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "report",
+        "definite": true,
+        "span": "The reports"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "arrive",
+        "mover": "@n1",
+        "tense": "past",
+        "span": "Ilse arrived"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@g1",
+        "predicate": "untrue",
+        "form": "adjective",
+        "tense": "past",
+        "span": "The reports that Ilse arrived were untrue"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@g1",
+        "head": "That",
+        "complement": [
+          "@m1"
+        ],
+        "span": "that Ilse arrived"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@g1",
+        "over": [
+          "@c1"
+        ],
+        "span": "The reports that Ilse arrived were untrue"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 43,
+    "category": "positive",
+    "text": "The reports that Ilse arrived were untrue.",
+    "key": "67d1e1c9a1"
+  }
+}

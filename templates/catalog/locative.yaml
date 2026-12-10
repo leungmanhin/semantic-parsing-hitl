@@ -189,6 +189,13 @@ examples:
         - {t: witness, id: x2, class: workbench, definite: true}
         - {t: locative, id: l1, thing: "@x1", place: "@x2", head: "On", preposition: "on", tense: present}
     - category: positive
+      note: an existential in the past — the locative carries the tense (the existential template abstains)
+      text: "There was a heron on the gate."
+      instances:
+        - {t: witness, id: x1, class: heron}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: locative, id: l1, thing: "@x1", place: "@x2", head: "On", preposition: "on", tense: past}
+    - category: positive
       note: past tense, under
       text: "The key was under the mat."
       instances:

@@ -1,0 +1,99 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s70650b33a2",
+    "text": "There may have been an accident."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142891,
+    "output": 163,
+    "thinking": 621,
+    "total": 143675,
+    "cached": 140842,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142891,
+    "candidatesTokenCount": 163,
+    "totalTokenCount": 143675,
+    "cachedContentTokenCount": 140842,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142891
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140842
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 163
+      }
+    ],
+    "thoughtsTokenCount": 621,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s70650b33a2\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"accident\", \"eventive\": true, \"span\": \"an accident\"},\n    {\"t\": \"modal\", \"id\": \"s1\", \"over\": [\"@x1\"], \"head\": \"Might\", \"surface\": \"may\", \"span\": \"may\"},\n    {\"t\": \"existential\", \"id\": \"e1\", \"event\": \"@x1\", \"tense\": \"past\", \"aspect\": \"perfect\", \"span\": \"There may have been\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s70650b33a2",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "accident",
+        "eventive": true,
+        "span": "an accident"
+      },
+      {
+        "t": "modal",
+        "id": "s1",
+        "over": [
+          "@x1"
+        ],
+        "head": "Might",
+        "surface": "may",
+        "span": "may"
+      },
+      {
+        "t": "existential",
+        "id": "e1",
+        "event": "@x1",
+        "tense": "past",
+        "aspect": "perfect",
+        "span": "There may have been"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "existential",
+    "section": "held_out",
+    "index": 5,
+    "category": "scoped",
+    "text": "There may have been an accident.",
+    "key": "70650b33a2"
+  }
+}

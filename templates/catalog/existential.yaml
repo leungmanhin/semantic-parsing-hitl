@@ -1,0 +1,206 @@
+# Template: existential  (a clause that says only that there is, was or will be something: "there is a strike", "there were three riots", "there will be a hearing")
+#
+# An existential is its referent: the witness or the group of its noun states that the thing exists, and
+# nothing else is predicated (the copular template's boundary). This instance is the READING of that clause: it
+# names the referent, so a reply shows that the clause was read — a referent no instance names is what a
+# dropped clause leaves behind, and the validator reports one (dangling-referent). What an existential carries
+# beyond the referent is carried by the templates that already take it — a place phrase after the noun by the
+# locative (there was a heron on the gate: the locative's tense), a time or a time relation on an event noun by
+# the time and time-relation templates (the noun eventive, the tense recorded there), a scope by sealing the
+# indefinite witness itself (an attitude's content, a modal's over). With none of those this instance stands,
+# and it gives an EVENT noun its tense: the noun is the event — its witness or group marked eventive, an Event
+# symbol — and the clause's past or future is an atom on it, (Future sk_hearing_1), the atom a verb's event gets
+# (Teodor will leave: (Future sk_leave_1)) and the one the time template writes for an event noun put in time by
+# be (the hearing was on Friday). A thing has no such atom: for it the instance writes nothing. No head is new
+# and no symbol is minted.
+
+id: existential
+family: attachment
+shape: attachment
+title: There is, was or will be something — an existential and, for an event, its tense
+status: draft
+
+trigger:
+  construction: >
+    An EXISTENTIAL with nothing else said of its noun — there is a storm, there was a flask, there
+    will be an inspection, there have been two sessions: the clause says only that there is, was
+    or will be one. The noun's witness or group states that, and this instance is the reading of
+    the clause: it names that referent and gives the clause's tense — in the present too (there
+    is a storm), where it writes nothing: a referent always has an instance that reads its
+    clause. A noun that names an EVENT or a period (storm, inspection, session) is the event
+    itself: its witness or group is marked eventive and fills `event`, and the past or the future
+    is written on it, as a time on it would write it (the inspection was on Monday). Any other
+    noun — a thing, a state, an abstraction (a flask, two badgers, a doubt, a chance that …) —
+    fills `thing`: the referent says all there is, and a past is not written. The FUTURE of such
+    a noun (there will be a flask) has no form: report the clause (G00), with no witness and no
+    instance for it. In a scope — a modal (there might have been a storm), a belief — the scope
+    lists the witness itself, sealed whole, as an attitude's content does, and this instance
+    follows it.
+  surface_forms:
+    - "there is / are <noun>"                             # there is a storm, there is a flask: nothing written beyond the referent
+    - "there was / were <noun>"                           # there was a storm: the event's past; there was a flask: nothing written
+    - "there will be / is going to be <event noun>"       # there will be an inspection
+    - "there has / have / had been <noun>"                # there have been two sessions: perfect
+  boundary:                   # looks like it, and is not
+    - >-
+      a time or a time relation on the noun — there was a storm on Monday: the time template,
+      which records the tense itself; no instance here
+    - >-
+      the future of a noun that names no event — there will be a flask: a thing that is not there
+      yet has no form; report the clause (G00), with no witness for the flask
+    - >-
+      a place phrase after a thing — there was a stork on the hatch: the locative, which carries
+      the tense
+    - >-
+      there is / was no <noun> — a negated existential: the generic template; with nothing said of
+      the noun, report the clause (G00)
+
+slots:
+  id:     {type: id, required: true, doc: "your label (e1, e2 …)"}
+  event:  {type: filler, class: Event, attaches: true, required: false,
+           doc: "for a noun that names an event or a period: its witness or group, marked eventive — the event that there is, was or will be"}
+  thing:  {type: filler, class: Entity, attaches: true, required: false,
+           doc: "for any other noun (a thing, a state, an abstraction): its witness or group — what there is or was; nothing is written beyond the referent"}
+  tense:  {type: enum, values: [past, present, future], required: true,
+           doc: "past for there was / were; present for there is / are and with the perfect (there has been); future for there will be, there is going to be — of an event only"}
+  aspect: {type: enum, values: [simple, perfect], required: false, default: simple,
+           doc: "perfect for there has / have / had been"}
+
+one_of: [[event, thing]]
+
+emits:
+  - atom: "(Past {event})"
+    when: "event and tense == past or event and aspect == perfect"
+  - atom: "(Future {event})"
+    when: "event and tense == future"
+
+notes:
+  - >-
+    The tense lands on the event noun's own symbol, as on a verb's event: a reasoner that asks
+    whether an event is past or future reads one form for "there will be a hearing", "the hearing
+    will be on Friday" (the time template) and "Teodor will leave". When a time on the noun records
+    the tense as well, the two instances write the same statement, which the emitter writes once.
+  - >-
+    The instance is written for every such clause, also where it writes no statement (the
+    present; a thing): it is what names the referent. A reply that leaves a clause out leaves its
+    referents with no instance naming them, and the validator reports such a referent; with this
+    instance an existential — whose whole content is its referent — is told apart from that.
+  - >-
+    A noun that names no event — a thing (there was a quilt), a state or an abstraction (there
+    were doubts, there was a chance that …) — has no event to carry the tense: it stays the
+    referent alone, its past unstated (were is no content word). Its FUTURE is reported whole
+    (G00), with no witness: a witness alone would state that there is one, which the sentence
+    does not say, and nothing in the reply would carry the future (a product not yet made — will
+    build a shed — is written because the event carries it). Whether a thing's or a state's
+    existence gets a tense of its own (a state of existence, minted when something attaches, with
+    a head of its own) is a decision this template leaves open.
+  - >-
+    The same gap stands where an occurrence verb puts an event noun in time with no time stated
+    (the fair took place): the time template's event noun predicated by take place / occur /
+    happen. This template does not take it yet.
+  - >-
+    A negated existential is a generalization (the generic template); with nothing said of the
+    noun it has nothing to deny and is reported, as before.
+
+depends_on: [witness, group]
+composes_with: [modal, attitude, question]
+
+examples:
+  shown:                     # rendered into the prompt
+    - category: positive
+      note: the future of an event noun — the witness eventive, its tense on its own symbol
+      text: "There will be an inspection."
+      instances:
+        - {t: witness, id: x1, class: inspection, eventive: true, span: "an inspection"}
+        - {t: existential, id: e1, event: "@x1", tense: future, span: "There will be"}
+    - category: positive
+      note: a thing, in the present — the instance reads the clause and writes nothing beyond the referent
+      text: "There is a flask."
+      instances:
+        - {t: witness, id: x1, class: flask, span: "a flask"}
+        - {t: existential, id: e1, thing: "@x1", tense: present, span: "There is"}
+  held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: the future of an event noun with a property and a participle after it (a relative clause cut short, its own clause)
+      text: "There will be a thorough audit involving clerks."
+      instances:
+        - {t: witness, id: x1, class: audit, props: [thorough], eventive: true}
+        - {t: existential, id: e1, event: "@x1", tense: future}
+        - {t: stative-relation, id: p1, relation: involve, subject: "@x1", object: clerk, tense: present}
+    - category: positive
+      note: the future alone
+      text: "There will be a hearing."
+      instances:
+        - {t: witness, id: x1, class: hearing, eventive: true}
+        - {t: existential, id: e1, event: "@x1", tense: future}
+    - category: positive
+      note: the past
+      text: "There was a flood."
+      instances:
+        - {t: witness, id: x1, class: flood, eventive: true}
+        - {t: existential, id: e1, event: "@x1", tense: past}
+    - category: positive
+      note: a plural with a count — the group eventive, the tense on the group's symbol
+      text: "There were three riots."
+      instances:
+        - {t: group, id: g1, class: riot, count: 3, eventive: true}
+        - {t: existential, id: e1, event: "@g1", tense: past}
+    - category: positive
+      note: the present of an event noun — the instance names the event and writes nothing (no atom for the present)
+      text: "There is a strike."
+      instances:
+        - {t: witness, id: x1, class: strike, eventive: true}
+        - {t: existential, id: e1, event: "@x1", tense: present}
+    - category: positive
+      note: a thing in the present — the referent says it, the instance reads the clause
+      text: "There is a quilt."
+      instances:
+        - {t: witness, id: x1, class: quilt}
+        - {t: existential, id: e1, thing: "@x1", tense: present}
+    - category: positive
+      note: counted things in the past, the twin of "There were three riots." — a group that names no event, its past unstated
+      text: "There were three ferrets."
+      instances:
+        - {t: group, id: g1, class: ferret, count: 3}
+        - {t: existential, id: e1, thing: "@g1", tense: past}
+    - category: scoped
+      note: in a belief — the witness is the content, sealed whole, and the tense follows it
+      text: "Yusra thinks that there will be a parade."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: parade, eventive: true}
+        - {t: existential, id: e1, event: "@x1", tense: future}
+        - {t: attitude, id: a1, verb: think, holder: "@n1", content: ["@x1"], factive: false, tense: present}
+    - category: scoped
+      note: under a modal — the modal lists the witness, sealed whole; the perfect follows it
+      text: "There may have been an accident."
+      instances:
+        - {t: witness, id: x1, class: accident, eventive: true}
+        - {t: existential, id: e1, event: "@x1", tense: past, aspect: perfect}
+        - {t: modal, id: s1, over: ["@x1"], head: Might, surface: may}
+    - category: scoped
+      note: a thing under a modal — the modal seals the witness, the instance follows it and writes nothing
+      text: "There might be a ladder."
+      instances:
+        - {t: witness, id: x1, class: ladder}
+        - {t: existential, id: e1, thing: "@x1", tense: present}
+        - {t: modal, id: s1, over: ["@x1"], head: Might, surface: might}
+    - category: positive
+      note: as a question — the auxiliary gives the tense, the statement's instances as usual
+      text: "Will there be a ceremony?"
+      instances:
+        - {t: witness, id: x1, class: ceremony, eventive: true}
+        - {t: existential, id: e1, event: "@x1", tense: future}
+        - {t: question, id: a1}
+    - category: abstain
+      note: the future of a thing — no event to carry the tense, and a witness alone would say there is one; the clause reported
+      text: "There will be a quilt."
+      expected: {abstain: true, gap: G00, span: "There will be a quilt"}
+    - category: abstain
+      note: the twin of "There was a flood." under a denial — a negated existential with nothing said of the noun
+      text: "There was no flood."
+      expected: {abstain: true, gap: G00, span: "There was no flood"}
+    - category: abstain
+      note: a place phrase after a thing — the locative carries the tense
+      text: "There was a heron on the gate."
+      expected: {abstain: true, template: locative}

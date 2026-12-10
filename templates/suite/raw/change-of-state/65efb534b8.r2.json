@@ -1,0 +1,91 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s65efb534b8",
+    "text": "The gate got very muddy."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142888,
+    "output": 176,
+    "thinking": 260,
+    "total": 143324,
+    "cached": 140839,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142888,
+    "candidatesTokenCount": 176,
+    "totalTokenCount": 143324,
+    "cachedContentTokenCount": 140839,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142888
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140839
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 176
+      }
+    ],
+    "thoughtsTokenCount": 260,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s65efb534b8\",\n  \"instances\": [\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"gate\",\n      \"definite\": true,\n      \"span\": \"The gate\"\n    },\n    {\n      \"t\": \"change-of-state\",\n      \"id\": \"c1\",\n      \"verb\": \"get\",\n      \"undergoer\": \"@x1\",\n      \"result\": \"muddy\",\n      \"result_level\": \"very\",\n      \"tense\": \"past\",\n      \"span\": \"The gate got very muddy\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s65efb534b8",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "gate",
+        "definite": true,
+        "span": "The gate"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "get",
+        "undergoer": "@x1",
+        "result": "muddy",
+        "result_level": "very",
+        "tense": "past",
+        "span": "The gate got very muddy"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "change-of-state",
+    "section": "held_out",
+    "index": 25,
+    "category": "positive",
+    "text": "The gate got very muddy.",
+    "key": "65efb534b8"
+  }
+}

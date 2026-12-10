@@ -1,0 +1,114 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e0dd2b29192cc0b2817e128b33d74c4dcad9c4146600ad1371c33609269e9af8",
+  "item": {
+    "id": "scf18fc7472",
+    "text": "Yusra cleaned the shed in addition to the barn."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139711,
+    "output": 247,
+    "thinking": 594,
+    "total": 140552,
+    "cached": 137662,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 139711,
+    "candidatesTokenCount": 247,
+    "totalTokenCount": 140552,
+    "cachedContentTokenCount": 137662,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139711
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137662
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 247
+      }
+    ],
+    "thoughtsTokenCount": 594,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"scf18fc7472\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"shed\", \"definite\": true, \"span\": \"the shed\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"clean\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"Yusra cleaned the shed\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"clean\", \"actor\": \"@n1\", \"patient\": \"@x2\", \"tense\": \"past\", \"span\": [\"Yusra cleaned\", \"the barn\"]}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "scf18fc7472",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "shed",
+        "definite": true,
+        "span": "the shed"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "clean",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Yusra cleaned the shed"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "clean",
+        "actor": "@n1",
+        "patient": "@x2",
+        "tense": "past",
+        "span": [
+          "Yusra cleaned",
+          "the barn"
+        ]
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "7348677b19b813082064bc2b344a734d13a3c8a167c2b0f3c500793ae7f65a70",
+  "manifest_id": "90f9daeb5ebb",
+  "run": 2,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 46,
+    "category": "positive",
+    "text": "Yusra cleaned the shed in addition to the barn.",
+    "key": "cf18fc7472"
+  }
+}

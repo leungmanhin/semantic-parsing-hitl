@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "b97641834ac85a974ffc64530f6dddebca20f68cc2629df7b23c58b5cc54f45b",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
   "item": {
     "id": "saa825eceb3",
     "text": "Teodor wonders whether Lamine sold the spindle."
   },
+  "mode": "default",
   "usage": {
-    "input": 123365,
-    "output": 166,
-    "thinking": null,
-    "total": 123531,
-    "cached": 121316,
+    "input": 142890,
+    "output": 327,
+    "thinking": 305,
+    "total": 143522,
+    "cached": 140840,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -26,30 +27,32 @@
     "service_tier": "flex"
   },
   "raw_usage": {
-    "promptTokenCount": 123365,
-    "candidatesTokenCount": 166,
-    "totalTokenCount": 123531,
-    "cachedContentTokenCount": 121316,
+    "promptTokenCount": 142890,
+    "candidatesTokenCount": 327,
+    "totalTokenCount": 143522,
+    "cachedContentTokenCount": 140840,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 123365
+        "tokenCount": 142890
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 121316
+        "tokenCount": 140840
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 166
+        "tokenCount": 327
       }
-    ]
+    ],
+    "thoughtsTokenCount": 305,
+    "serviceTier": "flex"
   },
-  "raw_text": "{\"id\": \"saa825eceb3\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"wonder\", \"holder\": \"@n1\", \"factive\": false, \"tense\": \"present\", \"span\": \"Teodor wonders\"}], \"unmapped\": [{\"span\": \"whether Lamine sold the spindle\", \"code\": \"G00\", \"construction\": \"An embedded polar question introduced by 'whether'.\"}], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"saa825eceb3\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Teodor\",\n      \"span\": \"Teodor\"\n    },\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n2\",\n      \"name\": \"Lamine\",\n      \"span\": \"Lamine\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"spindle\",\n      \"definite\": true,\n      \"span\": \"the spindle\"\n    },\n    {\n      \"t\": \"transfer\",\n      \"id\": \"e1\",\n      \"verb\": \"sell\",\n      \"giver\": \"@n2\",\n      \"object\": \"@x1\",\n      \"tense\": \"past\",\n      \"span\": \"Lamine sold the spindle\"\n    },\n    {\n      \"t\": \"attitude\",\n      \"id\": \"a1\",\n      \"verb\": \"wonder\",\n      \"holder\": \"@n1\",\n      \"question\": [\"@e1\"],\n      \"factive\": false,\n      \"tense\": \"present\",\n      \"span\": \"Teodor wonders whether Lamine sold the spindle\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "saa825eceb3",
     "instances": [
@@ -66,31 +69,44 @@
         "span": "Lamine"
       },
       {
+        "t": "witness",
+        "id": "x1",
+        "class": "spindle",
+        "definite": true,
+        "span": "the spindle"
+      },
+      {
+        "t": "transfer",
+        "id": "e1",
+        "verb": "sell",
+        "giver": "@n2",
+        "object": "@x1",
+        "tense": "past",
+        "span": "Lamine sold the spindle"
+      },
+      {
         "t": "attitude",
         "id": "a1",
         "verb": "wonder",
         "holder": "@n1",
+        "question": [
+          "@e1"
+        ],
         "factive": false,
         "tense": "present",
-        "span": "Teodor wonders"
+        "span": "Teodor wonders whether Lamine sold the spindle"
       }
     ],
-    "unmapped": [
-      {
-        "span": "whether Lamine sold the spindle",
-        "code": "G00",
-        "construction": "An embedded polar question introduced by 'whether'."
-      }
-    ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "0129bee729f0d2f81e29b6accfef9b0214884ca2d65381fd88cea9bdc596d7b8",
-  "manifest_id": "9b468a2f6140",
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
   "run": 1,
   "case": {
     "template": "attitude",
     "section": "held_out",
-    "index": 15,
+    "index": 16,
     "category": "positive",
     "text": "Teodor wonders whether Lamine sold the spindle.",
     "key": "aa825eceb3"

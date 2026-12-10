@@ -1,0 +1,115 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s53909fa4e3",
+    "text": "Lamine was not told whether the barn was cold."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142894,
+    "output": 246,
+    "thinking": 596,
+    "total": 143736,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142894,
+    "candidatesTokenCount": 246,
+    "totalTokenCount": 143736,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142894
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 246
+      }
+    ],
+    "thoughtsTokenCount": 596,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s53909fa4e3\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"cold\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"the barn was cold\"},\n    {\"t\": \"communication\", \"id\": \"e1\", \"verb\": \"tell\", \"addressee\": \"@n1\", \"question\": [\"@c1\"], \"tense\": \"past\", \"span\": \"Lamine was not told whether the barn was cold\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e1\"], \"span\": \"not\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s53909fa4e3",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "cold",
+        "form": "adjective",
+        "tense": "past",
+        "span": "the barn was cold"
+      },
+      {
+        "t": "communication",
+        "id": "e1",
+        "verb": "tell",
+        "addressee": "@n1",
+        "question": [
+          "@c1"
+        ],
+        "tense": "past",
+        "span": "Lamine was not told whether the barn was cold"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@e1"
+        ],
+        "span": "not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "communication",
+    "section": "held_out",
+    "index": 18,
+    "category": "scoped",
+    "text": "Lamine was not told whether the barn was cold.",
+    "key": "53909fa4e3"
+  }
+}

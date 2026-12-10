@@ -1,0 +1,98 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sb0b2a50402",
+    "text": "Lamine, however, waited.",
+    "context_sha256": "dc34b1b07065f6f23ad55ef80065115a12c7e9db48873e9cca7fdce2bb850737"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 143024,
+    "output": 150,
+    "thinking": 312,
+    "total": 143486,
+    "cached": 140975,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 143024,
+    "candidatesTokenCount": 150,
+    "totalTokenCount": 143486,
+    "cachedContentTokenCount": 140975,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143024
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140975
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 150
+      }
+    ],
+    "thoughtsTokenCount": 312,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sb0b2a50402\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"wait\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Lamine, however, waited\"}, {\"t\": \"link\", \"id\": \"k1\", \"head\": \"However\", \"main\": \"@s1.e1\", \"sub\": \"@e1\", \"certainty\": \"certain\", \"span\": \"however\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sb0b2a50402",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "wait",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Lamine, however, waited"
+      },
+      {
+        "t": "link",
+        "id": "k1",
+        "head": "However",
+        "main": "@s1.e1",
+        "sub": "@e1",
+        "certainty": "certain",
+        "span": "however"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "link",
+    "section": "held_out",
+    "index": 33,
+    "category": "positive",
+    "text": "Lamine, however, waited.",
+    "key": "b0b2a50402"
+  }
+}

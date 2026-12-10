@@ -76,9 +76,10 @@ trigger:
       reference; under a generic main clause — honey is runny when warm: a condition,
       the conditional template
     - >-
-      a time clause on a bare existential — when the inspection ended, there were doubts: the main
-      clause has no event (an existential is its referent alone); report both clauses as
-      unmapped (G00)
+      a time clause on a bare existential whose noun names no event — when the inspection ended,
+      there were doubts: the main clause has no event; report both clauses as unmapped (G00). An
+      event noun is the event, marked eventive (when the hut burned, there was a storm: During on
+      the storm, the tense recorded here)
     - >-
       a copular, locative, degree, comparative, class-statement, part-whole or measure main
       clause — the barrow was crooked until Monday, Marisol was in the granary during the inspection, the
@@ -238,6 +239,14 @@ examples:
         - {t: activity, id: v1, verb: sing, actor: "@n1", tense: past}
         - {t: activity, id: v2, verb: laugh, actor: "@n2", tense: past}
         - {t: time-relation, id: r1, event: "@v2", reference: "@v1", head: During, word: when}
+    - category: positive
+      note: a when-clause on an existential of an event noun — the noun is the event, marked eventive, the tense recorded here
+      text: "When Teodor departed, there was a quarrel."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: quarrel, eventive: true}
+        - {t: motion, id: m1, verb: depart, mover: "@n1", tense: past}
+        - {t: time-relation, id: r1, event: "@x1", reference: "@m1", head: During, word: when, tense: past}
     - category: positive
       note: since a year — the start; the perfect is the activity's own aspect
       text: "Yusra has worked at the mill since 2019."

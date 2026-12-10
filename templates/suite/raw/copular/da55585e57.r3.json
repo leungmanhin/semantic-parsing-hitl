@@ -1,0 +1,123 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sda55585e57",
+    "text": "Bram said that Lamine helped farmers such as Ines."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142895,
+    "output": 306,
+    "thinking": 732,
+    "total": 143933,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142895,
+    "candidatesTokenCount": 306,
+    "totalTokenCount": 143933,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142895
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 306
+      }
+    ],
+    "thoughtsTokenCount": 732,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sda55585e57\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"named-entity\", \"id\": \"n3\", \"name\": \"Ines\", \"span\": \"Ines\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"help\", \"actor\": \"@n2\", \"patient\": \"farmer\", \"tense\": \"past\", \"span\": \"Lamine helped farmers\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@n3\", \"predicate\": \"farmer\", \"form\": \"noun\", \"tense\": \"present\", \"span\": \"farmers such as Ines\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"say\", \"holder\": \"@n1\", \"content\": [\"@e1\", \"@c1\"], \"factive\": false, \"tense\": \"past\", \"span\": \"Bram said that Lamine helped farmers such as Ines\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sda55585e57",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "named-entity",
+        "id": "n3",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "help",
+        "actor": "@n2",
+        "patient": "farmer",
+        "tense": "past",
+        "span": "Lamine helped farmers"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@n3",
+        "predicate": "farmer",
+        "form": "noun",
+        "tense": "present",
+        "span": "farmers such as Ines"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "say",
+        "holder": "@n1",
+        "content": [
+          "@e1",
+          "@c1"
+        ],
+        "factive": false,
+        "tense": "past",
+        "span": "Bram said that Lamine helped farmers such as Ines"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "copular",
+    "section": "held_out",
+    "index": 26,
+    "category": "scoped",
+    "text": "Bram said that Lamine helped farmers such as Ines.",
+    "key": "da55585e57"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sd6e26bc2a9",
+    "text": "There will be a thorough audit involving clerks."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142891,
+    "output": 175,
+    "thinking": 553,
+    "total": 143619,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142891,
+    "candidatesTokenCount": 175,
+    "totalTokenCount": 143619,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142891
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 175
+      }
+    ],
+    "thoughtsTokenCount": 553,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sd6e26bc2a9\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"audit\", \"props\": [\"thorough\"], \"eventive\": true, \"span\": \"a thorough audit\"},\n    {\"t\": \"existential\", \"id\": \"e1\", \"event\": \"@x1\", \"tense\": \"future\", \"span\": \"There will be\"},\n    {\"t\": \"stative-relation\", \"id\": \"p1\", \"relation\": \"involve\", \"subject\": \"@x1\", \"object\": \"clerk\", \"tense\": \"present\", \"span\": \"involving clerks\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sd6e26bc2a9",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "audit",
+        "props": [
+          "thorough"
+        ],
+        "eventive": true,
+        "span": "a thorough audit"
+      },
+      {
+        "t": "existential",
+        "id": "e1",
+        "event": "@x1",
+        "tense": "future",
+        "span": "There will be"
+      },
+      {
+        "t": "stative-relation",
+        "id": "p1",
+        "relation": "involve",
+        "subject": "@x1",
+        "object": "clerk",
+        "tense": "present",
+        "span": "involving clerks"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "existential",
+    "section": "held_out",
+    "index": 0,
+    "category": "positive",
+    "text": "There will be a thorough audit involving clerks.",
+    "key": "d6e26bc2a9"
+  }
+}

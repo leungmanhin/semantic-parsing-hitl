@@ -1,0 +1,88 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sddb93b749c",
+    "text": "There was a fire on Thursday."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142889,
+    "output": 149,
+    "thinking": 606,
+    "total": 143644,
+    "cached": 140840,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 142889,
+    "candidatesTokenCount": 149,
+    "totalTokenCount": 143644,
+    "cachedContentTokenCount": 140840,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142889
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140840
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 149
+      }
+    ],
+    "thoughtsTokenCount": 606,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sddb93b749c\",\n  \"instances\": [\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"fire\",\n      \"eventive\": true,\n      \"span\": \"a fire\"\n    },\n    {\n      \"t\": \"time\",\n      \"id\": \"t1\",\n      \"event\": \"@x1\",\n      \"weekday\": \"thursday\",\n      \"tense\": \"past\",\n      \"span\": \"on Thursday\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sddb93b749c",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "fire",
+        "eventive": true,
+        "span": "a fire"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@x1",
+        "weekday": "thursday",
+        "tense": "past",
+        "span": "on Thursday"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "time",
+    "section": "held_out",
+    "index": 17,
+    "category": "positive",
+    "text": "There was a fire on Thursday.",
+    "key": "ddb93b749c"
+  }
+}

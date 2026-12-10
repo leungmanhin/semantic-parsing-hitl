@@ -41,7 +41,17 @@ trigger:
     (two potters stayed: Femke and Ludo; the fellowship, including Odile; the two potters — Femke
     and Ludo — stayed) is one instance per named member, the group the whole, the word as
     written (":", "including", "such as", "namely", "—", "(", ","); no count is drawn from the list, and a
-    list of kinds (birds — gulls, terns) names no member: report it as unmapped. `tense` is the
+    list of kinds after a group, or set off by punctuation alone (grains — barley, rye), names no
+    member: report it as unmapped. After such as, including or like following a CLASS NOUN that
+    names no group (a bare-lemma filler, a rule's class), names and kinds are EXAMPLES and the
+    clause stays as it is (sold spices like cumin or mace; weavers such as Odile). Each example is one statement
+    beside the clause: a kind the subject of a definitional class statement, a name the subject of
+    a copular instance (form noun, tense present), the class noun the predicate — with the nouns
+    before it (bazaar spices such as cumin: a bazaar spice) and NEVER with its adjectives (costly
+    spices such as cumin, old weavers such as Odile: cumin is a spice and Odile a weaver; nothing
+    says that the one is costly or the other old); outside a denial, a modal or a rule over the clause, in the content of a report or a
+    belief that holds it, and kept when the clause goes unmapped; an or between examples is no
+    alternative. `tense` is the
     clause's; a link inside a noun phrase is present. A time, a duration, a time relation, a
     link or a focus on the clause (Odile was a member of the fellowship until 1990) names this
     instance as its event, as it would a copular predication, and the program mints the state
@@ -153,6 +163,22 @@ notes:
     guild for ten years — keeps its flat atom and gains, from the program, the state of the
     relation holding, with the clause's tense on the state and the attachment on it; the parser
     only names this instance in the attachment's event slot.
+  - >-
+    Examples after such as, including or like on a class noun that names no group (stored spices
+    such as cumin, knew weavers such as Femke) are no part-whole: there is no group to be the
+    whole. What the list states is the class of each example, written with the templates that
+    state a class — (Inheritance cumin spice) from a definitional class statement for a kind,
+    (Member sk_femke_1 weaver) from a copular instance for a name — beside the clause, which keeps
+    the class noun as it stood: an added example does not narrow the claim. A list set off by
+    punctuation alone is left as it was: after a class noun it may as well be an apposition that
+    names a wider class (kestrels, small falcons — the class statement's apposition), so only the
+    words that say "for example" open this route. Whatever the clause says of its class reaches an
+    example through these statements where the clause is a rule over the class; a bare-lemma
+    filler (knew weavers) is no rule, and the parse does not restate the clause for each example.
+    The class of an example does not depend on the clause: like a presupposition it stands outside
+    a denial, a modal or a rule over the clause, and it is kept when the clause goes unmapped; in
+    what someone says or believes it is the holder's word, so it goes into that content with the
+    clause.
 
 depends_on: [witness, group, named-entity]
 composes_with: [negation, modal, generic, distribution, copular, time, time-relation, link, focus, measure]

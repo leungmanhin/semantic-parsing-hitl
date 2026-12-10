@@ -1,0 +1,110 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "se07dfcc686",
+    "text": "Lamine slept very near the barn."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142889,
+    "output": 230,
+    "thinking": 683,
+    "total": 143802,
+    "cached": 140840,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142889,
+    "candidatesTokenCount": 230,
+    "totalTokenCount": 143802,
+    "cachedContentTokenCount": 140840,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142889
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140840
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 230
+      }
+    ],
+    "thoughtsTokenCount": 683,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"se07dfcc686\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"sleep\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Lamine slept\"},\n    {\"t\": \"location\", \"id\": \"l1\", \"event\": \"@v1\", \"place\": \"@x1\", \"head\": \"Near\", \"preposition\": \"near\", \"span\": \"near the barn\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"very\", \"code\": \"G02\", \"construction\": \"a degree word on the place of an event\"}\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "se07dfcc686",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "sleep",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Lamine slept"
+      },
+      {
+        "t": "location",
+        "id": "l1",
+        "event": "@v1",
+        "place": "@x1",
+        "head": "Near",
+        "preposition": "near",
+        "span": "near the barn"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "very",
+        "code": "G02",
+        "construction": "a degree word on the place of an event"
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "extent",
+    "section": "held_out",
+    "index": 24,
+    "category": "abstain",
+    "text": "Lamine slept very near the barn.",
+    "key": "e07dfcc686"
+  }
+}

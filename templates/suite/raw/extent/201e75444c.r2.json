@@ -1,0 +1,110 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s201e75444c",
+    "text": "Is the ferret very near the gate?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142892,
+    "output": 306,
+    "thinking": 330,
+    "total": 143528,
+    "cached": 140843,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142892,
+    "candidatesTokenCount": 306,
+    "totalTokenCount": 143528,
+    "cachedContentTokenCount": 140843,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142892
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140843
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 306
+      }
+    ],
+    "thoughtsTokenCount": 330,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s201e75444c\",\n  \"instances\": [\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"ferret\",\n      \"definite\": true,\n      \"span\": \"the ferret\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x2\",\n      \"class\": \"gate\",\n      \"definite\": true,\n      \"span\": \"the gate\"\n    },\n    {\n      \"t\": \"locative\",\n      \"id\": \"l1\",\n      \"thing\": \"@x1\",\n      \"place\": \"@x2\",\n      \"head\": \"Near\",\n      \"preposition\": \"near\",\n      \"tense\": \"present\",\n      \"span\": \"Is the ferret very near the gate\"\n    },\n    {\n      \"t\": \"extent\",\n      \"id\": \"a1\",\n      \"event\": \"@l1\",\n      \"level\": \"very\",\n      \"span\": \"very\"\n    },\n    {\n      \"t\": \"question\",\n      \"id\": \"a2\",\n      \"span\": \"Is the ferret very near the gate?\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s201e75444c",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "definite": true,
+        "span": "the ferret"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "gate",
+        "definite": true,
+        "span": "the gate"
+      },
+      {
+        "t": "locative",
+        "id": "l1",
+        "thing": "@x1",
+        "place": "@x2",
+        "head": "Near",
+        "preposition": "near",
+        "tense": "present",
+        "span": "Is the ferret very near the gate"
+      },
+      {
+        "t": "extent",
+        "id": "a1",
+        "event": "@l1",
+        "level": "very",
+        "span": "very"
+      },
+      {
+        "t": "question",
+        "id": "a2",
+        "span": "Is the ferret very near the gate?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "extent",
+    "section": "held_out",
+    "index": 21,
+    "category": "positive",
+    "text": "Is the ferret very near the gate?",
+    "key": "201e75444c"
+  }
+}

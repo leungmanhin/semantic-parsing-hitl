@@ -147,7 +147,7 @@ slots:
                 doc: "with a bare-lemma object, the adjectives on it (requires seasoned timber: seasoned)"}
   object_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
                 doc: "with a bare-lemma object, the nouns before it (depends on spring tides: spring), as the mods of Nouns before nouns"}
-  complement:  {type: refs, class: Proposition, required: false,
+  complement:  {type: refs, class: Proposition, required: false, bare_content: true,     # a gerund as the relatum may fill no participant: is similar to polishing
                 doc: "the other relatum as an action or a clause: the ids of the instances that state it (deserves to rest: the activity rest with the subject as its actor; involves selling the granary: the transfer); never together with object; the referents it mentions are not listed"}
   preposition: {type: string, required: false,
                 doc: "the preposition introducing the object, as written (on, from, to, of, with, by); absent for a direct object, a possessive relatum and the coordinated form"}

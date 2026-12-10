@@ -1,0 +1,112 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s562a3937c9",
+    "text": "Who kept the thermos warm?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142890,
+    "output": 232,
+    "thinking": 435,
+    "total": 143557,
+    "cached": 140841,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142890,
+    "candidatesTokenCount": 232,
+    "totalTokenCount": 143557,
+    "cachedContentTokenCount": 140841,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142890
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140841
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 232
+      }
+    ],
+    "thoughtsTokenCount": 435,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s562a3937c9\",\n  \"instances\": [\n    {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"who\", \"span\": \"Who\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"thermos\", \"definite\": true, \"span\": \"the thermos\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"warm\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"warm\"},\n    {\"t\": \"aspectual\", \"id\": \"e1\", \"verb\": \"keep\", \"keeper\": \"@w1\", \"complement\": [\"@c1\"], \"tense\": \"past\", \"span\": \"Who kept the thermos warm\"},\n    {\"t\": \"question\", \"id\": \"a1\", \"span\": \"Who kept the thermos warm?\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s562a3937c9",
+    "instances": [
+      {
+        "t": "wh",
+        "id": "w1",
+        "word": "who",
+        "span": "Who"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "thermos",
+        "definite": true,
+        "span": "the thermos"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "warm",
+        "form": "adjective",
+        "tense": "past",
+        "span": "warm"
+      },
+      {
+        "t": "aspectual",
+        "id": "e1",
+        "verb": "keep",
+        "keeper": "@w1",
+        "complement": [
+          "@c1"
+        ],
+        "tense": "past",
+        "span": "Who kept the thermos warm"
+      },
+      {
+        "t": "question",
+        "id": "a1",
+        "span": "Who kept the thermos warm?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "aspectual",
+    "section": "held_out",
+    "index": 19,
+    "category": "positive",
+    "text": "Who kept the thermos warm?",
+    "key": "562a3937c9"
+  }
+}

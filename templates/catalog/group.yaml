@@ -290,3 +290,33 @@ examples:
         - {t: group, id: g1, class: heron, quantity: a small number}
         - {t: activity, id: v1, verb: sleep, actor: "@g1", tense: past}
         - {t: distribution, id: d1, group: "@g1", over: ["@v1"]}
+    - category: contrast
+      note: a group acting together with no reciprocal word — a collective predicate, the group's own predication; no distribution, no reciprocal
+      text: "The herons quarrelled."
+      instances:
+        - {t: group, id: g1, class: heron, definite: true}
+        - {t: activity, id: v1, verb: quarrel, actor: "@g1", tense: past}
+    - category: scoped
+      note: the same collective predicate denied — the denial of the group's act, no distribution over it
+      text: "The herons did not quarrel."
+      instances:
+        - {t: group, id: g1, class: heron, definite: true}
+        - {t: activity, id: v1, verb: quarrel, actor: "@g1", tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+    - category: positive
+      note: the same collective predicate asked — a yes / no question over the group's act
+      text: "Did the herons quarrel?"
+      instances:
+        - {t: group, id: g1, class: heron, definite: true}
+        - {t: activity, id: v1, verb: quarrel, actor: "@g1", tense: past}
+        - {t: question, id: a1}
+    - category: positive
+      note: a collective light verb on a group — the group fills the role, no distribution, no reciprocal; the event noun after "after" is eventive, its possessor the group's pronoun
+      text: "The millers came to an agreement after their meeting."
+      instances:
+        - {t: group, id: g1, class: miller, definite: true}
+        - {t: mention, id: m1, word: their}
+        - {t: witness, id: x1, class: meeting, eventive: true, possessor: "@m1"}
+        - {t: activity, id: v1, verb: come_to_an_agreement, actor: "@g1", tense: past}
+        - {t: time-relation, id: r1, event: "@v1", reference: "@x1", head: After, word: after}
+        - {t: coref, id: c1, mention: "@m1", antecedent: "@g1", certainty: certain}

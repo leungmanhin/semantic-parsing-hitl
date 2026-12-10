@@ -1,0 +1,106 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s83cdd1ae48",
+    "text": "But Ottoline did not wave.",
+    "context_sha256": "69e5c27b91bf0980dbcdb2330dc57c1ddc54c27839fa235afc30a0ca1819b741"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 143022,
+    "output": 198,
+    "thinking": 268,
+    "total": 143488,
+    "cached": 140973,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 143022,
+    "candidatesTokenCount": 198,
+    "totalTokenCount": 143488,
+    "cachedContentTokenCount": 140973,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143022
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140973
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 198
+      }
+    ],
+    "thoughtsTokenCount": 268,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s83cdd1ae48\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"wave\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Ottoline did not wave\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e1\"], \"span\": \"did not\"},\n    {\"t\": \"link\", \"id\": \"k1\", \"head\": \"But\", \"main\": \"@s1.v1\", \"sub\": \"@e1\", \"certainty\": \"certain\", \"span\": \"But\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s83cdd1ae48",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "wave",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Ottoline did not wave"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@e1"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "link",
+        "id": "k1",
+        "head": "But",
+        "main": "@s1.v1",
+        "sub": "@e1",
+        "certainty": "certain",
+        "span": "But"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "link",
+    "section": "held_out",
+    "index": 29,
+    "category": "scoped",
+    "text": "But Ottoline did not wave.",
+    "key": "83cdd1ae48"
+  }
+}

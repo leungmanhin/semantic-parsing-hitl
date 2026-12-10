@@ -1,0 +1,79 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "scddc3e30b1",
+    "text": "There was no flood."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142886,
+    "output": 84,
+    "thinking": 487,
+    "total": 143457,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142886,
+    "candidatesTokenCount": 84,
+    "totalTokenCount": 143457,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142886
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 84
+      }
+    ],
+    "thoughtsTokenCount": 487,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"scddc3e30b1\",\n  \"instances\": [],\n  \"unmapped\": [\n    {\n      \"span\": \"There was no flood.\",\n      \"code\": \"G00\",\n      \"construction\": \"A negated existential with nothing predicated of the noun.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "scddc3e30b1",
+    "instances": [],
+    "unmapped": [
+      {
+        "span": "There was no flood.",
+        "code": "G00",
+        "construction": "A negated existential with nothing predicated of the noun."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "existential",
+    "section": "held_out",
+    "index": 8,
+    "category": "abstain",
+    "text": "There was no flood.",
+    "key": "cddc3e30b1"
+  }
+}

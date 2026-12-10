@@ -249,10 +249,19 @@ examples:
       text: "Teodor seems to be tired."
       expected: {abstain: true, template: evidential}                 # an appearance verb over the claim
     - category: positive
-      note: a complement no template covers — the trying stays with its subject, the complement empty and reported
+      note: keep with an object as the complement — the keeper the subject, the gate's state sealed under the keeping, the keeping under the trying (this case reported the complement as G09 before the aspectual's keeper)
       text: "Yusra tried to keep the gate open."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: present}
+        - {t: aspectual, id: e2, verb: keep, keeper: "@n1", complement: ["@c1"], tense: present}
+        - {t: control, id: e1, verb: try, subject: "@n1", complement: ["@e2"], implication: none, tense: past}
+    - category: positive
+      note: a complement no template covers — the trying stays with its subject, the complement empty and reported
+      text: "Yusra tried to no longer feed the ferret."
       instances:
         - {t: named-entity, id: n1, name: "Yusra"}
         - {t: control, id: e1, verb: try, subject: "@n1", implication: none, tense: past}
       unmapped:
-        - {span: "keep the gate open", code: G09}
+        - {span: "no longer feed the ferret", code: G00}

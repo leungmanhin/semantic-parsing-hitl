@@ -1,0 +1,94 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e0dd2b29192cc0b2817e128b33d74c4dcad9c4146600ad1371c33609269e9af8",
+  "item": {
+    "id": "se5af64cf9e",
+    "text": "Lamine was too weak to row."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139707,
+    "output": 156,
+    "thinking": 398,
+    "total": 140261,
+    "cached": 131072,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 139707,
+    "candidatesTokenCount": 156,
+    "totalTokenCount": 140261,
+    "cachedContentTokenCount": 131072,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139707
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131072
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156
+      }
+    ],
+    "thoughtsTokenCount": 398,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"se5af64cf9e\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"degree\", \"id\": \"d1\", \"bearer\": \"@n1\", \"scale\": \"weak\", \"level\": \"too\", \"tense\": \"past\", \"span\": \"Lamine was too weak\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"to row\", \"code\": \"G00\", \"construction\": \"an infinitival consequence of a degree word\"}\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "se5af64cf9e",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "degree",
+        "id": "d1",
+        "bearer": "@n1",
+        "scale": "weak",
+        "level": "too",
+        "tense": "past",
+        "span": "Lamine was too weak"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "to row",
+        "code": "G00",
+        "construction": "an infinitival consequence of a degree word"
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "7348677b19b813082064bc2b344a734d13a3c8a167c2b0f3c500793ae7f65a70",
+  "manifest_id": "90f9daeb5ebb",
+  "run": 1,
+  "case": {
+    "template": "link",
+    "section": "held_out",
+    "index": 26,
+    "category": "abstain",
+    "text": "Lamine was too weak to row.",
+    "key": "e5af64cf9e"
+  }
+}

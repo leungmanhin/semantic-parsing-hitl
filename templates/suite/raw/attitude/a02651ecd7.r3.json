@@ -1,0 +1,112 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e0dd2b29192cc0b2817e128b33d74c4dcad9c4146600ad1371c33609269e9af8",
+  "item": {
+    "id": "sa02651ecd7",
+    "text": "Teodor was so sure that Lamine left."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 139709,
+    "output": 322,
+    "thinking": 427,
+    "total": 140458,
+    "cached": 137660,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 139709,
+    "candidatesTokenCount": 322,
+    "totalTokenCount": 140458,
+    "cachedContentTokenCount": 137660,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139709
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 137660
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 322
+      }
+    ],
+    "thoughtsTokenCount": 427,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sa02651ecd7\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Teodor\",\n      \"span\": \"Teodor\"\n    },\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n2\",\n      \"name\": \"Lamine\",\n      \"span\": \"Lamine\"\n    },\n    {\n      \"t\": \"motion\",\n      \"id\": \"m1\",\n      \"verb\": \"leave\",\n      \"mover\": \"@n2\",\n      \"tense\": \"past\",\n      \"span\": \"Lamine left\"\n    },\n    {\n      \"t\": \"attitude\",\n      \"id\": \"a1\",\n      \"verb\": \"sure\",\n      \"holder\": \"@n1\",\n      \"content\": [\n        \"@m1\"\n      ],\n      \"factive\": false,\n      \"tense\": \"past\",\n      \"span\": \"Teodor was so sure that Lamine left\"\n    },\n    {\n      \"t\": \"extent\",\n      \"id\": \"e1\",\n      \"event\": \"@a1\",\n      \"level\": \"so\",\n      \"span\": \"so\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sa02651ecd7",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "leave",
+        "mover": "@n2",
+        "tense": "past",
+        "span": "Lamine left"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "sure",
+        "holder": "@n1",
+        "content": [
+          "@m1"
+        ],
+        "factive": false,
+        "tense": "past",
+        "span": "Teodor was so sure that Lamine left"
+      },
+      {
+        "t": "extent",
+        "id": "e1",
+        "event": "@a1",
+        "level": "so",
+        "span": "so"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "7348677b19b813082064bc2b344a734d13a3c8a167c2b0f3c500793ae7f65a70",
+  "manifest_id": "90f9daeb5ebb",
+  "run": 3,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 4,
+    "category": "positive",
+    "text": "Teodor was so sure that Lamine left.",
+    "key": "a02651ecd7"
+  }
+}

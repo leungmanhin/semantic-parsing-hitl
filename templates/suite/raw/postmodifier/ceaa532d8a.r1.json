@@ -1,0 +1,119 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sceaa532d8a",
+    "text": "Teodor read a report that Ilse arrived."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142891,
+    "output": 361,
+    "thinking": 482,
+    "total": 143734,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142891,
+    "candidatesTokenCount": 361,
+    "totalTokenCount": 143734,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142891
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 361
+      }
+    ],
+    "thoughtsTokenCount": 482,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sceaa532d8a\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Teodor\",\n      \"span\": \"Teodor\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"report\",\n      \"span\": \"a report\"\n    },\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n2\",\n      \"name\": \"Ilse\",\n      \"span\": \"Ilse\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"e2\",\n      \"verb\": \"read\",\n      \"actor\": \"@n1\",\n      \"patient\": \"@x1\",\n      \"tense\": \"past\",\n      \"span\": \"Teodor read a report that Ilse arrived\"\n    },\n    {\n      \"t\": \"motion\",\n      \"id\": \"e1\",\n      \"verb\": \"arrive\",\n      \"mover\": \"@n2\",\n      \"tense\": \"past\",\n      \"span\": \"Ilse arrived\"\n    },\n    {\n      \"t\": \"postmodifier\",\n      \"id\": \"a1\",\n      \"noun\": \"@x1\",\n      \"head\": \"That\",\n      \"complement\": [\"@e1\"],\n      \"span\": \"that Ilse arrived\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sceaa532d8a",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "report",
+        "span": "a report"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "read",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Teodor read a report that Ilse arrived"
+      },
+      {
+        "t": "motion",
+        "id": "e1",
+        "verb": "arrive",
+        "mover": "@n2",
+        "tense": "past",
+        "span": "Ilse arrived"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@x1",
+        "head": "That",
+        "complement": [
+          "@e1"
+        ],
+        "span": "that Ilse arrived"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 40,
+    "category": "positive",
+    "text": "Teodor read a report that Ilse arrived.",
+    "key": "ceaa532d8a"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s34a880dacd",
+    "text": "Large hounds, such as mastiffs, do not eat meat."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142895,
+    "output": 268,
+    "thinking": 733,
+    "total": 143896,
+    "cached": 140846,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142895,
+    "candidatesTokenCount": 268,
+    "totalTokenCount": 143896,
+    "cachedContentTokenCount": 140846,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142895
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140846
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 268
+      }
+    ],
+    "thoughtsTokenCount": 733,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s34a880dacd\",\n  \"instances\": [\n    {\"t\": \"range\", \"id\": \"q1\", \"class\": \"hound\", \"props\": [\"large\"], \"span\": \"Large hounds\"},\n    {\"t\": \"class-statement\", \"id\": \"k1\", \"subject\": \"mastiff\", \"predicate\": \"hound\", \"form\": \"noun\", \"definitional\": true, \"tense\": \"present\", \"span\": \"such as mastiffs\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"eat\", \"actor\": \"@q1\", \"patient\": \"meat\", \"tense\": \"present\", \"span\": \"Large hounds, such as mastiffs, do not eat meat\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e1\"], \"span\": \"do not\"},\n    {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@s1\"], \"span\": \"Large hounds, such as mastiffs, do not eat meat\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s34a880dacd",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "hound",
+        "props": [
+          "large"
+        ],
+        "span": "Large hounds"
+      },
+      {
+        "t": "class-statement",
+        "id": "k1",
+        "subject": "mastiff",
+        "predicate": "hound",
+        "form": "noun",
+        "definitional": true,
+        "tense": "present",
+        "span": "such as mastiffs"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "eat",
+        "actor": "@q1",
+        "patient": "meat",
+        "tense": "present",
+        "span": "Large hounds, such as mastiffs, do not eat meat"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@e1"
+        ],
+        "span": "do not"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@s1"
+        ],
+        "span": "Large hounds, such as mastiffs, do not eat meat"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "class-statement",
+    "section": "held_out",
+    "index": 29,
+    "category": "scoped",
+    "text": "Large hounds, such as mastiffs, do not eat meat.",
+    "key": "34a880dacd"
+  }
+}

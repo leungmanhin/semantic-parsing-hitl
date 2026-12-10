@@ -2,8 +2,10 @@
 #
 # The message is either a thing (the news, a secret: a referent instance in `message`) or a
 # clause (that Lamine sold the spindle: the ids of the instances that state it, in `content`,
-# rendered sealed inside the Theme exactly as an attitude's complement is). Exactly one of the
+# rendered sealed inside the Theme exactly as an attitude's complement is). At most one of the
 # two is filled. Telling does not make the message true: the clause is never asserted on its own.
+# A YES / NO QUESTION asked or told (asked Joost whether P, was not told if P) is listed in
+# `question` instead and sealed under the substrate's Whether: (Theme e (Whether P)).
 
 id: communication
 family: predication
@@ -36,7 +38,7 @@ trigger:
     - "<addressee> was V-ed that <clause>"           # passive: the speaker is unstated
     - "<speaker> asked / told <addressee> to <V2> …"  # a request: the content is an imperative
     - "<addressee> was asked about <topic>"      # a topic alone: neither message nor content; the topic an oblique About on the event
-    - "<speaker> asked <addressee> whether / who …"  # a question as the content: no template, so the content EMPTY and the question reported as unmapped
+    - "<speaker> asked <addressee> whether / if <clause>"  # a yes / no question: the clause in `question`, sealed under Whether; a wh-question (who …) is reported, the content EMPTY
   boundary:                   # looks like a communication but is not one
     - >-
       a reporting verb with no addressee and a CLAUSE — said that P, claimed that P, announced
@@ -66,13 +68,15 @@ slots:
   message:   {type: filler, class: Entity, role: Theme, required: false,
               doc: "the message as a thing: the news, a secret, the result"}
   content:   {type: refs, class: Proposition, required: false,
-              doc: "the message as a clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group, or the imperative instance for a request; the referents it mentions are not listed. Left out when none of the clause can be kept (a question, a clause no template covers): the communication alone, the clause reported as unmapped"}
+              doc: "the message as a clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group, or the imperative instance for a request; the referents it mentions are not listed. Left out when none of the clause can be kept (a wh-question, a clause no template covers): the communication alone, the clause reported as unmapped"}
+  question:  {type: refs, class: Proposition, required: false,
+              doc: "a YES / NO question asked or told — asked Henrike whether P, told Joost if P: the clause asked about, listed as for `content`; never stated. A wh-question (who, what, how …) or a choice (whether P or Q) fills no slot: report it as unmapped (G00)"}
   tense:     {type: enum, values: [past, present, future], required: true,
               doc: "the clause's tense; present is recorded, not inferred"}
   aspect:    {type: enum, values: [simple, progressive, perfect, perfect_progressive, about_to, due_to, would, going_to], required: false, default: simple,
              doc: "simple; progressive for be V-ing; perfect for have V-ed; perfect_progressive for have been V-ing; about_to for be about to V / on the point of V-ing and due_to for be due to V / be to V / be set to V — the PROSPECTIVE aspect, the event upcoming at the clause's time, the word kept as the value (be going to V is the future tense, not a prospective); would for a future seen from a past moment (said the granary would flood, hoped the bridge would hold) and going_to for was / were going to V — the same PROSPECTIVE, with tense past; a would that tells what then happened (would later marry) is the plain past, and a would with no if-clause and no past moment is the modal's Would"}
 
-at_most_one: [[message, content]]     # the message is a thing or a clause, never both; neither when only the topic is stated (asked about the flood: an oblique About on the event)
+at_most_one: [[message, content, question]]     # the message is a thing, a clause or a yes / no question, never two; none when only the topic is stated (asked about the flood: an oblique About on the event)
 
 mints: {id: Event}
 
@@ -86,6 +90,8 @@ emits:
     if_filled: message
   - atom: "(Theme @id {content})"          # the clause, sealed as one term
     if_filled: content
+  - atom: "(Theme @id (Whether {question}))"   # a yes / no question, sealed: asked, never stated
+    if_filled: question
   - atom: "(Past @id)"
     when: "tense == past or aspect == perfect or aspect == perfect_progressive"
   - atom: "(Future @id)"
@@ -108,6 +114,12 @@ notes:
     (Unmapped spans). When none of it can be kept — a question asked, a clause no template
     covers — the communication stands alone with its content empty: someone told or asked
     someone something; a negated one with nothing left to seal says nothing.
+  - >-
+    A yes / no question asked or told is sealed under Whether in a slot of its own, as in the
+    attitude template: asking whether P says nothing of P, and telling whether P says that an
+    answer was told, not which. A wh-question needs its asked place bound inside the seal (the
+    substrate's Question head) and the emitter allows an asked word only in a question TEXT, so it
+    stays reported until that exists.
 
 depends_on: [named-entity, witness, transfer, negation, modal]     # what fills the slots
 composes_with: [negation, modal, time, location]
@@ -154,15 +166,15 @@ examples:
       text: "Pieter said that Odile sold the bobbin."
       expected: {abstain: true, template: attitude}                  # no addressee
     - category: positive
-      note: a question as the content — the asking stays with its content empty; the question reported as unmapped
+      note: a yes / no question asked — its clause in `question`, sealed; nothing is said of the sale
       text: "Pieter asked Henrike whether Odile sold the bobbin."
       instances:
         - {t: named-entity, id: n1, name: "Pieter", span: "Pieter"}
         - {t: named-entity, id: n2, name: "Henrike", span: "Henrike"}
         - {t: named-entity, id: n3, name: "Odile", span: "Odile"}
-        - {t: communication, id: c1, verb: ask, speaker: "@n1", addressee: "@n2", tense: past, span: "Pieter asked Henrike"}
-      unmapped:
-        - {span: "whether Odile sold the bobbin", code: G00}
+        - {t: witness, id: x1, class: bobbin, definite: true, span: "the bobbin"}
+        - {t: transfer, id: e1, verb: sell, giver: "@n3", object: "@x1", tense: past, span: "Odile sold the bobbin"}
+        - {t: communication, id: c1, verb: ask, speaker: "@n1", addressee: "@n2", question: ["@e1"], tense: past, span: "Pieter asked Henrike whether Odile sold the bobbin"}
 
   held_out:                  # tests; never rendered into the prompt
     - category: positive
@@ -300,14 +312,41 @@ examples:
         - {t: witness, id: x1, class: winner, definite: true}
         - {t: communication, id: e1, verb: announce, speaker: "@n1", message: "@x1", tense: past}
     - category: positive
-      note: a question as the content — the asking stays with its content empty; the question reported
+      note: a yes / no question asked — its clause in question, sealed under Whether; nothing said of the mill being open
       text: "Ottoline asked Lamine whether the mill was open."
       instances:
         - {t: named-entity, id: n1, name: "Ottoline"}
         - {t: named-entity, id: n2, name: "Lamine"}
-        - {t: communication, id: c1, verb: ask, speaker: "@n1", addressee: "@n2", tense: past}
-      unmapped:
-        - {span: "whether the mill was open", code: G00}
+        - {t: witness, id: x1, class: mill, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: past}
+        - {t: communication, id: e1, verb: ask, speaker: "@n1", addressee: "@n2", question: ["@c1"], tense: past}
+    - category: scoped
+      note: the same denied — the negation over the asking, the question sealed inside it
+      text: "Ottoline did not ask Lamine whether the mill was open."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: witness, id: x1, class: mill, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: past}
+        - {t: communication, id: e1, verb: ask, speaker: "@n1", addressee: "@n2", question: ["@c1"], tense: past}
+        - {t: negation, id: s1, over: ["@e1"]}
+    - category: positive
+      note: if for whether, no addressee stated — still a communication; the clause asked about in the past perfect
+      text: "Teodor asked if the ferret had escaped."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: motion, id: m1, verb: escape, mover: "@x1", tense: past, aspect: perfect}
+        - {t: communication, id: e1, verb: ask, speaker: "@n1", question: ["@m1"], tense: past}
+    - category: scoped
+      note: a yes / no question not told, in the agentless passive — the addressee the subject, no speaker; the negation over the telling
+      text: "Lamine was not told whether the barn was cold."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: barn, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: cold, form: adjective, tense: past}
+        - {t: communication, id: e1, verb: tell, addressee: "@n1", question: ["@c1"], tense: past}
+        - {t: negation, id: s1, over: ["@e1"]}
     - category: positive
       note: asking with no addressee stated — still a communication (one asks someone); the embedded question reported
       text: "Yusra asked who mended the barn."

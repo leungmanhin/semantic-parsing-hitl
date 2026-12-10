@@ -1,0 +1,88 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s3389b250b7",
+    "text": "Corvin said there was no sign that the ferret escaped."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142896,
+    "output": 206,
+    "thinking": 591,
+    "total": 143693,
+    "cached": null,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142896,
+    "candidatesTokenCount": 206,
+    "totalTokenCount": 143693,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142896
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 206
+      }
+    ],
+    "thoughtsTokenCount": 591,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s3389b250b7\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Corvin\",\n      \"span\": \"Corvin\"\n    },\n    {\n      \"t\": \"attitude\",\n      \"id\": \"a1\",\n      \"verb\": \"say\",\n      \"holder\": \"@n1\",\n      \"factive\": false,\n      \"tense\": \"past\",\n      \"span\": \"Corvin said\"\n    }\n  ],\n  \"unmapped\": [\n    {\n      \"span\": \"there was no sign that the ferret escaped\",\n      \"code\": \"G00\",\n      \"construction\": \"A negated existential with a content clause that no template covers.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s3389b250b7",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "say",
+        "holder": "@n1",
+        "factive": false,
+        "tense": "past",
+        "span": "Corvin said"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "there was no sign that the ferret escaped",
+        "code": "G00",
+        "construction": "A negated existential with a content clause that no template covers."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 51,
+    "category": "positive",
+    "text": "Corvin said there was no sign that the ferret escaped.",
+    "key": "3389b250b7"
+  }
+}

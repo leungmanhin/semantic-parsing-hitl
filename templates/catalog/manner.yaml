@@ -69,6 +69,12 @@ notes:
   - >-
     An attachment has no symbol of its own: its atom is rendered wherever its event is rendered,
     inside a negation, a modal or a rule over the clause.
+  - >-
+    Together on a group's predication (the herons stood together) is a manner word like alone, and
+    it makes the act the group's as a whole: a collective predicate, with no distribution, as the
+    distribution template says of carried the barrow together. It is no direction (the direction
+    template's boundary sends it here). After coordinated names there is no group whose act it
+    could be, and the shared text reports the clause.
 
 depends_on: []
 composes_with: [negation, modal, generic, distribution]
@@ -188,3 +194,10 @@ examples:
     - category: abstain
       text: "Yusra probably left."
       expected: {abstain: true, template: hedge}                      # a hedge
+    - category: positive
+      note: together on a group — the manner of the group's own act, a collective predicate with no distribution; no direction
+      text: "The ferrets waited together."
+      instances:
+        - {t: group, id: g1, class: ferret, definite: true}
+        - {t: activity, id: v1, verb: wait, actor: "@g1", tense: past}
+        - {t: manner, id: a1, event: "@v1", manner: together}

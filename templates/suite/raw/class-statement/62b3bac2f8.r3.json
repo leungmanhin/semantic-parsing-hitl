@@ -1,0 +1,113 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s62b3bac2f8",
+    "text": "Herons, tall waders, eat frogs."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142892,
+    "output": 216,
+    "thinking": 494,
+    "total": 143602,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142892,
+    "candidatesTokenCount": 216,
+    "totalTokenCount": 143602,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142892
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 216
+      }
+    ],
+    "thoughtsTokenCount": 494,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s62b3bac2f8\", \"instances\": [{\"t\": \"range\", \"id\": \"q1\", \"class\": \"heron\", \"span\": \"Herons\"}, {\"t\": \"class-statement\", \"id\": \"k1\", \"subject\": \"heron\", \"predicate\": \"wader\", \"predicate_props\": [\"tall\"], \"form\": \"noun\", \"definitional\": true, \"tense\": \"present\", \"span\": \"Herons, tall waders\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"eat\", \"actor\": \"@q1\", \"patient\": \"frog\", \"tense\": \"present\", \"span\": \"Herons, tall waders, eat frogs\"}, {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@v1\"], \"span\": \"Herons, tall waders, eat frogs\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s62b3bac2f8",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "heron",
+        "span": "Herons"
+      },
+      {
+        "t": "class-statement",
+        "id": "k1",
+        "subject": "heron",
+        "predicate": "wader",
+        "predicate_props": [
+          "tall"
+        ],
+        "form": "noun",
+        "definitional": true,
+        "tense": "present",
+        "span": "Herons, tall waders"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "eat",
+        "actor": "@q1",
+        "patient": "frog",
+        "tense": "present",
+        "span": "Herons, tall waders, eat frogs"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@v1"
+        ],
+        "span": "Herons, tall waders, eat frogs"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "class-statement",
+    "section": "held_out",
+    "index": 31,
+    "category": "contrast",
+    "text": "Herons, tall waders, eat frogs.",
+    "key": "62b3bac2f8"
+  }
+}

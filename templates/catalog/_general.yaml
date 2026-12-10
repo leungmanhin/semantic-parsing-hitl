@@ -140,9 +140,16 @@ context:
   A TEXT that denies, replaces or takes back what the CONTEXT stated — that is not so, in fact it was on Friday,
   forget that — revises an earlier sentence, which stays as it was parsed: parse what the TEXT states itself as
   usual and add a `revision` instance (the revision template) whose target is the earlier instance's qualified
-  id, the one other way the TEXT names the CONTEXT. With the same CONTEXT, the TEXT "That is not true." is:
+  id. With the same CONTEXT, the TEXT "That is not true." is:
 - |-
   {"t": "revision", "id": "v1", "kind": "denies", "target": ["@s1.e1"], "certainty": "certain", "span": "That is not true"}
+- >-
+  A connective that relates the TEXT to an earlier sentence — but, however, so, therefore — is a `link` (the
+  link template) whose main is that sentence's clause, by its qualified id, with a `certainty`: coreference, a
+  revision and such a link are the only ways the TEXT names the CONTEXT. With the same CONTEXT, the TEXT "But
+  Pieter slept." adds to its own instances:
+- |-
+  {"t": "link", "id": "k1", "head": "But", "main": "@s1.e1", "sub": "@e1", "certainty": "certain", "span": "But"}
 - >-
   A TEXT that re-reads what an earlier sentence MEANT (I meant the fee, not the room; that was a joke), or that
   corrects it with no clause of its own (no, on Friday), is reported as unmapped (G11).
@@ -376,7 +383,7 @@ unmapped:
   phrase on the event (a place, a time, a manner, an amount, a phrase with a preposition no template takes) or
   a word or a clause on a noun that is not a particular thing (woollen blankets → blanket) — report the WHOLE
   clause, never the part alone. What does not narrow the claim is still reported by itself: an evaluative adverb
-  (sadly), an added example (such as …), a word inside the phrase of a particular thing, a definite, possessed
+  (sadly), an added example no template takes (grains — barley, rye), a word inside the phrase of a particular thing, a definite, possessed
   or named one ("did not read the June edition" keeps the clause and reports June).
 - >-
   The same rule holds INSIDE a sealed clause (a reported or believed clause, a complement): keep in it what the
@@ -421,8 +428,6 @@ gap_codes:
   G06: a result or outcome infinitive ('woke to find the door open')
   G07: '''only one N'' — a focus particle on a bare count'
   G08: an 'unless' or 'if not' conditional, or an 'only if' on a command, a permission or a duty
-  G09: >-
-    keep with an object and a property ('kept the hatch open'): a causer keeping another thing in a state
   G10: >-
     the verbatim wording of a quotation (its content is parsed; the wording itself is not kept)
   G11: >-

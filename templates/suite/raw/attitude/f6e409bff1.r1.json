@@ -1,0 +1,107 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sf6e409bff1",
+    "text": "Lamine wondered if Ottoline had left."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142890,
+    "output": 282,
+    "thinking": 269,
+    "total": 143441,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142890,
+    "candidatesTokenCount": 282,
+    "totalTokenCount": 143441,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142890
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 282
+      }
+    ],
+    "thoughtsTokenCount": 269,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sf6e409bff1\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Lamine\",\n      \"span\": \"Lamine\"\n    },\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n2\",\n      \"name\": \"Ottoline\",\n      \"span\": \"Ottoline\"\n    },\n    {\n      \"t\": \"motion\",\n      \"id\": \"m1\",\n      \"verb\": \"leave\",\n      \"mover\": \"@n2\",\n      \"tense\": \"past\",\n      \"aspect\": \"perfect\",\n      \"span\": \"Ottoline had left\"\n    },\n    {\n      \"t\": \"attitude\",\n      \"id\": \"a1\",\n      \"verb\": \"wonder\",\n      \"holder\": \"@n1\",\n      \"question\": [\n        \"@m1\"\n      ],\n      \"factive\": false,\n      \"tense\": \"past\",\n      \"span\": \"Lamine wondered if Ottoline had left\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sf6e409bff1",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "leave",
+        "mover": "@n2",
+        "tense": "past",
+        "aspect": "perfect",
+        "span": "Ottoline had left"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "wonder",
+        "holder": "@n1",
+        "question": [
+          "@m1"
+        ],
+        "factive": false,
+        "tense": "past",
+        "span": "Lamine wondered if Ottoline had left"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 20,
+    "category": "positive",
+    "text": "Lamine wondered if Ottoline had left.",
+    "key": "f6e409bff1"
+  }
+}

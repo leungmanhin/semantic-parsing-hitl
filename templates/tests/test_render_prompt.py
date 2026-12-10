@@ -68,7 +68,8 @@ class RenderTests(unittest.TestCase):
     def test_an_attaching_slot_says_what_it_attaches_to(self):
         self.assertIn('- `noun` (required; "@id" of the referent this attaches to)', self.text)      # a phrase inside a noun phrase
         self.assertIn('"@id" of the predication instance this attaches to', self.text)                # an attachment to a clause
-        self.assertEqual(self.text.count("of the referent this attaches to"), 1)
+        self.assertIn('- `thing` (optional; "@id" of the referent this attaches to)', self.text)     # an existential of a thing
+        self.assertEqual(self.text.count("of the referent this attaches to"), 2)
 
     def test_general_sections_present(self):
         for title in ("## Output", "## Identifiers and fillers", "## Spans", "## Lemmas and symbols",

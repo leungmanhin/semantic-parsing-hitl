@@ -33,6 +33,17 @@
       "opaque": true,
       "gloss": "Evidential attribution: seals P and names its source (\"according to X, P\")."
     },
+    "Act": {
+      "kind": "relation",
+      "arity": 2,
+      "arg_types": [
+        "Entity",
+        "Proposition"
+      ],
+      "out": "Proposition",
+      "opaque": true,
+      "gloss": "An act named by a gerund clause used as a noun phrase: (Act a P) — a is the act the sealed clause P describes ('selling the barrow saved the farm': (Act sk_act_1 (And (Member sk_sell_1 sell) (Theme sk_sell_1 sk_barrow_1))), the act then a filler like any referent, (Agent sk_save_1 sk_act_1)). P is not asserted: nothing says that such an act took place."
+    },
     "Again": {
       "kind": "particle",
       "arity": 1,
@@ -723,6 +734,17 @@
         "(: Hour (-> Distribution TimeTerm))"
       ]
     },
+    "However": {
+      "kind": "discourse",
+      "arity": 2,
+      "arg_types": [
+        "Event",
+        "Event"
+      ],
+      "out": "Proposition",
+      "opaque": true,
+      "gloss": "Adversative connective 'however', like But; mostly across sentences, the main clause in an earlier one (its truth value the certainty of that reading). Order: (Connective main-clause-eventuality subordinate-eventuality); a copular endpoint is reified as a state witness. The head is the surface connective itself, never normalized."
+    },
     "Implication": {
       "kind": "core-link",
       "arity": 2,
@@ -1112,6 +1134,17 @@
       "out": "Class",
       "opaque": false,
       "gloss": "A comparison class: the class as a noun phrase narrows it — (Narrow city (LocatedIn sk_scotland_1)), the cities located in Scotland; (Narrow album (And (Mod jazz) (Possession sk_ottoline_1))). Each restriction is an atom with its member left out, several in an And in a fixed order; a noun, a name or a year before the class noun is (Mod harbour), (Mod sk_calderwick_1), (Mod (Year 1904)) — a class narrowed by its nouns alone, (Narrow pilot (Mod harbour)), is stated by its members beside their plain class, with no rule; a relational noun's relatum is (Relation mayor sk_calderwick_1), a dated period (Within (Century 18)). Built by the program from the parse, so every text that says the same gets the same term; a rule beside the superlative defines its members."
+    },
+    "Nevertheless": {
+      "kind": "discourse",
+      "arity": 2,
+      "arg_types": [
+        "Event",
+        "Event"
+      ],
+      "out": "Proposition",
+      "opaque": true,
+      "gloss": "Concessive connective 'nevertheless' (the main clause notwithstanding, the subordinate one holds); mostly across sentences, the main clause in an earlier one (its truth value the certainty of that reading). Order: (Connective main-clause-eventuality subordinate-eventuality); a copular endpoint is reified as a state witness. The head is the surface connective itself, never normalized."
     },
     "Not": {
       "kind": "scope",
@@ -1586,6 +1619,17 @@
       "out": "Proposition",
       "opaque": true,
       "gloss": "The legacy line's tag on an open-class relation head (Friend) read by its seeded sym_rel; never catalog output. The catalog represents a symmetric relation as ONE state with TWO bearers — (Experiencer s x) (Experiencer s y) — chosen by the stative-relation template's lexicon, so nothing is tagged or derived. Declaration kept only until the re-parse."
+    },
+    "That": {
+      "kind": "relation",
+      "arity": 2,
+      "arg_types": [
+        "Instance|Class",
+        "Proposition"
+      ],
+      "out": "Proposition",
+      "opaque": true,
+      "gloss": "A noun's content given by a finite clause, on the noun's referent: (That sk_claim_1 P), the claim that P — the postmodifier template, the complementizer as written as a preposition is (also when that is left out). P is the clause SEALED as one term with its own tense; nothing of it is asserted by this atom. A noun that presupposes its clause (the fact that P) has P stated beside it by the parse (`factive`), as a factive verb's complement is. Order: (That noun clause)."
     },
     "Theme": {
       "kind": "role",

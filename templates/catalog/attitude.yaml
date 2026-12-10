@@ -6,10 +6,13 @@
 # not on their own, so a non-factive attitude asserts nothing about the complement. A factive
 # attitude (know, realize …) presupposes the complement: it is also emitted flat, at the top
 # level, whatever scope the attitude itself sits in — a presupposition projects through
-# negation ("Yusra does not know that P" still says P). When none of the complement can be kept
-# (a clause no template covers, a question), the attitude stands alone with its content EMPTY —
-# the holder said, believes or wonders something — and the complement is reported as unmapped;
-# a negated attitude with nothing to seal says nothing and is reported whole.
+# negation ("Yusra does not know that P" still says P). A YES / NO QUESTION as the complement
+# (wonders whether P, does not know if P) is listed in `question` instead and sealed under the
+# substrate's Whether: (Theme e (Whether P)) — asked, never stated, so even a factive verb states
+# nothing of it flat. When none of the complement can be kept (a clause no template covers, a
+# wh-question), the attitude stands alone with its content EMPTY — the holder said, believes or
+# wonders something — and the complement is reported as unmapped; a negated attitude with nothing
+# to seal says nothing and is reported whole.
 
 id: attitude
 family: predication
@@ -75,7 +78,7 @@ trigger:
     - "According to <holder>, <clause>"          # an attribution: verb according_to, not factive, present
     - "<clause>, according to <holder>"          # the same, after the clause
     - "<event noun> was <place> <time>, <holder> V-ed"   # the closure was in the granary on Friday, Marisol said: the content names the eventive witness; its place and time follow it
-    - "<holder> wonders / knows whether <clause>"  # a question as the complement: the content EMPTY, the question reported as unmapped
+    - "<holder> wonders / knows whether / if <clause>"  # a yes / no question: the clause in `question`, sealed under Whether
     - "<holder> V that <clause no template covers>"  # the content EMPTY, the clause reported as unmapped (not under a negation)
   boundary:                   # looks like an attitude but is not one
     - >-
@@ -89,8 +92,8 @@ trigger:
       a liking or a dislike of an action — likes to send blankets, enjoys sending blankets: a psych
       state whose stimulus is the clause
     - >-
-      asking — asks whether, asked who left: one asks someone, a communication (its content empty
-      when the question has no template); wondering or knowing whether stays here
+      asking — asks whether, asked who left: one asks someone, a communication (a whether or if
+      question its `question`, a wh-question reported); wondering or knowing whether stays here
     - >-
       an addressee — told Henrike that P, informed Marisol that P: a communication with a
       recipient of the message, not an attitude of the subject alone
@@ -118,7 +121,9 @@ slots:
   holder:  {type: filler, class: Entity, role: Experiencer, required: true,
             doc: "who holds the attitude: the subject; for an attribution, the source named after according to (a person, a body, a document)"}
   content: {type: refs, class: Proposition, required: false,
-            doc: "the complement clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group (the potters each left); for an infinitival complement, its predication with the holder (or the object) as its actor; the referents it mentions are not listed — except an EVENT NOUN predicated of a place or a time by be (the closure was in the granary on Friday, Marisol said), which has no predication: list the eventive witness itself, and its place and time follow it into the seal; an EXISTENTIAL complement (Marisol suspects that there is a stork) is the indefinite witness itself, sealed whole — its existence is the claim; never an attachment (a time, an oblique, a purpose): it follows its head. Left out when none of the complement can be kept (a question, a clause no template covers): the attitude alone, the complement reported as unmapped"}
+            doc: "the complement clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group (the potters each left); for an infinitival complement, its predication with the holder (or the object) as its actor; the referents it mentions are not listed — except an EVENT NOUN predicated of a place or a time by be (the closure was in the granary on Friday, Marisol said), which has no predication: list the eventive witness itself, and its place and time follow it into the seal; an EXISTENTIAL complement (Marisol suspects that there is a stork) is the indefinite witness itself, sealed whole — its existence is the claim; never an attachment (a time, an oblique, a purpose): it follows its head. Left out when none of the complement can be kept (a wh-question, a clause no template covers): the attitude alone, the complement reported as unmapped"}
+  question: {type: refs, class: Proposition, required: false,
+             doc: "a YES / NO question as the complement — wonders whether P, does not remember if P: the clause asked about, listed as for `content`; never stated, whatever the verb. A wh-question (who, what, how …) or a choice (whether P or Q) fills neither slot: report it as unmapped (G00)"}
   factive: {type: bool, required: true,
             doc: "true when the verb or adjective presupposes the complement (know, realize, discover, learn, notice, remember, regret; aware, glad, sorry, surprised, upset, proud, happy / angry that), false otherwise (believe, think, suppose, assume, suspect, doubt, hope, fear, expect, claim, say, want, wish, intend, plan, decide, promise, agree; sure, certain, confident, convinced, afraid, worried, and every adjective with a to-infinitive; an attribution, according_to)"}
   tense:   {type: enum, values: [past, present, future], required: true,
@@ -128,6 +133,8 @@ slots:
   aspect:  {type: enum, values: [simple, progressive, perfect, perfect_progressive, about_to, due_to, would, going_to], required: false, default: simple,
            doc: "simple; progressive for be V-ing; perfect for have V-ed; perfect_progressive for have been V-ing; about_to for be about to V / on the point of V-ing and due_to for be due to V / be to V / be set to V — the PROSPECTIVE aspect, the event upcoming at the clause's time, the word kept as the value (be going to V is the future tense, not a prospective); would for a future seen from a past moment (said the granary would flood, hoped the bridge would hold) and going_to for was / were going to V — the same PROSPECTIVE, with tense past; a would that tells what then happened (would later marry) is the plain past, and a would with no if-clause and no past moment is the modal's Would"}
 
+at_most_one: [[content, question]]      # a claim or a question, never both
+
 mints: {id: Event}
 
 emits:
@@ -135,6 +142,8 @@ emits:
   - atom: "(Experiencer @id {holder})"
   - atom: "(Theme @id {content})"           # the complement, sealed as one term
     if_filled: content                      # none when nothing of it could be kept
+  - atom: "(Theme @id (Whether {question}))"   # a yes / no question, sealed: asked, never stated —
+    if_filled: question                         # no flat statement, whatever `factive` says
   - atom: "{content}"                       # a factive's complement is presupposed: also stated flat,
     each: content                           # one statement per conjunct,
     when: "factive == true"
@@ -166,6 +175,13 @@ notes:
     attitude stands alone with its content empty — still the claim that the holder said,
     believes or wonders something, with its own time and place; a negated attitude with nothing
     left to seal says nothing, so the whole clause is reported.
+  - >-
+    A yes / no question has a slot of its own, not `content`: the factive shape states the content
+    flat, and knowing WHETHER P presupposes neither P nor its denial. Asking against knowing (wonders
+    whether against knows whether) is the verb's own word; `factive` keeps the verb's value and
+    states nothing here. The head is the substrate's Whether. A wh-question (knows who left, how it
+    works) needs the asked place bound inside the seal — the substrate's Question head — and the
+    emitter allows an asked word only in a question TEXT; until that exists it stays reported.
 
 depends_on: [named-entity, witness, transfer, negation, modal]     # what states the complement
 composes_with: [negation, modal, time]
@@ -241,33 +257,39 @@ examples:
         - {t: attitude, id: a1, verb: see, holder: "@n1", content: ["@e1"], factive: true,
            tense: past, span: "Pieter saw that Odile sold the bobbin"}
     - category: positive
-      note: a question as the complement — the attitude alone, its content empty; the question reported as unmapped
+      note: a yes / no question as the complement — its clause in `question`, sealed; nothing is said of the locking
       text: "Henrike wonders whether Marisol locked the hut."
       instances:
         - {t: named-entity, id: n1, name: "Henrike", span: "Henrike"}
         - {t: named-entity, id: n2, name: "Marisol", span: "Marisol"}
-        - {t: attitude, id: a1, verb: wonder, holder: "@n1", factive: false, tense: present, span: "Henrike wonders"}
-      unmapped:
-        - {span: "whether Marisol locked the hut", code: G00}
+        - {t: witness, id: x1, class: hut, definite: true, span: "the hut"}
+        - {t: activity, id: e1, verb: lock, actor: "@n2", patient: "@x1", tense: past, span: "Marisol locked the hut"}
+        - {t: attitude, id: a1, verb: wonder, holder: "@n1", question: ["@e1"], factive: false, tense: present, span: "Henrike wonders whether Marisol locked the hut"}
       emitted:               # what the emitter produces (illustration; the emitter is the authority)
         - "(Name sk_henrike_1 \"Henrike\")"
         - "(Name sk_marisol_1 \"Marisol\")"
+        - "(Member sk_hut_1 hut)"
         - "(Member sk_wonder_1 wonder)"
         - "(Experiencer sk_wonder_1 sk_henrike_1)"
+        - "(Theme sk_wonder_1 (Whether (And (Member sk_lock_1 lock) (Agent sk_lock_1 sk_marisol_1) (Patient sk_lock_1 sk_hut_1) (Past sk_lock_1))))"
       declarations:
+        - "(: hut Class)"
+        - "(: lock Class)"
         - "(: sk_henrike_1 Entity)"
+        - "(: sk_hut_1 Entity)"
+        - "(: sk_lock_1 Event)"
         - "(: sk_marisol_1 Entity)"
         - "(: sk_wonder_1 Event)"
         - "(: wonder Class)"
     - category: positive
       note: a reported clause no template covers — the report stays with its content empty; the clause reported with the code of what blocks it
-      text: "Odile said that Pieter kept the hatch open."
+      text: "Odile said that Pieter sings unless it snows."
       instances:
         - {t: named-entity, id: n1, name: "Odile", span: "Odile"}
         - {t: named-entity, id: n2, name: "Pieter", span: "Pieter"}
         - {t: attitude, id: a1, verb: say, holder: "@n1", factive: false, tense: past, span: "Odile said"}
       unmapped:
-        - {span: "Pieter kept the hatch open", code: G09}
+        - {span: "Pieter sings unless it snows", code: G08}
     - category: abstain
       text: "Pieter told Henrike that Odile sold the bobbin."
       expected: {abstain: true, template: communication}             # an addressee
@@ -322,6 +344,15 @@ examples:
         - {t: named-entity, id: n2, name: "Ottoline"}
         - {t: motion, id: m1, verb: come, mover: "@n2", tense: past}
         - {t: attitude, id: a1, verb: glad, holder: "@n1", content: ["@m1"], factive: true, tense: present}
+    - category: positive
+      note: so before an adjective that takes a that-clause — the clause is the adjective's complement, not a result; so is an extent on the attitude
+      text: "Teodor was so sure that Lamine left."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: motion, id: m1, verb: leave, mover: "@n2", tense: past}
+        - {t: attitude, id: a1, verb: sure, holder: "@n1", content: ["@m1"], factive: false, tense: past}
+        - {t: extent, id: a2, event: "@a1", level: so}
     - category: positive
       note: a witness introduced inside the complement stays inside the seal
       text: "Teodor suspects that Lamine sold a spindle."
@@ -433,14 +464,64 @@ examples:
       text: "Yusra knows Lamine."
       expected: {abstain: true, template: stative-relation}           # an entity object: acquaintance
     - category: positive
-      note: a question as the complement — the attitude alone, its content empty; the question reported
+      note: a yes / no question as the complement — its clause in question, sealed under Whether; nothing said of the sale
       text: "Teodor wonders whether Lamine sold the spindle."
       instances:
         - {t: named-entity, id: n1, name: "Teodor"}
         - {t: named-entity, id: n2, name: "Lamine"}
-        - {t: attitude, id: a1, verb: wonder, holder: "@n1", factive: false, tense: present}
+        - {t: witness, id: x1, class: spindle, definite: true}
+        - {t: transfer, id: e1, verb: sell, giver: "@n2", object: "@x1", tense: past}
+        - {t: attitude, id: a1, verb: wonder, holder: "@n1", question: ["@e1"], factive: false, tense: present}
+    - category: positive
+      note: a factive verb with a yes / no question — sealed, nothing stated flat (knowing whether presupposes neither answer)
+      text: "Yusra knows whether the gate is open."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: present}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@c1"], factive: true, tense: present}
+    - category: scoped
+      note: the same denied — the negation over the attitude, the question sealed inside it
+      text: "Yusra does not know whether the gate is open."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: present}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", question: ["@c1"], factive: true, tense: present}
+        - {t: negation, id: s1, over: ["@a1"]}
+    - category: scoped
+      note: the same under no one — a rule over person at strength 0, the question sealed in its consequent
+      text: "No one knows whether the gate is open."
+      instances:
+        - {t: range, id: q1, class: person, quantifier: "no", predicate: know}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: present}
+        - {t: attitude, id: a1, verb: know, holder: "@q1", question: ["@c1"], factive: true, tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], over: ["@a1"]}
+    - category: positive
+      note: if for whether, the attitude in the past, the clause asked about in the past perfect
+      text: "Lamine wondered if Ottoline had left."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: named-entity, id: n2, name: "Ottoline"}
+        - {t: motion, id: m1, verb: leave, mover: "@n2", tense: past, aspect: perfect}
+        - {t: attitude, id: a1, verb: wonder, holder: "@n1", question: ["@m1"], factive: false, tense: past}
+    - category: positive
+      note: whether with an infinitive — the holder acts in the clause asked about, tense present
+      text: "Ottoline wondered whether to sell the quilt."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: present}
+        - {t: attitude, id: a1, verb: wonder, holder: "@n1", question: ["@e1"], factive: false, tense: past}
+    - category: contrast
+      note: a wh-question has no slot yet — the attitude alone, its content empty; the question reported
+      text: "Teodor knows how the ferret escaped."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: attitude, id: a1, verb: know, holder: "@n1", factive: true, tense: present}
       unmapped:
-        - {span: "whether Lamine sold the spindle", code: G00}
+        - {span: "how the ferret escaped", code: G00}
     - category: positive
       note: the object acts in the complement
       text: "Teodor expects Lamine to come."
@@ -526,11 +607,12 @@ examples:
         - {t: time, id: t1, event: "@x1", weekday: monday, tense: past}
         - {t: attitude, id: a1, verb: say, holder: "@n1", content: ["@x1"], factive: false, tense: past}
     - category: positive
-      note: an existential complement — the indefinite witness is the content, its existence the claim
+      note: an existential complement — the indefinite witness is the content, its existence the claim; the existential instance follows it and writes nothing
       text: "Teodor thinks that there is a ghost."
       instances:
         - {t: named-entity, id: n1, name: "Teodor"}
         - {t: witness, id: x1, class: ghost}
+        - {t: existential, id: e1, thing: "@x1", tense: present}
         - {t: attitude, id: a1, verb: think, holder: "@n1", content: ["@x1"], factive: false, tense: present}
     - category: positive
       note: an attribution before the clause — the source's claim, sealed; the gate presupposed
@@ -601,13 +683,22 @@ examples:
       unmapped:
         - {span: "Lamine arrived in the nick of time", code: G00}
     - category: positive
-      note: an infinitival complement no template covers — the promising stays, its content empty
+      note: keep with an object in a promised infinitive — the holder the keeper, the keeping sealed in the promise and the shed's state in the keeping (this case reported the complement as G09 before the aspectual's keeper)
       text: "Ottoline promised to keep the shed open."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: present}
+        - {t: aspectual, id: e1, verb: keep, keeper: "@n1", complement: ["@c1"], tense: present}
+        - {t: attitude, id: a1, verb: promise, holder: "@n1", content: ["@e1"], factive: false, tense: past}
+    - category: positive
+      note: an infinitival complement no template covers — the promising stays, its content empty
+      text: "Ottoline promised to no longer sell quilts."
       instances:
         - {t: named-entity, id: n1, name: "Ottoline"}
         - {t: attitude, id: a1, verb: promise, holder: "@n1", factive: false, tense: past}
       unmapped:
-        - {span: "keep the shed open", code: G09}
+        - {span: "no longer sell quilts", code: G00}
     - category: positive
       note: an attribution whose clause no template covers — the source stays, its content empty
       text: "According to Teodor, the old mill is safer."
@@ -659,3 +750,37 @@ examples:
         - {t: activity, id: v1, verb: hide, actor: "@n2", tense: present}
         - {t: location, id: l1, event: "@v1", place: "@x1", head: Location, preposition: in}
         - {t: attitude, id: a1, verb: describe, holder: "@n1", content: ["@c1", "@v1"], factive: false, tense: past}
+    - category: positive
+      note: a report whose clause is a no N with a content clause and nothing else said of it — no range without its rule, so nothing carries the clause; the report stays with its content empty
+      text: "Corvin said there was no sign that the ferret escaped."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: attitude, id: a1, verb: say, holder: "@n1", factive: false, tense: past}
+      unmapped:
+        - {span: "there was no sign that the ferret escaped", code: G00}
+    - category: positive
+      note: declare with an object and an as-phrase — a judging verb, the declared state sealed as the holder's claim
+      text: "Ilse declared the well as unsafe."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: witness, id: x1, class: well, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: unsafe, form: adjective, tense: present}
+        - {t: attitude, id: a1, verb: declare, holder: "@n1", content: ["@c1"], factive: false, tense: past}
+    - category: positive
+      note: the stand-in for a dataset sentence — a name with a title phrase before it declares a possessed thing to be so; the title recorded, not rendered
+      text: "Aldmoor Warden Ilse Brandt declared Corvin's permit as void."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse Brandt", title: "Aldmoor Warden"}
+        - {t: named-entity, id: n2, name: "Corvin"}
+        - {t: witness, id: x1, class: permit, possessor: "@n2"}
+        - {t: copular, id: c1, subject: "@x1", predicate: void, form: adjective, tense: present}
+        - {t: attitude, id: a1, verb: declare, holder: "@n1", content: ["@c1"], factive: false, tense: past}
+    - category: positive
+      note: the stand-in for a dataset sentence — a plural holder in the present perfect (each member described it), the predicate a noun with an adjective
+      text: "The river guides have described it as a major blunder."
+      instances:
+        - {t: group, id: g1, class: guide, mods: [river], definite: true}
+        - {t: mention, id: m1, word: it}
+        - {t: copular, id: c1, subject: "@m1", predicate: blunder, form: noun, props: [major], tense: present}
+        - {t: attitude, id: a1, verb: describe, holder: "@g1", content: ["@c1"], factive: false, tense: present, aspect: perfect}
+        - {t: distribution, id: d1, group: "@g1", over: ["@a1"]}

@@ -1,0 +1,162 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sf71c0322e4",
+    "text": "A grey heron is standing in the mud and keeping its beak shut."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142897,
+    "output": 445,
+    "thinking": 1022,
+    "total": 144364,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142897,
+    "candidatesTokenCount": 445,
+    "totalTokenCount": 144364,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142897
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 445
+      }
+    ],
+    "thoughtsTokenCount": 1022,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sf71c0322e4\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"heron\", \"props\": [\"grey\"], \"span\": \"A grey heron\"}, {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"mud\", \"definite\": true, \"span\": \"the mud\"}, {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"its\", \"span\": \"its\"}, {\"t\": \"witness\", \"id\": \"x3\", \"class\": \"beak\", \"definite\": true, \"span\": \"its beak\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"stand\", \"actor\": \"@x1\", \"tense\": \"present\", \"aspect\": \"progressive\", \"span\": \"A grey heron is standing\"}, {\"t\": \"part-whole\", \"id\": \"w1\", \"part\": \"@x3\", \"whole\": \"@m1\", \"word\": \"its\", \"tense\": \"present\", \"span\": \"its beak\"}, {\"t\": \"copular\", \"id\": \"c2\", \"subject\": \"@x3\", \"predicate\": \"shut\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"shut\"}, {\"t\": \"aspectual\", \"id\": \"e2\", \"verb\": \"keep\", \"keeper\": \"@x1\", \"complement\": [\"@c2\"], \"tense\": \"present\", \"aspect\": \"progressive\", \"span\": \"keeping its beak shut\"}, {\"t\": \"location\", \"id\": \"l1\", \"event\": \"@e1\", \"place\": \"@x2\", \"head\": \"Location\", \"preposition\": \"in\", \"span\": \"in the mud\"}, {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@x1\", \"certainty\": \"certain\", \"span\": [\"A grey heron\", \"its\"]}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sf71c0322e4",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "heron",
+        "props": [
+          "grey"
+        ],
+        "span": "A grey heron"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "mud",
+        "definite": true,
+        "span": "the mud"
+      },
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "its",
+        "span": "its"
+      },
+      {
+        "t": "witness",
+        "id": "x3",
+        "class": "beak",
+        "definite": true,
+        "span": "its beak"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "stand",
+        "actor": "@x1",
+        "tense": "present",
+        "aspect": "progressive",
+        "span": "A grey heron is standing"
+      },
+      {
+        "t": "part-whole",
+        "id": "w1",
+        "part": "@x3",
+        "whole": "@m1",
+        "word": "its",
+        "tense": "present",
+        "span": "its beak"
+      },
+      {
+        "t": "copular",
+        "id": "c2",
+        "subject": "@x3",
+        "predicate": "shut",
+        "form": "adjective",
+        "tense": "present",
+        "span": "shut"
+      },
+      {
+        "t": "aspectual",
+        "id": "e2",
+        "verb": "keep",
+        "keeper": "@x1",
+        "complement": [
+          "@c2"
+        ],
+        "tense": "present",
+        "aspect": "progressive",
+        "span": "keeping its beak shut"
+      },
+      {
+        "t": "location",
+        "id": "l1",
+        "event": "@e1",
+        "place": "@x2",
+        "head": "Location",
+        "preposition": "in",
+        "span": "in the mud"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@x1",
+        "certainty": "certain",
+        "span": [
+          "A grey heron",
+          "its"
+        ]
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 2,
+  "case": {
+    "template": "aspectual",
+    "section": "held_out",
+    "index": 22,
+    "category": "positive",
+    "text": "A grey heron is standing in the mud and keeping its beak shut.",
+    "key": "f71c0322e4"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s3fa0528e26",
+    "text": "Yusra tried to no longer feed the ferret."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142893,
+    "output": 211,
+    "thinking": 845,
+    "total": 143949,
+    "cached": 140841,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142893,
+    "candidatesTokenCount": 211,
+    "totalTokenCount": 143949,
+    "cachedContentTokenCount": 140841,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142893
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140841
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 211
+      }
+    ],
+    "thoughtsTokenCount": 845,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s3fa0528e26\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Yusra\",\n      \"span\": \"Yusra\"\n    },\n    {\n      \"t\": \"control\",\n      \"id\": \"e1\",\n      \"verb\": \"try\",\n      \"subject\": \"@n1\",\n      \"implication\": \"none\",\n      \"tense\": \"past\",\n      \"span\": \"Yusra tried\"\n    }\n  ],\n  \"unmapped\": [\n    {\n      \"span\": \"to no longer feed the ferret\",\n      \"code\": \"G00\",\n      \"construction\": \"An infinitival complement clause negated by 'no longer', which no template covers.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s3fa0528e26",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "control",
+        "id": "e1",
+        "verb": "try",
+        "subject": "@n1",
+        "implication": "none",
+        "tense": "past",
+        "span": "Yusra tried"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "to no longer feed the ferret",
+        "code": "G00",
+        "construction": "An infinitival complement clause negated by 'no longer', which no template covers."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "control",
+    "section": "held_out",
+    "index": 15,
+    "category": "positive",
+    "text": "Yusra tried to no longer feed the ferret.",
+    "key": "3fa0528e26"
+  }
+}

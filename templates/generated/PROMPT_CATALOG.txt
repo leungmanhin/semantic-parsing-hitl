@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 e0e0ed4dad1d5c85 · 66 templates
+catalog sha256 cd6aebf3521443dd · 68 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -140,9 +140,14 @@ fences.
 - A TEXT that denies, replaces or takes back what the CONTEXT stated — that is not so, in fact
   it was on Friday, forget that — revises an earlier sentence, which stays as it was parsed:
   parse what the TEXT states itself as usual and add a `revision` instance (the revision
-  template) whose target is the earlier instance's qualified id, the one other way the TEXT
-  names the CONTEXT. With the same CONTEXT, the TEXT "That is not true." is:
+  template) whose target is the earlier instance's qualified id. With the same CONTEXT, the TEXT
+  "That is not true." is:
     {"t": "revision", "id": "v1", "kind": "denies", "target": ["@s1.e1"], "certainty": "certain", "span": "That is not true"}
+- A connective that relates the TEXT to an earlier sentence — but, however, so, therefore — is a
+  `link` (the link template) whose main is that sentence's clause, by its qualified id, with a
+  `certainty`: coreference, a revision and such a link are the only ways the TEXT names the
+  CONTEXT. With the same CONTEXT, the TEXT "But Pieter slept." adds to its own instances:
+    {"t": "link", "id": "k1", "head": "But", "main": "@s1.e1", "sub": "@e1", "certainty": "certain", "span": "But"}
 - A TEXT that re-reads what an earlier sentence MEANT (I meant the fee, not the room; that was a
   joke), or that corrects it with no clause of its own (no, on Friday), is reported as unmapped
   (G11).
@@ -397,9 +402,9 @@ that every mill is closed). When such a narrowing part cannot be mapped — a ph
 (a place, a time, a manner, an amount, a phrase with a preposition no template takes) or a word
 or a clause on a noun that is not a particular thing (woollen blankets → blanket) — report the
 WHOLE clause, never the part alone. What does not narrow the claim is still reported by itself:
-an evaluative adverb (sadly), an added example (such as …), a word inside the phrase of a
-particular thing, a definite, possessed or named one ("did not read the June edition" keeps the
-clause and reports June).
+an evaluative adverb (sadly), an added example no template takes (grains — barley, rye), a word
+inside the phrase of a particular thing, a definite, possessed or named one ("did not read the
+June edition" keeps the clause and reports June).
 
 The same rule holds INSIDE a sealed clause (a reported or believed clause, a complement): keep
 in it what the WHOLE SENTENCE still says without the unmapped part, and report that part
@@ -445,8 +450,6 @@ Codes:
 - G06: a result or outcome infinitive ('woke to find the door open')
 - G07: 'only one N' — a focus particle on a bare count
 - G08: an 'unless' or 'if not' conditional, or an 'only if' on a command, a permission or a duty
-- G09: keep with an object and a property ('kept the hatch open'): a causer keeping another
-  thing in a state
 - G10: the verbatim wording of a quotation (its content is parsed; the wording itself is not
   kept)
 - G11: a sentence that re-reads what an earlier sentence of the text meant (I meant the fee, not
@@ -478,6 +481,60 @@ the item instead.
 ## Templates
 
 ## Referents — the things the text talks about
+
+### act — A gerund clause as the subject of a clause
+
+When: A GERUND CLAUSE as the SUBJECT of a clause — selling the barrow saved the farm, mending
+blankets is tedious: the clause names an ACT, and the main clause says something of it. Parse
+the gerund's clause with its own template, tense present, its actor the possessor before the
+gerund (Pieter's selling the barrow: Pieter) and nobody otherwise; then write this instance with
+the clause's predication in `clause`. The act is a referent: its id fills the subject's slot of
+the main clause's template, as a witness's would — an action's actor, a relation's subject, a
+copular subject, the stimulus of a verb of feeling (mending blankets annoys Henrike). Nothing
+says that the act took place.
+
+Forms:
+- <V>-ing … <verb> …
+- <V>-ing … is <ADJ> / a <N>
+- <possessor>'s <V>-ing … <verb> …
+
+Not this template:
+- a gerund after a preposition or as the complement of a verb that takes one — afraid of losing,
+  without locking the hatch, enjoys knitting, involves selling the granary: that template's own
+  `complement`
+- a deontic adjective on a gerund — smoking is forbidden: the norm over the act, no act
+- a participial clause before or after the main clause — Fearing the storm, Femke left: a clause
+  whose actor is the main clause's subject (Relative clauses and participles)
+
+Slots:
+
+- `t` (required): "act"
+- `id` (required; your label for this instance): your label for the act (x1, x2 …).
+- `clause` (required; a list of "@id" of the instances that state the clause): the gerund's
+  clause: the id of its predication, parsed with its own template, tense present; the referents
+  it mentions are not listed.
+
+Example (the act is a referent — its clause sealed under it, its id the main clause's subject). TEXT: Selling the barrow saved the farm.
+
+Instances:
+
+    [
+      {"t": "act", "id": "x1", "clause": ["@e1"], "span": "Selling the barrow"},
+      {"t": "witness", "id": "x2", "class": "barrow", "definite": true, "span": "the barrow"},
+      {"t": "witness", "id": "x3", "class": "farm", "definite": true, "span": "the farm"},
+      {"t": "transfer", "id": "e1", "verb": "sell", "object": "@x2", "tense": "present", "span": "Selling the barrow"},
+      {"t": "activity", "id": "v1", "verb": "save", "actor": "@x1", "patient": "@x3", "tense": "past", "span": "Selling the barrow saved the farm"}
+    ]
+
+The program renders these instances as:
+
+    (Act sk_act_1 (And (Member sk_sell_1 sell) (Theme sk_sell_1 sk_barrow_1)))
+    (Member sk_barrow_1 barrow)
+    (Member sk_farm_1 farm)
+    (Member sk_save_1 save)
+    (Agent sk_save_1 sk_act_1)
+    (Patient sk_save_1 sk_farm_1)
+    (Past sk_save_1)
 
 ### group — A plural noun phrase introducing a group of individuals
 
@@ -1677,26 +1734,28 @@ silent, the hatch remains a hazard) — is the same construction over a STATE: p
 with its own template (a copular instance for a property or a noun, a locative for a place), the
 sentence's subject its subject, and with THE CLAUSE'S TENSE (remained shut: the copular in the
 past; remains a hazard: present), unlike an action; the aspectual instance names the phase verb
-(remain, stay, keep, continue) and the state, and the program marks the continuation.
+(remain, stay, keep, continue) and the state, and the program marks the continuation. With KEEP
+AND AN OBJECT (kept the barrow dry, kept Henrike busy) the state is the object's, the object its
+subject, and the sentence's subject, who keeps it so, is the `keeper`.
 
 Verbs that anchor the class: begin, start, commence, continue, keep, go_on, carry_on, resume,
 stop, cease, quit, finish, come_to, remain, stay.
 These verbs belong here only with a verbal complement, or, for remain, stay, keep and continue
-to be, with a property, a noun or a place (a state). Without one they are a change of state (the
-inspection began, the price stopped) or an ordinary action on an object (started a business,
-finished the postcard, kept the postcard); stop / keep X from V-ing is a causative.
+to be, with a property, a noun or a place (a state), keep also with an object and its state.
+Without one they are a change of state (the inspection began, the price stopped) or an ordinary
+action on an object (started a business, finished the postcard, kept the postcard); stop / keep
+X from V-ing is a causative.
 
 Forms:
 - <subject> began / started / continued to <V2> …
 - <subject> kept / stopped / finished <V2>-ing …
 - <subject> came to <V2> …
 - <subject> remained / stayed / kept <ADJ, N or place>
+- <keeper> kept <X> <ADJ, N or place>
 
 Not this template:
 - a phase verb without a verbal complement — the inspection began, the price stopped, the storm
   ceased: a change of state of the subject
-- keep with an object and a property — kept the hatch open, kept Pieter awake: a causer keeping
-  another thing in a state; no template yet, report the clause as unmapped (G09)
 - a phase verb with a noun object — started a business, finished the postcard, kept the
   postcard, continued the inspection: an action on a thing, parsed by that action's template
 - stop, keep or prevent with an object and a verb — stopped Pieter from leaving, kept Odile from
@@ -1713,11 +1772,14 @@ Slots:
 - `id` (required; your label for this instance): your label for the phase event.
 - `verb` (required; a lemma): the phase verb lemma (begin, start, continue, keep, stop, finish,
   come_to …).
+- `keeper` (optional; "@id" of a referent instance, or a bare lemma for a non-specific filler):
+  with keep and an object (kept the barrow dry), who keeps the object in its state: the subject;
+  absent otherwise.
 - `complement` (required; a list of "@id" of the instances that state the clause): the action:
   the ids of the instances that state it (its predication, with the sentence's subject as its
   actor or undergoer, tense present); for a continuation of a state, the id of the copular or
-  locative instance that states it, with the sentence's subject and THE CLAUSE'S TENSE; the
-  referents it mentions are not listed.
+  locative instance that states it, with the sentence's subject (with a keeper, the object) and
+  THE CLAUSE'S TENSE; the referents it mentions are not listed.
 - `tense` (required; one of: past, present, future): the clause's tense; present is recorded,
   not inferred.
 - `aspect` (optional; one of: simple, progressive, perfect, perfect_progressive, about_to,
@@ -1844,7 +1906,7 @@ Forms:
 - According to <holder>, <clause>
 - <clause>, according to <holder>
 - <event noun> was <place> <time>, <holder> V-ed
-- <holder> wonders / knows whether <clause>
+- <holder> wonders / knows whether / if <clause>
 - <holder> V that <clause no template covers>
 
 Not this template:
@@ -1855,8 +1917,8 @@ Not this template:
   failed to arrive: a control verb, whose implication about the action is recorded there
 - a liking or a dislike of an action — likes to send blankets, enjoys sending blankets: a psych
   state whose stimulus is the clause
-- asking — asks whether, asked who left: one asks someone, a communication (its content empty
-  when the question has no template); wondering or knowing whether stays here
+- asking — asks whether, asked who left: one asks someone, a communication (a whether or if
+  question its `question`, a wh-question reported); wondering or knowing whether stays here
 - an addressee — told Henrike that P, informed Marisol that P: a communication with a recipient
   of the message, not an attitude of the subject alone
 - a parenthetical or discourse use — I think, you know, as far as I know: no attitude is
@@ -1893,8 +1955,12 @@ Slots:
   itself, and its place and time follow it into the seal; an EXISTENTIAL complement (Marisol
   suspects that there is a stork) is the indefinite witness itself, sealed whole — its existence
   is the claim; never an attachment (a time, an oblique, a purpose): it follows its head. Left
-  out when none of the complement can be kept (a question, a clause no template covers): the
+  out when none of the complement can be kept (a wh-question, a clause no template covers): the
   attitude alone, the complement reported as unmapped.
+- `question` (optional; a list of "@id" of the instances that state the clause): a YES / NO
+  question as the complement — wonders whether P, does not remember if P: the clause asked
+  about, listed as for `content`; never stated, whatever the verb. A wh-question (who, what, how
+  …) or a choice (whether P or Q) fills neither slot: report it as unmapped (G00).
 - `factive` (required; true / false): true when the verb or adjective presupposes the complement
   (know, realize, discover, learn, notice, remember, regret; aware, glad, sorry, surprised,
   upset, proud, happy / angry that), false otherwise (believe, think, suppose, assume, suspect,
@@ -1914,6 +1980,7 @@ Slots:
   hoped the bridge would hold) and going_to for was / were going to V — the same PROSPECTIVE,
   with tense past; a would that tells what then happened (would later marry) is the plain past,
   and a would with no if-clause and no past moment is the modal's Would.
+- At most one of `content`, `question` is filled.
 
 Example. TEXT: Pieter believes that Odile lent Henrike the trowel.
 
@@ -2032,28 +2099,28 @@ The program renders these instances as:
     (Theme sk_sell_1 sk_bobbin_1)
     (Past sk_sell_1)
 
-Example (a question as the complement — the attitude alone, its content empty; the question reported as unmapped). TEXT: Henrike wonders whether Marisol locked the hut.
+Example (a yes / no question as the complement — its clause in `question`, sealed; nothing is said of the locking). TEXT: Henrike wonders whether Marisol locked the hut.
 
 Instances:
 
     [
       {"t": "named-entity", "id": "n1", "name": "Henrike", "span": "Henrike"},
       {"t": "named-entity", "id": "n2", "name": "Marisol", "span": "Marisol"},
-      {"t": "attitude", "id": "a1", "verb": "wonder", "holder": "@n1", "factive": false, "tense": "present", "span": "Henrike wonders"}
+      {"t": "witness", "id": "x1", "class": "hut", "definite": true, "span": "the hut"},
+      {"t": "activity", "id": "e1", "verb": "lock", "actor": "@n2", "patient": "@x1", "tense": "past", "span": "Marisol locked the hut"},
+      {"t": "attitude", "id": "a1", "verb": "wonder", "holder": "@n1", "question": ["@e1"], "factive": false, "tense": "present", "span": "Henrike wonders whether Marisol locked the hut"}
     ]
 
 The program renders these instances as:
 
     (Name sk_henrike_1 "Henrike")
     (Name sk_marisol_1 "Marisol")
+    (Member sk_hut_1 hut)
     (Member sk_wonder_1 wonder)
     (Experiencer sk_wonder_1 sk_henrike_1)
+    (Theme sk_wonder_1 (Whether (And (Member sk_lock_1 lock) (Agent sk_lock_1 sk_marisol_1) (Patient sk_lock_1 sk_hut_1) (Past sk_lock_1))))
 
-and reports as unmapped:
-
-    {"span": "whether Marisol locked the hut", "code": "G00"}
-
-Example (a reported clause no template covers — the report stays with its content empty; the clause reported with the code of what blocks it). TEXT: Odile said that Pieter kept the hatch open.
+Example (a reported clause no template covers — the report stays with its content empty; the clause reported with the code of what blocks it). TEXT: Odile said that Pieter sings unless it snows.
 
 Instances:
 
@@ -2073,7 +2140,7 @@ The program renders these instances as:
 
 and reports as unmapped:
 
-    {"span": "Pieter kept the hatch open", "code": "G09"}
+    {"span": "Pieter sings unless it snows", "code": "G08"}
 
 Not this template. TEXT: Pieter told Henrike that Odile sold the bobbin. — use `communication`.
 
@@ -2242,15 +2309,15 @@ state: on its own — break, melt, crack, dry, freeze, burn, collapse, grow, shr
 wither, improve, recover, die, open, close, begin, end, start, stop (the inspection began), fall
 and rise of a value (the fare fell) — or brought about by someone — Marisol broke the barrow,
 Odile melted the wax. Become, turn, get and go with a predicate (became a locksmith, turned red,
-got wet, went bad) name the state the subject comes to be in: record it as the result. Make with
-a predicate on its object (made the wax soft, made Marisol uncomfortable) names the state the
-object comes to be in: the maker is the agent, the object the undergoer, the predicate the
-result. Appoint, elect, name and crown with a ROLE on their object, with or without as — elected
-Odile mayor, appointed Pieter as bursar, was named foreman — are the same: the one who appoints
-is the agent (none in an agentless passive), the person the undergoer, the role the result — its
-noun as a bare lemma, the words before it reported as unmapped (was named head gardener:
-gardener, head reported; a title that the noun alone would not name stays one lemma:
-vice_president).
+got wet, went bad) name the state the subject comes to be in: record it as the result, and a
+degree word on it (got very wet) as `result_level`. Make with a predicate on its object (made
+the wax soft, made Marisol uncomfortable) names the state the object comes to be in: the maker
+is the agent, the object the undergoer, the predicate the result. Appoint, elect, name and crown
+with a ROLE on their object, with or without as — elected Odile mayor, appointed Pieter as
+bursar, was named foreman — are the same: the one who appoints is the agent (none in an
+agentless passive), the person the undergoer, the role the result — its noun as a bare lemma,
+the words before it reported as unmapped (was named head gardener: gardener, head reported; a
+title that the noun alone would not name stays one lemma: vice_president).
 
 Verbs that anchor the class: break, melt, crack, dry, freeze, burn, collapse, grow, shrink,
 expand, fade, wither, improve, recover, die, open, close, begin, end, start, stop, continue,
@@ -2294,6 +2361,9 @@ Slots:
   object of a transitive one.
 - `result` (optional; a lemma): the state the undergoer comes to be in, when the text names it:
   a class (became a locksmith → locksmith) or a property (got wet → wet, turned red → red).
+- `result_level` (optional; a lemma): a degree word on a result adjective, as written, lowercase
+  (got very wet → very, turned slightly red → slightly, got almost full → almost); a phrase as
+  one snake_case symbol (a_bit).
 - `tense` (required; one of: past, present, future): the clause's tense; present is recorded,
   not inferred.
 - `aspect` (optional; one of: simple, progressive, perfect, perfect_progressive, about_to,
@@ -2588,7 +2658,7 @@ Forms:
 - <addressee> was V-ed that <clause>
 - <speaker> asked / told <addressee> to <V2> …
 - <addressee> was asked about <topic>
-- <speaker> asked <addressee> whether / who …
+- <speaker> asked <addressee> whether / if <clause>
 
 Not this template:
 - a reporting verb with no addressee and a CLAUSE — said that P, claimed that P, announced that
@@ -2622,8 +2692,12 @@ Slots:
   clause: the ids of the instances that state it, that is its predication or the scope operator
   (negation, modal) over that predication, and the distribution instance when the clause says
   something of each member of a group, or the imperative instance for a request; the referents
-  it mentions are not listed. Left out when none of the clause can be kept (a question, a clause
-  no template covers): the communication alone, the clause reported as unmapped.
+  it mentions are not listed. Left out when none of the clause can be kept (a wh-question, a
+  clause no template covers): the communication alone, the clause reported as unmapped.
+- `question` (optional; a list of "@id" of the instances that state the clause): a YES / NO
+  question asked or told — asked Henrike whether P, told Joost if P: the clause asked about,
+  listed as for `content`; never stated. A wh-question (who, what, how …) or a choice (whether P
+  or Q) fills no slot: report it as unmapped (G00).
 - `tense` (required; one of: past, present, future): the clause's tense; present is recorded,
   not inferred.
 - `aspect` (optional; one of: simple, progressive, perfect, perfect_progressive, about_to,
@@ -2635,7 +2709,7 @@ Slots:
   hoped the bridge would hold) and going_to for was / were going to V — the same PROSPECTIVE,
   with tense past; a would that tells what then happened (would later marry) is the plain past,
   and a would with no if-clause and no past moment is the modal's Would.
-- At most one of `message`, `content` is filled.
+- At most one of `message`, `content`, `question` is filled.
 
 Example (the message as a thing). TEXT: Henrike told Pieter the news.
 
@@ -2686,7 +2760,7 @@ The program renders these instances as:
 
 Not this template. TEXT: Pieter said that Odile sold the bobbin. — use `attitude`.
 
-Example (a question as the content — the asking stays with its content empty; the question reported as unmapped). TEXT: Pieter asked Henrike whether Odile sold the bobbin.
+Example (a yes / no question asked — its clause in `question`, sealed; nothing is said of the sale). TEXT: Pieter asked Henrike whether Odile sold the bobbin.
 
 Instances:
 
@@ -2694,7 +2768,9 @@ Instances:
       {"t": "named-entity", "id": "n1", "name": "Pieter", "span": "Pieter"},
       {"t": "named-entity", "id": "n2", "name": "Henrike", "span": "Henrike"},
       {"t": "named-entity", "id": "n3", "name": "Odile", "span": "Odile"},
-      {"t": "communication", "id": "c1", "verb": "ask", "speaker": "@n1", "addressee": "@n2", "tense": "past", "span": "Pieter asked Henrike"}
+      {"t": "witness", "id": "x1", "class": "bobbin", "definite": true, "span": "the bobbin"},
+      {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@n3", "object": "@x1", "tense": "past", "span": "Odile sold the bobbin"},
+      {"t": "communication", "id": "c1", "verb": "ask", "speaker": "@n1", "addressee": "@n2", "question": ["@e1"], "tense": "past", "span": "Pieter asked Henrike whether Odile sold the bobbin"}
     ]
 
 The program renders these instances as:
@@ -2702,14 +2778,12 @@ The program renders these instances as:
     (Name sk_pieter_1 "Pieter")
     (Name sk_henrike_1 "Henrike")
     (Name sk_odile_1 "Odile")
+    (Member sk_bobbin_1 bobbin)
     (Member sk_ask_1 ask)
     (Agent sk_ask_1 sk_pieter_1)
     (Recipient sk_ask_1 sk_henrike_1)
+    (Theme sk_ask_1 (Whether (And (Member sk_sell_1 sell) (Agent sk_sell_1 sk_odile_1) (Theme sk_sell_1 sk_bobbin_1) (Past sk_sell_1))))
     (Past sk_ask_1)
-
-and reports as unmapped:
-
-    {"span": "whether Odile sold the bobbin", "code": "G00"}
 
 ### comparative — A comparison of two things on a scale
 
@@ -3086,8 +3160,9 @@ Not this template:
 - an alleged or so-called predicate — an alleged thief: the adjective does not hold of the
   individual on its own and has no slot yet; report it as unmapped (former, ex- and retired are
   `former`)
-- "there is / there are" — there is a flask: an existential, which is the referent alone; there
-  is no N … is the negative generalization no N … (the generic template)
+- "there is / there are" — there is a flask: an existential, the referent with the existential
+  template's instance and no predication; there is no N … is the negative generalization no N …
+  (the generic template)
 - an adjective with a degree word — is very crooked, was almost full, is tall for a weaver: a
   degree predication, which decides itself whether the property is asserted
 - about to be, due to be — is about to be a father, is due to be in Brackenford: a prospective
@@ -3325,8 +3400,9 @@ Not this template:
   word reported (G02)
 - an adjective with a complement — too fond of Marisol, very afraid of the badger: the
   adjective-complement template, with an extent on its state
-- the consequence of too, enough or so — too young to vote, so tired that she slept: the degree
-  is recorded; the infinitive or the that-clause is reported as unmapped
+- the consequence of too, enough or so — too young to vote: the degree is recorded, the
+  infinitive reported as unmapped; so tired that she slept, a that-clause of result: the clause
+  is parsed as well, and a link (So) names this instance as its main clause
 
 Slots:
 
@@ -3991,11 +4067,20 @@ after a colon, after including, such as or namely, or set off by dashes, bracket
 (two potters stayed: Femke and Ludo; the fellowship, including Odile; the two potters — Femke
 and Ludo — stayed) is one instance per named member, the group the whole, the word as written
 (":", "including", "such as", "namely", "—", "(", ","); no count is drawn from the list, and a
-list of kinds (birds — gulls, terns) names no member: report it as unmapped. `tense` is the
-clause's; a link inside a noun phrase is present. A time, a duration, a time relation, a link or
-a focus on the clause (Odile was a member of the fellowship until 1990) names this instance as
-its event, as it would a copular predication, and the program mints the state of the relation
-holding.
+list of kinds after a group, or set off by punctuation alone (grains — barley, rye), names no
+member: report it as unmapped. After such as, including or like following a CLASS NOUN that
+names no group (a bare-lemma filler, a rule's class), names and kinds are EXAMPLES and the
+clause stays as it is (sold spices like cumin or mace; weavers such as Odile). Each example is
+one statement beside the clause: a kind the subject of a definitional class statement, a name
+the subject of a copular instance (form noun, tense present), the class noun the predicate —
+with the nouns before it (bazaar spices such as cumin: a bazaar spice) and NEVER with its
+adjectives (costly spices such as cumin, old weavers such as Odile: cumin is a spice and Odile a
+weaver; nothing says that the one is costly or the other old); outside a denial, a modal or a
+rule over the clause, in the content of a report or a belief that holds it, and kept when the
+clause goes unmapped; an or between examples is no alternative. `tense` is the clause's; a link
+inside a noun phrase is present. A time, a duration, a time relation, a link or a focus on the
+clause (Odile was a member of the fellowship until 1990) names this instance as its event, as it
+would a copular predication, and the program mints the state of the relation holding.
 
 Forms:
 - <part> is (a) part of <whole>
@@ -5060,6 +5145,8 @@ Not this template:
   unmapped (G00)
 - or else, or meaning otherwise after a command — Leave now, or Henrike will wake: a warning,
   not two alternatives; parse the command and report the or-clause as unmapped (G00)
+- or between the examples of a class noun — sold spices like cumin or mace: each example is one
+  statement of its own (the part-whole template), no alternative instance
 
 Slots:
 
@@ -5980,8 +6067,8 @@ Not this template:
 - a compass direction from a landmark — north of the mill: the location or locative template's
   direction from a landmark; a bare compass word on a motion (flew north) is a direction
 - how or how far — walked slowly, jumped high, ran far: a manner or an extent, not a direction
-- together or apart — stood close together, drifted apart: no slot; report the word as unmapped
-  (G02)
+- together or apart — stood together, drifted apart: not a direction; together is a manner,
+  apart has no slot: report it as unmapped (G02)
 
 Slots:
 
@@ -6015,6 +6102,81 @@ The program renders these instances as:
     (Past sk_walk_1)
     (Direction sk_walk_1 away)
 
+### existential — There is, was or will be something — an existential and, for an event, its tense
+
+When: An EXISTENTIAL with nothing else said of its noun — there is a storm, there was a flask,
+there will be an inspection, there have been two sessions: the clause says only that there is,
+was or will be one. The noun's witness or group states that, and this instance is the reading of
+the clause: it names that referent and gives the clause's tense — in the present too (there is a
+storm), where it writes nothing: a referent always has an instance that reads its clause. A noun
+that names an EVENT or a period (storm, inspection, session) is the event itself: its witness or
+group is marked eventive and fills `event`, and the past or the future is written on it, as a
+time on it would write it (the inspection was on Monday). Any other noun — a thing, a state, an
+abstraction (a flask, two badgers, a doubt, a chance that …) — fills `thing`: the referent says
+all there is, and a past is not written. The FUTURE of such a noun (there will be a flask) has
+no form: report the clause (G00), with no witness and no instance for it. In a scope — a modal
+(there might have been a storm), a belief — the scope lists the witness itself, sealed whole, as
+an attitude's content does, and this instance follows it.
+
+Forms:
+- there is / are <noun>
+- there was / were <noun>
+- there will be / is going to be <event noun>
+- there has / have / had been <noun>
+
+Not this template:
+- a time or a time relation on the noun — there was a storm on Monday: the time template, which
+  records the tense itself; no instance here
+- the future of a noun that names no event — there will be a flask: a thing that is not there
+  yet has no form; report the clause (G00), with no witness for the flask
+- a place phrase after a thing — there was a stork on the hatch: the locative, which carries the
+  tense
+- there is / was no <noun> — a negated existential: the generic template; with nothing said of
+  the noun, report the clause (G00)
+
+Slots:
+
+- `t` (required): "existential"
+- `id` (required; your label for this instance): your label (e1, e2 …).
+- `event` (optional; "@id" of the predication instance this attaches to): for a noun that names
+  an event or a period: its witness or group, marked eventive — the event that there is, was or
+  will be.
+- `thing` (optional; "@id" of the referent this attaches to): for any other noun (a thing, a
+  state, an abstraction): its witness or group — what there is or was; nothing is written beyond
+  the referent.
+- `tense` (required; one of: past, present, future): past for there was / were; present for
+  there is / are and with the perfect (there has been); future for there will be, there is going
+  to be — of an event only.
+- `aspect` (optional; one of: simple, perfect): perfect for there has / have / had been.
+- Exactly one of `event`, `thing` is filled.
+
+Example (the future of an event noun — the witness eventive, its tense on its own symbol). TEXT: There will be an inspection.
+
+Instances:
+
+    [
+      {"t": "witness", "id": "x1", "class": "inspection", "eventive": true, "span": "an inspection"},
+      {"t": "existential", "id": "e1", "event": "@x1", "tense": "future", "span": "There will be"}
+    ]
+
+The program renders these instances as:
+
+    (Member sk_inspection_1 inspection)
+    (Future sk_inspection_1)
+
+Example (a thing, in the present — the instance reads the clause and writes nothing beyond the referent). TEXT: There is a flask.
+
+Instances:
+
+    [
+      {"t": "witness", "id": "x1", "class": "flask", "span": "a flask"},
+      {"t": "existential", "id": "e1", "thing": "@x1", "tense": "present", "span": "There is"}
+    ]
+
+The program renders these instances as:
+
+    (Member sk_flask_1 flask)
+
 ### extent — How much an event holds
 
 When: A degree adverb or phrase on a verb: an intensifier (deeply, really, greatly, strongly,
@@ -6023,8 +6185,9 @@ a little, somewhat, barely, hardly, scarcely), a magnitude adverb on a change (s
 considerably, marginally), or an adverb of distance or height on a motion (leapt high, ran far,
 dived deep — how far the motion goes, even before a path or goal phrase: leapt high over the
 hedge); and a DEGREE WORD ON AN ADJECTIVE THAT HAS A COMPLEMENT — very fond of Pieter, too
-afraid of the badger, totally dependent on the mill, very sure that the hatch is shut: the state
-that the adjective-complement, stative-relation or attitude instance stands for is the event,
+afraid of the badger, totally dependent on the mill, very sure that the hatch is shut — or ON
+NEAR WHERE A THING IS (the hut is very near the granary): the state that the
+adjective-complement, stative-relation, attitude or locative instance stands for is the event,
 the degree word the level. The event is parsed with its own template; the extent instance names
 that event and records the adverb as written (a phrase as one snake_case symbol: a_lot,
 very_much). One instance per degree expression.
@@ -6038,7 +6201,10 @@ Not this template:
 - a manner adverb — loudly, carefully, slowly, well: how, not how much; a manner
 - a frequency adverb — often, always, twice: how often; a frequency
 - a degree word on an adjective with no complement — is very crooked, a very old bobbin: a
-  degree predication
+  degree predication; on the result of a change — got very wet: the change-of-state's
+  result_level
+- a degree word on the place of an EVENT — waited very near the hut: no slot; report the degree
+  word as unmapped (G02)
 - an approximator on a verb — almost fell, nearly broke: the event did not happen; no slot here;
   report the clause as unmapped
 - a degree word on a manner adverb — laughed very loudly: the manner is recorded, the degree
@@ -6057,7 +6223,7 @@ Slots:
 - `event` (required; "@id" of the predication instance this attaches to): the predication the
   degree attaches to: the id of the clause's event instance, or of the adjective-complement,
   stative-relation or attitude instance an adjective with a complement makes (very fond of
-  Pieter, very sure that P).
+  Pieter, very sure that P), or of the locative instance of near (very near the hut).
 - `level` (required; a lemma): the degree adverb as written, lowercase (deeply, really, barely,
   sharply, slightly); a phrase as one snake_case symbol (a_lot, very_much).
 
@@ -6493,18 +6659,23 @@ Not this template:
   compared with the granary, slipped 3 percent compared with 2 percent, dipped compared with
   last year: no slot here; report the phrase as unmapped (after an adjective, the whole clause)
 - a gerund after a temporal preposition — after leaving, before eating: a time relation, its
-  clause one of its own; a gerund as the direct object of a verb no template takes it with —
-  justified closing the granary, ruled out selling the barrow — or as the subject of a clause —
-  selling the barrow saved the farm: no slot yet; report the gerund clause as unmapped (G00)
+  clause one of its own; a gerund as the subject of a clause — selling the barrow saved the
+  farm: the act template; a gerund as the direct object of a verb no template takes it with —
+  justified closing the granary, ruled out selling the barrow: no slot yet; report the gerund
+  clause as unmapped (G00)
 - a multi-word preposition that is neither a cause nor a concession nor a standard of comparison
   nor a place — instead of Odile: no head yet; report the phrase as unmapped (on behalf of names
   the party an event is done for: the adjunct template's Beneficiary; in front of and next to
-  name places: the location or the locative template)
+  name places: the location or the locative template; along with, as well as and in addition to
+  before a further object of the verb — read the postcard, as well as the note — add a conjunct,
+  as and does: one predication per conjunct, nothing more)
 - due to with a verb — is due to arrive: the clause's prospective aspect (due_to), not a cause
 - the price or the exchange of a transfer — sold the bobbin for forty florins: a measure, no
   slot here; report the phrase as unmapped
-- a phrase on a predicative noun or a superlative — is the first move toward the fair, the best
-  choice for the hut: no event to attach to; report the phrase as unmapped (G00)
+- a phrase on a predicate noun — is a first move toward the fair, is the glazier on the jury: no
+  event to attach to; on the definite of an identity it is that witness's own phrase, as in any
+  noun phrase, on a superlative it is in `within`, and after a / an it is reported as unmapped
+  (G00) unless another template takes it (a cousin of, a village in)
 
 Slots:
 
@@ -6693,14 +6864,18 @@ the noun's possessor, the one the clause says has or is given the noun (Joost wa
 right to graze the meadow: Joost) or the one the text says acts — none when it names no one —,
 tense present, and listed in `complement`, sealed under the preposition as written (Of, For, At
 …) or, for the infinitive, under To, with no `object`: what the plan or the chance is, not a
-claim that the action happens. An infinitive that is a RELATIVE CLAUSE cut short — a house to
+claim that the action happens. A FINITE CLAUSE giving the content — the rumour that Odile sold
+the hut — is listed the same way under That (also with that left out), with its own subject and
+tense: what the rumour says, not that Odile sold it; `factive` is true after a noun that
+presupposes it (the fact that …). An infinitive that is a RELATIVE CLAUSE cut short — a house to
 rent, the man to ask, a bench to sit on — is sealed the same way, the noun in its role in that
 clause (the thing rented, the one asked, the object of On) and no actor unless the text names
-one. On a word that names no thing (much to be done) or on a kind named with no article (accused
-of intent to flee: the kind stays a bare lemma, no witness is made for it) it is reported as
-unmapped (G00); one that says why an action is done (rowed to the jetty to fetch a net) is a
-purpose; one after first, last or an ordinal (the first to arrive) is the superlative
-template's.
+one. On a word that names no thing (much to be done), on a kind named with no article (accused
+of intent to flee, had proof that …: the kind stays a bare lemma, no witness is made for it) or
+on a no N that nothing else is said of (there was no hint that …: no range without its rule, the
+whole clause) such a clause is reported as unmapped (G00); one that says why an action is done
+(rowed to the jetty to fetch a net) is a purpose; one after first, last or an ordinal (the first
+to arrive) is the superlative template's.
 
 Forms:
 - the <N> with / without <object>
@@ -6715,6 +6890,7 @@ Forms:
 - a <N> before <person or body>
 - the <N> of / for / at <V>-ing …
 - a <N> to <V> …
+- the <N> that <clause>
 
 Not this template:
 - a possessive of-phrase or genitive — the blanket of Marisol, Marisol's blanket, the sister of
@@ -6733,6 +6909,8 @@ Not this template:
 - a reduced relative clause with a participle — the rules governing the levy, a skiff moored at
   the jetty: a clause with the noun in its role (Relative clauses and participles), not a
   phrase; a by-phrase after a participle (a bowl carved by Joost) is that clause's agent, not By
+- a finite relative clause — the rumour that Odile spread, a gap the noun fills: a clause of its
+  own (Relative clauses and participles), not sealed as an infinitive one is
 - an of-phrase naming the thing itself — the village of Fennhollow: the name with its class (the
   named-entity template), one referent, not a phrase
 - a noun before the noun — a harbour pilot: the head's mods (Nouns before nouns), not a phrase
@@ -6748,22 +6926,27 @@ Slots:
 - `head` (required; one of: About, Above, Across, Against, Along, Among, Around, As, At, Before,
   Behind, Below, Beneath, Beside, Besides, Between, Beyond, By, Concerning, Despite, Down,
   Except, For, From, In, Inside, Into, Like, Near, Of, Off, On, Onto, Opposite, Out, Outside,
-  Over, Past, Per, Regarding, Round, Through, To, Toward, Towards, Under, Underneath, Unlike,
-  Up, Upon, Via, With, Within, Without): the preposition as written, capitalized (with → With,
-  about → About); never a synonym.
+  Over, Past, Per, Regarding, Round, That, Through, To, Toward, Towards, Under, Underneath,
+  Unlike, Up, Upon, Via, With, Within, Without): the preposition as written, capitalized (with →
+  With, about → About); never a synonym; That for a finite clause giving the noun's content.
 - `object` (optional; "@id" of a referent instance, or a bare lemma for a non-specific filler):
   the phrase's object: a referent id (a witness, a name) for a specific thing, or a bare lemma
   for a non-specific or class-level one (a book about badgers → badger, a flask without a lid →
   lid); with head Between the first of the two; absent when the noun's content is a clause
   (complement).
-- `complement` (optional; a list of "@id" of the instances that state the clause): a GERUND or a
-  TO-INFINITIVE giving the noun's content (the chance of winning the fair, a plan to sell the
-  granary), or a to-infinitive that is a relative clause cut short, the noun in its role there
-  (a house to rent): the id of its predication, parsed with its own template — its actor, for a
-  noun's content, the noun's possessor, the one the clause says has or is given the noun, or the
-  one the text says acts, none when it names no one; for a relative clause cut short none unless
-  the text names one —, tense present; sealed under the head (To for the infinitive), never
+- `complement` (optional; a list of "@id" of the instances that state the clause): a GERUND, a
+  TO-INFINITIVE or a FINITE CLAUSE giving the noun's content (the chance of winning the fair, a
+  plan to sell the granary, the rumour that Odile sold the hut), or a to-infinitive that is a
+  relative clause cut short, the noun in its role there (a house to rent): the ids that state it
+  (its predication or the negation or modal over it, and the distribution when it says something
+  of each member of a group), parsed with its own template — a gerund's or an infinitive's
+  actor, for a noun's content, the noun's possessor, the one the clause says has or is given the
+  noun, or the one the text says acts, none when it names no one; for a relative clause cut
+  short none unless the text names one —, tense present; a finite clause keeps its own subject
+  and tense; sealed under the head (To for the infinitive, That for the finite clause), never
   together with object; the referents it mentions are not listed.
+- `factive` (optional; true / false): with That only: true when the noun presupposes its clause
+  (the fact that …), which is then also stated on its own, as after know; left out otherwise.
 - `object_props` (optional; a list of lemmas): with a bare-lemma object, the adjectives on it (a
   song about lost sailors: lost).
 - `object_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
@@ -6891,8 +7074,9 @@ Not this template:
 - coordinated names — Odile and Henrike thanked each other: no group; one predication per
   conjunct with the other conjunct in the role (Odile thanked Henrike, Henrike thanked Odile),
   and no reciprocal instance
-- a plural acting together with no reciprocal word — the storks met, the badgers argued: an act
-  that holds only of them together; report the clause as unmapped
+- a plural acting together with no reciprocal word — the storks met, the badgers argued: a
+  collective predicate, the group in its role, with no distribution and no reciprocal instance;
+  after coordinated names, report the clause as unmapped (Identifiers and fillers)
 
 Slots:
 
@@ -7179,9 +7363,10 @@ Not this template:
   Henrike knocked when the shutters were closed: this template (During), the state the
   reference; under a generic main clause — honey is runny when warm: a condition, the
   conditional template
-- a time clause on a bare existential — when the inspection ended, there were doubts: the main
-  clause has no event (an existential is its referent alone); report both clauses as unmapped
-  (G00)
+- a time clause on a bare existential whose noun names no event — when the inspection ended,
+  there were doubts: the main clause has no event; report both clauses as unmapped (G00). An
+  event noun is the event, marked eventive (when the hut burned, there was a storm: During on
+  the storm, the tense recorded here)
 - a copular, locative, degree, comparative, class-statement, part-whole or measure main clause —
   the barrow was crooked until Monday, Marisol was in the granary during the inspection, the
   flask was almost empty until noon, Odile was a member of the fellowship during the war: the
@@ -8133,20 +8318,23 @@ Not this template. TEXT: Only one badger slept. — report it as unmapped: {"spa
 
 When: Two clauses joined by a connective that states why, in spite of what, or in contrast to
 what: because, since (causal), so, therefore, thus, consequently, as a result, although, even
-though, despite (with a clause), but, yet. Each clause is parsed with its own template; the link
-instance names the two event instances — the predication instances themselves, even when a
-clause is negated or under a modal (the negation or modal instance stays over the clause; the
-link points at the event) — and the connective. The main clause comes first: for "X because /
-since / although / even though Y", X is the main clause whether it comes first or after a
-fronted Y; for "X, so / but / yet / therefore Y" and for a connective opening the next sentence
-("… . Therefore Y."), the first clause is the main one and the connective's clause the second.
-One instance per connective.
+though, despite (with a clause), but, yet, however, nevertheless. Each clause is parsed with its
+own template; the link instance names the two event instances — the predication instances
+themselves, even when a clause is negated or under a modal (the negation or modal instance stays
+over the clause; the link points at the event) — and the connective. The main clause comes
+first: for "X because / since / although / even though Y", X is the main clause whether it comes
+first or after a fronted Y; for "X, so / but / yet / therefore Y", the first clause is the main
+one and the connective's clause the second. A connective that relates its sentence to an EARLIER
+one — opening it ("… . But Y.") or inside it ("… . Y, however, …") — has its main clause there,
+in the TEXT or in the CONTEXT (its qualified id): which clause is your resolution, so that link
+gets a `certainty`, as a coref does, and where the text leaves two open, one instance per
+candidate. A link inside one sentence has none. One instance per connective.
 
 Forms:
 - <X> because / since / although / even though <Y>
 - Because / Although <Y>, <X>
 - <X>, so / but / yet <Y>
-- <X>. Therefore / As a result / Consequently, <Y>.
+- <X>. But / However / Therefore / As a result, <Y>.
 
 Not this template:
 - a temporal connective — after, before, when, while, until, once, as soon as, then, since (a
@@ -8154,8 +8342,8 @@ Not this template:
 - a connective with a noun phrase, not a clause — despite the storm, because of the hail, due to
   the inspection, thanks to Odile: an oblique on the event with the phrase as its head (Despite,
   BecauseOf, DueTo, ThanksTo); the rules read a causal one as Because
-- a connective opening the text with nothing before it — "But Odile left.": no first clause to
-  relate; parse the clause and report the connective (G05)
+- a connective opening the text with nothing before it, no CONTEXT either — "But Odile left.":
+  no first clause to relate; parse the clause and report the connective (G05)
 - a copular, locative, degree, comparative, class-statement, part-whole or measure clause as an
   endpoint — Marisol left because the hatch was open, the barrow is crooked because it is old,
   Marisol left because the granary was colder than the hut: the endpoint names that predication
@@ -8176,18 +8364,23 @@ Slots:
 - `t` (required): "link"
 - `id` (required; your label for this instance): your label for the link (k1, k2 …).
 - `head` (required; one of: Because, Since, So, Therefore, Thus, Consequently, AsAResult,
-  Although, EvenThough, Despite, But, Yet, As): the connective as written, one word in
-  CamelCase: as a result → AsAResult, even though → EvenThough; since and as only in their
-  causal sense (as the hut was locked, Henrike waited); a temporal as or since is a time
-  relation.
+  Although, EvenThough, Despite, But, Yet, However, Nevertheless, As): the connective as
+  written, one word in CamelCase: as a result → AsAResult, even though → EvenThough; since and
+  as only in their causal sense (as the hut was locked, Henrike waited); a temporal as or since
+  is a time relation.
 - `main` (required; "@id" of a predication instance (the clause's event)): the main clause's
   event: the id of its PREDICATION instance (an activity, a motion, an attitude …) — never the
   id of a negation or modal instance over it, even when the clause is negated — the clause the
   connective's clause attaches to (X in 'X because Y', even when Y is fronted), or the first
-  clause for so / but / yet / therefore.
+  clause for so / but / yet / therefore; for a connective relating its sentence to an earlier
+  one, a clause of that sentence (in the CONTEXT, its qualified id: @s1.e1).
 - `sub` (required; "@id" of a predication instance (the clause's event)): the connective's own
   clause's event: the id of its predication instance (never of a negation or modal over it): Y
   in 'X because Y', the second clause for so / but / yet / therefore.
+- `certainty` (optional; one of: certain, likely, unsure, unlikely): only when `main` is in an
+  earlier sentence than the connective: how sure the text makes it that the connective relates
+  to THIS clause (certain when one clause fits; unsure for each of two the text leaves open);
+  absent for a link inside one sentence; the program sets the strength from it.
 
 Example (the main clause first, the connective's clause second; both events asserted). TEXT: The badger slept because Marisol sang.
 
@@ -8303,7 +8496,7 @@ Not this template:
   aim is stated; report the infinitive as unmapped (G06)
 - the consequence of too, enough or so — too tired to sing, tall enough to reach the shelf, so
   tired that she slept: a degree with a consequence, not an aim; the degree is recorded, the
-  infinitive or the that-clause reported as unmapped
+  infinitive reported as unmapped, the that-clause joined to it by a link (So)
 - a result, not an aim — Odile slipped, so Pieter laughed; the hatch was open, so the badger
   left: the so-clause says what happened next and both clauses are asserted; a link (So)
 - a for-phrase naming a purpose — a machine for polishing, money for a bobbin: no clause; report
@@ -8530,8 +8723,9 @@ Forms:
 Not this template:
 - an embedded or indirect question — Pieter asked who fed the stork; Odile wonders whether it
   rained: a statement about asking or wondering, not a question; no question instance (the
-  asking is a communication, the wondering an attitude, each with its content empty and the
-  embedded question reported as unmapped, G00)
+  asking is a communication, the wondering an attitude; a whether or if question is their
+  `question`, and a wh-question or a choice leaves their content empty and is reported as
+  unmapped, G00)
 - a question tag after a statement — the badger is asleep, isn't it?: the statement as stated,
   the tag reported as unmapped (G02)
 - a request worded as a question — Could you open the hatch?: the speaker asks the hearer to

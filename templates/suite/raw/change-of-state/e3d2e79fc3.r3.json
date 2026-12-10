@@ -1,0 +1,103 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "se3d2e79fc3",
+    "text": "The barn quilts got very dusty."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142889,
+    "output": 241,
+    "thinking": 410,
+    "total": 143540,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142889,
+    "candidatesTokenCount": 241,
+    "totalTokenCount": 143540,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142889
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 241
+      }
+    ],
+    "thoughtsTokenCount": 410,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"se3d2e79fc3\",\n  \"instances\": [\n    {\n      \"t\": \"group\",\n      \"id\": \"g1\",\n      \"class\": \"quilt\",\n      \"definite\": true,\n      \"mods\": [\"barn\"],\n      \"span\": \"The barn quilts\"\n    },\n    {\n      \"t\": \"change-of-state\",\n      \"id\": \"c1\",\n      \"verb\": \"get\",\n      \"undergoer\": \"@g1\",\n      \"result\": \"dusty\",\n      \"result_level\": \"very\",\n      \"tense\": \"past\",\n      \"span\": \"The barn quilts got very dusty\"\n    },\n    {\n      \"t\": \"distribution\",\n      \"id\": \"d1\",\n      \"group\": \"@g1\",\n      \"over\": [\"@c1\"],\n      \"span\": \"The barn quilts got very dusty\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "se3d2e79fc3",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "quilt",
+        "definite": true,
+        "mods": [
+          "barn"
+        ],
+        "span": "The barn quilts"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "get",
+        "undergoer": "@g1",
+        "result": "dusty",
+        "result_level": "very",
+        "tense": "past",
+        "span": "The barn quilts got very dusty"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@g1",
+        "over": [
+          "@c1"
+        ],
+        "span": "The barn quilts got very dusty"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "change-of-state",
+    "section": "held_out",
+    "index": 28,
+    "category": "positive",
+    "text": "The barn quilts got very dusty.",
+    "key": "e3d2e79fc3"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s5b67f3b409",
+    "text": "Mixing lye and vinegar produced a foam."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142893,
+    "output": 199,
+    "thinking": 1054,
+    "total": 144146,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142893,
+    "candidatesTokenCount": 199,
+    "totalTokenCount": 144146,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142893
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 199
+      }
+    ],
+    "thoughtsTokenCount": 1054,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s5b67f3b409\",\n  \"instances\": [\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"foam\",\n      \"span\": \"a foam\"\n    },\n    {\n      \"t\": \"creation\",\n      \"id\": \"e1\",\n      \"verb\": \"produce\",\n      \"product\": \"@x1\",\n      \"tense\": \"past\",\n      \"span\": \"produced a foam\"\n    }\n  ],\n  \"unmapped\": [\n    {\n      \"span\": \"Mixing lye and vinegar\",\n      \"code\": \"G00\",\n      \"construction\": \"A gerund clause with a coordinated object where the verb holds only of the conjuncts together.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s5b67f3b409",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "foam",
+        "span": "a foam"
+      },
+      {
+        "t": "creation",
+        "id": "e1",
+        "verb": "produce",
+        "product": "@x1",
+        "tense": "past",
+        "span": "produced a foam"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "Mixing lye and vinegar",
+        "code": "G00",
+        "construction": "A gerund clause with a coordinated object where the verb holds only of the conjuncts together."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "creation",
+    "section": "held_out",
+    "index": 23,
+    "category": "positive",
+    "text": "Mixing lye and vinegar produced a foam.",
+    "key": "5b67f3b409"
+  }
+}

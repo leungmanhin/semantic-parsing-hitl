@@ -30,7 +30,8 @@ emitter by `tests/test_propose.py`, so it shows what the code writes today.
    jugs are different) is a mark at its certainty. A template that adds a resolution gives it a `certainty` slot and
    a `truth:` table keyed on it, as `coref`, `measure` and `reciprocal` do. WHICH earlier claim a later sentence
    denies, replaces or takes back is a resolution too: a `revision` instance at its certainty, and the program takes
-   the claim back only when the parser is certain (§3).
+   the claim back only when the parser is certain (§3). So is WHICH earlier clause a connective relates its sentence
+   to (". But …", ". … , however, …"): that `link` carries a `certainty`; a link inside one sentence has none.
 3. **No less than the text.** Every content word is in an instance's span or in an `unmapped` span. A reading that
    leaves a condition, an exception, a restriction or a hedge out states more than the sentence does.
 4. **Never shaped for a reasoner.** What an engine cannot run is a matter for a lowering (`tmpl/lower_*.py`) or a

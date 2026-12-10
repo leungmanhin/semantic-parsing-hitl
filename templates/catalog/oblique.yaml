@@ -113,14 +113,17 @@ trigger:
       last year: no slot here; report the phrase as unmapped (after an adjective, the whole clause)
     - >-
       a gerund after a temporal preposition — after leaving, before eating: a time relation, its
-      clause one of its own; a gerund as the direct object of a verb no template takes it with —
-      justified closing the granary, ruled out selling the barrow — or as the subject of a clause
-      — selling the barrow saved the farm: no slot yet; report the gerund clause as unmapped (G00)
+      clause one of its own; a gerund as the subject of a clause — selling the barrow saved the
+      farm: the act template; a gerund as the direct object of a verb no template takes it with —
+      justified closing the granary, ruled out selling the barrow: no slot yet; report the gerund
+      clause as unmapped (G00)
     - >-
       a multi-word preposition that is neither a cause nor a concession nor a standard of
       comparison nor a place — instead of Odile: no head yet; report the phrase as unmapped (on behalf of names the party an event is
       done for: the adjunct template's Beneficiary; in front of and next to name places: the
-      location or the locative template)
+      location or the locative template; along with, as well as and in addition to before a
+      further object of the verb — read the postcard, as well as the note — add a conjunct, as
+      and does: one predication per conjunct, nothing more)
     - >-
       due to with a verb — is due to arrive: the clause's prospective aspect (due_to), not a
       cause
@@ -128,8 +131,10 @@ trigger:
       the price or the exchange of a transfer — sold the bobbin for forty florins: a measure, no
       slot here; report the phrase as unmapped
     - >-
-      a phrase on a predicative noun or a superlative — is the first move toward the fair, the best
-      choice for the hut: no event to attach to; report the phrase as unmapped (G00)
+      a phrase on a predicate noun — is a first move toward the fair, is the glazier on the jury: no
+      event to attach to; on the definite of an identity it is that witness's own phrase, as in any
+      noun phrase, on a superlative it is in `within`, and after a / an it is reported as unmapped
+      (G00) unless another template takes it (a cousin of, a village in)
 
 slots:
   id:     {type: id, required: true, doc: "your label for the attachment (a1, a2 …)"}
@@ -180,6 +185,13 @@ notes:
     preposition alike, while in spite of stays a concession beside Despite. Compared with and
     compared to are ComparedWith and ComparedTo, a standard of comparison as written: no rule
     reads them, and what the event is set against (a level, a rate, a time) is not stated.
+  - >-
+    Along with, as well as and in addition to before a further object of the verb (bought
+    flasks, along with a bobbin) take no head here: a head AlongWith on the event would record the
+    words and conclude nothing, while the text states that the verb holds of the further object
+    too — the coordination the shared text writes for "and", one predication per conjunct. A
+    companion who takes part with the subject (walked along with Pieter) stays the adjunct's
+    CoAgent.
 
 depends_on: []
 composes_with: [negation, modal, generic, location, time, manner, adjunct]
@@ -475,6 +487,10 @@ examples:
     - category: abstain
       text: "Lamine sang instead of Yusra."
       expected: {abstain: true, gap: G00, span: "instead of Yusra"}     # a substitution: no head yet
+    - category: abstain
+      note: along with before a further object — the verb's own template once per conjunct, no oblique
+      text: "Ines ate bread, along with cheese."
+      expected: {abstain: true, template: activity}
     - category: positive
       note: between two parties — the second in object2
       text: "Yusra mediated between Lamine and Teodor."
@@ -504,6 +520,14 @@ examples:
       note: a phrase on a predicative ordinal noun — nothing to attach to; the phrase is reported
       text: "The ruling is a first step toward recovery."
       expected: {abstain: true, gap: G00, span: "toward recovery"}
+    - category: abstain
+      note: a phrase on a definite predicate noun — no event to attach to; the identity's witness carries it (its own phrase, the postmodifier)
+      text: "Lamine is the shipwright on the crew."
+      expected: {abstain: true, template: identity}
+    - category: abstain
+      note: a phrase on a predicative superlative — no event to attach to; it narrows the class, in the superlative's within
+      text: "Corvin is the youngest carpenter from Aldmoor."
+      expected: {abstain: true, template: superlative}
     - category: positive
       note: an as-phrase of use — a capacity of the thing in the event, an oblique As, no claim about it
       text: "Yusra used the barrel as a stool."

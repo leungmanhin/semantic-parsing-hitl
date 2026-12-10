@@ -1,0 +1,124 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s252a791f22",
+    "text": "But the new survey, from the Aldmoor Guild, said the opposite.",
+    "context_sha256": "f79c12a30c92f8502bc934121873f14c5fea4997225d9915b184707b6d0cd2f3"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 143042,
+    "output": 308,
+    "thinking": 756,
+    "total": 144106,
+    "cached": 140942,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 143042,
+    "candidatesTokenCount": 308,
+    "totalTokenCount": 144106,
+    "cachedContentTokenCount": 140942,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143042
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140942
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 308
+      }
+    ],
+    "thoughtsTokenCount": 756,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s252a791f22\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"survey\", \"definite\": true, \"props\": [\"new\"], \"span\": \"the new survey\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Aldmoor Guild\", \"span\": \"the Aldmoor Guild\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"opposite\", \"definite\": true, \"span\": \"the opposite\"},\n    {\"t\": \"communication\", \"id\": \"e1\", \"verb\": \"say\", \"speaker\": \"@x1\", \"message\": \"@x2\", \"tense\": \"past\", \"span\": \"the new survey, from the Aldmoor Guild, said the opposite\"},\n    {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@x1\", \"head\": \"From\", \"object\": \"@n1\", \"span\": \"from the Aldmoor Guild\"},\n    {\"t\": \"link\", \"id\": \"k1\", \"head\": \"But\", \"main\": \"@s1.v1\", \"sub\": \"@e1\", \"certainty\": \"certain\", \"span\": \"But\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s252a791f22",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "survey",
+        "definite": true,
+        "props": [
+          "new"
+        ],
+        "span": "the new survey"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Aldmoor Guild",
+        "span": "the Aldmoor Guild"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "opposite",
+        "definite": true,
+        "span": "the opposite"
+      },
+      {
+        "t": "communication",
+        "id": "e1",
+        "verb": "say",
+        "speaker": "@x1",
+        "message": "@x2",
+        "tense": "past",
+        "span": "the new survey, from the Aldmoor Guild, said the opposite"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@x1",
+        "head": "From",
+        "object": "@n1",
+        "span": "from the Aldmoor Guild"
+      },
+      {
+        "t": "link",
+        "id": "k1",
+        "head": "But",
+        "main": "@s1.v1",
+        "sub": "@e1",
+        "certainty": "certain",
+        "span": "But"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "link",
+    "section": "held_out",
+    "index": 37,
+    "category": "positive",
+    "text": "But the new survey, from the Aldmoor Guild, said the opposite.",
+    "key": "252a791f22"
+  }
+}

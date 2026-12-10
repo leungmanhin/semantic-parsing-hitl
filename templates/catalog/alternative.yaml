@@ -53,6 +53,9 @@ trigger:
     - >-
       or else, or meaning otherwise after a command — Leave now, or Henrike will wake: a warning, not two
       alternatives; parse the command and report the or-clause as unmapped (G00)
+    - >-
+      or between the examples of a class noun — sold spices like cumin or mace: each example is one
+      statement of its own (the part-whole template), no alternative instance
 
 slots:
   id:      {type: id, required: true, doc: "your label for the alternative (s1)"}
@@ -231,3 +234,7 @@ examples:
       note: a restated amount — one figure said twice, not two alternatives
       text: "The rent increased by nine crowns, or a fifth."
       expected: {abstain: true, gap: G00, span: "or a fifth"}
+    - category: abstain
+      note: or between the examples of a class noun — one class statement per example, no alternative
+      text: "Yusra washed fabrics such as linen or wool."
+      expected: {abstain: true, template: class-statement}

@@ -23,8 +23,9 @@ trigger:
     high, ran far, dived deep — how far the motion goes, even before a path or goal phrase:
     leapt high over the hedge); and a DEGREE WORD ON AN ADJECTIVE THAT HAS A COMPLEMENT — very fond
     of Pieter, too afraid of the badger, totally dependent on the mill, very sure that the hatch
-    is shut: the state that the adjective-complement, stative-relation or attitude instance
-    stands for is the event, the degree word the level. The event is parsed with its own
+    is shut — or ON NEAR WHERE A THING IS (the hut is very near the granary): the state that the
+    adjective-complement, stative-relation, attitude or locative instance stands for is the
+    event, the degree word the level. The event is parsed with its own
     template; the extent instance names that event and records the adverb as written (a phrase as one snake_case symbol:
     a_lot, very_much). One instance per degree expression.
   surface_forms:
@@ -38,7 +39,11 @@ trigger:
       a frequency adverb — often, always, twice: how often; a frequency
     - >-
       a degree word on an adjective with no complement — is very crooked, a very old bobbin: a
-      degree predication
+      degree predication; on the result of a change — got very wet: the change-of-state's
+      result_level
+    - >-
+      a degree word on the place of an EVENT — waited very near the hut: no slot; report the
+      degree word as unmapped (G02)
     - >-
       an approximator on a verb — almost fell, nearly broke: the event did not happen; no slot
       here; report the clause as unmapped
@@ -58,7 +63,7 @@ trigger:
 slots:
   id:    {type: id, required: true, doc: "your label for the attachment (a1, a2 …)"}
   event: {type: filler, class: Event, attaches: true, required: true,
-          doc: "the predication the degree attaches to: the id of the clause's event instance, or of the adjective-complement, stative-relation or attitude instance an adjective with a complement makes (very fond of Pieter, very sure that P)"}
+          doc: "the predication the degree attaches to: the id of the clause's event instance, or of the adjective-complement, stative-relation or attitude instance an adjective with a complement makes (very fond of Pieter, very sure that P), or of the locative instance of near (very near the hut)"}
   level: {type: lemma, class: Level, required: true,
           doc: "the degree adverb as written, lowercase (deeply, really, barely, sharply, slightly); a phrase as one snake_case symbol (a_lot, very_much)"}
 
@@ -73,6 +78,13 @@ notes:
   - >-
     An attachment has no symbol of its own: its atom is rendered wherever its event is rendered,
     inside a negation, a modal or a rule over the clause.
+  - >-
+    A degree word on near where a THING is (the hut is very near the granary) grades the nearness
+    the locative states: naming the locative instance mints the state of that fact holding, as a
+    measure on a direction does, and the extent hangs on it — (Holds sk_located_1 (Near …))
+    (Extent sk_located_1 very) beside (Near …). The place of an EVENT is an attachment with no
+    symbol, so a degree word on it has nowhere to go and is reported; so are right and high on a
+    place phrase (the location template's boundary), which sharpen a place rather than grade it.
 
 depends_on: []
 composes_with: [negation, modal, generic]
@@ -241,3 +253,48 @@ examples:
         - {t: motion, id: m1, verb: leave, mover: "@n2", tense: past}
         - {t: attitude, id: a1, verb: sure, holder: "@n1", content: ["@m1"], factive: false, tense: past}
         - {t: extent, id: a2, event: "@a1", level: very}
+    - category: positive
+      note: a degree word on near where a thing is — the extent on the state the locative stands for
+      text: "The ferret is very near the gate."
+      instances:
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: locative, id: l1, thing: "@x1", place: "@x2", head: Near, preposition: near, tense: present}
+        - {t: extent, id: a1, event: "@l1", level: very}
+    - category: scoped
+      note: the same clause denied — the graded nearness denied as a whole
+      text: "The ferret is not very near the gate."
+      instances:
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: locative, id: l1, thing: "@x1", place: "@x2", head: Near, preposition: near, tense: present}
+        - {t: extent, id: a1, event: "@l1", level: very}
+        - {t: negation, id: s1, over: ["@l1"]}
+    - category: positive
+      note: the same clause asked — a yes / no question
+      text: "Is the ferret very near the gate?"
+      instances:
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: witness, id: x2, class: gate, definite: true}
+        - {t: locative, id: l1, thing: "@x1", place: "@x2", head: Near, preposition: near, tense: present}
+        - {t: extent, id: a1, event: "@l1", level: very}
+        - {t: question, id: a2}
+    - category: positive
+      note: past tense, too on near
+      text: "The shed was too near the pond."
+      instances:
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: witness, id: x2, class: pond, definite: true}
+        - {t: locative, id: l1, thing: "@x1", place: "@x2", head: Near, preposition: near, tense: past}
+        - {t: extent, id: a1, event: "@l1", level: too}
+    - category: positive
+      note: two witnesses with a property each — the degree word on near
+      text: "The grey ferret is very near a blue thermos."
+      instances:
+        - {t: witness, id: x1, class: ferret, definite: true, props: [grey]}
+        - {t: witness, id: x2, class: thermos, props: [blue]}
+        - {t: locative, id: l1, thing: "@x1", place: "@x2", head: Near, preposition: near, tense: present}
+        - {t: extent, id: a1, event: "@l1", level: very}
+    - category: abstain
+      text: "Lamine slept very near the barn."
+      expected: {abstain: true, gap: G02, span: "very"}               # a degree word on an event's place: no slot

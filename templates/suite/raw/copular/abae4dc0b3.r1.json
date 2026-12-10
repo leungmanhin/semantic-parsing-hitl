@@ -1,0 +1,131 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sabae4dc0b3",
+    "text": "Several potters, such as Ines and Corvin, laughed."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142894,
+    "output": 348,
+    "thinking": 712,
+    "total": 143954,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142894,
+    "candidatesTokenCount": 348,
+    "totalTokenCount": 143954,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142894
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 348
+      }
+    ],
+    "thoughtsTokenCount": 712,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sabae4dc0b3\",\n  \"instances\": [\n    {\"t\": \"group\", \"id\": \"g1\", \"class\": \"potter\", \"quantity\": \"several\", \"span\": \"Several potters\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"part-whole\", \"id\": \"w1\", \"part\": \"@n1\", \"whole\": \"@g1\", \"word\": \"such as\", \"tense\": \"present\", \"span\": \"such as Ines\"},\n    {\"t\": \"part-whole\", \"id\": \"w2\", \"part\": \"@n2\", \"whole\": \"@g1\", \"word\": \"such as\", \"tense\": \"present\", \"span\": [\"such as\", \"Corvin\"]},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"laugh\", \"actor\": \"@g1\", \"tense\": \"past\", \"span\": \"Several potters, such as Ines and Corvin, laughed\"},\n    {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@g1\", \"over\": [\"@v1\"], \"span\": \"Several potters, such as Ines and Corvin, laughed\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sabae4dc0b3",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "potter",
+        "quantity": "several",
+        "span": "Several potters"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "part-whole",
+        "id": "w1",
+        "part": "@n1",
+        "whole": "@g1",
+        "word": "such as",
+        "tense": "present",
+        "span": "such as Ines"
+      },
+      {
+        "t": "part-whole",
+        "id": "w2",
+        "part": "@n2",
+        "whole": "@g1",
+        "word": "such as",
+        "tense": "present",
+        "span": [
+          "such as",
+          "Corvin"
+        ]
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "laugh",
+        "actor": "@g1",
+        "tense": "past",
+        "span": "Several potters, such as Ines and Corvin, laughed"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@g1",
+        "over": [
+          "@v1"
+        ],
+        "span": "Several potters, such as Ines and Corvin, laughed"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "copular",
+    "section": "held_out",
+    "index": 28,
+    "category": "abstain",
+    "text": "Several potters, such as Ines and Corvin, laughed.",
+    "key": "abae4dc0b3"
+  }
+}

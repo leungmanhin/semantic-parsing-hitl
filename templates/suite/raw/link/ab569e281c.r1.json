@@ -1,0 +1,98 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sab569e281c",
+    "text": "So Yusra will wait.",
+    "context_sha256": "e649677faf76eab1c4340e92c592d1a2c3bd6045905abcf89be28306b47f8abc"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142984,
+    "output": 150,
+    "thinking": 308,
+    "total": 143442,
+    "cached": 140935,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142984,
+    "candidatesTokenCount": 150,
+    "totalTokenCount": 143442,
+    "cachedContentTokenCount": 140935,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142984
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140935
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 150
+      }
+    ],
+    "thoughtsTokenCount": 308,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sab569e281c\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"wait\", \"actor\": \"@n1\", \"tense\": \"future\", \"span\": \"Yusra will wait\"}, {\"t\": \"link\", \"id\": \"k1\", \"head\": \"So\", \"main\": \"@s1.m1\", \"sub\": \"@e1\", \"certainty\": \"certain\", \"span\": \"So\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sab569e281c",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "wait",
+        "actor": "@n1",
+        "tense": "future",
+        "span": "Yusra will wait"
+      },
+      {
+        "t": "link",
+        "id": "k1",
+        "head": "So",
+        "main": "@s1.m1",
+        "sub": "@e1",
+        "certainty": "certain",
+        "span": "So"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "link",
+    "section": "held_out",
+    "index": 34,
+    "category": "positive",
+    "text": "So Yusra will wait.",
+    "key": "ab569e281c"
+  }
+}

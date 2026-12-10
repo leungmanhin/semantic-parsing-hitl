@@ -304,3 +304,11 @@ examples:
         - {t: witness, id: x1, class: loaf}
         - {t: named-entity, id: n1, name: "Teodor"}
         - {t: creation, id: e1, verb: bake, creator: "@n1", product: "@x1", tense: past}
+    - category: positive
+      note: a gerund clause as the subject that no template carries (its verb holds of its two objects together) — the gerund clause reported, the clause around it kept, with no creator
+      text: "Mixing lye and vinegar produced a foam."
+      instances:
+        - {t: witness, id: x1, class: foam}
+        - {t: creation, id: e1, verb: produce, product: "@x1", tense: past}
+      unmapped:
+        - {span: "Mixing lye and vinegar", code: G00}

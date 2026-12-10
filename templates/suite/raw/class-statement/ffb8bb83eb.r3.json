@@ -1,0 +1,99 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sffb8bb83eb",
+    "text": "Ines cleaned tools such as chisels."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142889,
+    "output": 230,
+    "thinking": 496,
+    "total": 143615,
+    "cached": 140840,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142889,
+    "candidatesTokenCount": 230,
+    "totalTokenCount": 143615,
+    "cachedContentTokenCount": 140840,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142889
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140840
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 230
+      }
+    ],
+    "thoughtsTokenCount": 496,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sffb8bb83eb\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Ines\",\n      \"span\": \"Ines\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"e1\",\n      \"verb\": \"clean\",\n      \"actor\": \"@n1\",\n      \"patient\": \"tool\",\n      \"tense\": \"past\",\n      \"span\": \"Ines cleaned tools\"\n    },\n    {\n      \"t\": \"class-statement\",\n      \"id\": \"k1\",\n      \"subject\": \"chisel\",\n      \"predicate\": \"tool\",\n      \"form\": \"noun\",\n      \"definitional\": true,\n      \"tense\": \"present\",\n      \"span\": \"tools such as chisels\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sffb8bb83eb",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "clean",
+        "actor": "@n1",
+        "patient": "tool",
+        "tense": "past",
+        "span": "Ines cleaned tools"
+      },
+      {
+        "t": "class-statement",
+        "id": "k1",
+        "subject": "chisel",
+        "predicate": "tool",
+        "form": "noun",
+        "definitional": true,
+        "tense": "present",
+        "span": "tools such as chisels"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 3,
+  "case": {
+    "template": "class-statement",
+    "section": "held_out",
+    "index": 24,
+    "category": "positive",
+    "text": "Ines cleaned tools such as chisels.",
+    "key": "ffb8bb83eb"
+  }
+}

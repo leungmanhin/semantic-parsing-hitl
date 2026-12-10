@@ -1,0 +1,78 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "sca13304965",
+    "text": "There was no sign that the ferret escaped."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142891,
+    "output": 99,
+    "thinking": 380,
+    "total": 143370,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 142891,
+    "candidatesTokenCount": 99,
+    "totalTokenCount": 143370,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142891
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 99
+      }
+    ],
+    "thoughtsTokenCount": 380,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sca13304965\",\n  \"instances\": [],\n  \"unmapped\": [\n    {\n      \"span\": \"There was no sign that the ferret escaped.\",\n      \"code\": \"G00\",\n      \"construction\": \"A negated existential with a finite content clause on the negated noun and no other predication over it.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sca13304965",
+    "instances": [],
+    "unmapped": [
+      {
+        "span": "There was no sign that the ferret escaped.",
+        "code": "G00",
+        "construction": "A negated existential with a finite content clause on the negated noun and no other predication over it."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 49,
+    "category": "abstain",
+    "text": "There was no sign that the ferret escaped.",
+    "key": "ca13304965"
+  }
+}

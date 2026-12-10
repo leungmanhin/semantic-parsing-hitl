@@ -1,0 +1,136 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "se3d8aa7ec8",
+    "text": "Yusra's claim that Bram did not mend the gate is untrue."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142896,
+    "output": 373,
+    "thinking": 697,
+    "total": 143966,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142896,
+    "candidatesTokenCount": 373,
+    "totalTokenCount": 143966,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142896
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 373
+      }
+    ],
+    "thoughtsTokenCount": 697,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"se3d8aa7ec8\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"claim\", \"possessor\": \"@n1\", \"span\": \"Yusra's claim\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"gate\", \"definite\": true, \"span\": \"the gate\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"mend\", \"actor\": \"@n2\", \"patient\": \"@x2\", \"tense\": \"past\", \"span\": \"Bram did not mend the gate\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"untrue\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"Yusra's claim that Bram did not mend the gate is untrue\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"did not\"},\n    {\"t\": \"postmodifier\", \"id\": \"a1\", \"noun\": \"@x1\", \"head\": \"That\", \"complement\": [\"@s1\"], \"span\": \"that Bram did not mend the gate\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "se3d8aa7ec8",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "claim",
+        "possessor": "@n1",
+        "span": "Yusra's claim"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "gate",
+        "definite": true,
+        "span": "the gate"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "mend",
+        "actor": "@n2",
+        "patient": "@x2",
+        "tense": "past",
+        "span": "Bram did not mend the gate"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "untrue",
+        "form": "adjective",
+        "tense": "present",
+        "span": "Yusra's claim that Bram did not mend the gate is untrue"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "postmodifier",
+        "id": "a1",
+        "noun": "@x1",
+        "head": "That",
+        "complement": [
+          "@s1"
+        ],
+        "span": "that Bram did not mend the gate"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "postmodifier",
+    "section": "held_out",
+    "index": 36,
+    "category": "scoped",
+    "text": "Yusra's claim that Bram did not mend the gate is untrue.",
+    "key": "e3d8aa7ec8"
+  }
+}

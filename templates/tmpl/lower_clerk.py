@@ -56,7 +56,12 @@ WHAT CHANGES SHAPE. Our statements are small atoms over the symbols of one text;
     says or holds two heads — or, OURS, the attitude word as parsed, ``(know x P)``, ``(aware x P)``; a saying with an
                   addressee, a time or a manner keeps the event form, the clause as its ``content``. A question is
                   the asking, ``(asks <speaker> P)`` (the asked word a bound variable, a choice an ``or``), a command
-                  the requesting, ``(requests <speaker> P)``, the act the addressee's. A kind that is asked for is
+                  the requesting, ``(requests <speaker> P)``, the act the addressee's. A YES / NO QUESTION SOMEONE
+                  IN THE TEXT ASKS, wonders about or is told the answer to (``(Theme e (Whether P))``) is that same
+                  asking with its asker, ``(asks teodor-1 P)``, when the clause says no more than who asked; with an
+                  addressee, under a denial or with another verb the event or the attitude keeps its form and what
+                  is asked about is OURS in the content's place, ``(whether P)`` — never P itself, which nobody
+                  states. A kind that is asked for is
                   the variable in the predicate's place: what is he, ``(exists ($q) ($q lamine-1))``; what did she
                   do, ``(exists ($e $q) (and ($q $e) (agent $e yusra-1)))``. What is LIKED or PERCEIVED, when it
                   is a clause, fills the role the parse gives it (OURS): ``(stimulus $e (exists ($e2) …))``.
@@ -128,6 +133,10 @@ WHAT CHANGES SHAPE. Our statements are small atoms over the symbols of one text;
                   a weak obligation (should, ought to, supposed to), ``(should P)`` — its strength on our dial is
                   how strong the obligation is, never the speaker's doubt, so the claim is plain —, what would be,
                   ``(would P)``, and a counterfactual, ``(counterfactual A B)``, each part as it would stand alone.
+                  A noun's content clause and the act a gerund clause names are a thing and a clause with no
+                  preposition between them: written as a preposition over a thing and a clause is, the head's own
+                  word, ``(that (unresolved "the claim") P)``, ``(act (unresolved "painting the gate") P)``; P is
+                  what the claim or the act is, never a claim of the text's.
     evidence      what a perception verb gives as evidence (looks, sounds, smells, feels, tastes) is the notation's
                   manner of knowing around the claim, ``(manner-of-knowing (cold x) feel)``; a denied seeming is
                   what seems, leaned against at the strength of an appearance.
@@ -278,13 +287,16 @@ IMPLIED = {"Entails", "Precludes", "Continues"}
 #: a stated relation between two clauses (the link template) → because / although, and which clause is the reason or
 #: the concession: for "X because Y" the connective's own clause (sub), for "X, so Y" the first clause (main)
 BECAUSE_SUB, BECAUSE_MAIN = {"Because", "Since", "As"}, {"So", "Therefore", "Thus", "Consequently", "AsAResult"}
-ALTHOUGH_SUB, ALTHOUGH_MAIN = {"Although", "EvenThough", "Despite"}, {"But", "Yet"}
+ALTHOUGH_SUB, ALTHOUGH_MAIN = {"Although", "EvenThough", "Despite"}, {"But", "Yet", "However", "Nevertheless"}
 LINKS = BECAUSE_SUB | BECAUSE_MAIN | ALTHOUGH_SUB | ALTHOUGH_MAIN
 #: an action's aim (the purpose template; ``Purpose`` is what ``run`` calls a purpose record's own ``To``) → the purpose role
 PURPOSES = {"SoThat", "InOrderTo", "InOrderThat", "SoAsTo", "Purpose"}
 AIM_WRAPPERS = {"Can", "Would", "Might", "Past", "Future"}       # what is intended carries no modal and no tense
 #: a cause the text gives as a thing, by a preposition → the reason role
 REASONS = {"BecauseOf", "DueTo", "OnAccountOf", "OwingTo", "ThanksTo"}
+#: a thing and the clause that is its content, with no preposition between them: a noun's that-clause (the postmodifier
+#: template), the act a gerund clause names (the act template) — OURS, as a preposition over a thing and a clause is
+CONTENT_OF = {"That", "Act"}
 #: NO TAUGHT FORM: a norm or an ability over a clause, and a comparison, are written under a predicate of OURS — our
 #: head in the notation's spelling — and every claim that uses one says so in its detail (``own_heads``)
 WRAPPERS = {"Obligated", "Permitted", "Can", "Must", "Would"}
@@ -936,6 +948,11 @@ class _Clerk:
                     if told is None or self.target(told) in {self.target(z) for z in _symbols(content[1])}:
                         gone.update(id(x) for x in mine)          # asked / told someone to: the requesting, the act theirs
                         new[id(a)] = ["Requested", next(x[2] for x in mine if x[0] == "Agent"), content[1]]
+                elif t == "communication" and a[2] == "ask" and isinstance(content, list) and len(content) == 2 \
+                        and content[0] == "Whether" and _is_clause(content[1]) and mentions[_key(s)] == len(mine) \
+                        and sorted(h for h in heads if h != "Past") == ["Agent", "Member", "Theme"]:
+                    gone.update(id(x) for x in mine)              # asked whether, and no more is said of it: the asking
+                    new[id(a)] = ["Asked", next(x[2] for x in mine if x[0] == "Agent"), content[1]]
                 continue
             if a[0] == "Member" and self.kind(s) == "state" and (self.inst(s) or {}).get("t") in STATE_TEMPLATES:
                 head, first, second = STATE_TEMPLATES[self.inst(s)["t"]]
@@ -1317,6 +1334,9 @@ class _Clerk:
         if h == "Might" and len(a) == 2 and _is_clause(a[1]):   # might inside a clause: a possibility that is content
             out.append(["possibly", self.clause([a[1]], env)])
             return
+        if h == "Whether" and len(a) == 2 and _is_clause(a[1]):   # what a yes / no question asks about: content, ours
+            out.append([self.ours("whether", env), self.clause([a[1]], env)])
+            return
         if h in FOCUS and len(a) == 3 and self.kind(a[2]) == "event" and not _is_clause(a[1]):
             v, ev = self.event(a[2], env, out, events, order)
             ev["roles"].append([self.ours(head_word(h), env), v, self.ref(a[1], env)])
@@ -1353,6 +1373,9 @@ class _Clerk:
             return
         if h == "Requested":
             out.append(["requests", self.ref(a[1], env), self.clause([a[2]], env)])
+            return
+        if h == "Asked":
+            out.append(["asks", self.ref(a[1], env), self.clause([a[2]], env)])
             return
         if h == "Between" and len(a) == 4 and not any(_is_clause(x) for x in a[1:]):
             name = self.ours("between", env)
@@ -1573,8 +1596,8 @@ class _Clerk:
             else:
                 out.append([head_word(h), self.ref(a[1], env), self.ref(a[2], env)])
             return
-        if h in self.prepositions() and len(a) == 3 and _is_clause(a[2]) and not _is_clause(a[1]) \
-                and self.kind(a[1]) not in ("event", "state", "var"):   # a plan to mend the mill: a thing and a clause, ours
+        if (h in self.prepositions() or h in CONTENT_OF) and len(a) == 3 and _is_clause(a[2]) and not _is_clause(a[1]) \
+                and self.kind(a[1]) not in ("event", "state", "var"):   # a plan to mend the mill, the claim that …: a thing and a clause, ours
             out.append([self.ours(head_word(h), env), self.ref(a[1], env), self.clause([a[2]], env)])
             return
         if h in self.prepositions() and len(a) == 3 and _is_clause(a[2]) and self.kind(a[1]) in ("event", "state"):

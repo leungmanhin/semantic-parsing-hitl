@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "282ecb7055f19a6ab9bcdeea5210dce3b02264a4dec67f4e321fa68d84ad557c",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
   "item": {
     "id": "se689abfea9",
     "text": "The ferret slept. Therefore Yusra sang."
   },
+  "mode": "default",
   "usage": {
-    "input": 56506,
-    "output": 213,
-    "thinking": null,
-    "total": 56719,
-    "cached": 54457,
+    "input": 142889,
+    "output": 242,
+    "thinking": 361,
+    "total": 143492,
+    "cached": 140840,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -22,33 +23,36 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    }
+    },
+    "service_tier": "flex"
   },
   "raw_usage": {
-    "promptTokenCount": 56506,
-    "candidatesTokenCount": 213,
-    "totalTokenCount": 56719,
-    "cachedContentTokenCount": 54457,
+    "promptTokenCount": 142889,
+    "candidatesTokenCount": 242,
+    "totalTokenCount": 143492,
+    "cachedContentTokenCount": 140840,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 56506
+        "tokenCount": 142889
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 54457
+        "tokenCount": 140840
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 213
+        "tokenCount": 242
       }
-    ]
+    ],
+    "thoughtsTokenCount": 361,
+    "serviceTier": "flex"
   },
-  "raw_text": "{\"id\": \"se689abfea9\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"The ferret\"}, {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"sleep\", \"actor\": \"@x1\", \"tense\": \"past\", \"span\": \"The ferret slept\"}, {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"sing\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra sang\"}, {\"t\": \"link\", \"id\": \"k1\", \"head\": \"Therefore\", \"main\": \"@e1\", \"sub\": \"@e2\", \"span\": \"Therefore\"}], \"unmapped\": [], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"se689abfea9\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"The ferret\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"sleep\", \"actor\": \"@x1\", \"tense\": \"past\", \"span\": \"The ferret slept\"},\n    {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"sing\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra sang\"},\n    {\"t\": \"link\", \"id\": \"k1\", \"head\": \"Therefore\", \"main\": \"@e1\", \"sub\": \"@e2\", \"certainty\": \"certain\", \"span\": \"Therefore\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "se689abfea9",
     "instances": [
@@ -87,18 +91,20 @@
         "head": "Therefore",
         "main": "@e1",
         "sub": "@e2",
+        "certainty": "certain",
         "span": "Therefore"
       }
     ],
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "79893629ea5a1b2bda824f8f3750fda661e2a6b859302cbecd5389a48d33a9ea",
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
   "run": 2,
   "case": {
     "template": "link",
     "section": "held_out",
-    "index": 4,
+    "index": 5,
     "category": "positive",
     "text": "The ferret slept. Therefore Yusra sang.",
     "key": "e689abfea9"

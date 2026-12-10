@@ -363,6 +363,14 @@ examples:
         - {t: locative, id: l1, thing: "@n1", place: "@n2", head: LocatedIn, preposition: in, tense: present}
         - {t: superlative, id: s1, subject: "@n1", scale: old, class: locksmith, kind: most, predicative: true, tense: present, within: ["@l1"]}
     - category: positive
+      note: a phrase narrowing the class in the predicative form — the postmodifier written on the subject, listed in within
+      text: "Corvin is the youngest carpenter from Aldmoor."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: named-entity, id: n2, name: "Aldmoor"}
+        - {t: postmodifier, id: w1, noun: "@n1", head: From, object: "@n2"}
+        - {t: superlative, id: s1, subject: "@n1", scale: young, class: carpenter, kind: most, predicative: true, tense: present, within: ["@w1"]}
+    - category: positive
       note: a modifier inside the phrase narrows the class — the witness's props
       text: "Yusra bought the cheapest woollen quilt."
       instances:

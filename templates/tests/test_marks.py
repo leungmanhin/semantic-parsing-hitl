@@ -114,6 +114,16 @@ class TheEmitterSaysWhatAStatementIsWrittenFrom(unittest.TestCase):
                      {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@x1", "certainty": "certain", "span": ["a key", "it"]}])
         self.assertEqual(got, {"v2_patient": ["m1"], "c1_coref": ["m1"]})      # "it" has no gender to state
 
+    def test_an_attachment_no_statement_is_written_from_is_held_where_its_head_is_named(self):
+        quilt = {"t": "witness", "id": "x1", "class": "quilt", "span": "a quilt"}
+        there_is = {"t": "existential", "id": "e1", "thing": "@x1", "tense": "present", "span": "There is"}
+        self.assertEqual(holds([quilt, there_is]), {"x1_member": ["e1"]})      # the clause it reads is the witness's statement
+        got = holds([quilt, there_is, {"t": "modal", "id": "s1", "over": ["@x1"], "head": "Might", "surface": "might", "span": "might"}])
+        self.assertEqual(got, {"s1_might": ["x1", "e1"]})                      # sealed under a modal: where the witness is
+        strike = {"t": "witness", "id": "x1", "class": "strike", "eventive": True, "span": "a strike"}
+        got = holds([strike, {"t": "existential", "id": "e1", "event": "@x1", "tense": "past", "span": "There was"}])
+        self.assertEqual(got, {})                                              # with a statement of its own (Past) nothing is held
+
     def test_over_every_example_of_the_catalog_each_instance_reaches_a_statement(self):
         checked = 0
         for tid, t in CATALOG.items():

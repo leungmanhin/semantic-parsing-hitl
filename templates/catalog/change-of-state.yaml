@@ -22,7 +22,8 @@ trigger:
     fall and rise of a value (the fare fell) — or brought about by someone — Marisol broke the
     barrow, Odile melted the wax. Become, turn, get and go with a predicate (became a locksmith,
     turned red, got wet, went bad) name the state the subject comes to be in: record it as the
-    result. Make with a predicate on its object (made the wax soft, made Marisol uncomfortable)
+    result, and a degree word on it (got very wet) as `result_level`. Make with a predicate on
+    its object (made the wax soft, made Marisol uncomfortable)
     names the state the object comes to be in: the maker is the agent, the object the
     undergoer, the predicate the result. Appoint, elect, name and crown with a ROLE on their
     object, with or without as — elected Odile mayor, appointed Pieter as bursar, was named
@@ -74,6 +75,8 @@ slots:
               doc: "the thing that comes to be in the new state: the subject of an intransitive use, the object of a transitive one"}
   result:    {type: lemma, class: Class, required: false,
               doc: "the state the undergoer comes to be in, when the text names it: a class (became a locksmith → locksmith) or a property (got wet → wet, turned red → red)"}
+  result_level: {type: lemma, class: Level, required: false, only_when: "result",
+              doc: "a degree word on a result adjective, as written, lowercase (got very wet → very, turned slightly red → slightly, got almost full → almost); a phrase as one snake_case symbol (a_bit)"}
   tense:     {type: enum, values: [past, present, future], required: true,
               doc: "the clause's tense; present is recorded, not inferred"}
   aspect:    {type: enum, values: [simple, progressive, perfect, perfect_progressive, about_to, due_to, would, going_to], required: false, default: simple,
@@ -88,6 +91,9 @@ emits:
   - atom: "(Patient @id {undergoer})"
   - atom: "(Result @id (Member {undergoer} {result}))"          # the change, linked to its outcome
     if_filled: result
+    when: "result_level != almost and result_level != nearly and result_level != all_but"   # an approximator: the outcome is not the state itself
+  - atom: "(Result @id (Degree {undergoer} {result} {result_level}))"   # a degree word on the result: the outcome's degree, beside it
+    if_filled: result_level
   - atom: "(Past @id)"
     when: "tense == past or aspect == perfect or aspect == perfect_progressive"
   - atom: "(Future @id)"
@@ -107,6 +113,14 @@ notes:
     outcome as a standing fact. "Became a locksmith" says what the change was into, not that
     it still holds: that the outcome holds afterwards is a background rule at confidence 0.9,
     revisable by a later change, as the completions of a transfer or a motion are.
+  - >-
+    A degree word on a result adjective grades the outcome, as the degree template grades a
+    property: "got very cold" is (Result e (Member x cold)) and (Result e (Degree x cold very)), the
+    degree word kept as written and declared a Level; an approximator (got almost full) gives
+    the Degree term alone, since the outcome is not the state itself. The first Result term is the
+    one it was before the slot, so whatever reads it (the background rule result_holds) reads it
+    as before; that the DEGREE holds afterwards is derived by no rule yet. A degree adverb on the
+    change itself (fell sharply) is an extent on the event, never this slot.
 
 depends_on: [named-entity, witness, group]
 composes_with: [negation, modal, time, location]
@@ -294,3 +308,66 @@ examples:
         - {t: change-of-state, id: e1, verb: appoint, undergoer: "@n1", result: archivist, tense: past}
       unmapped:
         - {span: "chief", code: G00}
+    - category: positive
+      note: two coordinated roles after an appointing verb — one change per role, as for coordinated predicate nouns
+      text: "Lamine was named steward and treasurer."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: change-of-state, id: e1, verb: name, undergoer: "@n1", result: steward, tense: past}
+        - {t: change-of-state, id: e2, verb: name, undergoer: "@n1", result: treasurer, tense: past}
+    - category: positive
+      note: a degree word on the result adjective — the outcome and its degree, two Result terms
+      text: "The gate got very muddy."
+      instances:
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: change-of-state, id: e1, verb: get, undergoer: "@x1", result: muddy, result_level: very, tense: past}
+    - category: scoped
+      note: the same clause denied — the outcome and its degree denied together
+      text: "The gate did not get very muddy."
+      instances:
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: change-of-state, id: e1, verb: get, undergoer: "@x1", result: muddy, result_level: very, tense: past}
+        - {t: negation, id: s1, over: ["@e1"]}
+    - category: positive
+      note: the same clause asked — a yes / no question
+      text: "Did the gate get very muddy?"
+      instances:
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: change-of-state, id: e1, verb: get, undergoer: "@x1", result: muddy, result_level: very, tense: past}
+        - {t: question, id: a1}
+    - category: positive
+      note: a definite plural with a noun before it, each member — a degree word on the result
+      text: "The barn quilts got very dusty."
+      instances:
+        - {t: group, id: g1, class: quilt, definite: true, mods: [barn]}
+        - {t: change-of-state, id: e1, verb: get, undergoer: "@g1", result: dusty, result_level: very, tense: past}
+        - {t: distribution, id: r1, group: "@g1", over: ["@e1"]}
+    - category: positive
+      note: an approximator on the result — its degree alone, the state itself not stated
+      text: "The quilt turned almost black."
+      instances:
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: change-of-state, id: e1, verb: turn, undergoer: "@x1", result: black, result_level: almost, tense: past}
+    - category: positive
+      note: make with a graded predicate on its object
+      text: "Ottoline made the porridge very thick."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: porridge, definite: true}
+        - {t: change-of-state, id: e1, verb: make, agent: "@n1", undergoer: "@x1", result: thick, result_level: very, tense: past}
+    - category: positive
+      note: the future; too with no consequence
+      text: "The shed will get too hot."
+      instances:
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: change-of-state, id: e1, verb: get, undergoer: "@x1", result: hot, result_level: too, tense: future}
+    - category: contrast
+      note: a degree adverb on the change itself — an extent on the event, no result_level
+      text: "The tariff rose considerably."
+      instances:
+        - {t: witness, id: x1, class: tariff, definite: true}
+        - {t: change-of-state, id: e1, verb: rise, undergoer: "@x1", tense: past}
+        - {t: extent, id: a1, event: "@e1", level: considerably}
+    - category: abstain
+      text: "The stew is too hot."
+      expected: {abstain: true, template: degree}                     # a graded property with no change: the degree template

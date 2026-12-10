@@ -80,9 +80,11 @@ ROUNDS = 8                                                # pieces left out of o
 UP = {("conditional", "over"), ("conditional-property", "over"), ("generic", "over"), ("distribution", "over"),
       ("frequency", "over"), ("evidential", "over"), ("hedge", "over"), ("alternative", "options")}
 # … and those where it does not, or not with every verb: a condition, a class ranged over, a denial, a counterfactual,
-# what is said, thought, wanted, feared, caused, begun or stopped, a command, a norm, a permission, an aim, options
-NOT_UP = {("adjective-complement", "complement"), ("aspectual", "complement"), ("attitude", "content"),
-          ("causative", "complement"), ("communication", "content"), ("conditional", "condition"),
+# what is said, thought, wanted, feared, caused, begun or stopped, a command, a norm, a permission, an aim, options,
+# what is asked or wondered about, the clause an act is
+NOT_UP = {("act", "clause"), ("adjective-complement", "complement"), ("aspectual", "complement"), ("attitude", "content"),
+          ("attitude", "question"), ("causative", "complement"), ("communication", "content"),
+          ("communication", "question"), ("conditional", "condition"),
           ("conditional", "ranges"), ("conditional-property", "condition"), ("conditional-property", "ranges"),
           ("control", "complement"), ("counterfactual", "antecedent"), ("counterfactual", "consequent"),
           ("frequency", "occasion"), ("frequency", "ranges"), ("frequency", "restrictor"), ("generic", "condition"),
@@ -93,7 +95,7 @@ NOT_UP = {("adjective-complement", "complement"), ("aspectual", "complement"), (
 WORD_LISTS = ("witness", "group", "named-entity", "copular", "oblique", "postmodifier", "time")
 # an attachment or a link that only ADDS to what its head states: the rest follows without it (in an upward place) …
 ADDS = {"time", "time-relation", "location", "direction", "manner", "adjunct", "particle", "oblique", "postmodifier",
-        "coref", "link", "focus", "purpose"}
+        "coref", "link", "focus", "purpose", "existential"}
 # … but not under these heads (an exception, a rate), and not these, which say HOW FAR the claim holds
 QUALIFYING_HEADS = ("Except", "Per")
 QUALIFIES = {"extent", "habitual", "reciprocal", "frequency", "revision"}   # (a revision takes a claim back: it adds nothing)

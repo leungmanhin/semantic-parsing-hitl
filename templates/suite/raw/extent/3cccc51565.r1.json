@@ -1,0 +1,105 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s3cccc51565",
+    "text": "The shed was too near the pond."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142889,
+    "output": 265,
+    "thinking": 560,
+    "total": 143714,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142889,
+    "candidatesTokenCount": 265,
+    "totalTokenCount": 143714,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142889
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 265
+      }
+    ],
+    "thoughtsTokenCount": 560,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s3cccc51565\",\n  \"instances\": [\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"shed\",\n      \"definite\": true,\n      \"span\": \"The shed\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x2\",\n      \"class\": \"pond\",\n      \"definite\": true,\n      \"span\": \"the pond\"\n    },\n    {\n      \"t\": \"locative\",\n      \"id\": \"l1\",\n      \"thing\": \"@x1\",\n      \"place\": \"@x2\",\n      \"head\": \"Near\",\n      \"preposition\": \"near\",\n      \"tense\": \"past\",\n      \"span\": \"The shed was too near the pond\"\n    },\n    {\n      \"t\": \"extent\",\n      \"id\": \"a1\",\n      \"event\": \"@l1\",\n      \"level\": \"too\",\n      \"span\": \"too\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s3cccc51565",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "shed",
+        "definite": true,
+        "span": "The shed"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "pond",
+        "definite": true,
+        "span": "the pond"
+      },
+      {
+        "t": "locative",
+        "id": "l1",
+        "thing": "@x1",
+        "place": "@x2",
+        "head": "Near",
+        "preposition": "near",
+        "tense": "past",
+        "span": "The shed was too near the pond"
+      },
+      {
+        "t": "extent",
+        "id": "a1",
+        "event": "@l1",
+        "level": "too",
+        "span": "too"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "extent",
+    "section": "held_out",
+    "index": 22,
+    "category": "positive",
+    "text": "The shed was too near the pond.",
+    "key": "3cccc51565"
+  }
+}

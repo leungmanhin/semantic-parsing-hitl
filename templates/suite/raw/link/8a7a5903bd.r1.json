@@ -1,0 +1,95 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "0093822ab0bcfedf78aa8996714b16d542cadce1207de0f18a4473f984f2ca19",
+  "item": {
+    "id": "s8a7a5903bd",
+    "text": "However, the heron flew."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 142889,
+    "output": 158,
+    "thinking": 358,
+    "total": 143405,
+    "cached": 139264,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 142889,
+    "candidatesTokenCount": 158,
+    "totalTokenCount": 143405,
+    "cachedContentTokenCount": 139264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 142889
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 139264
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 158
+      }
+    ],
+    "thoughtsTokenCount": 358,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s8a7a5903bd\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"heron\", \"definite\": true, \"span\": \"the heron\"},\n    {\"t\": \"motion\", \"id\": \"e1\", \"verb\": \"fly\", \"mover\": \"@x1\", \"tense\": \"past\", \"span\": \"the heron flew\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"However\", \"code\": \"G05\", \"construction\": \"A connective at the start of the text with no first clause to relate.\"}\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s8a7a5903bd",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "heron",
+        "definite": true,
+        "span": "the heron"
+      },
+      {
+        "t": "motion",
+        "id": "e1",
+        "verb": "fly",
+        "mover": "@x1",
+        "tense": "past",
+        "span": "the heron flew"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "However",
+        "code": "G05",
+        "construction": "A connective at the start of the text with no first clause to relate."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "96152a378b8ed2e197521b387bdb1c4ac732cd05e135ef2cdc3ecc4b2d42d821",
+  "manifest_id": "b54c1a940c50",
+  "run": 1,
+  "case": {
+    "template": "link",
+    "section": "held_out",
+    "index": 38,
+    "category": "abstain",
+    "text": "However, the heron flew.",
+    "key": "8a7a5903bd"
+  }
+}
