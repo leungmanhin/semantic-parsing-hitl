@@ -4,6 +4,7 @@
 The instruction set is the generated catalog prompt (templates/generated/PROMPT_CATALOG.txt by
 default); the sentence is sent as one item; the model's JSON object (instances, unmapped spans,
 issues) is printed.  Providers are pluggable: one small class per provider, selected by name.
+A text of several sentences is parsed sentence by sentence: SENTENCE BY SENTENCE, at the end.
 
     python semantic-parse.py "Teodor gave Yusra a thermos."
     python semantic-parse.py "…" --provider google --model gemini-2.5-flash --effort low
@@ -55,6 +56,68 @@ Exit status: 0 the reply is a JSON object that validates; 3 it has validation fi
 that only advises — a content word no span reaches — is printed and does not count; in the improvise
 mode: 3 only when nothing of the reply could be read, whatever the findings); 2 it is not
 valid JSON (the raw text is printed); 1 a request failed.
+
+SENTENCE BY SENTENCE.  This script parses ONE sentence.  A text of several sentences is parsed one
+sentence at a time by templates/tmpl/blocks.py: it calls ``parse_sentence`` once per sentence and
+sends, before the sentence, the EARLIER sentences of its text with the instances they were given
+(the CONTEXT), so that a sentence can refer to what came before it — the link of a second
+sentence's "it" names the quilt of the first as ``"@s1.x1"`` — and it turns the replies into one
+record per sentence: what that sentence adds to what its text had stated so far.
+
+  1. THE SELECTION: a JSON-lines file with one sentence per row.  ``id`` names the sentence (unique
+     in the file); the rows that share ``doc`` are one text, read in ``sent`` order (a row without
+     ``doc`` is a text of its own); ``dataset`` is optional and keeps the texts of two sources apart:
+
+         {"id": "n7-1", "doc": "n7", "sent": 1, "text": "Lamine sold a quilt."}
+         {"id": "n7-2", "doc": "n7", "sent": 2, "text": "It was blue."}
+
+  2. PARSE IT, from templates/ — the provider flags, ``--mode`` and the keys are this script's:
+
+         cd templates
+         python -m tmpl.blocks parse --sample notes.jsonl --out notes.parsed.jsonl --dry-run     # count the calls, call nothing
+         python -m tmpl.blocks parse --sample notes.jsonl --out notes.parsed.jsonl --provider google --model <name>
+
+     A provider that can be primed (google) is sent the catalog alone once first, so that the
+     calls read it from the cache (``--no-prime``: not).  Sentence k is asked only when sentence
+     k−1 has its reply; ``--workers N`` reads N texts at a time, never two sentences of one text.
+     Every reply is appended to the ``--out`` file as it arrives: the row with ``reply``, the run
+     record that ``--out`` gives above.  THE COMMAND RESUMES: run again, it asks only for what has
+     no stored reply (a reply counts when it was made under the same context and in the same
+     mode), and a sentence whose call failed holds the rest of its text back until then.  That
+     command exits with 3 when the account cannot pay (what is left waits for the next run) and
+     with 2 when the prompt file is older than the catalog (render it first: python -m
+     tmpl.render_prompt).
+
+  3. READ THE RECORDS:
+
+         python -m tmpl.blocks records --sample notes.jsonl --parsed notes.parsed.jsonl [--doc n7]
+
+     prints each sentence under ``== <doc> s<k> (available from s<k>) <status> · <the sentence>``
+     with the statements it adds — one symbol table per text, so the quilt of sentence 1 is
+     ``sk_quilt_1`` in every later sentence — and, marked as such, the earlier statements it
+     SUPERSEDES, a REVISION the text itself makes, what a question ASKS, the UNMAPPED spans and
+     each FINDING (in the improvise mode also the parser's notes and what was LEFT OUT).  A
+     program reads the same records through ``tmpl.blocks``:
+
+         import json
+         from tmpl import blocks                                                # templates/ on sys.path
+         rows = [json.loads(line) for line in open("notes.jsonl", encoding="utf-8")]
+         for block in blocks.blocks_of(rows):                                   # one text
+             prior, _ = blocks.walk(block, blocks.read_replies("notes.parsed.jsonl"))
+             records = blocks.block_records(prior, reference_time="2026-03-14")   # the text's date, when known
+             for rec in records:
+                 print(rec["k"], rec["status"], rec["statements"], rec["supersedes"], rec["findings"])
+
+     ``blocks.standing(records, k)`` is what the text states once sentence k is read.  The header
+     of templates/tmpl/blocks.py describes a record field by field, and templates/README.md shows
+     how each record is lowered and loaded into an engine as its sentence becomes available.
+
+A caller whose sentences ARRIVE one at a time (a conversation, a log) makes the same calls itself:
+``context = blocks.context_section(prior)`` over the sentences read so far — each ``{"k", "text",
+"instances"}``, its instances renamed for the text by ``blocks.qualify(instances, k)`` — and then
+``parse_sentence(text, args, item_id, context=context or None)``, with ``args`` the namespace of
+the provider flags above (``add_provider_args``, ``add_mode_arg``) and ``dry_run``; ``blocks.walk``
+and ``blocks.parse`` are that loop over stored replies.
 """
 from __future__ import annotations
 

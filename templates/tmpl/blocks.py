@@ -92,7 +92,7 @@ stored reply). Only the sentence's OWN instances are ever left out: a piece that
 instance, or move one into another scope, leaves the sentence refused whole, as a default-mode sentence always is.
 
     python -m tmpl.blocks parse --sample SEL.jsonl --out OUT.parsed.jsonl [provider flags]   # walk the blocks in order
-    python -m tmpl.blocks records --parsed OUT.parsed.jsonl [--doc DOC]                      # the per-sentence records
+    python -m tmpl.blocks records --sample SEL.jsonl --parsed OUT.parsed.jsonl [--doc DOC]   # the per-sentence records
 """
 from __future__ import annotations
 
