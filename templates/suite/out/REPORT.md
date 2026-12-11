@@ -1,10 +1,10 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 90b831fcd84280a5) · manifest 723cc0c7f91a · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 6ce40d66d7322807) · manifest b67942964ce2 · type check: ran
 
 ## Catalog checks
 
-1914 examples checked; findings: 0
+1927 examples checked; findings: 0
 
 Sentences two templates claim with the same expected atoms (composition, fine):
 - "Ottoline bought the quilt for forty euros." — acquisition, measure
@@ -584,13 +584,13 @@ Mismatches: none
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 11 | 33 | 33 | 33 | 33 |
+| positive | 11 | 33 | 33 | 27 | 27 |
 | scoped | 1 | 3 | 3 | 3 | 3 |
 | optional | 1 | 3 | 3 | 3 | 3 |
 | abstain | 3 | 9 | 0 (false fires) | – | 9 |
 
 - selection: fire cases fired 39/39 · abstain cases false fires 0/9
-- fill: exact 39/39 among fires
+- fill: exact 33/39 among fires
 - stability: pairwise agreement 1.0 (16 cases, 48 pairs), unanimous 16/16
 - type check: 48/48 emitted parses type
 - graph lints: none
@@ -604,7 +604,13 @@ Abstain cases (what the parser did, per run):
 - "Yusra gave up." (target `activity`): r1 target_fired [activity×1, named-entity×1] · r2 target_fired [activity×1, named-entity×1] · r3 target_fired [activity×1, named-entity×1]
 - "The clerk who laughed left." (target `activity`): r1 target_fired [activity×1, motion×1, witness×1] · r2 target_fired [activity×1, motion×1, witness×1] · r3 target_fired [activity×1, motion×1, witness×1]
 
-Mismatches: none
+Mismatches:
+- positive · "Bring a ladder and a rope. Wash them." · r1: atoms differ · only expected: `Implication/(PartOf $x sk_them_*) (STV 1.0 0.9)`, `Implication/Directive/And/(Member _ wash) (STV 1.0 0.9)`, `Implication/Directive/And/(Patient _ $x) (STV 1.0 0.9)`, `Implication/Directive/And/Member/(sk_wash $x) (STV 1.0 0.9)`, `Implication/Directive/And/Patient/(sk_wash $x) (STV 1.0 0.9)` · kinds: ?, core-link, relation, role
+- positive · "Bring a ladder and a rope. Wash them." · r2: atoms differ · only expected: `Implication/(PartOf $x sk_them_*) (STV 1.0 0.9)`, `Implication/Directive/And/(Member _ wash) (STV 1.0 0.9)`, `Implication/Directive/And/(Patient _ $x) (STV 1.0 0.9)`, `Implication/Directive/And/Member/(sk_wash $x) (STV 1.0 0.9)`, `Implication/Directive/And/Patient/(sk_wash $x) (STV 1.0 0.9)` · kinds: ?, core-link, relation, role
+- positive · "Bring a ladder and a rope. Wash them." · r3: atoms differ · only expected: `Implication/(PartOf $x sk_them_*) (STV 1.0 0.9)`, `Implication/Directive/And/(Member _ wash) (STV 1.0 0.9)`, `Implication/Directive/And/(Patient _ $x) (STV 1.0 0.9)`, `Implication/Directive/And/Member/(sk_wash $x) (STV 1.0 0.9)`, `Implication/Directive/And/Patient/(sk_wash $x) (STV 1.0 0.9)` · kinds: ?, core-link, relation, role
+- positive · "Teodor ate a loaf and a pear and liked them." · r1: atoms differ · only expected: `Implication/(PartOf $x sk_them_*) (STV 1.0 0.9)`, `Implication/And/(Experiencer _ sk_teodor_*) (STV 1.0 0.9)`, `Implication/And/(Member _ like) (STV 1.0 0.9)`, `Implication/And/(Stimulus _ $x) (STV 1.0 0.9)`, `Implication/And/Experiencer/(sk_like $x) (STV 1.0 0.9)`, `Implication/And/Member/(sk_like $x) (STV 1.0 0.9)`, `Implication/And/Past/(sk_like $x) (STV 1.0 0.9)`, `Implication/And/Stimulus/(sk_like $x) (STV 1.0 0.9)` · kinds: ?, core-link, relation, role
+- positive · "Teodor ate a loaf and a pear and liked them." · r2: atoms differ · only expected: `Implication/(PartOf $x sk_them_*) (STV 1.0 0.9)`, `Implication/And/(Experiencer _ sk_teodor_*) (STV 1.0 0.9)`, `Implication/And/(Member _ like) (STV 1.0 0.9)`, `Implication/And/(Stimulus _ $x) (STV 1.0 0.9)`, `Implication/And/Experiencer/(sk_like $x) (STV 1.0 0.9)`, `Implication/And/Member/(sk_like $x) (STV 1.0 0.9)`, `Implication/And/Past/(sk_like $x) (STV 1.0 0.9)`, `Implication/And/Stimulus/(sk_like $x) (STV 1.0 0.9)` · kinds: ?, core-link, relation, role
+- positive · "Teodor ate a loaf and a pear and liked them." · r3: atoms differ · only expected: `Implication/(PartOf $x sk_them_*) (STV 1.0 0.9)`, `Implication/And/(Experiencer _ sk_teodor_*) (STV 1.0 0.9)`, `Implication/And/(Member _ like) (STV 1.0 0.9)`, `Implication/And/(Stimulus _ $x) (STV 1.0 0.9)`, `Implication/And/Experiencer/(sk_like $x) (STV 1.0 0.9)`, `Implication/And/Member/(sk_like $x) (STV 1.0 0.9)`, `Implication/And/Past/(sk_like $x) (STV 1.0 0.9)`, `Implication/And/Stimulus/(sk_like $x) (STV 1.0 0.9)` · kinds: ?, core-link, relation, role
 
 ## counterfactual — held_out
 
@@ -1573,13 +1579,13 @@ Mismatches: none
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 33 | 99 | 99 | 99 | 99 |
+| positive | 33 | 99 | 99 | 96 | 96 |
 | contrast | 1 | 3 | 3 | 3 | 3 |
 | scoped | 4 | 12 | 12 | 12 | 12 |
 | abstain | 12 | 36 | 0 (false fires) | – | 36 |
 
 - selection: fire cases fired 114/114 · abstain cases false fires 0/36
-- fill: exact 114/114 among fires
+- fill: exact 111/114 among fires
 - stability: pairwise agreement 1.0 (50 cases, 150 pairs), unanimous 50/50
 - type check: 147/147 emitted parses type
 - graph lints: none
@@ -1602,7 +1608,10 @@ Abstain cases (what the parser did, per run):
 - "Lamine washed the quilt of Teodor." (target `witness`): r1 target_fired [activity×1, named-entity×2, witness×1] · r2 target_fired [activity×1, named-entity×2, witness×1] · r3 target_fired [activity×1, named-entity×2, witness×1]
 - "Yusra went to the market to buy a thermos." (target `purpose`): r1 target_fired [acquisition×1, motion×1, named-entity×1, purpose×1, witness×2] · r2 target_fired [acquisition×1, motion×1, named-entity×1, purpose×1, witness×2] · r3 target_fired [acquisition×1, motion×1, named-entity×1, purpose×1, witness×2]
 
-Mismatches: none
+Mismatches:
+- positive · "The story that they are giants is untrue." · r1: atoms differ · only expected: `That/And/(Member sk_they_* giant)`, `That/And/Implication/(Member $x giant)`, `That/And/Implication/(PartOf $x sk_they_*)` · only parse: `That/(Member sk_they_* giant)` · kinds: core-link, relation
+- positive · "The story that they are giants is untrue." · r2: atoms differ · only expected: `That/And/(Member sk_they_* giant)`, `That/And/Implication/(Member $x giant)`, `That/And/Implication/(PartOf $x sk_they_*)` · only parse: `That/(Member sk_they_* giant)` · kinds: core-link, relation
+- positive · "The story that they are giants is untrue." · r3: atoms differ · only expected: `That/And/(Member sk_they_* giant)`, `That/And/Implication/(Member $x giant)`, `That/And/Implication/(PartOf $x sk_they_*)` · only parse: `That/(Member sk_they_* giant)` · kinds: core-link, relation
 
 ## psych — held_out
 

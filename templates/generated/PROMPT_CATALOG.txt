@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 07120cfeb9c9d5a3 · 70 templates
+catalog sha256 82e15f7b88611e22 · 70 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -8059,22 +8059,26 @@ Not this template. TEXT: Badgers are curious. — use `class-statement`.
 ### distribution — A predication over a group holds of each member
 
 When: A clause whose subject or object is a group (a plural noun phrase, or a portion of one —
-most of the badgers, two of the blankets) and whose predicate holds of each member on its own:
-the badgers are curious (each is), several students laughed (each did), the pupils did not laugh
-(none did). The instance names the group and the predication over it, and nothing else. When
-that predication stands INSIDE A SCOPE, the rule goes where the scope puts it. Under a negation,
-a modal or a command (did not laugh, might be crooked, wash both barrows) name the SCOPE
-instance instead of the predication: each member did not, might, is to be. Inside what someone
-believes or reports (Femke thinks the potters each left, Ludo said that both storks left) the
-instance names the predication as usual and is itself part of that clause: list it in the
-belief's or the report's `content` beside the predication. Never leave it outside a scope that
-holds its predication: it would state of each member, as a fact, what the text only denies, asks
-for, believes or reports. Do not add it for a collective predicate: surrounded the granary,
-carried the barrow together, met, gathered, outnumbered. A floating both, each or all on a group
-or a plural pronoun (the potters each left, they both sang) is this instance; both or each on
-coordinated names (both Femke and Ludo left) adds nothing, and the word is not reported. Both,
-each or apiece on a MEASURED group (both barrows weigh 9 kilograms, the barrows weigh 9
-kilograms each) is this instance too, over the measure: the figure is each member's.
+most of the badgers, two of the blankets) or a PLURAL PRONOUN (they, them, we, us — not a they
+for ONE person, as in someone … they) and whose predicate holds of each member on its own: the
+badgers are curious (each is), several students laughed (each did), the pupils did not laugh
+(none did), a kettle and a lamp … they were dented (each was). The instance names the group —
+for a pronoun, its mention — and the predication over it, and nothing else. When that
+predication stands INSIDE A SCOPE, the rule goes where the scope puts it. Under a negation, a
+modal or a command (did not laugh, might be crooked, wash both barrows) name the SCOPE instance
+instead of the predication: each member did not, might, is to be. Inside what someone believes
+or reports (Femke thinks the potters each left, Ludo said that both storks left) the instance
+names the predication as usual and is itself part of that clause: list it in the belief's or the
+report's `content` beside the predication. In a rule's consequence (if it rains, the potters
+leave) it is listed in the same way, in the rule's `over` beside the predication; a predication
+in a rule's condition gets none. Never leave it outside a scope that holds its predication: it
+would state of each member, as a fact, what the text only denies, asks for, believes or reports.
+Do not add it for a collective predicate: surrounded the granary, carried the barrow together,
+met, gathered, outnumbered. A floating both, each or all on a group or a plural pronoun (the
+potters each left, they both sang) is this instance; both or each on coordinated names (both
+Femke and Ludo left) adds nothing, and the word is not reported. Both, each or apiece on a
+MEASURED group (both barrows weigh 9 kilograms, the barrows weigh 9 kilograms each) is this
+instance too, over the measure: the figure is each member's.
 
 Not this template:
 - a collective predicate — surrounded, gathered, met, outnumbered, carried it together: holds of
@@ -8092,7 +8096,8 @@ Slots:
 - `t` (required): "distribution"
 - `id` (required; your label for this instance): your label for the rule.
 - `group` (required; "@id" of a referent instance, or a bare lemma for a non-specific filler):
-  the group instance's id, or a portion's.
+  the group instance's id, or a portion's; for a plural pronoun the id in the pronoun's own slot
+  (its mention, or the referent a rule binds it to).
 - `over` (required; a list of "@id" of the instances that state the clause): the predication
   over the group — or, under a negation, a modal or a command, the id of that SCOPE instance
   instead (a predication inside a belief or a report is named as usual, and that belief or
@@ -8141,6 +8146,31 @@ The program renders these instances as:
     (Member sk_think_1 think)
     (Experiencer sk_think_1 sk_femke_1)
     (Theme sk_think_1 (And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_group_1) (Past sk_leave_1) (Implication (PartOf $x sk_group_1) (And (Member (sk_leave $x) leave) (Agent (sk_leave $x) $x) (Past (sk_leave $x))))))
+
+Example (a plural pronoun as the group — the instance names the pronoun's mention, and the link to the group stays a link). TEXT: The storks arrived. They were thirsty.
+
+Instances:
+
+    [
+      {"t": "group", "id": "g1", "class": "stork", "definite": true, "span": "The storks"},
+      {"t": "motion", "id": "e1", "verb": "arrive", "mover": "@g1", "tense": "past", "span": "The storks arrived"},
+      {"t": "distribution", "id": "d1", "group": "@g1", "over": ["@e1"], "span": "The storks arrived"},
+      {"t": "mention", "id": "p1", "word": "they", "span": "They"},
+      {"t": "coref", "id": "k1", "mention": "@p1", "antecedent": "@g1", "certainty": "certain", "span": ["The storks", "They"]},
+      {"t": "copular", "id": "c1", "subject": "@p1", "predicate": "thirsty", "form": "adjective", "tense": "past", "span": "They were thirsty"},
+      {"t": "distribution", "id": "d2", "group": "@p1", "over": ["@c1"], "span": "They were thirsty"}
+    ]
+
+The program renders these instances as:
+
+    (GroupOf sk_group_1 stork)
+    (Member sk_arrive_1 arrive)
+    (Agent sk_arrive_1 sk_group_1)
+    (Past sk_arrive_1)
+    (Implication (PartOf $x sk_group_1) (And (Member (sk_arrive $x) arrive) (Agent (sk_arrive $x) $x) (Past (sk_arrive $x))))
+    (Coref sk_they_1 sk_group_1)
+    (Past (Member sk_they_1 thirsty))
+    (Implication (PartOf $x sk_they_1) (Past (Member $x thirsty)))
 
 Not this template. TEXT: Three badgers surrounded the granary. — use `group`.
 
@@ -8437,7 +8467,9 @@ TAKES UP SEVERAL SEPARATE THINGS (Odile washed a kettle and a lamp and dried the
 kettle and the lamp together) is none of those things: write one instance per thing, each with
 `part: true` — the thing is ONE OF those the pronoun covers — and never a plain link to each,
 which would say that the pronoun is that thing and so make the two things one. A plural pronoun
-for ONE group (the potters … they) is a plain link to the group, as usual.
+for ONE group (the potters … they) is a plain link to the group, as usual. Either way, what is
+said of the pronoun and holds of each of them (dried them, they were tired) also gets a
+distribution instance over the pronoun's mention.
 
 Forms:
 - <N> … <pronoun>
@@ -8531,7 +8563,7 @@ The program renders these instances as:
     (Past sk_leave_1)
     (Coref sk_marisol_2 sk_marisol_1)
 
-Example (a plural pronoun for two separate things — one instance per thing with part true, so neither thing is said to be the other). TEXT: Pieter washed a kettle and a lamp and dried them.
+Example (a plural pronoun for two separate things — one instance per thing with part true, so neither thing is said to be the other; each was dried, so a distribution over the pronoun). TEXT: Pieter washed a kettle and a lamp and dried them.
 
 Instances:
 
@@ -8544,7 +8576,8 @@ Instances:
       {"t": "mention", "id": "m1", "word": "them", "span": "them"},
       {"t": "activity", "id": "v3", "verb": "dry", "actor": "@n1", "patient": "@m1", "tense": "past", "span": "dried them"},
       {"t": "coref", "id": "c1", "mention": "@m1", "antecedent": "@x1", "certainty": "certain", "part": true, "span": ["a kettle", "them"]},
-      {"t": "coref", "id": "c2", "mention": "@m1", "antecedent": "@x2", "certainty": "certain", "part": true, "span": ["a lamp", "them"]}
+      {"t": "coref", "id": "c2", "mention": "@m1", "antecedent": "@x2", "certainty": "certain", "part": true, "span": ["a lamp", "them"]},
+      {"t": "distribution", "id": "d1", "group": "@m1", "over": ["@v3"], "span": "dried them"}
     ]
 
 The program renders these instances as:
@@ -8566,6 +8599,7 @@ The program renders these instances as:
     (Past sk_dry_1)
     (PartOf sk_kettle_1 sk_them_1)
     (PartOf sk_lamp_1 sk_them_1)
+    (Implication (PartOf $x sk_them_1) (And (Member (sk_dry $x) dry) (Agent (sk_dry $x) sk_pieter_1) (Patient (sk_dry $x) $x) (Past (sk_dry $x))))
 
 Not this template. TEXT: Marisol laughed. — use `activity`.
 

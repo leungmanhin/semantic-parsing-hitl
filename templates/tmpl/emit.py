@@ -170,7 +170,8 @@ or its own ``truth:`` in the same grammar when its strength follows a slot (a li
 a fact: the unit a measure is understood in).
 
 Variables.  ``mints: {variable: true}`` mints ``$x``, ``$y``, ``$z`` … in instance order: the
-range of a quantified rule.  ``skolemize: true`` on a ``refs`` slot replaces, inside that slot's
+range of a quantified rule (from ``$y`` when the reply holds a distribution, whose member is ``$x``; a rule
+nested with a distribution leaves ``$x`` to it in the same way: ``member_variable``).  ``skolemize: true`` on a ``refs`` slot replaces, inside that slot's
 bundle, every non-rigid minted symbol (an event, an indefinite witness or group) by a skolem
 function of the variables in scope — the bound variable of ``bind`` and the variables of the
 ranges the instance references — so each instance of the range gets its own event and its own
@@ -2006,6 +2007,24 @@ class _Emitter:
             todo.extend(atts)
         return out
 
+    def member_variable(self, scope_iid: str) -> set:
+        """``{"$x"}`` when this scope's rule and a distribution's rule are NESTED — the distribution is rendered inside
+        the scope (if a ferret escapes, the wardens leave: the per-member rule is part of the consequence) or the
+        scope inside the distribution's bundle (each warden leaves if a ferret escapes) — and the empty set otherwise.
+        A distribution's shape names each member ``$x``; a rule nested with one takes its own variables from the names
+        after it, or the two would be read as one: (PartOf $x <group>) said of the ferret."""
+        def reach(iid: str) -> set:
+            r = self.by_id[iid]
+            refs = [x for s, sp in (self.cat[r["t"]].get("slots") or {}).items() if sp["type"] == "refs"
+                    for x in (r.get(s) or []) if is_ref(x) and x[1:] in self.by_id]
+            return set(self.inside(refs, iid))
+        binders = [r["id"] for r in self.insts if r["id"] != scope_iid
+                   and any(sp.get("bind") for sp in (self.cat[r["t"]].get("slots") or {}).values())]
+        if not binders:
+            return set()
+        mine = reach(scope_iid)
+        return {"$x"} if any(b in mine or scope_iid in reach(b) for b in binders) else set()
+
     def event_variables(self, scope_iid: str) -> tuple[dict, list]:
         """The scope instance's ``as_variable`` predications mapped to the event variables ``$e``,
         ``$e2`` …, and their non-rigid participants (an indefinite object, a group) mapped to free
@@ -2019,7 +2038,7 @@ class _Emitter:
         inst = self.by_id[scope_iid]
         mapping: dict[str, str] = {}
         evars: list[str] = []
-        used = {str(s) for s in self.sym.values() if isinstance(s, str) and s.startswith("$")}
+        used = {str(s) for s in self.sym.values() if isinstance(s, str) and s.startswith("$")} | self.member_variable(scope_iid)
         free = [v for v in VARIABLES if v not in used]
         svars: list[str] = []
         pvars: list[str] = []
@@ -2092,7 +2111,8 @@ class _Emitter:
         there."""
         inst = self.by_id[scope_iid]
         out: dict[str, str] = {}
-        used = {str(s) for s in self.sym.values() if isinstance(s, str) and s.startswith("$")} | {str(v) for v in mapping.values()}
+        used = {str(s) for s in self.sym.values() if isinstance(s, str) and s.startswith("$")} | {str(v) for v in mapping.values()} \
+            | self.member_variable(scope_iid)
         free = [v for v in VARIABLES if v not in used]
         homed = self.homed_in.get(scope_iid, [])
 

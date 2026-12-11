@@ -31,7 +31,8 @@ trigger:
     instance per thing, each with `part: true` — the thing is ONE OF those the pronoun covers —
     and never a plain link to each, which would say that the pronoun is that thing and so make
     the two things one. A plural pronoun for ONE group (the potters … they) is a plain link to
-    the group, as usual.
+    the group, as usual. Either way, what is said of the pronoun and holds of each of them
+    (dried them, they were tired) also gets a distribution instance over the pronoun's mention.
   surface_forms:
     - "<N> … <pronoun>"                 # Pieter ate the bun and he liked it
     - "<Name> … <Name>"                 # Marisol laughed. Marisol left.
@@ -150,7 +151,7 @@ examples:
         - {t: motion, id: m1, verb: leave, mover: "@n2", tense: past, span: "Marisol left"}
         - {t: coref, id: c1, mention: "@n2", antecedent: "@n1", certainty: certain, span: ["Marisol", "Marisol"]}
     - category: positive
-      note: a plural pronoun for two separate things — one instance per thing with part true, so neither thing is said to be the other
+      note: a plural pronoun for two separate things — one instance per thing with part true, so neither thing is said to be the other; each was dried, so a distribution over the pronoun
       text: "Pieter washed a kettle and a lamp and dried them."
       instances:
         - {t: named-entity, id: n1, name: "Pieter", span: "Pieter"}
@@ -162,6 +163,7 @@ examples:
         - {t: activity, id: v3, verb: dry, actor: "@n1", patient: "@m1", tense: past, span: "dried them"}
         - {t: coref, id: c1, mention: "@m1", antecedent: "@x1", certainty: certain, part: true, span: ["a kettle", "them"]}
         - {t: coref, id: c2, mention: "@m1", antecedent: "@x2", certainty: certain, part: true, span: ["a lamp", "them"]}
+        - {t: distribution, id: d1, group: "@m1", over: ["@v3"], span: "dried them"}
     - category: abstain
       text: "Marisol laughed."
       expected: {abstain: true, template: activity}                   # a first mention: nothing to link
@@ -305,7 +307,7 @@ examples:
       text: "That is false."
       expected: {abstain: true, template: revision}
     - category: positive
-      note: a plural pronoun for two separate things — each a part of what it names
+      note: a plural pronoun for two separate things — each a part of what it names; each was liked, so a distribution over the pronoun
       text: "Teodor ate a loaf and a pear and liked them."
       instances:
         - {t: named-entity, id: n1, name: "Teodor"}
@@ -317,8 +319,9 @@ examples:
         - {t: psych, id: p1, verb: like, experiencer: "@n1", stimulus: "@m1", tense: past}
         - {t: coref, id: c1, mention: "@m1", antecedent: "@x1", certainty: certain, part: true}
         - {t: coref, id: c2, mention: "@m1", antecedent: "@x2", certainty: certain, part: true}
+        - {t: distribution, id: d1, group: "@m1", over: ["@p1"]}
     - category: positive
-      note: the same across two commands
+      note: the same across two commands — each is to be washed, so the distribution is over the command
       text: "Bring a ladder and a rope. Wash them."
       instances:
         - {t: witness, id: x1, class: ladder}
@@ -331,8 +334,9 @@ examples:
         - {t: imperative, id: s2, over: ["@v1"]}
         - {t: coref, id: c1, mention: "@p1", antecedent: "@x1", certainty: certain, part: true}
         - {t: coref, id: c2, mention: "@p1", antecedent: "@x2", certainty: certain, part: true}
+        - {t: distribution, id: d1, group: "@p1", over: ["@s2"]}
     - category: positive
-      note: a plural pronoun for ONE group is an ordinary link
+      note: a plural pronoun for ONE group is an ordinary link; counted is said of the lot, so no distribution
       text: "The ferrets surrounded the barn. Yusra counted them."
       instances:
         - {t: group, id: g1, class: ferret, definite: true}
@@ -343,7 +347,7 @@ examples:
         - {t: activity, id: v2, verb: count, actor: "@n1", patient: "@m1", tense: past}
         - {t: coref, id: c1, mention: "@m1", antecedent: "@g1", certainty: certain}
     - category: positive
-      note: read after a context — a plural pronoun for coordinated names that acted as one is a plain link to their conjoined referent, as to a group; no part links
+      note: read after a context — a plural pronoun for coordinated names that acted as one is a plain link to their conjoined referent, as to a group, with no part links; each left, so a distribution over the pronoun
       context:
         - text: "Yusra and Teodor quarrelled."
           instances:
@@ -356,6 +360,29 @@ examples:
         - {t: mention, id: p1, word: they}
         - {t: coref, id: c1, mention: "@p1", antecedent: "@s1.j1", certainty: certain}
         - {t: motion, id: m1, verb: leave, mover: "@p1", tense: past}
+        - {t: distribution, id: d1, group: "@p1", over: ["@m1"]}
+    - category: positive
+      note: read after a context — a plural pronoun for one group with a predicate of the lot (scattered); the plain link and no distribution, as for the group itself
+      context:
+        - text: "The herons ate."
+          instances:
+            - {t: group, id: g1, class: heron, definite: true}
+            - {t: activity, id: m1, verb: eat, actor: "@g1", tense: past}
+            - {t: distribution, id: d1, group: "@g1", over: ["@m1"]}
+      text: "They scattered."
+      instances:
+        - {t: mention, id: p1, word: they}
+        - {t: coref, id: c1, mention: "@p1", antecedent: "@s1.g1", certainty: certain}
+        - {t: activity, id: v1, verb: scatter, actor: "@p1", tense: past}
+    - category: positive
+      note: a they for ONE person — an ordinary link, and no distribution (the pronoun names no group)
+      text: "A glazier coughed. They shrugged."
+      instances:
+        - {t: witness, id: x1, class: glazier}
+        - {t: activity, id: v1, verb: cough, actor: "@x1", tense: past}
+        - {t: mention, id: p1, word: they}
+        - {t: coref, id: c1, mention: "@p1", antecedent: "@x1", certainty: certain}
+        - {t: activity, id: v2, verb: shrug, actor: "@p1", tense: past}
     - category: abstain
       text: "If a ferret escapes, Wren catches it."
       expected: {abstain: true, template: conditional}                # a pronoun the rule binds: the indefinite's own id, no link

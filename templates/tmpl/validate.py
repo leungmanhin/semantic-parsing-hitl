@@ -515,7 +515,8 @@ def lints(insts: list, catalog: dict, unmapped: list, text: str | None = None, c
                     if s is not None and s is not r and consumed_by.get(r["id"]) is not s:   # not when that scope holds the rule too
                         out.append({"kind": "rule-outside-scope", "instance": r["id"],
                                     "detail": f"{r['t']} {r['id']}: {sname} names {x}, which the {s['t']} {s['id']} holds in its "
-                                              f"scope — the rule is stated outside that scope; name the scope instead"})
+                                              f"scope — the rule is stated outside that scope; name the scope instead (a denial, a modal, "
+                                              f"a command) or list the rule in it (a belief, a report, a rule's consequence)"})
     links: dict[str, list] = {}                 # a later mention -> its antecedents under a certain link
     for r in insts:
         if r.get("t") == "coref" and r.get("certainty") == "certain" and not r.get("part") \

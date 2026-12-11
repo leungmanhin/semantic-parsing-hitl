@@ -10,6 +10,13 @@
 # at confidence 0.9. A collective reading has no distribution instance. A MEASURE is the one
 # predication stated in the rule alone: "both crates weigh 12 kilograms" does not give the pair
 # a total of 12 (the measure template's `distributed: members_only`).
+#
+# A PLURAL PRONOUN is distributed as a group is (a kettle and a lamp … they were dented; the potters
+# … they left). The instance names what fills the pronoun's slot — its mention, where the
+# predication is — and the rule ranges over the parts of what the pronoun names: the antecedents
+# of a pronoun for several things are its parts by their links; a pronoun for one group or for
+# coordinated names is linked to that referent, and where a certain link is resolved (its two symbols
+# read as one: the reasoner's view) the rule is over the referent itself, so its members are reached.
 
 id: distribution
 family: rule
@@ -20,16 +27,20 @@ status: draft
 trigger:
   construction: >
     A clause whose subject or object is a group (a plural noun phrase, or a portion of one — most
-    of the badgers, two of the blankets) and whose predicate holds
+    of the badgers, two of the blankets) or a PLURAL PRONOUN (they, them, we, us — not a they for ONE person, as
+    in someone … they) and whose predicate holds
     of each member on its own: the badgers are curious (each is), several students laughed
-    (each did), the pupils did not laugh (none did). The instance names the group and the
+    (each did), the pupils did not laugh (none did), a kettle and a lamp … they were dented (each
+    was). The instance names the group — for a pronoun, its mention — and the
     predication over it, and nothing else. When that predication stands INSIDE A SCOPE, the
     rule goes where the scope puts it. Under a negation, a modal or a command (did not laugh,
     might be crooked, wash both barrows) name the SCOPE instance instead of the predication:
     each member did not, might, is to be. Inside what someone believes or reports (Femke thinks
     the potters each left, Ludo said that both storks left) the instance names the predication
     as usual and is itself part of that clause: list it in the belief's or the report's
-    `content` beside the predication. Never leave it outside a scope that holds its
+    `content` beside the predication. In a rule's consequence (if it rains, the potters leave) it is
+    listed in the same way, in the rule's `over` beside the predication; a predication in a rule's
+    condition gets none. Never leave it outside a scope that holds its
     predication: it would state of each member, as a fact, what the text only denies, asks
     for, believes or reports. Do not add it for a collective predicate: surrounded the granary, carried the
     barrow together, met, gathered, outnumbered. A floating both, each or all on a group or a
@@ -55,7 +66,7 @@ trigger:
 
 slots:
   id:    {type: id, required: true, doc: "your label for the rule"}
-  group: {type: filler, class: Entity, required: true, doc: "the group instance's id, or a portion's"}
+  group: {type: filler, class: Entity, required: true, doc: "the group instance's id, or a portion's; for a plural pronoun the id in the pronoun's own slot (its mention, or the referent a rule binds it to)"}
   over:  {type: refs, class: Proposition, required: true, consumes: false, bind: group, skolemize: true,
           doc: "the predication over the group — or, under a negation, a modal or a command, the id of that SCOPE instance instead (a predication inside a belief or a report is named as usual, and that belief or report lists this distribution in its content): its id, nothing else — never an attachment (a location, a time, an oblique), which follows its head; a phrase whose OBJECT the group is (a search for three badgers, those with weak eyes) is no predication over the group: no distribution instance at all; when a time or a place is predicated of a plural EVENT noun (the two inspections were on Friday) there is no predication either — name the eventive group itself, and its time and place distribute over the members"}
 
@@ -83,6 +94,28 @@ notes:
   - >-
     The rule's confidence is 0.9: the distributive reading is the sentence's, but the program
     marks it as a generalization over members rather than an observed fact per member.
+  - >-
+    A plural pronoun is distributed as a group is, by the same judgment (each member on its own,
+    or the lot together). The instance names the pronoun's mention — the predication is said of
+    it, and which things it stands for remains a link at its own certainty — so the rule is
+    (Implication (PartOf $x sk_they_1) …). A pronoun for several separate things has them as its
+    parts by its links; a pronoun for one group or for coordinated names that acted as one is
+    linked to that referent: where a certain link is resolved (the reasoner's view reads its two
+    symbols as one) the rule is over the referent itself and reaches its members. Across a link
+    that is not resolved, the rule coref_whole would carry them; the rules' source states it, and
+    it is not written for an engine without evidence tracking. A pronoun that a rule binds (if a potter and a
+    weaver argue, they sulk) is the rule's own referent, and the instance names that. A they for
+    one person (someone … they) names no group: an ordinary link, and no instance.
+  - >-
+    In a rule's consequence the instance is listed in the rule's `over`, as in a report's
+    content: the per-member rule is part of what follows from the condition — (Implication
+    <condition> (And <the group's statement> (Implication (PartOf $x <group>) <each
+    member's>))) — and the condition is left as the text states it. Naming the whole rule as
+    the instance's scope (each member: if …, then …) puts the condition under each member as
+    well, and cannot be written for a referent that the rule itself binds. A predication in a
+    rule's CONDITION gets no instance: the condition is the group's own statement, and a rule
+    is no premise. The program names each member $x; a rule nested with a distribution takes
+    its own variables from the names after it.
 
 depends_on: [group]
 composes_with: [negation, modal, imperative, attitude, communication, measure]
@@ -117,6 +150,17 @@ examples:
         - {t: motion, id: m1, verb: leave, mover: "@g1", tense: past, span: "the potters each left"}
         - {t: distribution, id: d1, group: "@g1", over: ["@m1"], span: "the potters each left"}
         - {t: attitude, id: a1, verb: think, holder: "@n1", content: ["@m1", "@d1"], factive: false, tense: present, span: "Femke thinks the potters each left"}
+    - category: positive
+      note: a plural pronoun as the group — the instance names the pronoun's mention, and the link to the group stays a link
+      text: "The storks arrived. They were thirsty."
+      instances:
+        - {t: group, id: g1, class: stork, definite: true, span: "The storks"}
+        - {t: motion, id: e1, verb: arrive, mover: "@g1", tense: past, span: "The storks arrived"}
+        - {t: distribution, id: d1, group: "@g1", over: ["@e1"], span: "The storks arrived"}
+        - {t: mention, id: p1, word: they, span: "They"}
+        - {t: coref, id: k1, mention: "@p1", antecedent: "@g1", certainty: certain, span: ["The storks", "They"]}
+        - {t: copular, id: c1, subject: "@p1", predicate: thirsty, form: adjective, tense: past, span: "They were thirsty"}
+        - {t: distribution, id: d2, group: "@p1", over: ["@c1"], span: "They were thirsty"}
     - category: abstain
       text: "Three badgers surrounded the granary."
       expected: {abstain: true, template: group}                      # collective: no distribution
@@ -201,3 +245,77 @@ examples:
         - {t: group, id: g1, class: crate, definite: true}
         - {t: measure, id: m1, bearer: "@g1", head: Measure, dimension: weight, magnitude: 60, unit: kilogram, tense: present}
         - {t: distribution, id: d1, group: "@g1", over: ["@m1"]}
+    - category: positive
+      note: a plural pronoun for two separate things — the rule over the pronoun's mention, each thing a part of what it names
+      text: "Corvin mended a ladder and a gate. They were rusty."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: witness, id: x1, class: ladder}
+        - {t: witness, id: x2, class: gate}
+        - {t: activity, id: v1, verb: mend, actor: "@n1", patient: "@x1", tense: past}
+        - {t: activity, id: v2, verb: mend, actor: "@n1", patient: "@x2", tense: past}
+        - {t: mention, id: p1, word: they}
+        - {t: coref, id: k1, mention: "@p1", antecedent: "@x1", certainty: certain, part: true}
+        - {t: coref, id: k2, mention: "@p1", antecedent: "@x2", certainty: certain, part: true}
+        - {t: copular, id: c1, subject: "@p1", predicate: rusty, form: adjective, tense: past}
+        - {t: distribution, id: d1, group: "@p1", over: ["@c1"]}
+    - category: positive
+      note: read after a context — a plural pronoun for ONE group, a plain link; the rule over the pronoun's mention
+      context:
+        - text: "The weavers nodded."
+          instances:
+            - {t: group, id: g1, class: weaver, definite: true}
+            - {t: activity, id: m1, verb: nod, actor: "@g1", tense: past}
+            - {t: distribution, id: d1, group: "@g1", over: ["@m1"]}
+      text: "They cheered."
+      instances:
+        - {t: mention, id: p1, word: they}
+        - {t: coref, id: k1, mention: "@p1", antecedent: "@s1.g1", certainty: certain}
+        - {t: activity, id: v1, verb: cheer, actor: "@p1", tense: past}
+        - {t: distribution, id: d1, group: "@p1", over: ["@v1"]}
+    - category: scoped
+      note: a denial over a plural pronoun — the rule is over the negation, as for a group
+      text: "Yusra and Lamine waited. They did not sleep."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: activity, id: m1, verb: wait, actor: "@n1", tense: past}
+        - {t: activity, id: m2, verb: wait, actor: "@n2", tense: past}
+        - {t: mention, id: p1, word: they}
+        - {t: coref, id: k1, mention: "@p1", antecedent: "@n1", certainty: certain, part: true}
+        - {t: coref, id: k2, mention: "@p1", antecedent: "@n2", certainty: certain, part: true}
+        - {t: activity, id: v1, verb: sleep, actor: "@p1", tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: distribution, id: d1, group: "@p1", over: ["@s1"]}
+    - category: scoped
+      note: a rule's consequence about a group — the rule over the members is part of the consequence, listed beside the predication
+      text: "If a ferret escapes, the wardens shout."
+      instances:
+        - {t: witness, id: x1, class: ferret}
+        - {t: motion, id: m1, verb: escape, mover: "@x1", tense: present}
+        - {t: group, id: g1, class: warden, definite: true}
+        - {t: activity, id: m2, verb: shout, actor: "@g1", tense: present}
+        - {t: distribution, id: d1, group: "@g1", over: ["@m2"]}
+        - {t: conditional, id: r1, condition: ["@m1"], over: ["@m2", "@d1"]}
+    - category: abstain
+      note: a plural pronoun with a predicate of the lot — one count of them all; the pronoun in the role and no distribution
+      text: "The ferrets surrounded the barn. Yusra counted them."
+      expected: {abstain: true, template: coref}
+    - category: abstain
+      note: read after a context — a plural pronoun with a predicate of the lot; no distribution, as for a group that scattered
+      context:
+        - text: "The herons ate."
+          instances:
+            - {t: group, id: g1, class: heron, definite: true}
+            - {t: activity, id: m1, verb: eat, actor: "@g1", tense: past}
+            - {t: distribution, id: d1, group: "@g1", over: ["@m1"]}
+      text: "They scattered."
+      expected: {abstain: true, template: coref}
+    - category: abstain
+      note: a they for one person is no plural pronoun — a plain link and no distribution
+      text: "A glazier coughed. They shrugged."
+      expected: {abstain: true, template: coref}
+    - category: abstain
+      note: a group's predicate of each member as a rule's condition — the condition is the group's own statement, and no distribution
+      text: "If the wardens snore, Bram hums."
+      expected: {abstain: true, template: conditional}

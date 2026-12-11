@@ -911,6 +911,43 @@ class WhatIsBoundWhere(unittest.TestCase):
             f"(exists ($e $a) (and (buckle $e) (patient $e $a) {PAST} (hinge $a) (truth-scope (stiff $a) {self.WAS}) (truth-scope (so (stiff $a)) {self.WAS})"
             f" (degree-result (and (stiff $a) (so (stiff $a))) $e)))": K.PLAIN})
 
+    def test_a_rule_inside_a_rules_consequence_binds_only_what_is_still_free(self):
+        """A per-member rule in a rule's consequence (if a farmer and a glazier quarrel, they sulk) ranges over the parts
+        of the pair that the rule around it binds: its own ``forall`` binds the member alone. Bound again there, the
+        pair would be any pair at all, and every part of anything would sulk. A group the text names is no variable:
+        its rule binds the member, as it does inside a report."""
+        res = lowered("If a farmer and a glazier quarrel, they sulk.", [
+            {"t": "witness", "id": "x1", "class": "farmer", "span": "a farmer"}, {"t": "witness", "id": "x2", "class": "glazier", "span": "a glazier"},
+            {"t": "conjoined", "id": "j1", "members": ["@x1", "@x2"], "span": "a farmer and a glazier"},
+            {"t": "activity", "id": "v1", "verb": "quarrel", "actor": "@j1", "tense": "present", "span": "a farmer and a glazier quarrel"},
+            {"t": "activity", "id": "v2", "verb": "sulk", "actor": "@j1", "tense": "present", "span": "they sulk"},
+            {"t": "distribution", "id": "d1", "group": "@j1", "over": ["@v2"], "span": "they sulk"},
+            {"t": "conditional", "id": "r1", "condition": ["@v1"], "over": ["@v2", "@d1"], "span": "If a farmer and a glazier quarrel, they sulk"}])
+        self.assertEqual(claims(res), {
+            "(forall ($e $u $y $z) (implies (and (agent $e $y) (quarrel $e) (part-of $z $y) (part-of $u $y) (farmer $z) (glazier $u)) "
+            "(exists ($e2) (and (sulk $e2) (agent $e2 $y) (forall ($x) (implies (part-of $x $y) (exists ($e3) (and (sulk $e3) (agent $e3 $x)))))))))": K.PLAIN})
+        self.assertEqual((res["kept"], res["not_carried"]), ([], []))
+        res = lowered("If a ferret escapes, the wardens shout.", [
+            {"t": "witness", "id": "x1", "class": "ferret", "span": "a ferret"},
+            {"t": "motion", "id": "m1", "verb": "escape", "mover": "@x1", "tense": "present", "span": "a ferret escapes"},
+            {"t": "group", "id": "g1", "class": "warden", "definite": True, "span": "the wardens"},
+            {"t": "activity", "id": "m2", "verb": "shout", "actor": "@g1", "tense": "present", "span": "the wardens shout"},
+            {"t": "distribution", "id": "d1", "group": "@g1", "over": ["@m2"], "span": "the wardens shout"},
+            {"t": "conditional", "id": "r1", "condition": ["@m1"], "over": ["@m2", "@d1"], "span": "If a ferret escapes, the wardens shout"}])
+        self.assertEqual(claims(res), {
+            '(implies (exists ($e $y) (and (agent $e $y) (escape $e) (ferret $y))) (exists ($e2) (and (shout $e2) (agent $e2 (unresolved "the wardens")) '
+            '(forall ($x) (implies (part-of $x (unresolved "the wardens")) (exists ($e3) (and (shout $e3) (agent $e3 $x))))))))': K.PLAIN})
+
+
+def bound_again(term, bound=frozenset()) -> list:
+    """The variables that a binder of a claim binds while a binder around it already binds them."""
+    if not isinstance(term, list):
+        return []
+    if term and term[0] in K.BINDERS and len(term) > 2 and isinstance(term[1], list):
+        inner = bound | set(term[1])
+        return [v for v in term[1] if v in bound] + [x for part in term[2:] for x in bound_again(part, inner)]
+    return [x for part in term for x in bound_again(part, bound)]
+
 
 def found_once_in_order(text: str, region) -> bool:
     """How that consumer matches the words a claim quotes: a list of stretches, never empty, each searched for after
@@ -1091,7 +1128,8 @@ class Accounting(unittest.TestCase):
         """Over every catalog example: each record is in one proposal, or folded, kept or not carried — never in two
         places and never in none; a claim's number is a decimal of at most three places inside (0, 1), or null; no
         claim is led by ``not``; every bracket closes; no symbol of ours is left in a term; every variable a term
-        binds is used in it; the words it quotes are stretches that consumer can match (``found_once_in_order``)."""
+        binds is used in it and is not bound again inside that binder (``bound_again``); the words it quotes are
+        stretches that consumer can match (``found_once_in_order``)."""
         n = claimed = 0
         for tid, t in sorted(CATALOG.items()):
             for section in ("shown", "held_out"):
@@ -1117,6 +1155,7 @@ class Accounting(unittest.TestCase):
                         for binder in re.finditer(r"\((?:exists|forall|most) \(([^()]*)\)", p["term"]):
                             for v in binder.group(1).split():     # each bound variable occurs again after its binder
                                 self.assertRegex(p["term"][binder.end():], re.escape(v) + r"(?![\w-])", (ex["text"], p["term"]))
+                        self.assertEqual(bound_again(E.parse_shape(p["term"])), [], (ex["text"], p["term"]))
                         claimed += 1
                     n += 1
         self.assertGreater(n, 1000)

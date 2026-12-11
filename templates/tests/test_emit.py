@@ -975,6 +975,76 @@ class EmitTests(unittest.TestCase):
         self.assertIn("(Member (sk_say $x) say)", dist)                                  # the saying depends on the member only
         self.assertIn("(Theme (sk_say $x) (Implication (Member $y beetle)", dist)        # the generic's variable is bound inside
 
+    def test_a_rule_nested_with_a_distribution_leaves_the_member_variable_to_it(self):
+        """A distribution's shape names each member $x. When its rule is part of another rule's consequence (if a ferret
+        escapes, the wardens leave; if a farmer and a glazier quarrel, they sulk) or the other rule stands inside its
+        bundle (each warden leaves if a ferret escapes), that rule takes its own variables from the names after $x: with
+        one name for both, (PartOf $x <group>) would be said of the ferret, and the pair would be a part of itself. A
+        rule BESIDE a distribution, nested with none, keeps $x."""
+        def atoms(insts):
+            return atoms_of(E.emit({"id": "m", "instances": insts}, CATALOG)["statements"])
+        ferret = {"t": "witness", "id": "x1", "class": "ferret"}
+        escape = {"t": "motion", "id": "m1", "verb": "escape", "mover": "@x1", "tense": "present"}
+        wardens = {"t": "group", "id": "g1", "class": "warden", "definite": True}
+        leave = {"t": "motion", "id": "m2", "verb": "leave", "mover": "@g1", "tense": "present"}
+        each = {"t": "distribution", "id": "d1", "group": "@g1", "over": ["@m2"]}
+        escapes = "(And (Member $e escape) (Agent $e $y) (Member $y ferret))"
+        inside = atoms([ferret, escape, wardens, leave, each, {"t": "conditional", "id": "r1", "condition": ["@m1"], "over": ["@m2", "@d1"]}])
+        self.assertEqual(inside[1:], [
+            f"(Implication {escapes} (And (Member (sk_leave $e) leave) (Agent (sk_leave $e) sk_group_1) "
+            "(Implication (PartOf $x sk_group_1) (And (Member (sk_leave $e $x) leave) (Agent (sk_leave $e $x) $x)))))"])
+        pair = [{"t": "witness", "id": "x1", "class": "farmer"}, {"t": "witness", "id": "x2", "class": "glazier"},
+                {"t": "conjoined", "id": "j1", "members": ["@x1", "@x2"]},
+                {"t": "activity", "id": "v1", "verb": "quarrel", "actor": "@j1", "tense": "present"},
+                {"t": "activity", "id": "v2", "verb": "sulk", "actor": "@j1", "tense": "present"},
+                {"t": "distribution", "id": "d1", "group": "@j1", "over": ["@v2"]},
+                {"t": "conditional", "id": "r1", "condition": ["@v1"], "over": ["@v2", "@d1"]}]
+        self.assertEqual(atoms(pair), [
+            "(Implication (And (Member $e quarrel) (Agent $e $y) (PartOf $z $y) (PartOf $u $y) (Member $z farmer) (Member $u glazier)) "
+            "(And (Member (sk_sulk $e) sulk) (Agent (sk_sulk $e) $y) "
+            "(Implication (PartOf $x $y) (And (Member (sk_sulk $e $x) sulk) (Agent (sk_sulk $e $x) $x)))))"])
+        around = atoms([ferret, escape, wardens, leave, {"t": "conditional", "id": "r1", "condition": ["@m1"], "over": ["@m2"]},
+                        {**each, "over": ["@r1"]}])
+        self.assertIn(f"(Implication (PartOf $x sk_group_1) (Implication {escapes} "
+                      "(And (Member (sk_leave $x $e) leave) (Agent (sk_leave $x $e) $x))))", around)
+        wren = {"t": "named-entity", "id": "n1", "name": "Wren"}
+        beside = atoms([wardens, {**leave, "tense": "past"}, each, ferret, escape, wren,
+                        {"t": "activity", "id": "v1", "verb": "catch", "actor": "@n1", "patient": "@x1", "tense": "present"},
+                        {"t": "conditional", "id": "r1", "condition": ["@m1"], "over": ["@v1"]}])
+        self.assertIn("(Implication (And (Member $e escape) (Agent $e $x) (Member $x ferret)) "
+                      "(And (Member (sk_catch $e) catch) (Agent (sk_catch $e) sk_wren_1) (Patient (sk_catch $e) $x)))", beside)
+
+    def test_a_plural_pronouns_distribution_is_the_rule_over_its_mention(self):
+        """A plural pronoun is distributed as a group is: the instance names the pronoun's mention, where the predication
+        is, and the rule ranges over the parts of what the pronoun names. The link stays what it is — a part link per
+        thing for several separate things, a plain link for one group — and is never filled into the rule. Under a
+        denial the rule is over the denial; in the clause a noun seals, the rule is sealed with the predication."""
+        def atoms(insts):
+            return atoms_of(E.emit({"id": "m", "instances": insts}, CATALOG)["statements"])
+        they = {"t": "mention", "id": "p1", "word": "they"}
+        names = [{"t": "named-entity", "id": "n1", "name": "Yusra"}, {"t": "named-entity", "id": "n2", "name": "Lamine"}]
+        parts = [{"t": "coref", "id": "k1", "mention": "@p1", "antecedent": "@n1", "certainty": "certain", "part": True},
+                 {"t": "coref", "id": "k2", "mention": "@p1", "antecedent": "@n2", "certainty": "certain", "part": True}]
+        sleep = {"t": "activity", "id": "v1", "verb": "sleep", "actor": "@p1", "tense": "past"}
+        slept = "(And (Member (sk_sleep $x) sleep) (Agent (sk_sleep $x) $x) (Past (sk_sleep $x)))"
+        out = atoms(names + [they, *parts, sleep, {"t": "distribution", "id": "d1", "group": "@p1", "over": ["@v1"]}])
+        self.assertEqual(out[2:], ["(PartOf sk_yusra_1 sk_they_1)", "(PartOf sk_lamine_1 sk_they_1)", "(Member sk_sleep_1 sleep)",
+                                   "(Agent sk_sleep_1 sk_they_1)", "(Past sk_sleep_1)", f"(Implication (PartOf $x sk_they_1) {slept})"])
+        denied = atoms(names + [they, *parts, sleep, {"t": "negation", "id": "s1", "over": ["@v1"]},
+                                {"t": "distribution", "id": "d1", "group": "@p1", "over": ["@s1"]}])
+        self.assertEqual(denied[4:], ["(Not (And (Member sk_sleep_1 sleep) (Agent sk_sleep_1 sk_they_1) (Past sk_sleep_1)))",
+                                      f"(Implication (PartOf $x sk_they_1) (Not {slept}))"])
+        group = [{"t": "group", "id": "g1", "class": "weaver", "definite": True},
+                 {"t": "coref", "id": "k1", "mention": "@p1", "antecedent": "@g1", "certainty": "certain"}]
+        linked = atoms(group + [they, sleep, {"t": "distribution", "id": "d1", "group": "@p1", "over": ["@v1"]}])
+        self.assertIn("(Coref sk_they_1 sk_group_1)", linked)
+        self.assertIn(f"(Implication (PartOf $x sk_they_1) {slept})", linked)      # over the mention: the group is not filled in
+        sealed = atoms([{"t": "witness", "id": "x1", "class": "story", "definite": True}, they,
+                        {"t": "copular", "id": "c2", "subject": "@p1", "predicate": "giant", "form": "noun", "tense": "present"},
+                        {"t": "distribution", "id": "d1", "group": "@p1", "over": ["@c2"]},
+                        {"t": "postmodifier", "id": "a1", "noun": "@x1", "head": "That", "complement": ["@c2", "@d1"]}])
+        self.assertEqual(sealed[1:], ["(That sk_story_1 (And (Member sk_they_1 giant) (Implication (PartOf $x sk_they_1) (Member $x giant))))"])
+
     def test_what_the_text_attaches_to_a_rules_clause_stands_among_its_premises(self):
         """A conditional's condition and a whenever-clause are rendered WHOLE: the place, the time, the manner or
         the instrument the text attaches to the clause's event is a premise of the rule — it says which events

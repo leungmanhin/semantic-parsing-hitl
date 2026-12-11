@@ -1,21 +1,21 @@
 {
   "prompt": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_body_sha256": "90b831fcd84280a50165fc59393c89a58688c73fd2fdc6aa02a22336d5911724",
+  "prompt_body_sha256": "6ce40d66d73228073fe1535ea2b7ac6978c966688d4195fcf468fb9bad99d3dd",
   "manifest": {
-    "id": "723cc0c7f91a",
+    "id": "b67942964ce2",
     "parts": {
-      "catalog": "07120cfeb9c9d5a3230a73be97fca9813886f379291ebb74aa0b31ad9f29150f",
-      "prompt": "a208705484b69a4d2dd2b7ea6df386ac96ebb7a727feeba06f88fb73569a0848",
+      "catalog": "82e15f7b88611e22d4898a352eae224121e76f2e36f0ef5fa10355052ac2f911",
+      "prompt": "72b862a35ce49adfda78c846371ae4a4e38c67554e56a1656b9fb842a4c9f56d",
       "substrate": "7fceddfd8fcdfaeb87ee140230d0a8487d64d7647618ca2e8e4e59b48b74ed5b",
       "atom_types": "013f9f57fdc7921176b3ee0e983c862c992ecf53c72caac07ea94f1c87611a99",
       "rules": "67e9277e5f221692993789f3873982d4d2d795fba013104dd94be6d3c22f95dc",
       "seeded_rules": "82ea96cb37de1edd9193b5879d4ef5374dbae45a73930deea3ea4f0ff5c6e97a",
-      "emitter": "0ed6bb75ef13f76c60573f84462609d7979d5bb25a2e8a3d1675b57387b79c16"
+      "emitter": "227704d6ed8ed9e4206b7447ad8a0f1090942937ce2efeb1b81ae25d39e2baa2"
     }
   },
   "typecheck": "ran",
   "checks": {
-    "examples": 1914,
+    "examples": 1927,
     "findings": [],
     "pending": {},
     "shared": [
@@ -1803,9 +1803,9 @@
           "positive": {
             "cases": 11,
             "runs": 33,
-            "pass": 33,
+            "pass": 27,
             "fired": 33,
-            "exact": 33
+            "exact": 27
           },
           "scoped": {
             "cases": 1,
@@ -1831,7 +1831,7 @@
             }
           }
         },
-        "pass": 48,
+        "pass": 42,
         "selection": {
           "fire_runs": 39,
           "fired": 39,
@@ -1840,8 +1840,8 @@
         },
         "fill": {
           "fired": 39,
-          "exact": 39,
-          "rate": 1.0
+          "exact": 33,
+          "rate": 0.846
         },
         "stability": {
           "cases": 16,
@@ -4774,9 +4774,9 @@
           "positive": {
             "cases": 33,
             "runs": 99,
-            "pass": 99,
+            "pass": 96,
             "fired": 99,
-            "exact": 99
+            "exact": 96
           },
           "contrast": {
             "cases": 1,
@@ -4803,7 +4803,7 @@
             }
           }
         },
-        "pass": 150,
+        "pass": 147,
         "selection": {
           "fire_runs": 114,
           "fired": 114,
@@ -4812,8 +4812,8 @@
         },
         "fill": {
           "fired": 114,
-          "exact": 114,
-          "rate": 1.0
+          "exact": 111,
+          "rate": 0.974
         },
         "stability": {
           "cases": 50,

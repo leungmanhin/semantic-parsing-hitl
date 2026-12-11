@@ -422,3 +422,12 @@ examples:
         - {t: named-entity, id: n1, name: "Lamine"}
         - {t: activity, id: v1, verb: greet, actor: "@n1", patient: "@x1", tense: present}
         - {t: conditional, id: r1, condition: ["@l1"], over: ["@v1"]}
+    - category: positive
+      note: a group's predicate of each member as the condition — the condition is the group's own statement, with no rule over its members
+      text: "If the wardens snore, Bram hums."
+      instances:
+        - {t: group, id: g1, class: warden, definite: true}
+        - {t: activity, id: v1, verb: snore, actor: "@g1", tense: present}
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: activity, id: v2, verb: hum, actor: "@n1", tense: present}
+        - {t: conditional, id: r1, condition: ["@v1"], over: ["@v2"]}

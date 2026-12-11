@@ -47,7 +47,8 @@ WHAT CHANGES SHAPE. Our statements are small atoms over the symbols of one text;
                   is ``(truth-scope P (interval (unresolved) (prior-to "<utterance time>")))``; the future is
                   ``(will P)``; a habit is ``(habit S A (usually) none (interval unspecified))``.
     a rule        the variables are bound: ``(forall ($x) (implies (badger $x) (exists ($e) (and (sleep $e) …))))``;
-                  a rule held inside a report, a belief, a modal or a tense is written there in the same forms.
+                  a rule held inside a report, a belief, a modal, a tense or another rule's consequence is written
+                  there in the same forms, binding only what the clause around it leaves free.
                   A habit held there is written as a habit; a habit DENIED there sits low on its scale and is kept,
                   its position not ours to give. "Might" inside a clause is no hedge on the claim: the content of a
                   belief, the holder's degree, ``(degree teodor-1 P (interval 0.5 0.5) (phrase "might"))`` (inside a
@@ -1697,7 +1698,9 @@ class _Clerk:
 
     def rule_term(self, t, q, s, env: dict):
         """A rule as a term: ``q`` its quantity word, ``s`` our strength (a rule held inside another clause has the
-        default); the variables bound here are added to what ``env`` already binds."""
+        default); the variables bound here are added to what ``env`` already binds, and a variable that a rule around
+        this one binds is not bound again: a per-member rule in a rule's consequence ranges over the parts of what
+        that rule binds, ``(forall ($x) (implies (part-of $x $y) …))``."""
         if t[0] == "Inheritance":
             v = self.fresh("x", env)
             env["bound"] = set(env["bound"]) | {v}
@@ -1707,7 +1710,7 @@ class _Clerk:
         else:
             if any(h == "Holds" for h in _symbols(t[1])):
                 raise Kept("a rule over states that hold has no form yet")
-            variables = sorted({s for s in _symbols(t[1]) if s.startswith("$")})
+            variables = sorted({s for s in _symbols(t[1]) if s.startswith("$")} - set(env["bound"]))   # (not what a rule around it binds)
             env["used"].update(s for s in _symbols(t) if s.startswith("$"))
             ranges = [v for v in variables if self.var_is_range(v)]
             env["event_vars"] = set(env["event_vars"]) | (set(variables) - set(ranges))
