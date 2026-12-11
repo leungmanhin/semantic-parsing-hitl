@@ -541,3 +541,12 @@ examples:
         - {t: frequency, id: f1, occasion: ["@q1"], over: ["@v1"], times: 1, word: "once a week"}
       unmapped:
         - {span: "for two years", code: G00}
+    - category: positive
+      note: a pronoun for the indefinite of a whenever-clause — the heron's own id in the main clause, no mention and no link
+      text: "Whenever a heron squawks, Corvin photographs it."
+      instances:
+        - {t: witness, id: x1, class: heron}
+        - {t: activity, id: m1, verb: squawk, actor: "@x1", tense: present}
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: activity, id: v1, verb: photograph, actor: "@n1", patient: "@x1", tense: present}
+        - {t: frequency, id: f1, restrictor: ["@m1"], over: ["@v1"], every: 1, word: Whenever}

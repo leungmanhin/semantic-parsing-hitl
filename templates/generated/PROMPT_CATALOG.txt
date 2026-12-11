@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 7f7083362e4e2657 · 70 templates
+catalog sha256 07120cfeb9c9d5a3 · 70 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -101,12 +101,18 @@ fences.
   fold a later mention into an earlier instance: the link is the resolution, stated where it can
   be checked and revised. An event anaphor ("That surprised everyone") is a `mention` linked to
   the event.
-- The one pronoun that is NOT a mention: a pronoun bound by a range — "they" in "storks are
-  patient if they are healthy", "it" in "every badger sleeps when it is tired" — is the range
-  itself, the arbitrary member. Fill the slot with the range's id (`"subject": "@q1"`); no
-  mention instance and no coref, since there is no separate referent. Never link a pronoun by
-  coref to a range: outside the rule that ranges over it (no badger was asleep, and no stork
-  stood near it), the pronoun has no antecedent — its mention only.
+- The pronouns that are NOT mentions are those a RULE binds. A pronoun bound by a range — "they"
+  in "storks are patient if they are healthy", "it" in "every badger sleeps when it is tired" —
+  is the range itself, the arbitrary member: fill the slot with the range's id (`"subject":
+  "@q1"`). A pronoun for an INDEFINITE that the rule's own condition or the range's relative
+  clause brings in — "it" in "if a stork arrives, Odile feeds it", in "whenever a badger wakes,
+  it eats", in "every potter who rents a barrow cleans it" — is that indefinite, whichever one
+  the rule is about: fill the slot with the id of its own instance (`"patient": "@x1"`). In both
+  cases no mention instance and no coref, since there is no separate referent. Never link a
+  pronoun by coref to a range or to such an indefinite: outside the rule (no badger was asleep,
+  and no stork stood near it), the pronoun has no antecedent — its mention only. A pronoun for a
+  name or a definite inside a rule (if Odile arrives, she sings) is a mention with its coref, as
+  anywhere.
 - A TEXT of several sentences given in one item is parsed together: a later sentence's mentions
   of earlier referents are new instances linked by `coref` to the first ones (one sentence at a
   time with a CONTEXT: Earlier sentences as context).
@@ -8447,6 +8453,9 @@ Not this template:
 - a relative pronoun — the stork that ate the frog: no coreference; the noun fills the clause's
   role directly (relative clauses)
 - an expletive or a generic pronoun — it rained, one never knows: no referent, no link
+- a pronoun that a rule binds — storks are patient if they are healthy; if a stork arrives,
+  Odile feeds it: the range's or the indefinite's own id fills the slot, no mention and no link
+  (Identifiers and fillers)
 - a stated identity with be — her son is Ludo, the winner was Pieter, her name was Odile: the
   identity template, the text's claim; a coref is your judgment of what a later mention stands
   for

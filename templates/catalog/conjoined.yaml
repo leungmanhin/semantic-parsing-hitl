@@ -212,3 +212,14 @@ examples:
     - category: abstain
       text: "Yusra and Teodor are friends."
       expected: {abstain: true, template: stative-relation}           # a standing relation between the two
+    - category: scoped
+      note: a plural pronoun for the coordinated indefinites of a rule's condition — the conjoined referent's own id in the consequence, no mention and no link
+      text: "If a farmer and a glazier quarrel, Ilse calms them."
+      instances:
+        - {t: witness, id: x1, class: farmer}
+        - {t: witness, id: x2, class: glazier}
+        - {t: conjoined, id: j1, members: ["@x1", "@x2"]}
+        - {t: activity, id: v1, verb: quarrel, actor: "@j1", tense: present}
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v2, verb: calm, actor: "@n1", patient: "@j1", tense: present}
+        - {t: conditional, id: r1, condition: ["@v1"], over: ["@v2"]}

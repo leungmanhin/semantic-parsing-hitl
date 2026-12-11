@@ -971,6 +971,45 @@ class _Emitter:
                 if isinstance(self.sym.get(m), str) and not self.sym[m].startswith("$") and m not in taken and m in homed
                 and not self.is_rigid(m)]
 
+    def stated_outside(self, iid: str, scope_iid: str) -> bool:
+        """A referent that a clause of this rule mentions and the text ALSO mentions outside the rule (a link to it,
+        another clause about it): it is homed elsewhere, where its statements are written under its constant — so
+        the rule keeps the constant too. One symbol is never a variable in a rule and a constant outside it."""
+        r = self.by_id.get(iid) or {}
+        return (self.cat.get(r.get("t")) or {}).get("family") == "referent" and iid not in self.homed_in.get(scope_iid, [])
+
+    def condition_bound(self, scope_iid: str, mapping: dict) -> set:
+        """The referents a rule's CONDITION binds: the participants of its ``as_variable`` clauses that are variables
+        of the rule, and the members bound with one made of others. Their own statements stand in the condition."""
+        inst = self.by_id[scope_iid]
+        out: set = set()
+        for sname, sp in (self.cat[inst["t"]].get("slots") or {}).items():
+            if sp["type"] != "refs" or not sp.get("as_variable"):
+                continue
+            for ref in inst.get(sname) or []:
+                r = self.by_id.get(ref[1:]) if is_ref(ref) else None
+                for s2, sp2 in ((self.cat[r["t"]].get("slots") or {}).items() if r else ()):
+                    if sp2["type"] == "filler" and is_ref(r.get(s2)) and not sp2.get("attaches") and r[s2][1:] in mapping:
+                        out.add(r[s2][1:])
+                        out.update(m for m in self.members_of(r[s2][1:]) if m in mapping)
+        return out
+
+    def bind_participants(self, rid: str, scope_iid: str, mapping: dict, free: list) -> list:
+        """Map the non-rigid participants of a clause of a rule's condition (an indefinite, a group), and the
+        members bound with one made of others, to free variables; the participants' own variables, in order. A
+        participant the text also mentions outside the rule is no variable of it (``stated_outside``)."""
+        taken: list = []
+        r = self.by_id[rid]
+        for s2, sp2 in (self.cat[r["t"]].get("slots") or {}).items():
+            if sp2["type"] == "filler" and is_ref(r.get(s2)) and not sp2.get("attaches"):
+                pid = r[s2][1:]
+                if pid in self.sym and pid not in mapping and not self.is_rigid(pid) and not self.stated_outside(pid, scope_iid):
+                    mapping[pid] = free.pop(0) if free else f"$p{len(mapping)}"
+                    taken.append(mapping[pid])
+                    for m in self.bound_with(pid, scope_iid, mapping):       # made of others: they are bound with it
+                        mapping[m] = free.pop(0) if free else f"$p{len(mapping)}"
+        return taken
+
     def compute_homes(self):
         # content instance -> the scope instance whose refs slot names it. A PRESUPPOSED REFERENT named as a
         # scope's content (an eventive witness — the audit was in the hall on Sunday, Marisol said) is not
@@ -1972,13 +2011,18 @@ class _Emitter:
         ``$e2`` …, and their non-rigid participants (an indefinite object, a group) mapped to free
         variables: the universally bound terms of a rule restricted to the clause's events. The
         predication's attachments are not participants: under ``|attachments`` they are skolemized over
-        the event, elsewhere their symbols are the variables of ``attachment_variables``."""
+        the event, elsewhere their symbols are the variables of ``attachment_variables``. A participant the text
+        also mentions outside the rule is no variable of it (``stated_outside``). A STATE condition (if a ferret is
+        hungry) has no event: in the state rule its state is the variable ``$s``, and in both of its rules what it
+        is said of is bound as an event's participant is. The list returned holds the binders a consequence is a
+        function of."""
         inst = self.by_id[scope_iid]
         mapping: dict[str, str] = {}
         evars: list[str] = []
         used = {str(s) for s in self.sym.values() if isinstance(s, str) and s.startswith("$")}
         free = [v for v in VARIABLES if v not in used]
         svars: list[str] = []
+        pvars: list[str] = []
         for sname, sp in (self.cat[inst["t"]].get("slots") or {}).items():
             if sp["type"] != "refs" or not (sp.get("as_variable") or (self.state_mode and sp.get("state_variable"))):
                 continue
@@ -1987,24 +2031,20 @@ class _Emitter:
                     continue
                 rid = ref[1:]
                 if rid not in self.sym:
-                    if self.state_mode and rid in self.by_id and self.is_on_demand(rid):
-                        sv = "$s" if not svars else f"$s{len(svars) + 1}"     # a stative condition: its state is the bound variable
-                        mapping[rid] = sv
-                        svars.append(sv)
+                    if rid in self.by_id and self.is_on_demand(rid):
+                        if self.state_mode:
+                            sv = "$s" if not svars else f"$s{len(svars) + 1}"     # a stative condition: its state is the bound variable
+                            mapping[rid] = sv
+                            svars.append(sv)
+                        if sp.get("as_variable"):         # … and what it is said of, when indefinite, a variable as an event's participant is
+                            pvars.extend(self.bind_participants(rid, scope_iid, mapping, free))
                     continue
                 if not sp.get("as_variable"):
                     continue
                 ev = "$e" if not evars else f"$e{len(evars) + 1}"
                 mapping[rid] = ev
                 evars.append(ev)
-                r = self.by_id[rid]
-                for s2, sp2 in (self.cat[r["t"]].get("slots") or {}).items():
-                    if sp2["type"] == "filler" and is_ref(r.get(s2)) and not sp2.get("attaches"):
-                        pid = r[s2][1:]
-                        if pid in self.sym and pid not in mapping and not self.is_rigid(pid):
-                            mapping[pid] = free.pop(0) if free else f"$p{len(mapping)}"
-                            for m in self.bound_with(pid, scope_iid, mapping):       # made of others: they are bound with it
-                                mapping[m] = free.pop(0) if free else f"$p{len(mapping)}"
+                self.bind_participants(rid, scope_iid, mapping, free)
         # THE CLAUSE SEALED UNDER A PHRASE OF A RANGE (every barrow to mend; every plan to sell the granary) is described
         # of each member: its event is a variable of the premise, as a relative clause's is, and so is an indefinite it
         # alone brings in. It is no event of the rule — nothing in the consequent is a function of it (not in ``evars``).
@@ -2032,11 +2072,14 @@ class _Emitter:
                                 if sp3["type"] == "filler" and is_ref(r.get(s3)) and not sp3.get("attaches"):
                                     pid = r[s3][1:]
                                     psym = self.sym.get(pid)
-                                    if isinstance(psym, str) and not psym.startswith("$") and pid not in mapping and not self.is_rigid(pid):
+                                    if isinstance(psym, str) and not psym.startswith("$") and pid not in mapping and not self.is_rigid(pid) \
+                                            and not self.stated_outside(pid, scope_iid):
                                         mapping[pid] = free.pop(0) if free else f"$p{len(mapping)}"
                                         for m in self.bound_with(pid, scope_iid, mapping):
                                             mapping[m] = free.pop(0) if free else f"$p{len(mapping)}"
-        return mapping, evars + svars
+        # the binders a consequence is a function of: the events and, in a state rule, the states. In the flat rule of a
+        # state condition there is neither, and the indefinites the condition is said of are the binders themselves
+        return mapping, evars + svars + ([] if self.state_mode else pvars)
 
     def attachment_variables(self, scope_iid: str, mapping: dict) -> dict:
         """The symbols that the ATTACHMENTS of the scope instance's event-variable predications bring into the
@@ -2198,8 +2241,12 @@ class _Emitter:
                                 terms.extend(self.atoms_of(a))
                     else:
                         terms.extend(self.atoms_of(rid))
+                # what the rule's condition binds is stated there, once: the consequence that speaks of it again (if a
+                # ferret escapes, Wren catches it) does not conclude what the condition already requires
+                stated = self.condition_bound(scope_iid, mapping) if mapping and spec and spec.get("skolemize") else set()
                 for iid in self.attached(refs, scope_iid):
-                    terms.extend(self.atoms_of(iid))
+                    if iid not in stated:
+                        terms.extend(self.atoms_of(iid))
             if slot and part is None and not pushed:
                 terms.extend(self.within_terms(scope_iid, slot))
                 if self.pending_within and not any(self.is_scope(rid) for rid in ref_ids):

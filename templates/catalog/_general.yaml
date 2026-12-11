@@ -99,12 +99,16 @@ identifiers:
   the resolution, stated where it can be checked and revised. An event anaphor ("That surprised everyone")
   is a `mention` linked to the event.
 - >-
-  The one pronoun that is NOT a mention: a pronoun bound by a range — "they" in "storks are patient
-  if they are healthy", "it" in "every badger sleeps when it is tired" — is the range itself, the
-  arbitrary member. Fill the slot with the range's id (`"subject": "@q1"`); no mention instance and no
-  coref, since there is no separate referent. Never link a pronoun by coref to a range: outside the rule
-  that ranges over it (no badger was asleep, and no stork stood near it), the pronoun has no antecedent —
-  its mention only.
+  The pronouns that are NOT mentions are those a RULE binds. A pronoun bound by a range — "they" in
+  "storks are patient if they are healthy", "it" in "every badger sleeps when it is tired" — is the range
+  itself, the arbitrary member: fill the slot with the range's id (`"subject": "@q1"`). A pronoun for an
+  INDEFINITE that the rule's own condition or the range's relative clause brings in — "it" in "if a stork
+  arrives, Odile feeds it", in "whenever a badger wakes, it eats", in "every potter who rents a barrow cleans
+  it" — is that indefinite, whichever one the rule is about: fill the slot with the id of its own instance
+  (`"patient": "@x1"`). In both cases no mention instance and no coref, since there is no separate
+  referent. Never link a pronoun by coref to a range or to such an indefinite: outside the rule (no badger
+  was asleep, and no stork stood near it), the pronoun has no antecedent — its mention only. A pronoun for
+  a name or a definite inside a rule (if Odile arrives, she sings) is a mention with its coref, as anywhere.
 - >-
   A TEXT of several sentences given in one item is parsed together: a later sentence's mentions of earlier
   referents are new instances linked by `coref` to the first ones (one sentence at a time with a CONTEXT: Earlier

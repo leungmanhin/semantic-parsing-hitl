@@ -1,10 +1,10 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 c2d8b096745e79f6) · manifest eac8d99ab5d8 · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 90b831fcd84280a5) · manifest 723cc0c7f91a · type check: ran
 
 ## Catalog checks
 
-1904 examples checked; findings: 0
+1914 examples checked; findings: 0
 
 Sentences two templates claim with the same expected atoms (composition, fine):
 - "Ottoline bought the quilt for forty euros." — acquisition, measure

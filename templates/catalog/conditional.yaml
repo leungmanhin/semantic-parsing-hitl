@@ -123,7 +123,10 @@ notes:
     a variable there (in a barn: any barn; on a Sunday: any Sunday), a name or a definite a
     constant.
     With a stative condition the rule holds between the states as stated, so "the ladder is
-    brittle when cold" fires when the ladder is stated to be cold.
+    brittle when cold" fires when the ladder is stated to be cold. An indefinite that the state
+    is said of (if a hinge is rusty; if the ferret is in a shed) is a variable there as an
+    event's participant is — any hinge, any shed — and a pronoun for it in the consequence is
+    the same variable.
   - >-
     An individual's conditional carries 1.0 at 0.9 (an explicit rule, revisable); a class's
     takes its quantifier's strength, 0.9 at 0.7 for a bare generic, as the generic and
@@ -362,3 +365,60 @@ examples:
         - {t: manner, id: a1, event: "@v1", manner: loudly}
         - {t: activity, id: v2, verb: wait, actor: "@n2", tense: present}
         - {t: conditional, id: r1, condition: ["@v1"], over: ["@v2"], word: "only if"}
+    - category: positive
+      note: a pronoun for the condition's indefinite — the ferret's own id in the consequence, no mention and no link; any ferret
+      text: "If a ferret escapes, Wren catches it."
+      instances:
+        - {t: witness, id: x1, class: ferret}
+        - {t: motion, id: m1, verb: escape, mover: "@x1", tense: present}
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: activity, id: v1, verb: catch, actor: "@n1", patient: "@x1", tense: present}
+        - {t: conditional, id: r1, condition: ["@m1"], over: ["@v1"]}
+    - category: positive
+      note: two pronouns the rule binds — the glazier and the kiln of the condition, each by its id
+      text: "If a glazier buys a kiln, he fires it."
+      instances:
+        - {t: witness, id: x1, class: glazier}
+        - {t: witness, id: x2, class: kiln}
+        - {t: acquisition, id: q1, verb: buy, acquirer: "@x1", object: "@x2", tense: present}
+        - {t: activity, id: v1, verb: fire, actor: "@x1", patient: "@x2", tense: present}
+        - {t: conditional, id: r1, condition: ["@q1"], over: ["@v1"]}
+    - category: contrast
+      note: a name's pronoun in a rule is a mention with its link, as anywhere; the indefinite's pronoun is the ladder's own id
+      text: "If Yusra borrows a ladder, she returns it."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: ladder}
+        - {t: acquisition, id: q1, verb: borrow, acquirer: "@n1", object: "@x1", tense: present}
+        - {t: mention, id: p1, word: she}
+        - {t: coref, id: c1, mention: "@p1", antecedent: "@n1", certainty: certain}
+        - {t: transfer, id: e1, verb: return, giver: "@p1", object: "@x1", tense: present}
+        - {t: conditional, id: r1, condition: ["@q1"], over: ["@e1"]}
+    - category: positive
+      note: a state condition said of an indefinite, and its pronoun — any hinge, bound in the flat rule and in the state rule; the hinge's own id in the consequence
+      text: "If a hinge is rusty, Bram greases it."
+      instances:
+        - {t: witness, id: x1, class: hinge}
+        - {t: copular, id: c1, subject: "@x1", predicate: rusty, form: adjective, tense: present}
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: activity, id: v1, verb: grease, actor: "@n1", patient: "@x1", tense: present}
+        - {t: conditional, id: r1, condition: ["@c1"], over: ["@v1"]}
+    - category: positive
+      note: a state condition said of an indefinite, no pronoun — any latch, a variable of both rules
+      text: "If a latch is stiff, Ilse sighs."
+      instances:
+        - {t: witness, id: x1, class: latch}
+        - {t: copular, id: c1, subject: "@x1", predicate: stiff, form: adjective, tense: present}
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v1, verb: sigh, actor: "@n1", tense: present}
+        - {t: conditional, id: r1, condition: ["@c1"], over: ["@v1"]}
+    - category: positive
+      note: a place state with two indefinites, a pronoun for the first — any drover in any paddock; the drover's own id in the consequence
+      text: "If a drover is in a paddock, Lamine greets him."
+      instances:
+        - {t: witness, id: x1, class: drover}
+        - {t: witness, id: x2, class: paddock}
+        - {t: locative, id: l1, thing: "@x1", place: "@x2", head: LocatedIn, preposition: in, tense: present}
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: activity, id: v1, verb: greet, actor: "@n1", patient: "@x1", tense: present}
+        - {t: conditional, id: r1, condition: ["@l1"], over: ["@v1"]}

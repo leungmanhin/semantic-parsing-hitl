@@ -50,6 +50,10 @@ trigger:
     - >-
       an expletive or a generic pronoun — it rained, one never knows: no referent, no link
     - >-
+      a pronoun that a rule binds — storks are patient if they are healthy; if a stork arrives, Odile
+      feeds it: the range's or the indefinite's own id fills the slot, no mention and no link
+      (Identifiers and fillers)
+    - >-
       a stated identity with be — her son is Ludo, the winner was Pieter, her name was Odile: the identity
       template, the text's claim; a coref is your judgment of what a later mention stands for
 
@@ -352,3 +356,6 @@ examples:
         - {t: mention, id: p1, word: they}
         - {t: coref, id: c1, mention: "@p1", antecedent: "@s1.j1", certainty: certain}
         - {t: motion, id: m1, verb: leave, mover: "@p1", tense: past}
+    - category: abstain
+      text: "If a ferret escapes, Wren catches it."
+      expected: {abstain: true, template: conditional}                # a pronoun the rule binds: the indefinite's own id, no link

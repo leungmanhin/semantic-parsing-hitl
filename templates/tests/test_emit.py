@@ -1425,6 +1425,140 @@ class EmitTests(unittest.TestCase):
                                       "(Agent (sk_quarrel $e) (sk_group $e)) (Member (sk_farmer $e) farmer) (Member (sk_glazier $e) glazier) "
                                       "(PartOf (sk_farmer $e) (sk_group $e)) (PartOf (sk_glazier $e) (sk_group $e))))"])
 
+    def test_a_pronoun_that_a_rule_binds_is_the_conditions_indefinite(self):
+        """If a ferret escapes, Wren catches it: the later clause's slot holds the indefinite's own id, and the rule
+        binds it once — a variable of the condition, stated there (its class) and NOT again among the conclusions, which
+        would conclude what the condition already requires. The same under a denial in the consequence, for a
+        whenever-clause, for the relative clause of a quantified subject and for a group. A referent of the condition
+        that the text ALSO mentions outside the rule — by a link from a pronoun written as a mention (which the
+        instructions rule out), or by another clause — is one certain thing: stated outside under its constant, and the
+        rule keeps that constant. One symbol is never a variable in a rule and a constant outside it."""
+        def atoms(insts):
+            return atoms_of(E.emit({"id": "m", "instances": insts}, CATALOG)["statements"])
+        wren = {"t": "named-entity", "id": "n1", "name": "Wren"}
+        ferret = {"t": "witness", "id": "x1", "class": "ferret"}
+        escape = {"t": "motion", "id": "m1", "verb": "escape", "mover": "@x1", "tense": "present"}
+        catch = {"t": "activity", "id": "v1", "verb": "catch", "actor": "@n1", "patient": "@x1", "tense": "present"}
+        rule = {"t": "conditional", "id": "r1", "condition": ["@m1"], "over": ["@v1"]}
+        premise = "(And (Member $e escape) (Agent $e $x) (Member $x ferret))"
+        caught = "(Member (sk_catch $e) catch) (Agent (sk_catch $e) sk_wren_1) (Patient (sk_catch $e) $x)"
+        self.assertEqual(atoms([ferret, escape, wren, catch, rule])[1:], [f"(Implication {premise} (And {caught}))"])
+        denied = atoms([ferret, escape, wren, catch, {"t": "negation", "id": "s1", "over": ["@v1"]}, {**rule, "over": ["@s1"]}])
+        self.assertEqual(denied[1:], [f"(Implication {premise} (Not (And {caught})))"])
+        whenever = {"t": "frequency", "id": "f1", "restrictor": ["@m1"], "over": ["@v1"], "every": 1, "word": "Whenever"}
+        self.assertEqual(atoms([ferret, escape, wren, catch, whenever])[1:],
+                         [f"(Implication {premise} (And {caught} (During (sk_catch $e) $e)))"])
+        weaver = {"t": "range", "id": "q1", "class": "weaver", "quantifier": "every"}
+        loom = {"t": "witness", "id": "x1", "class": "loom"}
+        owns = {"t": "possession", "id": "e1", "verb": "own", "holder": "@q1", "possessed": "@x1", "tense": "present"}
+        oils = {"t": "activity", "id": "e2", "verb": "oil", "actor": "@q1", "patient": "@x1", "tense": "present"}
+        self.assertEqual(atoms([weaver, loom, owns, oils, {"t": "generic", "id": "r1", "ranges": ["@q1"], "condition": ["@e1"], "over": ["@e2"]}]),
+                         ["(Implication (And (Member $x weaver) (Member $e own) (Holder $e $x) (Theme $e $y) (Member $y loom)) "
+                          "(And (Member (sk_oil $x $e) oil) (Agent (sk_oil $x $e) $x) (Patient (sk_oil $x $e) $y)))"])
+        wardens = {"t": "group", "id": "g1", "class": "warden", "count": 3}
+        gather = {"t": "activity", "id": "v0", "verb": "gather", "actor": "@g1", "tense": "present"}
+        greet = {"t": "activity", "id": "v1", "verb": "greet", "actor": "@n1", "patient": "@g1", "tense": "present"}
+        self.assertEqual(atoms([wardens, gather, wren, greet, {**rule, "condition": ["@v0"]}])[1:],
+                         ["(Implication (And (Member $e gather) (Agent $e $x) (GroupOf $x warden) (Cardinality $x 3)) "
+                          "(And (Member (sk_greet $e) greet) (Agent (sk_greet $e) sk_wren_1) (Patient (sk_greet $e) $x)))"])
+        # mentioned from outside the rule: by a link …
+        it = {"t": "mention", "id": "p1", "word": "it"}
+        link = {"t": "coref", "id": "c1", "mention": "@p1", "antecedent": "@x1", "certainty": "certain"}
+        self.assertEqual(atoms([ferret, escape, wren, it, link, {**catch, "patient": "@p1"}, rule]),
+                         ["(Member sk_ferret_1 ferret)", '(Name sk_wren_1 "Wren")', "(Coref sk_it_1 sk_ferret_1)",
+                          "(Implication (And (Member $e escape) (Agent $e sk_ferret_1)) (And (Member (sk_catch $e) catch) "
+                          "(Agent (sk_catch $e) sk_wren_1) (Patient (sk_catch $e) sk_it_1)))"])
+        # … or by another clause
+        arrived = {"t": "motion", "id": "m9", "verb": "arrive", "mover": "@x1", "tense": "past"}
+        stated = atoms([ferret, escape, wren, catch, rule, arrived])
+        self.assertIn("(Member sk_ferret_1 ferret)", stated)
+        self.assertIn("(Implication (And (Member $e escape) (Agent $e sk_ferret_1)) (And (Member (sk_catch $e) catch) "
+                      "(Agent (sk_catch $e) sk_wren_1) (Patient (sk_catch $e) sk_ferret_1)))", stated)
+        self.assertFalse([a for a in stated if "$x" in a])
+
+    def test_a_state_conditions_indefinite_is_bound_in_both_of_its_rules(self):
+        """If a hinge is rusty, Bram greases it: a state condition has no event to bind, and the indefinite it is said
+        of was left one constant that nothing asserts — a premise no fact can meet. It is a variable of the flat rule
+        and of the state rule, as an event's participant is; the flat rule's consequence, with no event and no state
+        to be a function of, is a function of it (of the condition's own participants: a referent made of others
+        stands for its members). A definite, a name and whatever the text also mentions outside the rule keep their
+        constants, as before."""
+        def atoms(insts):
+            return atoms_of(E.emit({"id": "m", "instances": insts}, CATALOG)["statements"])
+        bram = {"t": "named-entity", "id": "n1", "name": "Bram"}
+        hinge = {"t": "witness", "id": "x1", "class": "hinge"}
+        rusty = {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "rusty", "form": "adjective", "tense": "present"}
+        grease = {"t": "activity", "id": "v1", "verb": "grease", "actor": "@n1", "patient": "@x1", "tense": "present"}
+        sigh = {"t": "activity", "id": "v1", "verb": "sigh", "actor": "@n1", "tense": "present"}
+        rule = {"t": "conditional", "id": "r1", "condition": ["@c1"], "over": ["@v1"]}
+        flat, state = "(And (Member $x rusty) (Member $x hinge))", "(And (Holds $s (Member $x rusty)) (Member $x hinge))"
+        self.assertEqual(atoms([hinge, rusty, bram, grease, rule])[1:], [
+            f"(Implication {flat} (And (Member (sk_grease $x) grease) (Agent (sk_grease $x) sk_bram_1) (Patient (sk_grease $x) $x)))",
+            f"(Implication {state} (And (Member (sk_grease $s) grease) (Agent (sk_grease $s) sk_bram_1) (Patient (sk_grease $s) $x) "
+            "(During (sk_grease $s) $s)))"])
+        self.assertEqual(atoms([hinge, rusty, bram, sigh, rule])[1:], [                       # no pronoun: any hinge all the same
+            f"(Implication {flat} (And (Member (sk_sigh $x) sigh) (Agent (sk_sigh $x) sk_bram_1)))",
+            f"(Implication {state} (And (Member (sk_sigh $s) sigh) (Agent (sk_sigh $s) sk_bram_1) (During (sk_sigh $s) $s)))"])
+        denied = atoms([hinge, rusty, bram, grease, {"t": "negation", "id": "s1", "over": ["@v1"]}, {**rule, "over": ["@s1"]}])
+        self.assertEqual(denied[1], f"(Implication {flat} (Not (And (Member (sk_grease $x) grease) (Agent (sk_grease $x) sk_bram_1) "
+                                    "(Patient (sk_grease $x) $x))))")
+        loose = {"t": "copular", "id": "c2", "subject": "@x1", "predicate": "loose", "form": "adjective", "tense": "present"}
+        self.assertEqual(atoms([hinge, rusty, loose, {**rule, "over": ["@c2"]}]), [             # a state of it as the consequence
+            f"(Implication {flat} (Member $x loose))",
+            f"(Implication {state} (And (Holds (sk_loose $s) (Member $x loose)) (During (sk_loose $s) $s)))"])
+        # a place state: both indefinites, or the place alone beside a definite
+        shed = {"t": "witness", "id": "x2", "class": "shed"}
+        inside = {"t": "locative", "id": "c1", "thing": "@x1", "place": "@x2", "head": "LocatedIn", "preposition": "in", "tense": "present"}
+        self.assertEqual(atoms([hinge, shed, inside, bram, sigh, rule])[1:], [
+            "(Implication (And (LocatedIn $x $y) (Member $x hinge) (Member $y shed)) (And (Member (sk_sigh $x $y) sigh) "
+            "(Agent (sk_sigh $x $y) sk_bram_1)))",
+            "(Implication (And (Holds $s (LocatedIn $x $y)) (Member $x hinge) (Member $y shed)) (And (Member (sk_sigh $s) sigh) "
+            "(Agent (sk_sigh $s) sk_bram_1) (During (sk_sigh $s) $s)))"])
+        self.assertEqual(atoms([{**hinge, "definite": True}, shed, inside, bram, sigh, rule])[2],
+                         "(Implication (And (LocatedIn sk_hinge_1 $x) (Member $x shed)) (And (Member (sk_sigh $x) sigh) "
+                         "(Agent (sk_sigh $x) sk_bram_1)))")
+        # a state and an event as the condition: the consequence a function of the event and of the state's indefinite
+        arrive = {"t": "motion", "id": "m1", "verb": "arrive", "mover": "@n1", "tense": "present"}
+        mixed = atoms([hinge, rusty, bram, arrive, grease, {**rule, "condition": ["@c1", "@m1"]}])
+        self.assertEqual(mixed[1:], [
+            "(Implication (And (Member $x rusty) (Member $e arrive) (Agent $e sk_bram_1) (Member $x hinge)) (And (Member (sk_grease $e $x) grease) "
+            "(Agent (sk_grease $e $x) sk_bram_1) (Patient (sk_grease $e $x) $x)))",
+            "(Implication (And (Holds $s (Member $x rusty)) (Member $e arrive) (Agent $e sk_bram_1) (Member $x hinge)) (And "
+            "(Member (sk_grease $e $s) grease) (Agent (sk_grease $e $s) sk_bram_1) (Patient (sk_grease $e $s) $x) "
+            "(During (sk_grease $e $s) $s) (During (sk_grease $e $s) $e)))"])
+        # a group; coordinated indefinites (the consequence a function of their one referent)
+        wardens = {"t": "group", "id": "x1", "class": "warden", "count": 3}
+        self.assertEqual(atoms([wardens, {**rusty, "predicate": "absent"}, bram, sigh, rule])[1],
+                         "(Implication (And (Member $x absent) (GroupOf $x warden) (Cardinality $x 3)) (And (Member (sk_sigh $x) sigh) "
+                         "(Agent (sk_sigh $x) sk_bram_1)))")
+        pair = [{"t": "witness", "id": "x1", "class": "farmer"}, {"t": "witness", "id": "x2", "class": "glazier"},
+                {"t": "conjoined", "id": "j1", "members": ["@x1", "@x2"]}]
+        self.assertEqual(atoms(pair + [{**rusty, "subject": "@j1", "predicate": "absent"}, bram, sigh, rule])[1],
+                         "(Implication (And (Member $x absent) (PartOf $y $x) (PartOf $z $x) (Member $y farmer) (Member $z glazier)) "
+                         "(And (Member (sk_sigh $x) sigh) (Agent (sk_sigh $x) sk_bram_1)))")
+        # under a quantified subject: every weaver is busy when a loom is free
+        weaver = {"t": "range", "id": "q1", "class": "weaver", "quantifier": "every"}
+        busy = {"t": "copular", "id": "c2", "subject": "@q1", "predicate": "busy", "form": "adjective", "tense": "present"}
+        self.assertEqual(atoms([weaver, {**hinge, "class": "loom"}, {**rusty, "predicate": "free"}, busy,
+                                {"t": "generic", "id": "r1", "ranges": ["@q1"], "condition": ["@c1"], "over": ["@c2"]}])[0],
+                         "(Implication (And (Member $x weaver) (Member $y free) (Member $y loom)) (Member $x busy))")
+        # what keeps its constant: a definite; a thing another clause tells of; the thing a pronoun written as a mention links to
+        gate = {"t": "witness", "id": "x1", "class": "gate", "definite": True}
+        self.assertEqual(atoms([gate, {**rusty, "predicate": "open"}, bram, sigh, rule])[2:], [
+            "(Implication (Member sk_gate_1 open) (And (Member sk_sigh_1 sigh) (Agent sk_sigh_1 sk_bram_1)))",
+            "(Implication (Holds $s (Member sk_gate_1 open)) (And (Member (sk_sigh $s) sigh) (Agent (sk_sigh $s) sk_bram_1) "
+            "(During (sk_sigh $s) $s)))"])
+        fell = {"t": "motion", "id": "m9", "verb": "fall", "mover": "@x1", "tense": "past"}
+        told = atoms([hinge, rusty, bram, sigh, rule, fell])
+        self.assertIn("(Member sk_hinge_1 hinge)", told)
+        self.assertIn("(Implication (Member sk_hinge_1 rusty) (And (Member sk_sigh_1 sigh) (Agent sk_sigh_1 sk_bram_1)))", told)
+        it = {"t": "mention", "id": "p1", "word": "it"}
+        link = {"t": "coref", "id": "k1", "mention": "@p1", "antecedent": "@x1", "certainty": "certain"}
+        linked = atoms([hinge, rusty, bram, it, link, {**grease, "patient": "@p1"}, rule])
+        self.assertEqual(linked[:3], ["(Member sk_hinge_1 hinge)", '(Name sk_bram_1 "Bram")', "(Coref sk_it_1 sk_hinge_1)"])
+        self.assertEqual(linked[3], "(Implication (Member sk_hinge_1 rusty) (And (Member sk_grease_1 grease) (Agent sk_grease_1 sk_bram_1) "
+                                    "(Patient sk_grease_1 sk_it_1)))")
+
     def test_a_noun_before_a_noun_narrows_the_class_and_keeps_its_head(self):
         """A noun, a name or a year before the head narrows the head's class — (Narrow pilot (Mod
         harbour)), a name as its symbol, a year by its description — and a predicated class keeps its
