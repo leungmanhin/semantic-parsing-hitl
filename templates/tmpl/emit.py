@@ -629,7 +629,7 @@ class _Emitter:
                     elif spec["type"] == "refs" and "Proposition" in str(spec.get("class", "")) \
                             and (self.cat.get(target.get("t")) or {}).get("family") == "referent" and not target.get("eventive") \
                             and not ((self.cat.get(target.get("t")) or {}).get("mints") or {}).get("variable") \
-                            and rigid(target, self.cat[target["t"]]):          # an indefinite witness is an existential claim, sealed whole
+                            and self.is_rigid(ref[1:]):                        # an indefinite witness is an existential claim, sealed whole
                         problems.append(f"{where}: {sname} lists {ref}, a presupposed referent: the content is a predication, a scope operator, "
                                         f"an eventive witness whose place and time state the clause, or an indefinite witness whose existence is the claim")
                     elif self.well_formed_only and spec["type"] == "refs" and not spec.get("withdraws") \
@@ -671,13 +671,23 @@ class _Emitter:
                                     problems.append(f"{where}: {sname} lists @{x['id']}, which {holder.get('t')} @{holder['id']} lists too: "
                                                     f"an alternative is stated nowhere else — list @{r.get('id')} there")
                 if spec["type"] == "list" and spec.get("ids") and isinstance(v, list):   # a name or a year before a noun
+                    members = t.get("made_of") == sname                                  # … or the members of a referent made of them
+                    if members and len(v) < 2:
+                        problems.append(f"{where}: {sname} lists {len(v)} instance: a referent made of its members has two or more")
+                    for x in sorted({x for x in v if is_ref(x) and v.count(x) > 1}) if members else ():
+                        problems.append(f"{where}: {sname} lists {x} more than once: each member once")
                     for x in v:
                         problems.at = {**piece, "slot": sname, "entry": x}
                         if not is_ref(x):
+                            if members:
+                                problems.append(f"{where}: {sname} holds {x!r}: a member is the id of its own instance, never a lemma")
                             continue
                         target = self.by_id.get(x[1:])
                         if target is None:
                             problems.append(f"{where}: {sname} references unknown instance {x}")
+                        elif target.get("t") not in spec["ids"] and members:
+                            problems.append(f"{where}: {sname} names {x}, a {target.get('t')} instance — a member is "
+                                            f"an instance only of {', '.join(spec['ids'])}")
                         elif target.get("t") not in spec["ids"]:
                             problems.append(f"{where}: {sname} names {x}, a {target.get('t')} instance — a noun is its lemma; "
                                             f"an instance only of {', '.join(spec['ids'])}")
@@ -922,13 +932,44 @@ class _Emitter:
                    for sname, spec in ((self.cat.get(r.get("t")) or {}).get("slots") or {}).items())
 
     # ---------------------------------------------------------------- homes
-    def is_rigid(self, iid: str) -> bool:
+    def is_rigid(self, iid: str, _seen: tuple = ()) -> bool:
         """A name, a presupposed referent (definite, possessed) or a variable: never scoped or skolemized —
-        unless the referent is owned by a rule's range (``dependent``): her hair, of no woman."""
+        unless the referent is owned by a rule's range (``dependent``): her hair, of no woman. A referent MADE OF
+        others (``made_of``: coordinated names that act as one) is presupposed exactly when all of them are."""
         if iid in getattr(self, "dependent", ()):
             return False
         r = self.by_id[iid]
-        return rigid(r, self.cat[r["t"]])
+        t = self.cat[r["t"]]
+        if rigid(r, t):
+            return True
+        made_of = t.get("made_of")
+        if not made_of or iid in _seen or not isinstance(r.get(made_of), list):
+            return False
+        members = [x[1:] for x in r[made_of] if is_ref(x)]
+        return bool(members) and all(m in self.by_id and self.by_id[m].get("t") in self.cat and self.is_rigid(m, _seen + (iid,))
+                                     for m in members)
+
+    def members_of(self, iid: str, _seen: tuple = ()) -> list:
+        """The instances a referent is MADE OF (``made_of``), and theirs, in the order written: what binds the
+        referent in a rule binds them with it."""
+        r = self.by_id.get(iid) or {}
+        made_of = (self.cat.get(r.get("t")) or {}).get("made_of")
+        out: list = []
+        if made_of and iid not in _seen and isinstance(r.get(made_of), list):
+            for x in r[made_of]:
+                if is_ref(x) and x[1:] in self.by_id and x[1:] != iid and x[1:] not in out:
+                    out.append(x[1:])
+                    out += [m for m in self.members_of(x[1:], _seen + (iid,)) if m not in out]
+        return out
+
+    def bound_with(self, iid: str, scope_iid: str, taken: dict) -> list:
+        """The members a referent made of others brings into a rule as variables: those that are indefinite and
+        homed in the rule (if a farmer and a glazier meet: the two, with their referent). A name or a definite
+        among them is rigid, and a member the text also states outside the rule keeps its constant there and here."""
+        homed = self.homed_in.get(scope_iid, [])
+        return [m for m in self.members_of(iid)
+                if isinstance(self.sym.get(m), str) and not self.sym[m].startswith("$") and m not in taken and m in homed
+                and not self.is_rigid(m)]
 
     def compute_homes(self):
         # content instance -> the scope instance whose refs slot names it. A PRESUPPOSED REFERENT named as a
@@ -1050,6 +1091,15 @@ class _Emitter:
                 # attachment follows the head wherever the head's other mentions put it
                 if spec["type"] == "filler" and is_ref(r.get(sname)) and not spec.get("attaches"):
                     mentions.setdefault(r[sname][1:], []).append(r["id"])
+        # a referent MADE OF others (coordinated names that act as one) is placed by its own mentions, and its members with
+        # it: what mentions the referent mentions them (in the order of the reply, so a member that is itself made of others
+        # passes them on)
+        for r in self.insts:
+            made_of = self.cat[r["t"]].get("made_of")
+            if made_of and isinstance(r.get(made_of), list) and mentions.get(r["id"]):
+                for x in r[made_of]:
+                    if is_ref(x) and x[1:] in self.by_id:
+                        mentions.setdefault(x[1:], []).extend(m for m in mentions[r["id"]] if m not in mentions.get(x[1:], []))
         self.mentions = mentions
 
         # A REFERENT OWNED BY A RULE'S RANGE (no woman combing HER hair; each child's hut; no boy playing with HIS
@@ -1953,6 +2003,8 @@ class _Emitter:
                         pid = r[s2][1:]
                         if pid in self.sym and pid not in mapping and not self.is_rigid(pid):
                             mapping[pid] = free.pop(0) if free else f"$p{len(mapping)}"
+                            for m in self.bound_with(pid, scope_iid, mapping):       # made of others: they are bound with it
+                                mapping[m] = free.pop(0) if free else f"$p{len(mapping)}"
         # THE CLAUSE SEALED UNDER A PHRASE OF A RANGE (every barrow to mend; every plan to sell the granary) is described
         # of each member: its event is a variable of the premise, as a relative clause's is, and so is an indefinite it
         # alone brings in. It is no event of the rule — nothing in the consequent is a function of it (not in ``evars``).
@@ -1982,6 +2034,8 @@ class _Emitter:
                                     psym = self.sym.get(pid)
                                     if isinstance(psym, str) and not psym.startswith("$") and pid not in mapping and not self.is_rigid(pid):
                                         mapping[pid] = free.pop(0) if free else f"$p{len(mapping)}"
+                                        for m in self.bound_with(pid, scope_iid, mapping):
+                                            mapping[m] = free.pop(0) if free else f"$p{len(mapping)}"
         return mapping, evars + svars
 
     def attachment_variables(self, scope_iid: str, mapping: dict) -> dict:
@@ -2003,6 +2057,8 @@ class _Emitter:
             sym = self.sym.get(iid)
             if isinstance(sym, str) and not sym.startswith("$") and iid not in mapping and iid not in out and not self.is_rigid(iid):
                 out[iid] = free.pop(0) if free else f"$a{len(out) + 1}"
+                for m in self.bound_with(iid, scope_iid, {**mapping, **out}):       # made of others: they are bound with it
+                    out[m] = free.pop(0) if free else f"$a{len(out) + 1}"
 
         chain: list[str] = []                             # the attachments, and theirs, in instance order
         for sname, sp in (self.cat[inst["t"]].get("slots") or {}).items():

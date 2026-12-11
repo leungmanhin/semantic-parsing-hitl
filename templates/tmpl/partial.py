@@ -170,7 +170,7 @@ class _Reply:
                 return r[sname][1:]
         return E.carried(list(self.by_id.values()), self.cat).get(r.get("id"))   # what an attachment carries stands with it
 
-    def presupposed(self, r: dict) -> bool:
+    def presupposed(self, r: dict, _seen: tuple = ()) -> bool:
         """A referent the text takes for granted — a name, a definite, a possessed thing, a pronoun, a time named by
         a word. (Not a rule's variable: a class ranged over states nothing once its rule is gone. Nor an asked
         word: it lives in the question that asks it and goes when that goes.)"""
@@ -178,6 +178,10 @@ class _Reply:
         if (t.get("mints") or {}).get("asked"):
             return False
         sym_slot = (t.get("mints") or {}).get("symbol")
+        if t.get("family") == "referent" and t.get("made_of") and r.get("id") not in _seen:   # made of others: as they all are
+            members = [x[1:] for x in (r.get(t["made_of"]) or []) if E.is_ref(x)] if isinstance(r.get(t["made_of"]), list) else []
+            if members and all(m in self.by_id and self.presupposed(self.by_id[m], _seen + (r.get("id"),)) for m in members):
+                return True
         return t.get("family") == "referent" and (
             (bool(sym_slot) and r.get(sym_slot) not in (None, "", []))
             or any(r.get(s) not in (None, False, [], "") for s in t.get("presupposed") or []))

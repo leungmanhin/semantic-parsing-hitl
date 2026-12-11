@@ -1,0 +1,214 @@
+# Template: conjoined  (coordinated referents that act as one: "Yusra and Teodor quarrelled", "a farmer and a glazier are walking together")
+#
+# A coordinated subject or object is one predication per conjunct when the predicate holds of each
+# (Pieter and Marisol laughed). When it holds only of the conjuncts TOGETHER — they met, argued,
+# married, carried the barrow together — there is one act, and its participant is the
+# conjuncts as one. This template mints that plural referent, each conjunct a part of it —
+# (PartOf sk_pieter_1 sk_group_1) (PartOf sk_marisol_1 sk_group_1), the link a group's members
+# and a plural pronoun's antecedents already have — and the predication takes it in its role as
+# it takes a group for a collective predicate: one event, no distribution, no partner written.
+# Who did what to whom is the verb's meaning, as for a group.
+
+id: conjoined
+family: referent
+shape: referent
+title: Coordinated referents that act as one
+status: draft
+
+trigger:
+  construction: >
+    Two or more coordinated noun phrases — names, nouns, groups, portions, pronouns — that are
+    the subject or the object of a predicate holding only of them TOGETHER: Pieter and Marisol
+    met, argued, shared a flask, carried the barrow together; Odile compared the kettle and the
+    lamp. Write each conjunct's own instance as usual, then one instance of this template that
+    lists them. It is ONE referent, and it fills the predicate's role as a group does for a
+    collective predicate: one predication, one event, no distribution. Together after the
+    coordination is a manner on that event, as after a group, and a later plural pronoun for the
+    conjuncts (they) is linked to this instance.
+  surface_forms:
+    - "<X> and <Y> V"                      # Pieter and Marisol met
+    - "<X> and <Y> V … together"           # Pieter and Marisol carried the barrow together
+    - "<subject> V <X> and <Y>"            # Odile compared the kettle and the lamp
+  boundary:                   # looks like one referent but is not
+    - >-
+      a predicate that holds of each conjunct — Pieter and Marisol laughed, read the postcard and
+      the note: one predication per conjunct and no instance of this template (Identifiers and
+      fillers)
+    - >-
+      each other or one another after coordinated names — Odile and Henrike thanked each other:
+      one predication per conjunct with the other conjunct in the role (the reciprocal
+      template's boundary); no instance of this template
+    - >-
+      a standing relation between the two — Marisol and Odile are cousins, are friends: the
+      stative-relation template's coordinated form, the first conjunct its subject and the
+      second its object
+    - >-
+      a plural noun phrase — the storks met, two weavers argued: a group
+
+slots:
+  id:      {type: id, required: true, doc: "your label for the referent (j1, j2 …)"}
+  members: {type: list, class: Entity, ids: [named-entity, witness, group, portion, mention], required: true,
+            doc: "the ids of the conjuncts' instances, in the order written, each once (@n1, @n2); never a lemma"}
+
+mints: {id: Entity, literal: group}      # sk_group_1: a plural referent, as a group's
+
+made_of: members                         # nothing but its members: presupposed when they all are, placed where they are
+
+emits:
+  - atom: "(PartOf {members} @id)"
+    each: members
+
+notes:
+  - >-
+    The referent is the conjuncts and nothing more: no class is stated of it (the text gives
+    none) and no count. Its member links are full-strength statements of the text — a coordination
+    lists its members — unlike a plural pronoun's, which are resolutions at their own certainty.
+  - >-
+    It is presupposed exactly when all its members are (names, definites): under "Yusra and Teodor
+    did not quarrel" the member links stay outside the denial and only the quarrelling is denied.
+    Made of indefinites it is placed as an indefinite is, its members with it: "did not see a
+    farmer and a glazier together" keeps the two and their referent inside the denial, and in a
+    rule's condition (if a farmer and a glazier quarrel) the two are bound with it, any farmer and
+    any glazier. No partner role is written (CoAgent would state an asymmetry, a predication per
+    conjunct a resolution of who did what to whom); what a consumer reads is what it reads for a
+    group that quarrelled.
+  - >-
+    Whether the predicate holds only of the conjuncts together is the parser's judgment, as it
+    was when such a clause was reported as unmapped; a predicate that could be either (danced,
+    left) is read per conjunct unless the text says together.
+
+depends_on: [named-entity, witness, group, portion, mention]
+composes_with: [negation, modal, conditional, manner, coref]
+
+examples:
+  shown:                     # rendered into the prompt
+    - category: positive
+      note: a predicate that holds only of the two together — one referent of them, one event
+      text: "Pieter and Marisol met."
+      instances:
+        - {t: named-entity, id: n1, name: "Pieter", span: "Pieter"}
+        - {t: named-entity, id: n2, name: "Marisol", span: "Marisol"}
+        - {t: conjoined, id: j1, members: ["@n1", "@n2"], span: "Pieter and Marisol"}
+        - {t: activity, id: v1, verb: meet, actor: "@j1", tense: past, span: "Pieter and Marisol met"}
+    - category: scoped
+      note: denied — the meeting alone is denied; the two and their referent stand outside
+      text: "Joost and Femke did not meet."
+      instances:
+        - {t: named-entity, id: n1, name: "Joost", span: "Joost"}
+        - {t: named-entity, id: n2, name: "Femke", span: "Femke"}
+        - {t: conjoined, id: j1, members: ["@n1", "@n2"], span: "Joost and Femke"}
+        - {t: activity, id: v1, verb: meet, actor: "@j1", tense: past, span: "Joost and Femke did not meet"}
+        - {t: negation, id: s1, over: ["@v1"], span: "did not"}
+    - category: abstain
+      text: "Marisol and Odile are cousins."
+      expected: {abstain: true, template: stative-relation}           # a standing relation between the two
+
+  held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: coordinated names acting together — one referent, the quarrel its act
+      text: "Yusra and Teodor quarrelled."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: named-entity, id: n2, name: "Teodor"}
+        - {t: conjoined, id: j1, members: ["@n1", "@n2"]}
+        - {t: activity, id: v1, verb: quarrel, actor: "@j1", tense: past}
+    - category: scoped
+      note: the same denied — the member links outside the denial
+      text: "Yusra and Teodor did not quarrel."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: named-entity, id: n2, name: "Teodor"}
+        - {t: conjoined, id: j1, members: ["@n1", "@n2"]}
+        - {t: activity, id: v1, verb: quarrel, actor: "@j1", tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+    - category: positive
+      note: a change of state of the two as one — get with a property as the result
+      text: "Corvin and Ines got married."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: named-entity, id: n2, name: "Ines"}
+        - {t: conjoined, id: j1, members: ["@n1", "@n2"]}
+        - {t: change-of-state, id: e1, verb: get, undergoer: "@j1", result: married, tense: past}
+    - category: positive
+      note: together after the coordination — a manner on the one event, as after a group
+      text: "Bram and Wren lifted the ladder together."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: named-entity, id: n2, name: "Wren"}
+        - {t: conjoined, id: j1, members: ["@n1", "@n2"]}
+        - {t: witness, id: x1, class: ladder, definite: true}
+        - {t: activity, id: v1, verb: lift, actor: "@j1", patient: "@x1", tense: past}
+        - {t: manner, id: a1, event: "@v1", manner: together}
+    - category: positive
+      note: indefinite conjuncts — each its own witness, the two one referent
+      text: "A farmer and a glazier are walking together."
+      instances:
+        - {t: witness, id: x1, class: farmer}
+        - {t: witness, id: x2, class: glazier}
+        - {t: conjoined, id: j1, members: ["@x1", "@x2"]}
+        - {t: motion, id: m1, verb: walk, mover: "@j1", tense: present, aspect: progressive}
+        - {t: manner, id: a1, event: "@m1", manner: together}
+    - category: positive
+      note: three conjuncts
+      text: "Yusra, Teodor and Ilse quarrelled."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: named-entity, id: n2, name: "Teodor"}
+        - {t: named-entity, id: n3, name: "Ilse"}
+        - {t: conjoined, id: j1, members: ["@n1", "@n2", "@n3"]}
+        - {t: activity, id: v1, verb: quarrel, actor: "@j1", tense: past}
+    - category: positive
+      note: asked — a yes / no question over the one event
+      text: "Did Corvin and Ines get married?"
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: named-entity, id: n2, name: "Ines"}
+        - {t: conjoined, id: j1, members: ["@n1", "@n2"]}
+        - {t: change-of-state, id: e1, verb: get, undergoer: "@j1", result: married, tense: past}
+        - {t: question, id: a1}
+    - category: positive
+      note: a coordinated object of a predicate that takes the two together
+      text: "Ines mixed the flour and the water."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: flour, definite: true}
+        - {t: witness, id: x2, class: water, definite: true}
+        - {t: conjoined, id: j1, members: ["@x1", "@x2"]}
+        - {t: activity, id: v1, verb: mix, actor: "@n1", patient: "@j1", tense: past}
+    - category: scoped
+      note: in a rule's condition — the two indefinites and their one referent are bound with the rule's event, any farmer and any glazier
+      text: "If a farmer and a glazier quarrel, Ilse whistles."
+      instances:
+        - {t: witness, id: x1, class: farmer}
+        - {t: witness, id: x2, class: glazier}
+        - {t: conjoined, id: j1, members: ["@x1", "@x2"]}
+        - {t: activity, id: v1, verb: quarrel, actor: "@j1", tense: present}
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v2, verb: whistle, actor: "@n1", tense: present}
+        - {t: conditional, id: r1, condition: ["@v1"], over: ["@v2"]}
+    - category: positive
+      note: a portion among the conjuncts — two of the group are a member as the whole group would be
+      text: "Corvin and two of the wardens quarrelled."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: group, id: g1, class: warden, definite: true}
+        - {t: portion, id: g2, whole: "@g1", members: warden, count: 2}
+        - {t: conjoined, id: j1, members: ["@n1", "@g2"]}
+        - {t: activity, id: v1, verb: quarrel, actor: "@j1", tense: past}
+    - category: positive
+      note: a pronoun among the conjuncts — its mention is the member
+      text: "He and Wren collided."
+      instances:
+        - {t: mention, id: p1, word: he}
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: conjoined, id: j1, members: ["@p1", "@n1"]}
+        - {t: activity, id: v1, verb: collide, actor: "@j1", tense: past}
+    - category: abstain
+      text: "Teodor and Yusra laughed."
+      expected: {abstain: true, template: activity}                   # holds of each: one predication per conjunct
+    - category: abstain
+      text: "Yusra and Teodor hugged each other."
+      expected: {abstain: true, template: activity}                   # each other after coordinated names: per conjunct, the other in the role
+    - category: abstain
+      text: "Yusra and Teodor are friends."
+      expected: {abstain: true, template: stative-relation}           # a standing relation between the two

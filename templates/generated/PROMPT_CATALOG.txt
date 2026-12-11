@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 ebbc00b0e57329fb · 69 templates
+catalog sha256 7f7083362e4e2657 · 70 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -112,8 +112,9 @@ fences.
   time with a CONTEXT: Earlier sentences as context).
 - A coordinated subject or object (Pieter and Marisol laughed; read the postcard and the note)
   is one predication instance per conjunct, each with its own event, never a group. When the
-  predicate holds only of the conjuncts together (met, argued, shared a flask), no instance
-  fits: report the clause as unmapped.
+  predicate holds only of the conjuncts TOGETHER (met, argued, shared a flask), they are one
+  referent of the conjoined template, which fills the role as a group does: one predication, no
+  distribution.
 - Two clauses joined by a plain and, with or without a comma (Pieter left and Marisol slept),
   are two predications side by side, each with its own instance; so are two verb phrases sharing
   a subject (Odile sang and left: one referent, two instances). The and states no relation
@@ -539,6 +540,85 @@ The program renders these instances as:
     (Patient sk_save_1 sk_farm_1)
     (Past sk_save_1)
 
+### conjoined — Coordinated referents that act as one
+
+When: Two or more coordinated noun phrases — names, nouns, groups, portions, pronouns — that are
+the subject or the object of a predicate holding only of them TOGETHER: Pieter and Marisol met,
+argued, shared a flask, carried the barrow together; Odile compared the kettle and the lamp.
+Write each conjunct's own instance as usual, then one instance of this template that lists them.
+It is ONE referent, and it fills the predicate's role as a group does for a collective
+predicate: one predication, one event, no distribution. Together after the coordination is a
+manner on that event, as after a group, and a later plural pronoun for the conjuncts (they) is
+linked to this instance.
+
+Forms:
+- <X> and <Y> V
+- <X> and <Y> V … together
+- <subject> V <X> and <Y>
+
+Not this template:
+- a predicate that holds of each conjunct — Pieter and Marisol laughed, read the postcard and
+  the note: one predication per conjunct and no instance of this template (Identifiers and
+  fillers)
+- each other or one another after coordinated names — Odile and Henrike thanked each other: one
+  predication per conjunct with the other conjunct in the role (the reciprocal template's
+  boundary); no instance of this template
+- a standing relation between the two — Marisol and Odile are cousins, are friends: the
+  stative-relation template's coordinated form, the first conjunct its subject and the second
+  its object
+- a plural noun phrase — the storks met, two weavers argued: a group
+
+Slots:
+
+- `t` (required): "conjoined"
+- `id` (required; your label for this instance): your label for the referent (j1, j2 …).
+- `members` (required; a list of lemmas, or "@id" of a named-entity or a witness or a group or a
+  portion or a mention instance): the ids of the conjuncts' instances, in the order written,
+  each once (@n1, @n2); never a lemma.
+
+Example (a predicate that holds only of the two together — one referent of them, one event). TEXT: Pieter and Marisol met.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Pieter", "span": "Pieter"},
+      {"t": "named-entity", "id": "n2", "name": "Marisol", "span": "Marisol"},
+      {"t": "conjoined", "id": "j1", "members": ["@n1", "@n2"], "span": "Pieter and Marisol"},
+      {"t": "activity", "id": "v1", "verb": "meet", "actor": "@j1", "tense": "past", "span": "Pieter and Marisol met"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_pieter_1 "Pieter")
+    (Name sk_marisol_1 "Marisol")
+    (PartOf sk_pieter_1 sk_group_1)
+    (PartOf sk_marisol_1 sk_group_1)
+    (Member sk_meet_1 meet)
+    (Agent sk_meet_1 sk_group_1)
+    (Past sk_meet_1)
+
+Example (denied — the meeting alone is denied; the two and their referent stand outside). TEXT: Joost and Femke did not meet.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Joost", "span": "Joost"},
+      {"t": "named-entity", "id": "n2", "name": "Femke", "span": "Femke"},
+      {"t": "conjoined", "id": "j1", "members": ["@n1", "@n2"], "span": "Joost and Femke"},
+      {"t": "activity", "id": "v1", "verb": "meet", "actor": "@j1", "tense": "past", "span": "Joost and Femke did not meet"},
+      {"t": "negation", "id": "s1", "over": ["@v1"], "span": "did not"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_joost_1 "Joost")
+    (Name sk_femke_1 "Femke")
+    (PartOf sk_joost_1 sk_group_1)
+    (PartOf sk_femke_1 sk_group_1)
+    (Not (And (Member sk_meet_1 meet) (Agent sk_meet_1 sk_group_1) (Past sk_meet_1)))
+
+Not this template. TEXT: Marisol and Odile are cousins. — use `stative-relation`.
+
 ### group — A plural noun phrase introducing a group of individuals
 
 When: A plural noun phrase headed by a common noun — the badgers, several students, three
@@ -566,7 +646,8 @@ Forms:
 
 Not this template:
 - coordinated names or referents — Pieter and Marisol, the barrow and the blanket: one instance
-  per conjunct, no group
+  per conjunct, no group (acting together — Pieter and Marisol met: the conjoined template lists
+  them)
 - a bare plural said of the kind in general — badgers are curious, storks nest on roofs: a
   statement about the class (a class statement, a generalization); a group only when the clause
   tells of one occasion
@@ -7336,7 +7417,7 @@ Not this template:
   and no reciprocal instance
 - a plural acting together with no reciprocal word — the storks met, the badgers argued: a
   collective predicate, the group in its role, with no distribution and no reciprocal instance;
-  after coordinated names, report the clause as unmapped (Identifiers and fillers)
+  after coordinated names (Pieter and Marisol met), their conjoined referent in the role
 
 Slots:
 

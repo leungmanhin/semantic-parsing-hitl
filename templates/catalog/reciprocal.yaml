@@ -44,7 +44,7 @@ trigger:
     - >-
       a plural acting together with no reciprocal word — the storks met, the badgers argued: a
       collective predicate, the group in its role, with no distribution and no reciprocal instance;
-      after coordinated names, report the clause as unmapped (Identifiers and fillers)
+      after coordinated names (Pieter and Marisol met), their conjoined referent in the role
 
 slots:
   id:    {type: id, required: true, doc: "your label for the reciprocal (rc1, rc2 …)"}
@@ -186,6 +186,6 @@ examples:
         - {t: adjunct, id: a1, event: "@v1", participant: "@g1", head: CoAgent, preposition: with}
         - {t: reciprocal, id: rc1, event: "@v1", word: "each other"}
     - category: abstain
-      note: coordinated names acting together with no reciprocal word — no group to fill the role; the clause reported (Identifiers and fillers), the names kept
+      note: coordinated names acting together with no reciprocal word — their conjoined referent in the role; no reciprocal instance
       text: "Yusra and Teodor quarrelled."
-      expected: {abstain: true, gap: G00, span: "Yusra and Teodor quarrelled"}
+      expected: {abstain: true, template: conjoined}

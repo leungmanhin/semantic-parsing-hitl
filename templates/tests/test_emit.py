@@ -1342,6 +1342,89 @@ class EmitTests(unittest.TestCase):
         self.assertIn("(Past (Member sk_oven_1 hot))", whiled)                              # a clause of its own, as before
         self.assertIn("(Not (And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_yusra_1) (Past sk_leave_1) (During sk_leave_1 sk_hot_1)))", whiled)
 
+    def test_coordinated_names_that_act_as_one_are_one_referent(self):
+        """Yusra and Teodor quarrelled: the two as ONE plural referent, each a part of it, in the role — one event,
+        as a group's collective act, and no partner written. The referent is nothing but its members (``made_of``):
+        made of names it is presupposed, so a denial holds the quarrelling alone and the member links stand outside;
+        made of indefinites it is placed as an indefinite is, its members with it — inside the denial that alone
+        mentions it. A member is the id of its own instance, listed once, and there are two or more."""
+        def atoms(insts):
+            return atoms_of(E.emit({"id": "m", "instances": insts}, CATALOG)["statements"])
+        yusra = {"t": "named-entity", "id": "n1", "name": "Yusra"}
+        teodor = {"t": "named-entity", "id": "n2", "name": "Teodor"}
+        pair = {"t": "conjoined", "id": "j1", "members": ["@n1", "@n2"]}
+        quarrel = {"t": "activity", "id": "v1", "verb": "quarrel", "actor": "@j1", "tense": "past"}
+        links = ["(PartOf sk_yusra_1 sk_group_1)", "(PartOf sk_teodor_1 sk_group_1)"]
+        act = ["(Member sk_quarrel_1 quarrel)", "(Agent sk_quarrel_1 sk_group_1)", "(Past sk_quarrel_1)"]
+        self.assertEqual(atoms([yusra, teodor, pair, quarrel])[2:], links + act)
+        denied = atoms([yusra, teodor, pair, quarrel, {"t": "negation", "id": "s1", "over": ["@v1"]}])
+        self.assertEqual(denied[2:], links + [f"(Not (And {' '.join(act)}))"])
+        farmer = {"t": "witness", "id": "x1", "class": "farmer"}
+        glazier = {"t": "witness", "id": "x2", "class": "glazier"}
+        both = {"t": "conjoined", "id": "j1", "members": ["@x1", "@x2"]}
+        seen = {"t": "perception", "id": "p1", "verb": "see", "perceiver": "@n1", "stimulus": "@j1", "tense": "past"}
+        plain = atoms([yusra, farmer, glazier, both, seen])
+        for want in ("(Member sk_farmer_1 farmer)", "(Member sk_glazier_1 glazier)", "(PartOf sk_farmer_1 sk_group_1)",
+                     "(PartOf sk_glazier_1 sk_group_1)", "(Stimulus sk_see_1 sk_group_1)"):
+            self.assertIn(want, plain)
+        unseen = atoms([yusra, farmer, glazier, both, seen, {"t": "negation", "id": "s1", "over": ["@p1"]}])
+        self.assertEqual(unseen[1:], ["(Not (And (Member sk_see_1 see) (Experiencer sk_see_1 sk_yusra_1) (Stimulus sk_see_1 sk_group_1) "
+                                      "(Past sk_see_1) (Member sk_farmer_1 farmer) (Member sk_glazier_1 glazier) "
+                                      "(PartOf sk_farmer_1 sk_group_1) (PartOf sk_glazier_1 sk_group_1)))"])
+        mixed = atoms([yusra, farmer, {**both, "members": ["@n1", "@x1"]}, {**quarrel},
+                       {"t": "negation", "id": "s1", "over": ["@v1"]}])                    # a name and an indefinite: placed as the indefinite is
+        self.assertEqual(mixed[1:], ["(Not (And (Member sk_quarrel_1 quarrel) (Agent sk_quarrel_1 sk_group_1) (Past sk_quarrel_1) "
+                                     "(Member sk_farmer_1 farmer) (PartOf sk_yusra_1 sk_group_1) (PartOf sk_farmer_1 sk_group_1)))"])
+        wardens = {"t": "group", "id": "g1", "class": "warden", "definite": True}          # a portion of a group is a member as a group is
+        two = {"t": "portion", "id": "g2", "whole": "@g1", "members": "warden", "count": 2}
+        self.assertEqual(atoms([yusra, wardens, two, {**pair, "members": ["@n1", "@g2"]}, quarrel])[-5:],
+                         ["(PartOf sk_yusra_1 sk_group_2)", "(PartOf sk_portion_1 sk_group_2)", "(Member sk_quarrel_1 quarrel)",
+                          "(Agent sk_quarrel_1 sk_group_2)", "(Past sk_quarrel_1)"])
+        for members, why in ((["@n1", "heron"], "never a lemma"), (["@n1"], "two or more"), (["@n1", "@n1"], "more than once"),
+                             (["@n1", "@v1"], "a member is an instance only of")):
+            with self.assertRaises(E.EmitError) as ctx:
+                atoms([yusra, teodor, {**pair, "members": members}, quarrel])
+            self.assertIn(why, str(ctx.exception))
+
+    def test_coordinated_referents_in_a_rules_condition_are_bound_with_their_members(self):
+        """If a farmer and a glazier quarrel, Yusra whistles: the condition binds its indefinite participant as a
+        variable, and one MADE OF others with its indefinite members — any farmer, any glazier, the two as one. A
+        name among the members stays the name; made of names the referent is no variable at all; and a member the
+        text also states outside the rule keeps its constant there and here (one symbol is never a variable in the
+        rule and a constant outside it)."""
+        def atoms(insts):
+            return atoms_of(E.emit({"id": "m", "instances": insts}, CATALOG)["statements"])
+        yusra = {"t": "named-entity", "id": "n1", "name": "Yusra"}
+        teodor = {"t": "named-entity", "id": "n2", "name": "Teodor"}
+        farmer = {"t": "witness", "id": "x1", "class": "farmer"}
+        glazier = {"t": "witness", "id": "x2", "class": "glazier"}
+        both = {"t": "conjoined", "id": "j1", "members": ["@x1", "@x2"]}
+        quarrel = {"t": "activity", "id": "v1", "verb": "quarrel", "actor": "@j1", "tense": "present"}
+        whistle = {"t": "activity", "id": "v2", "verb": "whistle", "actor": "@n1", "tense": "present"}
+        rule = {"t": "conditional", "id": "r1", "condition": ["@v1"], "over": ["@v2"]}
+        then = "(And (Member (sk_whistle $e) whistle) (Agent (sk_whistle $e) sk_yusra_1))"
+        self.assertEqual(atoms([yusra, farmer, glazier, both, quarrel, whistle, rule])[1:],
+                         ["(Implication (And (Member $e quarrel) (Agent $e $x) (PartOf $y $x) (PartOf $z $x) (Member $y farmer) "
+                          f"(Member $z glazier)) {then})"])
+        self.assertEqual(atoms([yusra, farmer, {**both, "members": ["@n1", "@x1"]}, quarrel, whistle, rule])[1:],
+                         [f"(Implication (And (Member $e quarrel) (Agent $e $x) (PartOf sk_yusra_1 $x) (PartOf $y $x) (Member $y farmer)) {then})"])
+        self.assertEqual(atoms([yusra, teodor, {**both, "members": ["@n1", "@n2"]}, quarrel, whistle, rule])[2:],
+                         ["(PartOf sk_yusra_1 sk_group_1)", "(PartOf sk_teodor_1 sk_group_1)",
+                          f"(Implication (And (Member $e quarrel) (Agent $e sk_group_1)) {then})"])
+        mix = {"t": "activity", "id": "v1", "verb": "mix", "actor": "@n1", "patient": "@j1", "tense": "present"}      # the referent as the object
+        self.assertEqual(atoms([yusra, farmer, glazier, both, mix, whistle, rule])[1:],
+                         ["(Implication (And (Member $e mix) (Agent $e sk_yusra_1) (Patient $e $x) (PartOf $y $x) (PartOf $z $x) "
+                          f"(Member $y farmer) (Member $z glazier)) {then})"])
+        arrive = {"t": "motion", "id": "m9", "verb": "arrive", "mover": "@x1", "tense": "past"}
+        stated = atoms([yusra, farmer, glazier, both, quarrel, whistle, arrive, rule])
+        self.assertIn("(Member sk_farmer_1 farmer)", stated)
+        self.assertIn(f"(Implication (And (Member $e quarrel) (Agent $e $x) (PartOf sk_farmer_1 $x) (PartOf $y $x) (Member $y glazier)) {then})",
+                      stated)
+        turned = atoms([yusra, farmer, glazier, both, quarrel, whistle, {**rule, "condition": ["@v2"], "over": ["@v1"]}])   # in the consequence: a function of the event
+        self.assertEqual(turned[1:], ["(Implication (And (Member $e whistle) (Agent $e sk_yusra_1)) (And (Member (sk_quarrel $e) quarrel) "
+                                      "(Agent (sk_quarrel $e) (sk_group $e)) (Member (sk_farmer $e) farmer) (Member (sk_glazier $e) glazier) "
+                                      "(PartOf (sk_farmer $e) (sk_group $e)) (PartOf (sk_glazier $e) (sk_group $e))))"])
+
     def test_a_noun_before_a_noun_narrows_the_class_and_keeps_its_head(self):
         """A noun, a name or a year before the head narrows the head's class — (Narrow pilot (Mod
         harbour)), a name as its symbol, a year by its description — and a predicated class keeps its

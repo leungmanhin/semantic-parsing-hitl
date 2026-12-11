@@ -30,7 +30,8 @@ Structural invariants checked here (content is reviewed by people, not checked h
 * ``one_of`` (exactly one filled), ``any_of`` (at least one filled) and ``at_most_one`` groups list two or more
   slots each; ``truth`` gives ``strength`` / ``confidence``
   clause lists (numbers, or ``{slot, values}`` / ``{from, slot, values}``); a shape's ``stv`` is a
-  pair of numbers; ``presupposed`` lists slots of the template;
+  pair of numbers; ``presupposed`` lists slots of the template; ``made_of`` names a list slot with ``ids`` of a
+  referent template (the referent is nothing but the instances that slot names: ``tmpl.emit``, ``is_rigid``);
 * examples carry a ``category`` and either ``instances`` or an ``expected`` abstain target; every
   shown instance carries a ``span`` that is verbatim in the example's text (the prompt demonstrates
   the field through them); a held-out instance may carry one, checked the same way.
@@ -55,7 +56,7 @@ TRIGGER_KEYS = {"construction", "verbs", "verbs_note", "surface_forms", "boundar
 #: A template's sections. The prompt renders title, trigger, slots, one_of, any_of and the shown
 #: examples; the emitter and the checks read the rest; notes are the maintainers'.
 TEMPLATE_KEYS = {"id", "title", "family", "shape", "status", "trigger", "slots", "one_of", "any_of", "at_most_one", "mints", "emits",
-                 "examples", "depends_on", "composes_with", "notes", "truth", "presupposed", "lexicon",
+                 "examples", "depends_on", "composes_with", "notes", "truth", "presupposed", "made_of", "lexicon",
                  "narrowing", "period", "distributed"}   # the last three: emitter configuration (superlative, time, measure)
 
 _PLACEHOLDER = re.compile(r"\{([a-z_0-9]+)(?:\|(own|attachments|whole|shared|apart|narrowed|narrowing|mod|opt|asked))?\}")   # {slot}, or {slot|own} / {slot|attachments} / {slot|whole} for a refs slot, {slot|shared} / {slot|apart} for one of alternatives, {slot|narrowed} / {slot|narrowing} under a narrowing, {slot|mod} for a class its nouns narrow
@@ -251,6 +252,10 @@ def check_template(t: dict, path: str) -> list[str]:
     for s in t.get("presupposed") or []:
         if s not in slots:
             problems.append(f"presupposed: {s!r} is not a slot")
+    if "made_of" in t and not (t.get("family") == "referent" and (slots.get(t["made_of"]) or {}).get("type") == "list"
+                               and (slots.get(t["made_of"]) or {}).get("ids")):
+        problems.append("made_of: names a list slot with ids of a referent template (the referent is nothing but the instances "
+                        "that slot names: presupposed when they all are, placed where they are)")
     truth = t.get("truth")
     if truth is not None:
         if isinstance(truth, dict) and "inherit" in truth:

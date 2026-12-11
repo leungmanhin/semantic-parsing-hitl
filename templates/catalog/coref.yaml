@@ -338,3 +338,17 @@ examples:
         - {t: mention, id: m1, word: them}
         - {t: activity, id: v2, verb: count, actor: "@n1", patient: "@m1", tense: past}
         - {t: coref, id: c1, mention: "@m1", antecedent: "@g1", certainty: certain}
+    - category: positive
+      note: read after a context — a plural pronoun for coordinated names that acted as one is a plain link to their conjoined referent, as to a group; no part links
+      context:
+        - text: "Yusra and Teodor quarrelled."
+          instances:
+            - {t: named-entity, id: n1, name: "Yusra"}
+            - {t: named-entity, id: n2, name: "Teodor"}
+            - {t: conjoined, id: j1, members: ["@n1", "@n2"]}
+            - {t: activity, id: v1, verb: quarrel, actor: "@j1", tense: past}
+      text: "They left."
+      instances:
+        - {t: mention, id: p1, word: they}
+        - {t: coref, id: c1, mention: "@p1", antecedent: "@s1.j1", certainty: certain}
+        - {t: motion, id: m1, verb: leave, mover: "@p1", tense: past}

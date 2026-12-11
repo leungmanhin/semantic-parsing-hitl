@@ -1,10 +1,10 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 1356fde203d8657b) · manifest a0382e377ae3 · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 c2d8b096745e79f6) · manifest eac8d99ab5d8 · type check: ran
 
 ## Catalog checks
 
-1886 examples checked; findings: 0
+1904 examples checked; findings: 0
 
 Sentences two templates claim with the same expected atoms (composition, fine):
 - "Ottoline bought the quilt for forty euros." — acquisition, measure
@@ -71,7 +71,7 @@ Mismatches: none
 
 ## activity — held_out
 
-50 cases, 150 records (ok 150; stale prompt 147; stale manifest 93, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+50 cases, 150 records (ok 150; stale prompt 150; stale manifest 96, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -206,7 +206,7 @@ Mismatches: none
 
 ## aspectual — held_out
 
-30 cases, 90 records (ok 90; stale prompt 75; stale manifest 42, unstamped 33) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+30 cases, 90 records (ok 90; stale prompt 90; stale manifest 57, unstamped 33) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -268,7 +268,7 @@ Mismatches: none
 
 ## causative — held_out
 
-17 cases, 51 records (ok 51; stale prompt 48; stale manifest 3, unstamped 45) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+17 cases, 51 records (ok 51; stale prompt 51; stale manifest 6, unstamped 45) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -297,7 +297,7 @@ Mismatches: none
 
 ## change-of-state — held_out
 
-41 cases, 123 records (ok 123; stale prompt 102; stale manifest 48, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+41 cases, 123 records (ok 123; stale prompt 123; stale manifest 69, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -395,7 +395,7 @@ Mismatches: none
 
 ## communication — held_out
 
-23 cases, 69 records (ok 69; stale prompt 66; stale manifest 27, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+23 cases, 69 records (ok 69; stale prompt 69; stale manifest 30, unstamped 39) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -548,7 +548,7 @@ Mismatches: none
 
 ## copular — held_out
 
-40 cases, 120 records (ok 120; stale prompt 117; stale manifest 75, unstamped 42) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+40 cases, 120 records (ok 120; stale prompt 120; stale manifest 78, unstamped 42) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -699,7 +699,7 @@ Mismatches: none
 
 ## depictive — held_out
 
-15 cases, 45 records (ok 45; stale prompt 0; stale manifest 0, unstamped 0) · gemini-4-hydrogen effort=low
+15 cases, 45 records (ok 45; stale prompt 45; stale manifest 45, unstamped 0) · gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -923,7 +923,7 @@ Mismatches: none
 
 ## generic — held_out
 
-42 cases, 126 records (ok 126; stale prompt 123; stale manifest 69, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+42 cases, 126 records (ok 126; stale prompt 126; stale manifest 72, unstamped 54) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -956,7 +956,7 @@ Mismatches: none
 
 ## group — held_out
 
-31 cases, 93 records (ok 93; stale prompt 81; stale manifest 45, unstamped 36) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+31 cases, 93 records (ok 93; stale prompt 93; stale manifest 57, unstamped 36) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -1538,7 +1538,7 @@ Mismatches: none
 
 ## possession — held_out
 
-16 cases, 48 records (ok 48; stale prompt 45; stale manifest 12, unstamped 33) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+16 cases, 48 records (ok 48; stale prompt 48; stale manifest 15, unstamped 33) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
@@ -1696,7 +1696,7 @@ Mismatches: none
 |---|---|---|---|---|---|
 | positive | 6 | 18 | 18 | 18 | 18 |
 | scoped | 1 | 3 | 3 | 3 | 3 |
-| abstain | 5 | 15 | 0 (false fires) | – | 15 |
+| abstain | 5 | 15 | 0 (false fires) | – | 12 |
 
 - selection: fire cases fired 21/21 · abstain cases false fires 0/15
 - fill: exact 21/21 among fires
@@ -1713,9 +1713,12 @@ Abstain cases (what the parser did, per run):
 - "The ladder is different." (target `copular`): r1 target_fired [copular×1, witness×1] · r2 target_fired [copular×1, witness×1] · r3 target_fired [copular×1, witness×1]
 - "Yusra and Teodor are friends." (target `stative-relation`): r1 target_fired [named-entity×2, stative-relation×1] · r2 target_fired [named-entity×2, stative-relation×1] · r3 target_fired [named-entity×2, stative-relation×1]
 - "The herons quarrelled." (target `group`): r1 target_fired [activity×1, group×1] · r2 target_fired [activity×1, group×1] · r3 target_fired [activity×1, group×1]
-- "Yusra and Teodor quarrelled." (gap G00): r1 gap_reported [named-entity×2; unmapped G00] · r2 gap_reported [named-entity×2; unmapped G00] · r3 gap_reported [named-entity×2; unmapped G00]
+- "Yusra and Teodor quarrelled." (target `conjoined`): r1 target_missed [named-entity×2; unmapped G00] · r2 target_missed [named-entity×2; unmapped G00] · r3 target_missed [named-entity×2; unmapped G00]
 
-Mismatches: none
+Mismatches:
+- abstain · "Yusra and Teodor quarrelled." · r1: target_missed · fired: named-entity×2
+- abstain · "Yusra and Teodor quarrelled." · r2: target_missed · fired: named-entity×2
+- abstain · "Yusra and Teodor quarrelled." · r3: target_missed · fired: named-entity×2
 
 ## revision — held_out
 
