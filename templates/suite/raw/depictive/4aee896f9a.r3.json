@@ -1,0 +1,129 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s4aee896f9a",
+    "text": "Ilse said that Lamine drank the milk warm."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148576,
+    "output": 311,
+    "thinking": 568,
+    "total": 149455,
+    "cached": 146527,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148576,
+    "candidatesTokenCount": 311,
+    "totalTokenCount": 149455,
+    "cachedContentTokenCount": 146527,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148576
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146527
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 311
+      }
+    ],
+    "thoughtsTokenCount": 568,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s4aee896f9a\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"milk\", \"definite\": true, \"span\": \"the milk\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"drink\", \"actor\": \"@n2\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"Lamine drank the milk\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"warm\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"warm\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"say\", \"holder\": \"@n1\", \"content\": [\"@e1\"], \"factive\": false, \"tense\": \"past\", \"span\": \"Ilse said that Lamine drank the milk warm\"}, {\"t\": \"depictive\", \"id\": \"d1\", \"event\": \"@e1\", \"state\": \"@c1\", \"span\": \"drank the milk warm\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s4aee896f9a",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "milk",
+        "definite": true,
+        "span": "the milk"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "drink",
+        "actor": "@n2",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Lamine drank the milk"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "warm",
+        "form": "adjective",
+        "tense": "past",
+        "span": "warm"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "say",
+        "holder": "@n1",
+        "content": [
+          "@e1"
+        ],
+        "factive": false,
+        "tense": "past",
+        "span": "Ilse said that Lamine drank the milk warm"
+      },
+      {
+        "t": "depictive",
+        "id": "d1",
+        "event": "@e1",
+        "state": "@c1",
+        "span": "drank the milk warm"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 3,
+  "case": {
+    "template": "depictive",
+    "section": "held_out",
+    "index": 8,
+    "category": "scoped",
+    "text": "Ilse said that Lamine drank the milk warm.",
+    "key": "4aee896f9a"
+  }
+}

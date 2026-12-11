@@ -1,0 +1,89 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s2f1cdc7c82",
+    "text": "The gate swung shut."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148570,
+    "output": 113,
+    "thinking": 333,
+    "total": 149016,
+    "cached": 143360,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148570,
+    "candidatesTokenCount": 113,
+    "totalTokenCount": 149016,
+    "cachedContentTokenCount": 143360,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148570
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143360
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 113
+      }
+    ],
+    "thoughtsTokenCount": 333,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s2f1cdc7c82\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"gate\", \"definite\": true, \"span\": \"The gate\"}, {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"swing\", \"undergoer\": \"@x1\", \"result\": \"shut\", \"tense\": \"past\", \"span\": \"The gate swung shut\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s2f1cdc7c82",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "gate",
+        "definite": true,
+        "span": "The gate"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "swing",
+        "undergoer": "@x1",
+        "result": "shut",
+        "tense": "past",
+        "span": "The gate swung shut"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "change-of-state",
+    "section": "held_out",
+    "index": 35,
+    "category": "positive",
+    "text": "The gate swung shut.",
+    "key": "2f1cdc7c82"
+  }
+}

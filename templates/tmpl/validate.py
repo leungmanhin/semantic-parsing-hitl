@@ -228,13 +228,14 @@ def revision_entries(revisions: list | None, insts: list, catalog: dict, records
             continue
         by = [x[1:] for x in r["by"] if E.is_ref(x)] if isinstance(r.get("by"), list) else []
         anew, changed = set(by), True
+        carried_by = E.carried(list(by_id.values()), catalog)
         while changed:                                      # a clause is stated with its attachments, and theirs
             changed = False
             for a in by_id.values():
                 heads = [a[s][1:] for s, sp in ((catalog.get(a.get("t")) or {}).get("slots") or {}).items()
                          if sp["type"] == "filler" and sp.get("attaches") and E.is_ref(a.get(s))]
-                if a["id"] not in anew and any(h in anew for h in heads):
-                    anew.add(a["id"])
+                if a["id"] not in anew and (any(h in anew for h in heads) or carried_by.get(a["id"]) in anew):
+                    anew.add(a["id"])                # (… and what an attachment carries: a depictive's state)
                     changed = True
         entry = {"id": v["inst"], "kind": r.get("kind"), "certainty": r.get("certainty"), "target": list(v["names"]),
                  "by": by, "applied": bool(v["took"]),

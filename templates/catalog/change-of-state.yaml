@@ -25,7 +25,14 @@ trigger:
     result, and a degree word on it (got very wet) as `result_level`. Make with a predicate on
     its object (made the wax soft, made Marisol uncomfortable)
     names the state the object comes to be in: the maker is the agent, the object the
-    undergoer, the predicate the result. Appoint, elect, name and crown with a ROLE on their
+    undergoer, the predicate the result. ANY ACTION VERB with an adjective naming the state the
+    action LEAVES its object in — a result (painted the barrow red, wiped the hatch clean; a
+    happening as the doer: the flood left the hut roofless; with no object, its subject: the
+    puddle froze solid) — is the same under the verb's own lemma:
+    the doer the agent, the thing the undergoer, the adjective the result. An adjective that
+    says what the subject or the object is WHILE the event takes place, not what it comes to be
+    (ate the bun cold, arrived tired), is no result: a depictive on the clause's own template.
+    Appoint, elect, name and crown with a ROLE on their
     object, with or without as — elected Odile mayor, appointed Pieter as bursar, was named
     foreman — are the same: the one who appoints is the agent (none in an agentless passive),
     the person the undergoer, the role the result — its noun as a bare lemma, the words before
@@ -47,6 +54,7 @@ trigger:
     - "<agent> V <undergoer>"                        # Marisol broke the barrow
     - "<undergoer> became / turned / got <N or ADJ>" # became a locksmith; got wet
     - "<agent> made <undergoer> <N or ADJ>"          # made the wax soft
+    - "<agent> V <undergoer> <ADJ>"                  # painted the barrow red: the state the action leaves it in
     - "<undergoer> was V-ed by <agent>"              # passive: the roles do not change
   boundary:                   # looks like a change of state but is not one
     - >-
@@ -65,6 +73,13 @@ trigger:
       came to like the blanket: an aspectual (the inchoative come_to)
     - >-
       light-verb constructions — made a change, took a turn: the noun carries the event
+    - >-
+      a state the subject or the object is in while the event takes place — arrived tired, ate
+      the bun cold: no result; the clause's own template with a depictive on it
+    - >-
+      someone keeping, holding or leaving a thing in the state it is in — kept the barrow dry,
+      held the rope taut, left the lantern lit: no change; a continuation with its keeper, the
+      aspectual template
 
 slots:
   id:        {type: id, required: true, doc: "your label for the change event"}
@@ -74,7 +89,7 @@ slots:
   undergoer: {type: filler, class: Entity, role: Patient, required: true,
               doc: "the thing that comes to be in the new state: the subject of an intransitive use, the object of a transitive one"}
   result:    {type: lemma, class: Class, required: false,
-              doc: "the state the undergoer comes to be in, when the text names it: a class (became a locksmith → locksmith) or a property (got wet → wet, turned red → red)"}
+              doc: "the state the undergoer comes to be in, when the text names it: a class (became a locksmith → locksmith) or a property (got wet → wet, turned red → red, painted the barrow red → red)"}
   result_level: {type: lemma, class: Level, required: false, only_when: "result",
               doc: "a degree word on a result adjective, as written, lowercase (got very wet → very, turned slightly red → slightly, got almost full → almost); a phrase as one snake_case symbol (a_bit)"}
   tense:     {type: enum, values: [past, present, future], required: true,
@@ -156,6 +171,13 @@ examples:
         - {t: named-entity, id: n1, name: "Marisol", span: "Marisol"}
         - {t: witness, id: x1, class: barrow, definite: true, span: "the barrow"}
         - {t: change-of-state, id: c1, verb: break, agent: "@n1", undergoer: "@x1", tense: past, span: "Marisol broke the barrow"}
+    - category: positive
+      note: a result adjective on an action verb's object — the verb's own lemma, the adjective the result
+      text: "Marisol painted the barrow green."
+      instances:
+        - {t: named-entity, id: n1, name: "Marisol", span: "Marisol"}
+        - {t: witness, id: x1, class: barrow, definite: true, span: "the barrow"}
+        - {t: change-of-state, id: e1, verb: paint, agent: "@n1", undergoer: "@x1", result: green, tense: past, span: "Marisol painted the barrow green"}
     - category: abstain
       text: "Marisol went to the bazaar."
       expected: {abstain: true, template: motion}                     # a change of place
@@ -368,6 +390,47 @@ examples:
         - {t: witness, id: x1, class: tariff, definite: true}
         - {t: change-of-state, id: e1, verb: rise, undergoer: "@x1", tense: past}
         - {t: extent, id: a1, event: "@e1", level: considerably}
+    - category: positive
+      note: a result adjective on an action verb's object — the verb's own lemma, the doer the agent, the adjective the result
+      text: "Ines dyed the quilt blue."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: change-of-state, id: e1, verb: dye, agent: "@n1", undergoer: "@x1", result: blue, tense: past}
+    - category: positive
+      note: a second action verb with a result adjective
+      text: "Bram hammered the spindle flat."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: witness, id: x1, class: spindle, definite: true}
+        - {t: change-of-state, id: e1, verb: hammer, agent: "@n1", undergoer: "@x1", result: flat, tense: past}
+    - category: positive
+      note: with no object — the result is the subject's
+      text: "The gate swung shut."
+      instances:
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: change-of-state, id: e1, verb: swing, undergoer: "@x1", result: shut, tense: past}
+    - category: scoped
+      note: the result clause denied — the dyeing and its outcome denied together
+      text: "Ines did not dye the quilt blue."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: change-of-state, id: e1, verb: dye, agent: "@n1", undergoer: "@x1", result: blue, tense: past}
+        - {t: negation, id: s1, over: ["@e1"]}
+    - category: positive
+      note: a happening that leaves its object in a new state — the happening the agent, the state the result
+      text: "The news left Ottoline speechless."
+      instances:
+        - {t: witness, id: x1, class: news, definite: true}
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: change-of-state, id: e1, verb: leave, agent: "@x1", undergoer: "@n1", result: speechless, tense: past}
+    - category: abstain
+      text: "Ines left the shed unlocked."
+      expected: {abstain: true, template: aspectual}                  # someone leaving a thing as it is: a continuation
+    - category: abstain
+      text: "Lamine drank the milk warm."
+      expected: {abstain: true, template: depictive}                  # what the milk was while he drank it: no result
     - category: abstain
       text: "The stew is too hot."
       expected: {abstain: true, template: degree}                     # a graded property with no change: the degree template

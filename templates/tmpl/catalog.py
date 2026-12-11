@@ -49,7 +49,7 @@ CATALOG_DIR = os.path.abspath(os.path.join(HERE, os.pardir, "catalog"))
 SLOT_TYPES = {"id", "lemma", "filler", "refs", "enum", "bool", "string", "number", "int", "list"}
 CLASSED = {"lemma", "filler", "refs"}
 CATEGORIES = {"positive", "contrast", "scoped", "optional", "abstain"}
-SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "restriction_head", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives", "withdraws", "consumes_when", "restores_when", "in_place_of", "as_state", "staged_by"}
+SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "carries", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "restriction_head", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives", "withdraws", "consumes_when", "restores_when", "in_place_of", "as_state", "staged_by"}
 #: The trigger fields render_prompt renders: text under any other key would never reach the parser.
 TRIGGER_KEYS = {"construction", "verbs", "verbs_note", "surface_forms", "boundary"}
 #: A template's sections. The prompt renders title, trigger, slots, one_of, any_of and the shown
@@ -202,6 +202,10 @@ def check_template(t: dict, path: str) -> list[str]:
             problems.append(f"slot {sname}: bind must name a filler slot of the template")
         if spec.get("attaches") and spec["type"] != "filler":
             problems.append(f"slot {sname}: attaches applies to filler slots only")
+        if "carries" in spec and not (spec["type"] == "filler" and spec["carries"] is True and not spec.get("attaches")
+                                      and any(sp.get("attaches") for sp in slots.values())):
+            problems.append(f"slot {sname}: carries: true applies to a filler slot of an attachment template, other than the "
+                            f"slot that attaches it (the instance named there is rendered wherever the attachment is)")
         if "as_state" in spec and not (spec["type"] == "filler" and spec["as_state"] is True and not spec.get("attaches")):
             problems.append(f"slot {sname}: as_state: true applies to a filler slot that attaches nothing (a flat predication named there is "
                             f"named as the state of its holding)")

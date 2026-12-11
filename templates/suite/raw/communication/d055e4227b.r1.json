@@ -4,18 +4,18 @@
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "b60697dfb77a8d5407d273b1fc2827c569fe15d6812a4f5b47ceb476ac1cef11",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
   "item": {
     "id": "sd055e4227b",
     "text": "Ilse was not told who had won."
   },
   "mode": "default",
   "usage": {
-    "input": 145584,
-    "output": 236,
-    "thinking": 625,
-    "total": 146445,
-    "cached": 143534,
+    "input": 148575,
+    "output": 211,
+    "thinking": 684,
+    "total": 149470,
+    "cached": 146523,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -26,32 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 145584,
-    "candidatesTokenCount": 236,
-    "totalTokenCount": 146445,
-    "cachedContentTokenCount": 143534,
+    "promptTokenCount": 148575,
+    "candidatesTokenCount": 211,
+    "totalTokenCount": 149470,
+    "cachedContentTokenCount": 146523,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 145584
+        "tokenCount": 148575
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 143534
+        "tokenCount": 146523
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 236
+        "tokenCount": 211
       }
     ],
-    "thoughtsTokenCount": 625,
+    "thoughtsTokenCount": 684,
     "serviceTier": "standard"
   },
-  "raw_text": "{\n  \"id\": \"sd055e4227b\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"},\n    {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"who\", \"span\": \"who\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"win\", \"actor\": \"@w1\", \"tense\": \"past\", \"aspect\": \"perfect\", \"span\": \"who had won\"},\n    {\"t\": \"communication\", \"id\": \"c1\", \"verb\": \"tell\", \"addressee\": \"@n1\", \"question\": [\"@e1\"], \"tense\": \"past\", \"span\": \"Ilse was not told who had won\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@c1\"], \"span\": \"not\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "raw_text": "{\"id\": \"sd055e4227b\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"}, {\"t\": \"wh\", \"id\": \"w1\", \"word\": \"who\", \"span\": \"who\"}, {\"t\": \"communication\", \"id\": \"e1\", \"verb\": \"tell\", \"addressee\": \"@n1\", \"question\": [\"@e2\"], \"tense\": \"past\", \"span\": \"Ilse was not told who had won\"}, {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"win\", \"actor\": \"@w1\", \"tense\": \"past\", \"aspect\": \"perfect\", \"span\": \"who had won\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e1\"], \"span\": \"not\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "sd055e4227b",
     "instances": [
@@ -68,8 +68,19 @@
         "span": "who"
       },
       {
-        "t": "activity",
+        "t": "communication",
         "id": "e1",
+        "verb": "tell",
+        "addressee": "@n1",
+        "question": [
+          "@e2"
+        ],
+        "tense": "past",
+        "span": "Ilse was not told who had won"
+      },
+      {
+        "t": "activity",
+        "id": "e2",
         "verb": "win",
         "actor": "@w1",
         "tense": "past",
@@ -77,21 +88,10 @@
         "span": "who had won"
       },
       {
-        "t": "communication",
-        "id": "c1",
-        "verb": "tell",
-        "addressee": "@n1",
-        "question": [
-          "@e1"
-        ],
-        "tense": "past",
-        "span": "Ilse was not told who had won"
-      },
-      {
         "t": "negation",
         "id": "s1",
         "over": [
-          "@c1"
+          "@e1"
         ],
         "span": "not"
       }
@@ -99,8 +99,8 @@
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "3d60a988ad5aaf32b3852124f5e06efc33091e52a2fd08841c48b8bed608c7fc",
-  "manifest_id": "9e47399787db",
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
   "run": 1,
   "case": {
     "template": "communication",

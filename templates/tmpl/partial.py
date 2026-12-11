@@ -104,7 +104,7 @@ NOT_UP = {("act", "clause"), ("adjective-complement", "complement"), ("aspectual
 # the templates whose word lists only describe their noun (never the class a rule ranges over or a comparison class)
 WORD_LISTS = ("witness", "group", "named-entity", "copular", "oblique", "postmodifier", "time")
 # an attachment or a link that only ADDS to what its head states: the rest follows without it (in an upward place) …
-ADDS = {"time", "time-relation", "location", "direction", "manner", "adjunct", "particle", "oblique", "postmodifier",
+ADDS = {"time", "time-relation", "location", "direction", "manner", "adjunct", "particle", "oblique", "postmodifier", "depictive",
         "coref", "link", "focus", "purpose", "existential"}
 # … but not under these heads (an exception, a rate), and not these, which say HOW FAR the claim holds
 QUALIFYING_HEADS = ("Except", "Per")
@@ -168,7 +168,7 @@ class _Reply:
         for sname, spec in (self.template(r).get("slots") or {}).items():
             if spec["type"] == "filler" and spec.get("attaches") and E.is_ref(r.get(sname)) and r[sname][1:] in self.by_id:
                 return r[sname][1:]
-        return None
+        return E.carried(list(self.by_id.values()), self.cat).get(r.get("id"))   # what an attachment carries stands with it
 
     def presupposed(self, r: dict) -> bool:
         """A referent the text takes for granted — a name, a definite, a possessed thing, a pronoun, a time named by

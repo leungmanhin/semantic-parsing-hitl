@@ -1,0 +1,111 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s38180337f4",
+    "text": "Yusra did not leave angry."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148574,
+    "output": 213,
+    "thinking": 585,
+    "total": 149372,
+    "cached": 146525,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148574,
+    "candidatesTokenCount": 213,
+    "totalTokenCount": 149372,
+    "cachedContentTokenCount": 146525,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148574
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146525
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 213
+      }
+    ],
+    "thoughtsTokenCount": 585,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s38180337f4\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"leave\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra did not leave\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@n1\", \"predicate\": \"angry\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"angry\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@m1\"], \"span\": \"did not\"}, {\"t\": \"depictive\", \"id\": \"d1\", \"event\": \"@m1\", \"state\": \"@c1\", \"span\": \"leave angry\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s38180337f4",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "leave",
+        "mover": "@n1",
+        "tense": "past",
+        "span": "Yusra did not leave"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@n1",
+        "predicate": "angry",
+        "form": "adjective",
+        "tense": "past",
+        "span": "angry"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@m1"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "depictive",
+        "id": "d1",
+        "event": "@m1",
+        "state": "@c1",
+        "span": "leave angry"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 2,
+  "case": {
+    "template": "depictive",
+    "section": "held_out",
+    "index": 6,
+    "category": "scoped",
+    "text": "Yusra did not leave angry.",
+    "key": "38180337f4"
+  }
+}

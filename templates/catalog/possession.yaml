@@ -46,6 +46,10 @@ trigger:
       relation, not the holding of a thing; kinship — is Odile's cousin, Marisol and Odile are
       cousins, has a brother, has three sons — is a stative relation, the relative its subject
     - >-
+      keep with an object and its state or place — kept the hatch open, kept the kettle in a
+      crate: how or where the thing stays through the keeper's doing, a continuation — the
+      aspectual template's keeper form, not a holding
+    - >-
       the possessive inside a noun phrase — Henrike's blanket, the blanket of Henrike: a referent
       with a possessor, not a clause
 
@@ -221,3 +225,6 @@ examples:
         - {t: named-entity, id: n1, name: "Ottoline"}
         - {t: witness, id: x1, class: spindle, props: [rusty]}
         - {t: possession, id: p1, verb: own, holder: "@n1", possessed: "@x1", tense: present}
+    - category: abstain
+      text: "Ines kept the ferret in the barn."
+      expected: {abstain: true, template: aspectual}                  # where the thing stays: the keeper form, not a holding

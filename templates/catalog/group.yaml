@@ -22,7 +22,11 @@ trigger:
     the vague phrase as written otherwise (several, a few, dozens). A definite group ("the",
     "these", "those", "both") is marked definite; a possessed group (Marisol's badgers) records
     its possessor and needs no definite mark — the possessor presupposes it. Former, ex- or retired
-    before the noun (three former guards) sets `former`: they were ones and are not now.
+    before the noun (three former guards) sets `former`: they were ones and are not now. A BARE
+    PLURAL as the subject of a clause that tells of ONE occasion — a particular event or
+    situation, not what the kind does in general (protesters marched through Brackenford, storks
+    are nesting on the roof, officials have called the plan a farce) — is some members of the
+    class: a group with its class alone, no count, no quantity word, not definite.
   surface_forms:
     - "the <N>s"                        # the badgers
     - "<numeral> <N>s"                  # three barrows
@@ -31,12 +35,15 @@ trigger:
     - "a group / crowd / bunch / couple / herd of <N>s"   # the collective phrase is the size phrase: quantity "a group of"
     - "both <N>s"                       # definite, count 2, no phrase
     - "<possessor>'s <N>s"              # Marisol's badgers
+    - "<N>s V …, of one occasion"       # protesters marched: some of them, no size stated
   boundary:                   # looks like a group but is not one
     - >-
       coordinated names or referents — Pieter and Marisol, the barrow and the blanket: one
       instance per conjunct, no group
     - >-
-      a bare plural read generically — badgers are curious: a statement about the class
+      a bare plural said of the kind in general — badgers are curious, storks nest on roofs: a
+      statement about the class (a class statement, a generalization); a group only when the
+      clause tells of one occasion
     - >-
       a quantifier word — all badgers, every badger, each badger, most badgers, no badger: a
       quantified generalization, not a group
@@ -214,6 +221,33 @@ examples:
         - {t: activity, id: v1, verb: sleep, actor: "@g1", tense: past}
         - {t: negation, id: s1, over: ["@v1"]}
         - {t: distribution, id: d1, group: "@g1", over: ["@s1"]}
+    - category: positive
+      note: a bare plural subject of a clause about one occasion — some members, a group with its class alone; a collective act, no distribution
+      text: "Villagers gathered yesterday."
+      instances:
+        - {t: group, id: g1, class: villager}
+        - {t: activity, id: v1, verb: gather, actor: "@g1", tense: past}
+        - {t: time, id: t1, event: "@v1", deictic: yesterday, anchor: "@now"}
+    - category: positive
+      note: the same with an act of each member — the distribution as for several
+      text: "Ferrets escaped yesterday."
+      instances:
+        - {t: group, id: g1, class: ferret}
+        - {t: motion, id: m1, verb: escape, mover: "@g1", tense: past}
+        - {t: time, id: t1, event: "@m1", deictic: yesterday, anchor: "@now"}
+        - {t: distribution, id: d1, group: "@g1", over: ["@m1"]}
+    - category: positive
+      note: a bare plural with a reporting verb — each said it; the reported clause sealed, nothing said of the gate
+      text: "Wardens said that the gate was unsafe."
+      instances:
+        - {t: group, id: g1, class: warden}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: unsafe, form: adjective, tense: past}
+        - {t: attitude, id: a1, verb: say, holder: "@g1", content: ["@c1"], factive: false, tense: past}
+        - {t: distribution, id: d1, group: "@g1", over: ["@a1"]}
+    - category: abstain
+      text: "Barn owls hunt."
+      expected: {abstain: true, template: generic}                    # what the kind does in general: a rule, no group
     - category: abstain
       text: "Teodor and Yusra laughed."
       expected: {abstain: true, template: activity}                   # coordinated names: one instance each

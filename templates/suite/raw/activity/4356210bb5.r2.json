@@ -1,0 +1,88 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s4356210bb5",
+    "text": "The gate was widened, saving time."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148574,
+    "output": 146,
+    "thinking": 430,
+    "total": 149150,
+    "cached": null,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 148574,
+    "candidatesTokenCount": 146,
+    "totalTokenCount": 149150,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148574
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146
+      }
+    ],
+    "thoughtsTokenCount": 430,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s4356210bb5\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"gate\", \"definite\": true, \"span\": \"The gate\"}, {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"widen\", \"undergoer\": \"@x1\", \"tense\": \"past\", \"span\": \"The gate was widened\"}], \"unmapped\": [{\"span\": \"saving time\", \"code\": \"G00\", \"construction\": \"A closing participial clause expressing a result brought about by the main clause's event.\"}], \"issues\": []}",
+  "response": {
+    "id": "s4356210bb5",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "gate",
+        "definite": true,
+        "span": "The gate"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "widen",
+        "undergoer": "@x1",
+        "tense": "past",
+        "span": "The gate was widened"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "saving time",
+        "code": "G00",
+        "construction": "A closing participial clause expressing a result brought about by the main clause's event."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 2,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 20,
+    "category": "abstain",
+    "text": "The gate was widened, saving time.",
+    "key": "4356210bb5"
+  }
+}

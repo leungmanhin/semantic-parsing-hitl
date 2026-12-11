@@ -1,0 +1,106 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "sf0759eb9d5",
+    "text": "Bram held the gate shut."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148571,
+    "output": 208,
+    "thinking": 411,
+    "total": 149190,
+    "cached": 143360,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148571,
+    "candidatesTokenCount": 208,
+    "totalTokenCount": 149190,
+    "cachedContentTokenCount": 143360,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148571
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143360
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 208
+      }
+    ],
+    "thoughtsTokenCount": 411,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sf0759eb9d5\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"gate\", \"definite\": true, \"span\": \"the gate\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"shut\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"shut\"},\n    {\"t\": \"aspectual\", \"id\": \"e1\", \"verb\": \"hold\", \"keeper\": \"@n1\", \"complement\": [\"@c1\"], \"tense\": \"past\", \"span\": \"Bram held the gate shut\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sf0759eb9d5",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "gate",
+        "definite": true,
+        "span": "the gate"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "shut",
+        "form": "adjective",
+        "tense": "past",
+        "span": "shut"
+      },
+      {
+        "t": "aspectual",
+        "id": "e1",
+        "verb": "hold",
+        "keeper": "@n1",
+        "complement": [
+          "@c1"
+        ],
+        "tense": "past",
+        "span": "Bram held the gate shut"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "aspectual",
+    "section": "held_out",
+    "index": 24,
+    "category": "positive",
+    "text": "Bram held the gate shut.",
+    "key": "f0759eb9d5"
+  }
+}

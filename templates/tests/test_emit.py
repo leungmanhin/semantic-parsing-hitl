@@ -1288,6 +1288,60 @@ class EmitTests(unittest.TestCase):
                              "phrase": "To", "phrase_object": "trout", "definitional": False, "tense": "present"}])
         self.assertEqual(of_a_class, ["(Inheritance heron danger)", "(Inheritance heron (Narrow danger (To trout)))"])
 
+    def test_a_depictives_state_follows_its_event_into_every_scope(self):
+        """Left angry: the leaving, the state of being angry, and During from the one to the other — the statements
+        of a stative while-clause. The state is no clause of its own (``carries``): a denial, a modal, a reported
+        clause or a rule over the leaving holds it with the event, and nothing says outside that she was angry;
+        like an attachment it is never listed in a scope, and it must be a state predication nothing else carries.
+        A while-clause's state stays where it was: a clause of its own, outside the denial."""
+        def atoms(insts):
+            return atoms_of(E.emit({"id": "m", "instances": insts}, CATALOG)["statements"])
+        yusra = {"t": "named-entity", "id": "n1", "name": "Yusra"}
+        leave = {"t": "motion", "id": "m1", "verb": "leave", "mover": "@n1", "tense": "past"}
+        angry = {"t": "copular", "id": "c1", "subject": "@n1", "predicate": "angry", "form": "adjective", "tense": "past"}
+        dep = {"t": "depictive", "id": "d1", "event": "@m1", "state": "@c1"}
+        state = ["(During sk_leave_1 sk_angry_1)", "(Past (Member sk_yusra_1 angry))",
+                 "(Holds sk_angry_1 (Member sk_yusra_1 angry))", "(Past sk_angry_1)"]
+        clause = ["(Member sk_leave_1 leave)", "(Agent sk_leave_1 sk_yusra_1)", "(Past sk_leave_1)"]
+        self.assertEqual(atoms([yusra, leave, angry, dep])[1:], clause + state)
+        self.assertEqual(atoms([yusra, angry, dep, leave])[1:], clause + state)           # whatever the order of the reply
+        whole = " ".join(clause + state)
+        denied = atoms([yusra, leave, angry, dep, {"t": "negation", "id": "s1", "over": ["@m1"]}])
+        self.assertEqual(denied[1:], [f"(Not (And {whole}))"])
+        might = atoms([yusra, leave, angry, dep, {"t": "modal", "id": "s1", "over": ["@m1"], "head": "Might", "surface": "might"}])
+        self.assertEqual(might[1:], [f"(Might (And {whole}))"])
+        said = atoms([yusra, {"t": "named-entity", "id": "n2", "name": "Ilse"}, leave, angry, dep,
+                      {"t": "attitude", "id": "a1", "verb": "say", "holder": "@n2", "content": ["@m1"], "factive": False, "tense": "past"}])
+        self.assertIn(f"(Theme sk_say_1 (And {whole}))", said)
+        self.assertFalse([a for a in said if a.startswith("(Past (Member")])                # nothing of the state outside
+        every = atoms([{"t": "range", "id": "q1", "class": "ferret", "quantifier": "every", "predicate": "leave"},
+                       {**leave, "mover": "@q1"}, {**angry, "subject": "@q1"}, dep,
+                       {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@m1"]}])
+        self.assertEqual(every, ["(Implication (Member $x ferret) (And (Member (sk_leave $x) leave) (Agent (sk_leave $x) $x) "
+                                 "(Past (sk_leave $x)) (During (sk_leave $x) (sk_angry $x)) (Past (Member $x angry)) "
+                                 "(Holds (sk_angry $x) (Member $x angry)) (Past (sk_angry $x))))"])
+        graded = atoms([yusra, leave, {"t": "degree", "id": "g1", "bearer": "@n1", "scale": "angry", "level": "very", "tense": "past"},
+                        {**dep, "state": "@g1"}])
+        self.assertIn("(During sk_leave_1 sk_angry_1)", graded)
+        self.assertIn("(Holds sk_angry_1 (Degree sk_yusra_1 angry very))", graded)
+        for over in (["@m1", "@c1"], ["@c1"]):                                              # never listed in a scope
+            with self.assertRaises(E.EmitError) as ctx:
+                atoms([yusra, leave, angry, dep, {"t": "negation", "id": "s1", "over": over}])
+            self.assertIn("which @d1 carries", str(ctx.exception))
+        sing = {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "present"}
+        with self.assertRaises(E.EmitError) as ctx:                                         # an event is no state
+            atoms([yusra, leave, sing, {**dep, "state": "@v1"}])
+        self.assertIn("must be a state predication", str(ctx.exception))
+        with self.assertRaises(E.EmitError) as ctx:                                         # one state, one depictive
+            atoms([yusra, leave, {**leave, "id": "m2", "verb": "arrive"}, angry, dep, {**dep, "id": "d2", "event": "@m2"}])
+        self.assertIn("nothing else carries", str(ctx.exception))
+        oven = {"t": "witness", "id": "x1", "class": "oven", "definite": True}
+        hot = {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "hot", "form": "adjective", "tense": "past"}
+        whiled = atoms([yusra, oven, leave, hot, {"t": "time-relation", "id": "r1", "event": "@m1", "reference": "@c1", "head": "During", "word": "while"},
+                        {"t": "negation", "id": "s1", "over": ["@m1"]}])
+        self.assertIn("(Past (Member sk_oven_1 hot))", whiled)                              # a clause of its own, as before
+        self.assertIn("(Not (And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_yusra_1) (Past sk_leave_1) (During sk_leave_1 sk_hot_1)))", whiled)
+
     def test_a_noun_before_a_noun_narrows_the_class_and_keeps_its_head(self):
         """A noun, a name or a year before the head narrows the head's class — (Narrow pilot (Mod
         harbour)), a name as its symbol, a year by its description — and a predicated class keeps its

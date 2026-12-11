@@ -1,0 +1,114 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "sc77a56faca",
+    "text": "Ines kept the ferret in the barn."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148573,
+    "output": 254,
+    "thinking": 535,
+    "total": 149362,
+    "cached": 146524,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148573,
+    "candidatesTokenCount": 254,
+    "totalTokenCount": 149362,
+    "cachedContentTokenCount": 146524,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148573
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146524
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 254
+      }
+    ],
+    "thoughtsTokenCount": 535,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sc77a56faca\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"the ferret\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"},\n    {\"t\": \"locative\", \"id\": \"l1\", \"thing\": \"@x1\", \"place\": \"@x2\", \"head\": \"LocatedIn\", \"preposition\": \"in\", \"tense\": \"past\", \"span\": \"in the barn\"},\n    {\"t\": \"aspectual\", \"id\": \"e1\", \"verb\": \"keep\", \"keeper\": \"@n1\", \"complement\": [\"@l1\"], \"tense\": \"past\", \"span\": \"Ines kept the ferret in the barn\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sc77a56faca",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "definite": true,
+        "span": "the ferret"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "locative",
+        "id": "l1",
+        "thing": "@x1",
+        "place": "@x2",
+        "head": "LocatedIn",
+        "preposition": "in",
+        "tense": "past",
+        "span": "in the barn"
+      },
+      {
+        "t": "aspectual",
+        "id": "e1",
+        "verb": "keep",
+        "keeper": "@n1",
+        "complement": [
+          "@l1"
+        ],
+        "tense": "past",
+        "span": "Ines kept the ferret in the barn"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 3,
+  "case": {
+    "template": "possession",
+    "section": "held_out",
+    "index": 15,
+    "category": "abstain",
+    "text": "Ines kept the ferret in the barn.",
+    "key": "c77a56faca"
+  }
+}

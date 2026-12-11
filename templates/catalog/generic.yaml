@@ -50,8 +50,10 @@ trigger:
       a copular predicate — all badgers are curious, most storks are patient: a class statement,
       which carries the quantifier itself, unless the class noun carries a postmodifier's phrase
     - >-
-      a specific group — the badgers slept, several students laughed, some students waited: a
-      group and a distribution, not a rule over a class
+      a specific group — the badgers slept, several students laughed, some students waited — or
+      a bare plural whose clause tells of ONE occasion, not of what the kind does in general
+      (protesters marched through Brackenford, storks are nesting on the roof): a group, with
+      a distribution where each member did it, not a rule over a class
     - >-
       "every time" or "whenever" with a clause — every time the bell rings: the frequency
       template's when-clause form, not a quantifier on a subject
@@ -451,3 +453,6 @@ examples:
         - {t: activity, id: v1, verb: mend, actor: "@q1", patient: kettle, tense: present}
         - {t: stative-relation, id: p1, relation: need, subject: "@q1", object: solder, tense: present}
         - {t: generic, id: r1, ranges: ["@q1"], condition: ["@v1"], over: ["@p1"]}
+    - category: abstain
+      text: "Ferrets escaped yesterday."
+      expected: {abstain: true, template: group}                      # one occasion: some ferrets, no rule

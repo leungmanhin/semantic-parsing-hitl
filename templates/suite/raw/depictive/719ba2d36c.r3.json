@@ -1,0 +1,103 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s719ba2d36c",
+    "text": "Wren died a pauper."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148571,
+    "output": 190,
+    "thinking": 519,
+    "total": 149280,
+    "cached": 146522,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148571,
+    "candidatesTokenCount": 190,
+    "totalTokenCount": 149280,
+    "cachedContentTokenCount": 146522,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148571
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146522
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 190
+      }
+    ],
+    "thoughtsTokenCount": 519,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s719ba2d36c\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Wren\", \"span\": \"Wren\"}, {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"die\", \"undergoer\": \"@n1\", \"tense\": \"past\", \"span\": \"Wren died\"}, {\"t\": \"copular\", \"id\": \"c2\", \"subject\": \"@n1\", \"predicate\": \"pauper\", \"form\": \"noun\", \"tense\": \"past\", \"span\": \"a pauper\"}, {\"t\": \"depictive\", \"id\": \"d1\", \"event\": \"@c1\", \"state\": \"@c2\", \"span\": \"died a pauper\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s719ba2d36c",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Wren",
+        "span": "Wren"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "die",
+        "undergoer": "@n1",
+        "tense": "past",
+        "span": "Wren died"
+      },
+      {
+        "t": "copular",
+        "id": "c2",
+        "subject": "@n1",
+        "predicate": "pauper",
+        "form": "noun",
+        "tense": "past",
+        "span": "a pauper"
+      },
+      {
+        "t": "depictive",
+        "id": "d1",
+        "event": "@c1",
+        "state": "@c2",
+        "span": "died a pauper"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 3,
+  "case": {
+    "template": "depictive",
+    "section": "held_out",
+    "index": 4,
+    "category": "positive",
+    "text": "Wren died a pauper.",
+    "key": "719ba2d36c"
+  }
+}

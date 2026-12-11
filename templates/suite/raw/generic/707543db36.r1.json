@@ -1,0 +1,104 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s707543db36",
+    "text": "Ferrets escaped yesterday."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148571,
+    "output": 171,
+    "thinking": 495,
+    "total": 149237,
+    "cached": 146522,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148571,
+    "candidatesTokenCount": 171,
+    "totalTokenCount": 149237,
+    "cachedContentTokenCount": 146522,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148571
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146522
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 171
+      }
+    ],
+    "thoughtsTokenCount": 495,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s707543db36\", \"instances\": [{\"t\": \"group\", \"id\": \"g1\", \"class\": \"ferret\", \"span\": \"Ferrets\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"escape\", \"mover\": \"@g1\", \"tense\": \"past\", \"span\": \"Ferrets escaped\"}, {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@m1\", \"deictic\": \"yesterday\", \"anchor\": \"@now\", \"span\": \"yesterday\"}, {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@g1\", \"over\": [\"@m1\"], \"span\": \"Ferrets escaped\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s707543db36",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "ferret",
+        "span": "Ferrets"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "escape",
+        "mover": "@g1",
+        "tense": "past",
+        "span": "Ferrets escaped"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@m1",
+        "deictic": "yesterday",
+        "anchor": "@now",
+        "span": "yesterday"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@g1",
+        "over": [
+          "@m1"
+        ],
+        "span": "Ferrets escaped"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 41,
+    "category": "abstain",
+    "text": "Ferrets escaped yesterday.",
+    "key": "707543db36"
+  }
+}

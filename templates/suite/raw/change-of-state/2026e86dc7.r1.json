@@ -1,0 +1,96 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s2026e86dc7",
+    "text": "The news left Ottoline speechless."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148573,
+    "output": 174,
+    "thinking": 484,
+    "total": 149231,
+    "cached": 143360,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148573,
+    "candidatesTokenCount": 174,
+    "totalTokenCount": 149231,
+    "cachedContentTokenCount": 143360,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148573
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143360
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 174
+      }
+    ],
+    "thoughtsTokenCount": 484,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s2026e86dc7\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"news\", \"definite\": true, \"span\": \"The news\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"change-of-state\", \"id\": \"e1\", \"verb\": \"leave\", \"agent\": \"@x1\", \"undergoer\": \"@n1\", \"result\": \"speechless\", \"tense\": \"past\", \"span\": \"The news left Ottoline speechless\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s2026e86dc7",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "news",
+        "definite": true,
+        "span": "The news"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "change-of-state",
+        "id": "e1",
+        "verb": "leave",
+        "agent": "@x1",
+        "undergoer": "@n1",
+        "result": "speechless",
+        "tense": "past",
+        "span": "The news left Ottoline speechless"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "change-of-state",
+    "section": "held_out",
+    "index": 37,
+    "category": "positive",
+    "text": "The news left Ottoline speechless.",
+    "key": "2026e86dc7"
+  }
+}

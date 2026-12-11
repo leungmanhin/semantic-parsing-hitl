@@ -1,0 +1,95 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "sec026f3c4e",
+    "text": "Villagers gathered yesterday."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148570,
+    "output": 156,
+    "thinking": 372,
+    "total": 149098,
+    "cached": 143360,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148570,
+    "candidatesTokenCount": 156,
+    "totalTokenCount": 149098,
+    "cachedContentTokenCount": 143360,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148570
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143360
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156
+      }
+    ],
+    "thoughtsTokenCount": 372,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sec026f3c4e\",\n  \"instances\": [\n    {\"t\": \"group\", \"id\": \"g1\", \"class\": \"villager\", \"span\": \"Villagers\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"gather\", \"actor\": \"@g1\", \"tense\": \"past\", \"span\": \"Villagers gathered\"},\n    {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@e1\", \"deictic\": \"yesterday\", \"anchor\": \"@now\", \"span\": \"yesterday\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sec026f3c4e",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "villager",
+        "span": "Villagers"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "gather",
+        "actor": "@g1",
+        "tense": "past",
+        "span": "Villagers gathered"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@e1",
+        "deictic": "yesterday",
+        "anchor": "@now",
+        "span": "yesterday"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "group",
+    "section": "held_out",
+    "index": 10,
+    "category": "positive",
+    "text": "Villagers gathered yesterday.",
+    "key": "ec026f3c4e"
+  }
+}

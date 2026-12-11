@@ -252,6 +252,26 @@ class TheSmallestPieceOrTheWholeClaim(unittest.TestCase):
         self.assertEqual([(x["kind"], x["ids"]) for x in left], [("claim", ["e1", "t1", "s1"])])
         self.assertEqual(out["statements"], ['(: n1_name (Name sk_teodor_1 "Teodor") (STV 1.0 0.99))'])
 
+    def test_a_depictives_state_never_stands_without_it(self):
+        # "Yusra left angry." with a state the emitter cannot write: the state and the depictive go, the leaving stays
+        yusra = named("n1", "Yusra")
+        leave = {"t": "motion", "id": "e1", "verb": "leave", "mover": "@n1", "tense": "past", "span": "left"}
+        angry = {"t": "copular", "id": "c1", "subject": "@n1", "predicate": "angry", "form": "verb", "tense": "past", "span": "angry"}
+        dep = {"t": "depictive", "id": "d1", "event": "@e1", "state": "@c1", "span": "left angry"}
+        out, left, kept = go([yusra, leave, angry, dep])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("claim", ["c1", "d1"])])
+        self.assertEqual(out["statements"][1:], ['(: e1_member (Member sk_leave_1 leave) (STV 1.0 0.99))',
+                                                 '(: e1_agent (Agent sk_leave_1 sk_yusra_1) (STV 1.0 0.99))',
+                                                 '(: e1_past (Past sk_leave_1) (STV 1.0 0.99))'])
+        # "Yusra did not leave angry." never becomes: she did not leave — and never: she was angry
+        out, left, kept = go([yusra, leave, angry, dep, {"t": "negation", "id": "s1", "over": ["@e1"], "span": "did not"}])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("claim", ["e1", "c1", "d1", "s1"])])
+        self.assertEqual(out["statements"], ['(: n1_name (Name sk_yusra_1 "Yusra") (STV 1.0 0.99))'])
+        # a state the emitter can write, listed in the denial beside its clause (never listed): the whole claim goes
+        out, left, kept = go([yusra, leave, {**angry, "form": "adjective"}, dep,
+                              {"t": "negation", "id": "s1", "over": ["@e1", "@c1"], "span": "did not"}])
+        self.assertEqual(out["statements"], ['(: n1_name (Name sk_yusra_1 "Yusra") (STV 1.0 0.99))'])
+
     def test_an_attachment_that_says_how_far_the_claim_holds_takes_the_claim(self):
         # "Yusra barely slept." never becomes: she slept
         out, left, kept = go([named("n1", "Yusra"),

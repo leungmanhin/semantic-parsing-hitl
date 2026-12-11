@@ -57,6 +57,8 @@ def _value_doc(spec: dict, family: str | None = None) -> str:
         if spec.get("attaches"):                         # to a clause's event, or — a phrase inside a noun phrase — to a referent
             what = "referent" if spec.get("class") == "Entity" else "predication instance"
             return f'"@id" of the {what} this attaches to'
+        if spec.get("carries"):                          # a predication that is no clause of its own (a depictive's state)
+            return '"@id" of the predication instance that goes with this one; never listed in a scope'
         if spec.get("class") == "Instance":
             return '"@id" of an instance, of the kinds the slot names'
         if spec.get("class") == "Event":

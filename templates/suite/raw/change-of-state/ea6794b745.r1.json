@@ -1,0 +1,96 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "sea6794b745",
+    "text": "Bram hammered the spindle flat."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148571,
+    "output": 164,
+    "thinking": 211,
+    "total": 148946,
+    "cached": 143360,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148571,
+    "candidatesTokenCount": 164,
+    "totalTokenCount": 148946,
+    "cachedContentTokenCount": 143360,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148571
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143360
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 164
+      }
+    ],
+    "thoughtsTokenCount": 211,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sea6794b745\",\n \"instances\": [\n   {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Bram\", \"span\": \"Bram\"},\n   {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"spindle\", \"definite\": true, \"span\": \"the spindle\"},\n   {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"hammer\", \"agent\": \"@n1\", \"undergoer\": \"@x1\", \"result\": \"flat\", \"tense\": \"past\", \"span\": \"Bram hammered the spindle flat\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "sea6794b745",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "spindle",
+        "definite": true,
+        "span": "the spindle"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "hammer",
+        "agent": "@n1",
+        "undergoer": "@x1",
+        "result": "flat",
+        "tense": "past",
+        "span": "Bram hammered the spindle flat"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "change-of-state",
+    "section": "held_out",
+    "index": 34,
+    "category": "positive",
+    "text": "Bram hammered the spindle flat.",
+    "key": "ea6794b745"
+  }
+}

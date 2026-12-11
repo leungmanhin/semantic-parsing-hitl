@@ -220,6 +220,13 @@ examples:
 
   held_out:                  # tests; never rendered into the prompt
     - category: positive
+      note: an adjective set off by a comma — a clause cut short, in the main clause's tense, beside it; no link and no depictive
+      text: "Furious, Yusra resigned."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: copular, id: c1, subject: "@n1", predicate: furious, form: adjective, tense: past}
+        - {t: activity, id: v1, verb: resign, actor: "@n1", tense: past}
+    - category: positive
       note: a phrase on the predicate noun — the class and the class narrowed by the phrase, the definite barn outside
       text: "The ferret is a danger to the barn."
       instances:

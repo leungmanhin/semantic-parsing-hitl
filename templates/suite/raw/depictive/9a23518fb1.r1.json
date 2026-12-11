@@ -1,0 +1,98 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s9a23518fb1",
+    "text": "Lamine looked pale."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148571,
+    "output": 167,
+    "thinking": 317,
+    "total": 149055,
+    "cached": 146521,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148571,
+    "candidatesTokenCount": 167,
+    "totalTokenCount": 149055,
+    "cachedContentTokenCount": 146521,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148571
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146521
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 167
+      }
+    ],
+    "thoughtsTokenCount": 317,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s9a23518fb1\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@n1\", \"predicate\": \"pale\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"Lamine looked pale\"},\n    {\"t\": \"evidential\", \"id\": \"s1\", \"over\": [\"@c1\"], \"head\": \"Look\", \"tense\": \"past\", \"span\": \"looked\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s9a23518fb1",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@n1",
+        "predicate": "pale",
+        "form": "adjective",
+        "tense": "present",
+        "span": "Lamine looked pale"
+      },
+      {
+        "t": "evidential",
+        "id": "s1",
+        "over": [
+          "@c1"
+        ],
+        "head": "Look",
+        "tense": "past",
+        "span": "looked"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "depictive",
+    "section": "held_out",
+    "index": 13,
+    "category": "abstain",
+    "text": "Lamine looked pale.",
+    "key": "9a23518fb1"
+  }
+}

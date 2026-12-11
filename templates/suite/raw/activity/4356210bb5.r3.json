@@ -1,0 +1,95 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s4356210bb5",
+    "text": "The gate was widened, saving time."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148574,
+    "output": 208,
+    "thinking": 393,
+    "total": 149175,
+    "cached": 146475,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 148574,
+    "candidatesTokenCount": 208,
+    "totalTokenCount": 149175,
+    "cachedContentTokenCount": 146475,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148574
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146475
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 208
+      }
+    ],
+    "thoughtsTokenCount": 393,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s4356210bb5\",\n  \"instances\": [\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"gate\",\n      \"definite\": true,\n      \"span\": \"The gate\"\n    },\n    {\n      \"t\": \"change-of-state\",\n      \"id\": \"e1\",\n      \"verb\": \"widen\",\n      \"undergoer\": \"@x1\",\n      \"tense\": \"past\",\n      \"span\": \"The gate was widened\"\n    }\n  ],\n  \"unmapped\": [\n    {\n      \"span\": \"saving time\",\n      \"code\": \"G00\",\n      \"construction\": \"A closing participial clause stating what the main clause's event brought about.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s4356210bb5",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "gate",
+        "definite": true,
+        "span": "The gate"
+      },
+      {
+        "t": "change-of-state",
+        "id": "e1",
+        "verb": "widen",
+        "undergoer": "@x1",
+        "tense": "past",
+        "span": "The gate was widened"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "saving time",
+        "code": "G00",
+        "construction": "A closing participial clause stating what the main clause's event brought about."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 3,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 20,
+    "category": "abstain",
+    "text": "The gate was widened, saving time.",
+    "key": "4356210bb5"
+  }
+}

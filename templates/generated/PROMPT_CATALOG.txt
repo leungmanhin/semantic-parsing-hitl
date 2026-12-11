@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 24e736c7a561639a · 68 templates
+catalog sha256 ebbc00b0e57329fb · 69 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -240,7 +240,9 @@ fences.
   property carved). A PARTICIPIAL CLAUSE that opens or closes the sentence (Fearing the storm,
   Femke left; Joost waved, smiling) is a clause whose actor is the main clause's subject, tense
   present; how it relates to the main clause (a time, a cause, a manner) is not stated: no link.
-  Having V-ed is aspect perfect.
+  Having V-ed is aspect perfect. A closing participle that tells what the main clause's EVENT
+  brought about — the event, not its subject, does it (the hut was sold, raising forty florins)
+  — has no form: report it as unmapped (G00).
 - KNOWN AS — also known as, better known as, called, nicknamed + a name (Femke, known as Nell):
   a second name of the same individual, the named entity's `aliases`; no clause. After a common
   noun, called / named / known as + a name is that noun's individual (a nephew called Ludo:
@@ -546,7 +548,11 @@ recorded as an exact count when a numeral or "both" states it (three → 3, both
 vague phrase as written otherwise (several, a few, dozens). A definite group ("the", "these",
 "those", "both") is marked definite; a possessed group (Marisol's badgers) records its possessor
 and needs no definite mark — the possessor presupposes it. Former, ex- or retired before the
-noun (three former guards) sets `former`: they were ones and are not now.
+noun (three former guards) sets `former`: they were ones and are not now. A BARE PLURAL as the
+subject of a clause that tells of ONE occasion — a particular event or situation, not what the
+kind does in general (protesters marched through Brackenford, storks are nesting on the roof,
+officials have called the plan a farce) — is some members of the class: a group with its class
+alone, no count, no quantity word, not definite.
 
 Forms:
 - the <N>s
@@ -556,11 +562,14 @@ Forms:
 - a group / crowd / bunch / couple / herd of <N>s
 - both <N>s
 - <possessor>'s <N>s
+- <N>s V …, of one occasion
 
 Not this template:
 - coordinated names or referents — Pieter and Marisol, the barrow and the blanket: one instance
   per conjunct, no group
-- a bare plural read generically — badgers are curious: a statement about the class
+- a bare plural said of the kind in general — badgers are curious, storks nest on roofs: a
+  statement about the class (a class statement, a generalization); a group only when the clause
+  tells of one occasion
 - a quantifier word — all badgers, every badger, each badger, most badgers, no badger: a
   quantified generalization, not a group
 - a quantified portion of a definite group — two of the badgers, most of the badgers, the rest
@@ -952,7 +961,8 @@ Forms:
 - <adverb of frequency>
 
 Not this template:
-- a specific group — the badgers, several badgers, three students, some students: a group
+- a specific group — the badgers, several badgers, three students, some students, or a bare
+  plural whose clause tells of one occasion (protesters marched through Brackenford): a group
   referent, and what is said of its members is a distribution
 - a quantified portion of a definite group — most of the badgers, two of the badgers: a portion
   referent, not a range; none of the badgers stays a range
@@ -1745,16 +1755,22 @@ with its own template (a copular instance for a property or a noun, a locative f
 sentence's subject its subject, and with THE CLAUSE'S TENSE (remained shut: the copular in the
 past; remains a hazard: present), unlike an action; the aspectual instance names the phase verb
 (remain, stay, keep, continue) and the state, and the program marks the continuation. With KEEP
-AND AN OBJECT (kept the barrow dry, kept Henrike busy) the state is the object's, the object its
-subject, and the sentence's subject, who keeps it so, is the `keeper`.
+AND AN OBJECT (kept the barrow dry, kept Henrike busy, kept the kettle in a crate) the state is
+the object's — a property or a place, of a thing as of a person —, the object its subject, and
+the sentence's subject, who keeps it so, is the `keeper`. HOLD with an object and an adjective
+(held the rope taut), and LEAVE when someone leaves a thing in the state it is in (left the
+lantern lit, left the hatch ajar), are the same under their own lemma: who holds or leaves it so
+is the keeper. A HAPPENING that leaves its object in a new state (the flood left the hut
+roofless) is a result: a change of state.
 
 Verbs that anchor the class: begin, start, commence, continue, keep, go_on, carry_on, resume,
 stop, cease, quit, finish, come_to, remain, stay.
 These verbs belong here only with a verbal complement, or, for remain, stay, keep and continue
-to be, with a property, a noun or a place (a state), keep also with an object and its state.
-Without one they are a change of state (the inspection began, the price stopped) or an ordinary
-action on an object (started a business, finished the postcard, kept the postcard); stop / keep
-X from V-ing is a causative.
+to be, with a property, a noun or a place (a state), keep also with an object and its state;
+hold and leave are of this class only with an object and an adjective. Without one they are a
+change of state (the inspection began, the price stopped) or an ordinary action on an object
+(started a business, finished the postcard, kept the postcard); stop / keep X from V-ing is a
+causative.
 
 Forms:
 - <subject> began / started / continued to <V2> …
@@ -1762,6 +1778,7 @@ Forms:
 - <subject> came to <V2> …
 - <subject> remained / stayed / kept <ADJ, N or place>
 - <keeper> kept <X> <ADJ, N or place>
+- <keeper> held / left <X> <ADJ>
 
 Not this template:
 - a phase verb without a verbal complement — the inspection began, the price stopped, the storm
@@ -1773,6 +1790,9 @@ Not this template:
 - V-s again, still V-s: the clause with its own template and the particle template on its event
   (Again, Still); no longer V-s: the words change the claim (no longer works does not say
   works), with no form yet; report the whole clause as unmapped
+- a happening that leaves its object in a new state — the flood left the hut roofless: a result,
+  the change-of-state template; leave or hold with an object alone (left the granary, held the
+  lantern): that verb's own template
 - used to V — Odile used to sing: a past habit, the habitual template
 - begin or start as the motion of setting off — started for the bazaar: a motion
 
@@ -1783,8 +1803,8 @@ Slots:
 - `verb` (required; a lemma): the phase verb lemma (begin, start, continue, keep, stop, finish,
   come_to …).
 - `keeper` (optional; "@id" of a referent instance, or a bare lemma for a non-specific filler):
-  with keep and an object (kept the barrow dry), who keeps the object in its state: the subject;
-  absent otherwise.
+  with keep, hold or leave and an object (kept the barrow dry, held the rope taut), who keeps
+  the object in its state: the subject; absent otherwise.
 - `complement` (required; a list of "@id" of the instances that state the clause): the action:
   the ids of the instances that state it (its predication, with the sentence's subject as its
   actor or undergoer, tense present); for a continuation of a state, the id of the copular or
@@ -2326,8 +2346,14 @@ Odile melted the wax. Become, turn, get and go with a predicate (became a locksm
 got wet, went bad) name the state the subject comes to be in: record it as the result, and a
 degree word on it (got very wet) as `result_level`. Make with a predicate on its object (made
 the wax soft, made Marisol uncomfortable) names the state the object comes to be in: the maker
-is the agent, the object the undergoer, the predicate the result. Appoint, elect, name and crown
-with a ROLE on their object, with or without as — elected Odile mayor, appointed Pieter as
+is the agent, the object the undergoer, the predicate the result. ANY ACTION VERB with an
+adjective naming the state the action LEAVES its object in — a result (painted the barrow red,
+wiped the hatch clean; a happening as the doer: the flood left the hut roofless; with no object,
+its subject: the puddle froze solid) — is the same under the verb's own lemma: the doer the
+agent, the thing the undergoer, the adjective the result. An adjective that says what the
+subject or the object is WHILE the event takes place, not what it comes to be (ate the bun cold,
+arrived tired), is no result: a depictive on the clause's own template. Appoint, elect, name and
+crown with a ROLE on their object, with or without as — elected Odile mayor, appointed Pieter as
 bursar, was named foreman — are the same: the one who appoints is the agent (none in an
 agentless passive), the person the undergoer, the role the result — its noun as a bare lemma,
 the words before it reported as unmapped (was named head gardener: gardener, head reported; a
@@ -2349,6 +2375,7 @@ Forms:
 - <agent> V <undergoer>
 - <undergoer> became / turned / got <N or ADJ>
 - <agent> made <undergoer> <N or ADJ>
+- <agent> V <undergoer> <ADJ>
 - <undergoer> was V-ed by <agent>
 
 Not this template:
@@ -2361,6 +2388,11 @@ Not this template:
 - get or come with a clause or an infinitive — got Odile to send the blanket: a causative; came
   to like the blanket: an aspectual (the inchoative come_to)
 - light-verb constructions — made a change, took a turn: the noun carries the event
+- a state the subject or the object is in while the event takes place — arrived tired, ate the
+  bun cold: no result; the clause's own template with a depictive on it
+- someone keeping, holding or leaving a thing in the state it is in — kept the barrow dry, held
+  the rope taut, left the lantern lit: no change; a continuation with its keeper, the aspectual
+  template
 
 Slots:
 
@@ -2374,7 +2406,8 @@ Slots:
   filler): the thing that comes to be in the new state: the subject of an intransitive use, the
   object of a transitive one.
 - `result` (optional; a lemma): the state the undergoer comes to be in, when the text names it:
-  a class (became a locksmith → locksmith) or a property (got wet → wet, turned red → red).
+  a class (became a locksmith → locksmith) or a property (got wet → wet, turned red → red,
+  painted the barrow red → red).
 - `result_level` (optional; a lemma): a degree word on a result adjective, as written, lowercase
   (got very wet → very, turned slightly red → slightly, got almost full → almost); a phrase as
   one snake_case symbol (a_bit).
@@ -2441,6 +2474,26 @@ The program renders these instances as:
     (Agent sk_break_1 sk_marisol_1)
     (Patient sk_break_1 sk_barrow_1)
     (Past sk_break_1)
+
+Example (a result adjective on an action verb's object — the verb's own lemma, the adjective the result). TEXT: Marisol painted the barrow green.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Marisol", "span": "Marisol"},
+      {"t": "witness", "id": "x1", "class": "barrow", "definite": true, "span": "the barrow"},
+      {"t": "change-of-state", "id": "e1", "verb": "paint", "agent": "@n1", "undergoer": "@x1", "result": "green", "tense": "past", "span": "Marisol painted the barrow green"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_marisol_1 "Marisol")
+    (Member sk_barrow_1 barrow)
+    (Member sk_paint_1 paint)
+    (Agent sk_paint_1 sk_marisol_1)
+    (Patient sk_paint_1 sk_barrow_1)
+    (Result sk_paint_1 (Member sk_barrow_1 green))
+    (Past sk_paint_1)
 
 Not this template. TEXT: Marisol went to the bazaar. — use `motion`.
 
@@ -4426,6 +4479,9 @@ Not this template:
 - parts, features and members — has a lid, has four legs, has blue eyes: a part-whole relation,
   not the holding of a thing; kinship — is Odile's cousin, Marisol and Odile are cousins, has a
   brother, has three sons — is a stative relation, the relative its subject
+- keep with an object and its state or place — kept the hatch open, kept the kettle in a crate:
+  how or where the thing stays through the keeper's doing, a continuation — the aspectual
+  template's keeper form, not a holding
 - the possessive inside a noun phrase — Henrike's blanket, the blanket of Henrike: a referent
   with a possessor, not a clause
 
@@ -6126,6 +6182,120 @@ Not this template. TEXT: Marisol laughed in the granary. — use `location`.
 
 Not this template. TEXT: Pieter read the postcard with care. — use `manner`.
 
+### depictive — What the subject or the object is while the event takes place
+
+When: An adjective or a noun phrase inside a verbal clause, with no comma before it, that says
+what the clause's SUBJECT or OBJECT is WHILE the event takes place, and is not brought about by
+it: Pieter arrived tired, Odile ate the bun cold, the stork is standing motionless, Henrike
+returned a widow. The clause is parsed with its own template as if the word were absent. The
+state is a copular instance of its own — its subject the clause's subject, or the object when
+the word describes the object (the bun was cold) — with the clause's tense (and perfect aspect
+where the clause has it; never progressive), or a degree instance when the adjective carries a
+degree word (arrived very tired). This instance names the clause's event and that state. The
+state is no clause of its own and goes wherever the event goes: a negation, a modal or a
+reported clause over the clause lists the clause alone, never the state (did not arrive tired:
+the negation over the arriving). One instance per such word.
+
+Forms:
+- <subject> V <ADJ or a N>
+- <subject> V <object> <ADJ>
+
+Not this template:
+- the state the action LEAVES its object in — painted the barrow red, wiped the hatch clean,
+  made the wax soft: a result, the change-of-state template; no state during the event
+- an adverb — arrived late, laughed loudly, slept alone: how the event is done, a manner; the
+  word describes the event, not a participant
+- a verb that only links its subject to the word — became tired, looked tired, felt tired,
+  stayed open: that verb's own template (a change of state, an appearance, a sensation, a
+  continuation); keep, hold or leave with an object and its state (kept the hatch open, held the
+  rope taut, left the lantern lit): an aspectual with its keeper
+- a verb of judging, describing or appointing with a predicate on its object — considers Pieter
+  a rogue, called the plan a farce, elected Odile mayor: an attitude, or a change of state with
+  the role as its result; nothing is said of what the object is meanwhile
+- an adjective set off by a comma — Tired, Pieter slept; Pieter slept, tired: a clause cut short
+  whose relation to the main clause is not stated, as a participial clause's is not (Relative
+  clauses and participles): the copular alone, in the clause's tense, beside the clause, and no
+  depictive; an -ing participle (arrived smiling) is that participial clause
+
+Slots:
+
+- `t` (required): "depictive"
+- `id` (required; your label for this instance): your label for the attachment (d1, d2 …).
+- `event` (required; "@id" of the predication instance this attaches to): the clause's
+  predication instance: the event during which the state holds.
+- `state` (required; "@id" of the predication instance that goes with this one; never listed in
+  a scope): the id of the copular instance (a degree instance for a graded adjective) that says
+  what the subject or the object is; the program mints its state and writes it wherever it
+  writes the event.
+
+Example (the subject's state while the event takes place — a copular of the subject in the clause's tense, named by this instance). TEXT: Pieter arrived tired.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Pieter", "span": "Pieter"},
+      {"t": "motion", "id": "m1", "verb": "arrive", "mover": "@n1", "tense": "past", "span": "Pieter arrived"},
+      {"t": "copular", "id": "c1", "subject": "@n1", "predicate": "tired", "form": "adjective", "tense": "past", "span": "tired"},
+      {"t": "depictive", "id": "d1", "event": "@m1", "state": "@c1", "span": "arrived tired"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_pieter_1 "Pieter")
+    (Member sk_arrive_1 arrive)
+    (Agent sk_arrive_1 sk_pieter_1)
+    (Past sk_arrive_1)
+    (During sk_arrive_1 sk_tired_1)
+    (Past (Member sk_pieter_1 tired))
+    (Holds sk_tired_1 (Member sk_pieter_1 tired))
+    (Past sk_tired_1)
+
+Example (the object's state — the copular's subject is the object). TEXT: Odile ate the bun cold.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Odile", "span": "Odile"},
+      {"t": "witness", "id": "x1", "class": "bun", "definite": true, "span": "the bun"},
+      {"t": "activity", "id": "v1", "verb": "eat", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "Odile ate the bun"},
+      {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "cold", "form": "adjective", "tense": "past", "span": "cold"},
+      {"t": "depictive", "id": "d1", "event": "@v1", "state": "@c1", "span": "ate the bun cold"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_odile_1 "Odile")
+    (Member sk_bun_1 bun)
+    (Member sk_eat_1 eat)
+    (Agent sk_eat_1 sk_odile_1)
+    (Patient sk_eat_1 sk_bun_1)
+    (Past sk_eat_1)
+    (During sk_eat_1 sk_cold_1)
+    (Past (Member sk_bun_1 cold))
+    (Holds sk_cold_1 (Member sk_bun_1 cold))
+    (Past sk_cold_1)
+
+Example (under a negation — the negation lists the clause alone; the state goes with its event). TEXT: Ludo did not arrive drunk.
+
+Instances:
+
+    [
+      {"t": "named-entity", "id": "n1", "name": "Ludo", "span": "Ludo"},
+      {"t": "motion", "id": "m1", "verb": "arrive", "mover": "@n1", "tense": "past", "span": "Ludo did not arrive"},
+      {"t": "copular", "id": "c1", "subject": "@n1", "predicate": "drunk", "form": "adjective", "tense": "past", "span": "drunk"},
+      {"t": "depictive", "id": "d1", "event": "@m1", "state": "@c1", "span": "arrive drunk"},
+      {"t": "negation", "id": "s1", "over": ["@m1"], "span": "did not"}
+    ]
+
+The program renders these instances as:
+
+    (Name sk_ludo_1 "Ludo")
+    (Not (And (Member sk_arrive_1 arrive) (Agent sk_arrive_1 sk_ludo_1) (Past sk_arrive_1) (During sk_arrive_1 sk_drunk_1) (Past (Member sk_ludo_1 drunk)) (Holds sk_drunk_1 (Member sk_ludo_1 drunk)) (Past sk_drunk_1)))
+
+Not this template. TEXT: Marisol painted the barrow green. — use `change-of-state`.
+
+Not this template. TEXT: Marisol laughed loudly. — use `manner`.
+
 ### direction — A bare direction word on a verb
 
 When: A direction word with no object of its own on a verb of motion, perception or posture:
@@ -6615,6 +6785,8 @@ Not this template:
   manner
 - an adjective on a copular clause — is loud, was careful: a copular predication, not an adverb
   on an event
+- an adjective after a verb that says what the subject or the object is meanwhile — arrived
+  tired, ate the bun cold: a depictive; the word describes a participant, not the event
 
 Slots:
 
@@ -8102,8 +8274,10 @@ a witness with a negation over its predications: that would say that some N does
 Not this template:
 - a copular predicate — all badgers are curious, most storks are patient: a class statement,
   which carries the quantifier itself, unless the class noun carries a postmodifier's phrase
-- a specific group — the badgers slept, several students laughed, some students waited: a group
-  and a distribution, not a rule over a class
+- a specific group — the badgers slept, several students laughed, some students waited — or a
+  bare plural whose clause tells of ONE occasion, not of what the kind does in general
+  (protesters marched through Brackenford, storks are nesting on the roof): a group, with a
+  distribution where each member did it, not a rule over a class
 - "every time" or "whenever" with a clause — every time the bell rings: the frequency template's
   when-clause form, not a quantifier on a subject
 - an existential singular — some badger slept, a badger slept: a particular witness

@@ -1,0 +1,103 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "sc452d6251e",
+    "text": "Bram woke very hungry."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148571,
+    "output": 211,
+    "thinking": 438,
+    "total": 149220,
+    "cached": 146522,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148571,
+    "candidatesTokenCount": 211,
+    "totalTokenCount": 149220,
+    "cachedContentTokenCount": 146522,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148571
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146522
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 211
+      }
+    ],
+    "thoughtsTokenCount": 438,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sc452d6251e\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"wake\", \"undergoer\": \"@n1\", \"tense\": \"past\", \"span\": \"Bram woke\"},\n    {\"t\": \"degree\", \"id\": \"d1\", \"bearer\": \"@n1\", \"scale\": \"hungry\", \"level\": \"very\", \"tense\": \"past\", \"span\": \"very hungry\"},\n    {\"t\": \"depictive\", \"id\": \"d2\", \"event\": \"@c1\", \"state\": \"@d1\", \"span\": \"woke very hungry\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sc452d6251e",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "wake",
+        "undergoer": "@n1",
+        "tense": "past",
+        "span": "Bram woke"
+      },
+      {
+        "t": "degree",
+        "id": "d1",
+        "bearer": "@n1",
+        "scale": "hungry",
+        "level": "very",
+        "tense": "past",
+        "span": "very hungry"
+      },
+      {
+        "t": "depictive",
+        "id": "d2",
+        "event": "@c1",
+        "state": "@d1",
+        "span": "woke very hungry"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 2,
+  "case": {
+    "template": "depictive",
+    "section": "held_out",
+    "index": 5,
+    "category": "positive",
+    "text": "Bram woke very hungry.",
+    "key": "c452d6251e"
+  }
+}

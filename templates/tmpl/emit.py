@@ -474,6 +474,7 @@ class _Emitter:
         self._names: dict[str, int] = {}
         self._written: set[tuple] = set()               # (statement, strength, confidence) already in the output
         self.head_of: dict[str, str] = {}               # attachment instance -> the instance it attaches to
+        self.carried_by: dict[str, str] = carried(self.insts, self.cat)   # a carried instance -> the attachment that names it
         self.attachments_of: dict[str, list[str]] = {}  # head instance -> its attachments, in order
         self.alias: dict[str, str] = {}                 # an alternative that is the same predication as the first -> the first (one event)
         self.option_of: dict[str, str] = {}             # an attachment listed as an alternative -> the instance that lists it
@@ -607,6 +608,15 @@ class _Emitter:
                         problems.append(f"{where}: {sname} references unknown instance {ref}")
                     elif spec["type"] == "filler" and not (self.cat.get(target.get("t")) or {}).get("mints"):
                         problems.append(f"{where}: {sname} references {ref}, which mints no symbol")
+                    elif spec["type"] == "refs" and target.get("id") in self.carried_by \
+                            and not (spec.get("alternatives") or spec.get("withdraws")):
+                        problems.append(f"{where}: {sname} lists {ref}, which @{self.carried_by[target['id']]} carries: it follows "
+                                        f"that instance's event into a scope and is never listed in one (list the clause alone)")
+                    elif spec["type"] == "filler" and spec.get("carries") and (
+                            self.carried_by.get(ref[1:]) != r.get("id") or self.is_attachment(target)
+                            or not ((self.cat.get(target.get("t")) or {}).get("mints") or {}).get("on_demand")):
+                        problems.append(f"{where}: {sname} names {ref}, which must be a state predication of its own that nothing "
+                                        f"else carries (what the subject or the object is: a copular or a degree instance)")
                     elif spec["type"] == "refs" and self.is_attachment(target):
                         # (alternatives may be the attachments of one head: below; a slot that takes back may take
                         # one attachment from its head)
@@ -955,6 +965,11 @@ class _Emitter:
             for sname, spec in (self.cat[r["t"]].get("slots") or {}).items():
                 if spec["type"] == "filler" and spec.get("attaches") and is_ref(r.get(sname)):
                     self.head_of[r["id"]] = r[sname][1:]
+        # … and a CARRIED instance (``carries: true``: a depictive's state) with the attachment that names it: where
+        # the event is denied, supposed or reported, so is the state — it is no clause of its own
+        self.carried_by = carried(self.insts, self.cat)
+        for c, a in self.carried_by.items():
+            self.head_of.setdefault(c, a)
         self.attachments_of = {}
         for a, h in self.head_of.items():
             self.attachments_of.setdefault(h, []).append(a)
@@ -2585,6 +2600,23 @@ class _Emitter:
                 "declarations": text["declarations"],
                 "fired": {k: fired[k] for k in sorted(fired)},
                 "unmapped": self.item.get("unmapped") or []}
+
+
+def carried(insts: list, catalog: dict) -> dict:
+    """``{a carried instance: the instance that carries it}`` — a filler slot with ``carries: true`` (a depictive's
+    state: arrived tired) names a predication that is no clause of its own: it is rendered wherever the instance that
+    names it is, hence wherever that one's head is, and like an attachment it is never listed in a scope. It reads
+    the instances as they come: a malformed one is skipped here and reported by the emitter's check."""
+    ids = {r.get("id") for r in insts if isinstance(r, dict)}
+    out: dict = {}
+    for r in insts:
+        if not isinstance(r, dict) or not isinstance(r.get("id"), str) or r.get("t") not in catalog:
+            continue
+        for sname, spec in (catalog[r["t"]].get("slots") or {}).items():
+            v = r.get(sname)
+            if spec.get("type") == "filler" and spec.get("carries") and isinstance(v, str) and is_ref(v) and v[1:] in ids:
+                out.setdefault(v[1:], r["id"])
+    return out
 
 
 def emit(item: dict, catalog: dict | None = None, well_formed_only: bool = True) -> dict:

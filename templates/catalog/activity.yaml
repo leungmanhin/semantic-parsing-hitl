@@ -258,6 +258,10 @@ examples:
     - category: abstain
       text: "Yusra had a rest."
       expected: {abstain: true, gap: G00, span: "had a rest"}         # light-verb construction
+    - category: abstain
+      note: a closing participle whose doer is the main clause's event, not its subject (the widening saves the time) — no form; reported, the main clause kept
+      text: "The gate was widened, saving time."
+      expected: {abstain: true, gap: G00, span: "saving time"}
     - category: positive
       note: a prospective with a past matrix — the clause's tense past, the event upcoming at that time
       text: "Lamine was about to sing."

@@ -1,0 +1,108 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "sfa29bc3a35",
+    "text": "Who died young?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148569,
+    "output": 202,
+    "thinking": 502,
+    "total": 149273,
+    "cached": 143360,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148569,
+    "candidatesTokenCount": 202,
+    "totalTokenCount": 149273,
+    "cachedContentTokenCount": 143360,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148569
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143360
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 202
+      }
+    ],
+    "thoughtsTokenCount": 502,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sfa29bc3a35\", \"instances\": [{\"t\": \"wh\", \"id\": \"w1\", \"word\": \"who\", \"span\": \"Who\"}, {\"t\": \"change-of-state\", \"id\": \"e1\", \"verb\": \"die\", \"undergoer\": \"@w1\", \"tense\": \"past\", \"span\": \"Who died\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@w1\", \"predicate\": \"young\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"young\"}, {\"t\": \"depictive\", \"id\": \"d1\", \"event\": \"@e1\", \"state\": \"@c1\", \"span\": \"died young\"}, {\"t\": \"question\", \"id\": \"a1\", \"span\": \"Who died young?\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sfa29bc3a35",
+    "instances": [
+      {
+        "t": "wh",
+        "id": "w1",
+        "word": "who",
+        "span": "Who"
+      },
+      {
+        "t": "change-of-state",
+        "id": "e1",
+        "verb": "die",
+        "undergoer": "@w1",
+        "tense": "past",
+        "span": "Who died"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@w1",
+        "predicate": "young",
+        "form": "adjective",
+        "tense": "past",
+        "span": "young"
+      },
+      {
+        "t": "depictive",
+        "id": "d1",
+        "event": "@e1",
+        "state": "@c1",
+        "span": "died young"
+      },
+      {
+        "t": "question",
+        "id": "a1",
+        "span": "Who died young?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "depictive",
+    "section": "held_out",
+    "index": 10,
+    "category": "positive",
+    "text": "Who died young?",
+    "key": "fa29bc3a35"
+  }
+}

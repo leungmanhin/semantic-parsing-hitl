@@ -1,0 +1,113 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "sa6aad3ec60",
+    "text": "Teodor might wake hungry."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148569,
+    "output": 222,
+    "thinking": 560,
+    "total": 149351,
+    "cached": 143360,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148569,
+    "candidatesTokenCount": 222,
+    "totalTokenCount": 149351,
+    "cachedContentTokenCount": 143360,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148569
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143360
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 222
+      }
+    ],
+    "thoughtsTokenCount": 560,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sa6aad3ec60\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"change-of-state\", \"id\": \"e1\", \"verb\": \"wake\", \"undergoer\": \"@n1\", \"tense\": \"present\", \"span\": \"Teodor might wake\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@n1\", \"predicate\": \"hungry\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"hungry\"}, {\"t\": \"modal\", \"id\": \"s1\", \"over\": [\"@e1\"], \"head\": \"Might\", \"surface\": \"might\", \"span\": \"might\"}, {\"t\": \"depictive\", \"id\": \"d1\", \"event\": \"@e1\", \"state\": \"@c1\", \"span\": \"wake hungry\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sa6aad3ec60",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "change-of-state",
+        "id": "e1",
+        "verb": "wake",
+        "undergoer": "@n1",
+        "tense": "present",
+        "span": "Teodor might wake"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@n1",
+        "predicate": "hungry",
+        "form": "adjective",
+        "tense": "present",
+        "span": "hungry"
+      },
+      {
+        "t": "modal",
+        "id": "s1",
+        "over": [
+          "@e1"
+        ],
+        "head": "Might",
+        "surface": "might",
+        "span": "might"
+      },
+      {
+        "t": "depictive",
+        "id": "d1",
+        "event": "@e1",
+        "state": "@c1",
+        "span": "wake hungry"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "depictive",
+    "section": "held_out",
+    "index": 7,
+    "category": "scoped",
+    "text": "Teodor might wake hungry.",
+    "key": "a6aad3ec60"
+  }
+}

@@ -1,0 +1,234 @@
+# Template: depictive  (what the subject or the object is WHILE the event takes place: "arrived tired", "ate the bun cold")
+#
+# An adjective or a noun phrase inside a verbal clause can describe a participant rather than the
+# event: Pieter arrived tired says he arrived, and that he was tired as he did; Odile ate the bun
+# cold, that the bun was cold as she ate it. The state is not caused by the event (painted the
+# barrow red is a result: the change-of-state template) and is no manner of it (arrived late). The
+# clause and the state are each parsed with their own template — the state a copular instance of
+# that participant in the clause's tense — and this instance says the one thing the construction
+# adds: the event falls within the state, (During sk_arrive_1 sk_tired_1), the statements a
+# while-clause with a state gives (arrived while he was tired). The state is no clause of its own:
+# the program writes it wherever it writes the event — inside a denial, a modal or a reported clause
+# over the clause — so "did not arrive tired" never says that he was tired.
+
+id: depictive
+family: attachment
+shape: attachment
+title: What the subject or the object is while the event takes place
+status: draft
+
+trigger:
+  construction: >
+    An adjective or a noun phrase inside a verbal clause, with no comma before it, that says what
+    the clause's SUBJECT or OBJECT is WHILE the event takes place, and is not brought about by it:
+    Pieter arrived tired, Odile ate the bun cold, the stork is standing motionless, Henrike
+    returned a widow. The clause is parsed with its own template as if the word were absent. The
+    state is a copular instance of its own — its subject the clause's subject, or the object when
+    the word describes the object (the bun was cold) — with the clause's tense (and perfect aspect
+    where the clause has it; never progressive), or a degree instance when the adjective carries a
+    degree word (arrived very tired). This instance names the clause's event and that state. The
+    state is no clause of its own and goes wherever the event goes: a negation, a modal or a
+    reported clause over the clause lists the clause alone, never the state (did not arrive
+    tired: the negation over the arriving). One instance per such word.
+  surface_forms:
+    - "<subject> V <ADJ or a N>"                     # Pieter arrived tired; Henrike returned a widow
+    - "<subject> V <object> <ADJ>"                   # Odile ate the bun cold: the state is the object's
+  boundary:                   # looks like a depictive but is not one
+    - >-
+      the state the action LEAVES its object in — painted the barrow red, wiped the hatch clean,
+      made the wax soft: a result, the change-of-state template; no state during the event
+    - >-
+      an adverb — arrived late, laughed loudly, slept alone: how the event is done, a manner;
+      the word describes the event, not a participant
+    - >-
+      a verb that only links its subject to the word — became tired, looked tired, felt tired,
+      stayed open: that verb's own template (a change of state, an appearance, a sensation, a
+      continuation); keep, hold or leave with an object and its state (kept the hatch open,
+      held the rope taut, left the lantern lit): an aspectual with its keeper
+    - >-
+      a verb of judging, describing or appointing with a predicate on its object — considers
+      Pieter a rogue, called the plan a farce, elected Odile mayor: an attitude, or a change of
+      state with the role as its result; nothing is said of what the object is meanwhile
+    - >-
+      an adjective set off by a comma — Tired, Pieter slept; Pieter slept, tired: a clause cut
+      short whose relation to the main clause is not stated, as a participial clause's is not
+      (Relative clauses and participles): the copular alone, in the clause's tense, beside the
+      clause, and no depictive; an -ing participle (arrived smiling) is that participial clause
+
+slots:
+  id:    {type: id, required: true, doc: "your label for the attachment (d1, d2 …)"}
+  event: {type: filler, class: Event, attaches: true, required: true,
+          doc: "the clause's predication instance: the event during which the state holds"}
+  state: {type: filler, class: Event, carries: true, required: true,
+          doc: "the id of the copular instance (a degree instance for a graded adjective) that says what the subject or the object is; the program mints its state and writes it wherever it writes the event"}
+
+emits:
+  - atom: "(During {event} {state})"
+
+notes:
+  - >-
+    The statements are a stative while-clause's (Odile sang while the oven was hot): the copular's
+    flat fact in the clause's tense, the state of that fact holding, minted because this instance
+    names it, and During from the event to the state. So whatever reads an event inside a state
+    reads a depictive too, and "was the bun cold when Odile ate it" has one answer under both
+    wordings.
+  - >-
+    What differs from a while-clause is where the state stands. A while-clause is a clause of its
+    own: under "Lamine did not sing while the oven was hot" the oven was hot all the same. A
+    depictive's state is part of the clause: "Teodor did not arrive tired" denies the arriving
+    tired as a whole and says nothing of his being tired. The slot is therefore marked `carries`:
+    the instance it names is rendered wherever this attachment is — with the event — and, like an
+    attachment, is never listed in a scope.
+  - >-
+    No relation beyond the time is stated: that the state explains the event (left angry) or is
+    explained by it is the reader's inference.
+
+depends_on: [copular, degree, activity, motion]
+composes_with: [negation, modal, attitude, question, time, location]
+
+examples:
+  shown:                     # rendered into the prompt
+    - category: positive
+      note: the subject's state while the event takes place — a copular of the subject in the clause's tense, named by this instance
+      text: "Pieter arrived tired."
+      instances:
+        - {t: named-entity, id: n1, name: "Pieter", span: "Pieter"}
+        - {t: motion, id: m1, verb: arrive, mover: "@n1", tense: past, span: "Pieter arrived"}
+        - {t: copular, id: c1, subject: "@n1", predicate: tired, form: adjective, tense: past, span: "tired"}
+        - {t: depictive, id: d1, event: "@m1", state: "@c1", span: "arrived tired"}
+    - category: positive
+      note: the object's state — the copular's subject is the object
+      text: "Odile ate the bun cold."
+      instances:
+        - {t: named-entity, id: n1, name: "Odile", span: "Odile"}
+        - {t: witness, id: x1, class: bun, definite: true, span: "the bun"}
+        - {t: activity, id: v1, verb: eat, actor: "@n1", patient: "@x1", tense: past, span: "Odile ate the bun"}
+        - {t: copular, id: c1, subject: "@x1", predicate: cold, form: adjective, tense: past, span: "cold"}
+        - {t: depictive, id: d1, event: "@v1", state: "@c1", span: "ate the bun cold"}
+    - category: scoped
+      note: under a negation — the negation lists the clause alone; the state goes with its event
+      text: "Ludo did not arrive drunk."
+      instances:
+        - {t: named-entity, id: n1, name: "Ludo", span: "Ludo"}
+        - {t: motion, id: m1, verb: arrive, mover: "@n1", tense: past, span: "Ludo did not arrive"}
+        - {t: copular, id: c1, subject: "@n1", predicate: drunk, form: adjective, tense: past, span: "drunk"}
+        - {t: depictive, id: d1, event: "@m1", state: "@c1", span: "arrive drunk"}
+        - {t: negation, id: s1, over: ["@m1"], span: "did not"}
+    - category: abstain
+      text: "Marisol painted the barrow green."
+      expected: {abstain: true, template: change-of-state}            # the state the painting leaves it in: a result
+    - category: abstain
+      text: "Marisol laughed loudly."
+      expected: {abstain: true, template: manner}                     # an adverb: how, not what she was
+
+  held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: the subject's state on a motion — leave with no object, so no thing left in a state (the aspectual's keeper form)
+      text: "Yusra left angry."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: copular, id: c1, subject: "@n1", predicate: angry, form: adjective, tense: past}
+        - {t: depictive, id: d1, event: "@m1", state: "@c1"}
+    - category: positive
+      note: the object's state — the milk was warm as he drank it
+      text: "Lamine drank the milk warm."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: milk, definite: true}
+        - {t: activity, id: v1, verb: drink, actor: "@n1", patient: "@x1", tense: past}
+        - {t: copular, id: c1, subject: "@x1", predicate: warm, form: adjective, tense: past}
+        - {t: depictive, id: d1, event: "@v1", state: "@c1"}
+    - category: positive
+      note: a progressive clause — the state present and simple
+      text: "Ottoline is lying awake."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: activity, id: v1, verb: lie, actor: "@n1", tense: present, aspect: progressive}
+        - {t: copular, id: c1, subject: "@n1", predicate: awake, form: adjective, tense: present}
+        - {t: depictive, id: d1, event: "@v1", state: "@c1"}
+    - category: positive
+      note: on a change of state
+      text: "Corvin died young."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: change-of-state, id: e1, verb: die, undergoer: "@n1", tense: past}
+        - {t: copular, id: c1, subject: "@n1", predicate: young, form: adjective, tense: past}
+        - {t: depictive, id: d1, event: "@e1", state: "@c1"}
+    - category: positive
+      note: a noun phrase as the state
+      text: "Wren died a pauper."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: change-of-state, id: e1, verb: die, undergoer: "@n1", tense: past}
+        - {t: copular, id: c1, subject: "@n1", predicate: pauper, form: noun, tense: past}
+        - {t: depictive, id: d1, event: "@e1", state: "@c1"}
+    - category: positive
+      note: a graded adjective — the degree instance is the state
+      text: "Bram woke very hungry."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: change-of-state, id: e1, verb: wake, undergoer: "@n1", tense: past}
+        - {t: degree, id: g1, bearer: "@n1", scale: hungry, level: very, tense: past}
+        - {t: depictive, id: d1, event: "@e1", state: "@g1"}
+    - category: scoped
+      note: under a negation — the leaving angry is denied as a whole; nothing says she was angry
+      text: "Yusra did not leave angry."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: copular, id: c1, subject: "@n1", predicate: angry, form: adjective, tense: past}
+        - {t: depictive, id: d1, event: "@m1", state: "@c1"}
+        - {t: negation, id: s1, over: ["@m1"]}
+    - category: scoped
+      note: under a modal — the state supposed with its event
+      text: "Teodor might wake hungry."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: change-of-state, id: e1, verb: wake, undergoer: "@n1", tense: present}
+        - {t: copular, id: c1, subject: "@n1", predicate: hungry, form: adjective, tense: present}
+        - {t: depictive, id: d1, event: "@e1", state: "@c1"}
+        - {t: modal, id: s1, over: ["@e1"], head: Might, surface: might}
+    - category: scoped
+      note: inside a reported clause — the state is part of what was said
+      text: "Ilse said that Lamine drank the milk warm."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: witness, id: x1, class: milk, definite: true}
+        - {t: activity, id: v1, verb: drink, actor: "@n2", patient: "@x1", tense: past}
+        - {t: copular, id: c1, subject: "@x1", predicate: warm, form: adjective, tense: past}
+        - {t: depictive, id: d1, event: "@v1", state: "@c1"}
+        - {t: attitude, id: a1, verb: say, holder: "@n1", content: ["@v1"], factive: false, tense: past}
+    - category: positive
+      note: asked — the question holds the event with its state
+      text: "Did Lamine drink the milk warm?"
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: milk, definite: true}
+        - {t: activity, id: v1, verb: drink, actor: "@n1", patient: "@x1", tense: past}
+        - {t: copular, id: c1, subject: "@x1", predicate: warm, form: adjective, tense: past}
+        - {t: depictive, id: d1, event: "@v1", state: "@c1"}
+        - {t: question, id: a1}
+    - category: positive
+      note: the asked word is the one whose state it is
+      text: "Who died young?"
+      instances:
+        - {t: wh, id: w1, word: who}
+        - {t: change-of-state, id: e1, verb: die, undergoer: "@w1", tense: past}
+        - {t: copular, id: c1, subject: "@w1", predicate: young, form: adjective, tense: past}
+        - {t: depictive, id: d1, event: "@e1", state: "@c1"}
+        - {t: question, id: a1}
+    - category: abstain
+      text: "Ines dyed the quilt blue."
+      expected: {abstain: true, template: change-of-state}            # the state the dyeing leaves it in: a result
+    - category: abstain
+      text: "Lamine waited patiently."
+      expected: {abstain: true, template: manner}                     # an adverb
+    - category: abstain
+      text: "Lamine looked pale."
+      expected: {abstain: true, template: evidential}                 # a verb of appearance linking the subject to the word
+    - category: abstain
+      note: set off by a comma — a clause cut short with no relation stated; the copular alone
+      text: "Furious, Yusra resigned."
+      expected: {abstain: true, template: copular}

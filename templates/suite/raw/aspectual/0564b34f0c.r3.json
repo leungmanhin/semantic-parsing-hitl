@@ -1,0 +1,114 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s0564b34f0c",
+    "text": "Ines did not leave the shed unlocked."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148576,
+    "output": 217,
+    "thinking": 418,
+    "total": 149211,
+    "cached": 146527,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148576,
+    "candidatesTokenCount": 217,
+    "totalTokenCount": 149211,
+    "cachedContentTokenCount": 146527,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148576
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146527
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 217
+      }
+    ],
+    "thoughtsTokenCount": 418,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s0564b34f0c\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"shed\", \"definite\": true, \"span\": \"the shed\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"unlocked\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"unlocked\"}, {\"t\": \"aspectual\", \"id\": \"e1\", \"verb\": \"leave\", \"keeper\": \"@n1\", \"complement\": [\"@c1\"], \"tense\": \"past\", \"span\": \"Ines did not leave the shed unlocked\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e1\"], \"span\": \"did not\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s0564b34f0c",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "shed",
+        "definite": true,
+        "span": "the shed"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "unlocked",
+        "form": "adjective",
+        "tense": "past",
+        "span": "unlocked"
+      },
+      {
+        "t": "aspectual",
+        "id": "e1",
+        "verb": "leave",
+        "keeper": "@n1",
+        "complement": [
+          "@c1"
+        ],
+        "tense": "past",
+        "span": "Ines did not leave the shed unlocked"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@e1"
+        ],
+        "span": "did not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 3,
+  "case": {
+    "template": "aspectual",
+    "section": "held_out",
+    "index": 26,
+    "category": "scoped",
+    "text": "Ines did not leave the shed unlocked.",
+    "key": "0564b34f0c"
+  }
+}

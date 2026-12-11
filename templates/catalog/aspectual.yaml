@@ -14,7 +14,8 @@
 # instead of (Entails e): a background rule derives the state as sealed, the catalog's own form
 # for "the mill was closed". KEEP WITH AN OBJECT and its state ("kept the shed warm") is the same
 # continuation over the OBJECT's state, and the one who keeps it so is the keeping's Agent — the
-# only participant a phase event can have.
+# only participant a phase event can have. Hold with an object and an adjective (held the gate
+# shut), and leave when someone leaves a thing as it is (left the shed unlocked), are keep's twins.
 
 id: aspectual
 family: predication
@@ -37,15 +38,21 @@ trigger:
     the sentence's subject its subject, and with THE CLAUSE'S TENSE (remained shut: the copular
     in the past; remains a hazard: present), unlike an action; the aspectual instance names the
     phase verb (remain, stay, keep, continue) and the state, and the program marks the
-    continuation. With KEEP AND AN OBJECT (kept the barrow dry, kept Henrike busy) the state is
-    the object's, the object its subject, and the sentence's subject, who keeps it so, is the
-    `keeper`.
+    continuation. With KEEP AND AN OBJECT (kept the barrow dry, kept Henrike busy, kept the
+    kettle in a crate) the state is the object's — a property or a place, of a thing as of a
+    person —, the object its subject, and the sentence's subject, who keeps it so, is the
+    `keeper`. HOLD with an object and an adjective (held the rope taut), and LEAVE when someone
+    leaves a thing in the state it is in (left the lantern lit, left the hatch ajar), are the
+    same under their own lemma: who holds or leaves it so is the keeper. A HAPPENING that
+    leaves its object in a new state (the flood left the hut roofless) is a result: a change of
+    state.
   verbs: [begin, start, commence, continue, keep, go_on, carry_on, resume, stop, cease, quit,
           finish, come_to, remain, stay]
   verbs_note: >
     These verbs belong here only with a verbal complement, or, for remain, stay, keep and
     continue to be, with a property, a noun or a place (a state), keep also with an object and
-    its state. Without one they are a change of
+    its state; hold and leave are of this class only with an object and an adjective. Without
+    one they are a change of
     state (the inspection began, the price stopped) or an ordinary action on an object (started a
     business, finished the postcard, kept the postcard); stop / keep X from V-ing is a causative.
   surface_forms:
@@ -54,6 +61,7 @@ trigger:
     - "<subject> came to <V2> …"                          # Marisol came to like the blanket
     - "<subject> remained / stayed / kept <ADJ, N or place>"   # the gate remained shut: the state in the clause's tense, a continuation
     - "<keeper> kept <X> <ADJ, N or place>"                    # kept the barrow dry: X's state in the clause's tense; the keeper beside it
+    - "<keeper> held / left <X> <ADJ>"                         # held the rope taut; left the lantern lit: the same continuation
   boundary:                   # looks like an aspectual but is not one
     - >-
       a phase verb without a verbal complement — the inspection began, the price stopped, the storm
@@ -69,6 +77,10 @@ trigger:
       event (Again, Still); no longer V-s: the words change the claim (no longer works does not
       say works), with no form yet; report the whole clause as unmapped
     - >-
+      a happening that leaves its object in a new state — the flood left the hut roofless: a
+      result, the change-of-state template; leave or hold with an object alone (left the
+      granary, held the lantern): that verb's own template
+    - >-
       used to V — Odile used to sing: a past habit, the habitual template
     - >-
       begin or start as the motion of setting off — started for the bazaar: a motion
@@ -77,7 +89,7 @@ slots:
   id:         {type: id, required: true, doc: "your label for the phase event"}
   verb:       {type: lemma, class: Class, required: true, doc: "the phase verb lemma (begin, start, continue, keep, stop, finish, come_to …)"}
   keeper:     {type: filler, class: Entity, role: Agent, required: false,
-               doc: "with keep and an object (kept the barrow dry), who keeps the object in its state: the subject; absent otherwise"}
+               doc: "with keep, hold or leave and an object (kept the barrow dry, held the rope taut), who keeps the object in its state: the subject; absent otherwise"}
   complement: {type: refs, class: Proposition, required: true, participant: true,
                doc: "the action: the ids of the instances that state it (its predication, with the sentence's subject as its actor or undergoer, tense present); for a continuation of a state, the id of the copular or locative instance that states it, with the sentence's subject (with a keeper, the object) and THE CLAUSE'S TENSE; the referents it mentions are not listed"}
   tense:      {type: enum, values: [past, present, future], required: true,
@@ -319,7 +331,16 @@ examples:
         - {t: copular, id: c1, subject: "@n2", predicate: quiet, form: adjective, tense: past}
         - {t: aspectual, id: e1, verb: keep, keeper: "@n1", complement: ["@c1"], tense: past}
     - category: positive
-      note: keep with an object and a place — the object's place is the state, a locative in the clause's tense (a person as the object, so no reading as a thing held)
+      note: keep with a THING and a place — where the thing stays through the keeper's doing; the keeper form over its place, no possession
+      text: "Ines kept the ferret in the barn."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: witness, id: x2, class: barn, definite: true}
+        - {t: locative, id: l1, thing: "@x1", place: "@x2", head: LocatedIn, preposition: in, tense: past}
+        - {t: aspectual, id: e1, verb: keep, keeper: "@n1", complement: ["@l1"], tense: past}
+    - category: positive
+      note: keep with an object and a place — the object's place is the state, a locative in the clause's tense (a person as the object)
       text: "Ines kept Bram in the barn."
       instances:
         - {t: named-entity, id: n1, name: "Ines"}
@@ -341,6 +362,35 @@ examples:
         - {t: location, id: l1, event: "@e1", place: "@x2", head: Location, preposition: in}
         - {t: part-whole, id: w1, part: "@x3", whole: "@m1", word: its, tense: present}
         - {t: coref, id: k1, mention: "@m1", antecedent: "@x1", certainty: certain}
+    - category: positive
+      note: hold with an object and an adjective — keep's twin, the holder the keeper
+      text: "Bram held the gate shut."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: shut, form: adjective, tense: past}
+        - {t: aspectual, id: e1, verb: hold, keeper: "@n1", complement: ["@c1"], tense: past}
+    - category: positive
+      note: someone leaving a thing in the state it is in — the same continuation, the one who leaves it so the keeper
+      text: "Ines left the shed unlocked."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: unlocked, form: adjective, tense: past}
+        - {t: aspectual, id: e1, verb: leave, keeper: "@n1", complement: ["@c1"], tense: past}
+    - category: scoped
+      note: the same denied — the leaving and the shed's state inside the denial, nothing derived
+      text: "Ines did not leave the shed unlocked."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: unlocked, form: adjective, tense: past}
+        - {t: aspectual, id: e1, verb: leave, keeper: "@n1", complement: ["@c1"], tense: past}
+        - {t: negation, id: s1, over: ["@e1"]}
+    - category: abstain
+      note: a happening that leaves its object in a new state — a result
+      text: "The news left Ottoline speechless."
+      expected: {abstain: true, template: change-of-state}
     - category: abstain
       note: keep with an object alone — continuing to have it, no state named
       text: "Teodor might keep the envelope."

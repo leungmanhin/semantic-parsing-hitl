@@ -1,0 +1,101 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "sce3ccf63ea",
+    "text": "Barn owls hunt."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148566,
+    "output": 144,
+    "thinking": 366,
+    "total": 149076,
+    "cached": 143360,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148566,
+    "candidatesTokenCount": 144,
+    "totalTokenCount": 149076,
+    "cachedContentTokenCount": 143360,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148566
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 143360
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 144
+      }
+    ],
+    "thoughtsTokenCount": 366,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sce3ccf63ea\",\n \"instances\": [\n  {\"t\": \"range\", \"id\": \"q1\", \"class\": \"owl\", \"mods\": [\"barn\"], \"span\": \"Barn owls\"},\n  {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"hunt\", \"actor\": \"@q1\", \"tense\": \"present\", \"span\": \"Barn owls hunt\"},\n  {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"over\": [\"@e1\"], \"span\": \"Barn owls hunt\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "sce3ccf63ea",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "owl",
+        "mods": [
+          "barn"
+        ],
+        "span": "Barn owls"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "hunt",
+        "actor": "@q1",
+        "tense": "present",
+        "span": "Barn owls hunt"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "over": [
+          "@e1"
+        ],
+        "span": "Barn owls hunt"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 1,
+  "case": {
+    "template": "group",
+    "section": "held_out",
+    "index": 13,
+    "category": "abstain",
+    "text": "Barn owls hunt.",
+    "key": "ce3ccf63ea"
+  }
+}

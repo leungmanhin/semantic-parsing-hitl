@@ -1,0 +1,96 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "48cb2b0fd9c25af012afff999da6ae47f990804643100c5ec366099fc2e9039a",
+  "item": {
+    "id": "s9faf426c4e",
+    "text": "Furious, Yusra resigned."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 148571,
+    "output": 149,
+    "thinking": 283,
+    "total": 149003,
+    "cached": 146522,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 148571,
+    "candidatesTokenCount": 149,
+    "totalTokenCount": 149003,
+    "cachedContentTokenCount": 146522,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 148571
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 146522
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 149
+      }
+    ],
+    "thoughtsTokenCount": 283,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s9faf426c4e\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@n1\", \"predicate\": \"furious\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"Furious\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"resign\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra resigned\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s9faf426c4e",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@n1",
+        "predicate": "furious",
+        "form": "adjective",
+        "tense": "past",
+        "span": "Furious"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "resign",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Yusra resigned"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "1356fde203d8657b85bea280b27158fee7f5d17e4dccc3902cd63fe9a8f14d84",
+  "manifest_id": "a0382e377ae3",
+  "run": 2,
+  "case": {
+    "template": "copular",
+    "section": "held_out",
+    "index": 0,
+    "category": "positive",
+    "text": "Furious, Yusra resigned.",
+    "key": "9faf426c4e"
+  }
+}
