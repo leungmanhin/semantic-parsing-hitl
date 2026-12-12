@@ -53,7 +53,10 @@ trigger:
     the claim: list it in `content` beside the copular predication, never on its own. A NAME as
     the predicate is no claim of this kind: the stork is called Pip is a naming, the identity
     template, and identified the visitor as Ludo keeps the verb's own clause with an oblique As
-    on it.
+    on it. FIND for coming upon a thing in a state — found the hatch ajar, found the kettle
+    cold — is no judgment, the thing was in that state: the same instances with `factive` true
+    and the content in the clause's own tense (the hatch was ajar), so the state is stated as
+    well.
     An ATTRIBUTION — according to X, P; P, according to X — is the same construction with no
     verb: X (a person, a body or a document) is the holder, P the content, `verb` according_to,
     `factive` false and tense present (the attribution has no tense of its own; the clause keeps
@@ -74,6 +77,7 @@ trigger:
     - "<holder> V-ed that <clause>"              # tense on the attitude; the clause keeps its own
     - "<holder> V to <V2> …"                     # wants to send the blanket: the holder acts in the complement
     - "<holder> V <object> to <V2> …"            # expects Odile to come: the object acts in it
+    - "<holder> found <object> <ADJ / in a place>"   # found the hatch ajar: no judgment — factive, the state in the clause's tense
     - "<holder> would like / love to <V2> …"     # a wish: want, present, the words in `word`
     - "<holder> would rather <V2> …"             # prefer, present, the words in `word`
     - "According to <holder>, <clause>"          # an attribution: verb according_to, not factive, present
@@ -123,7 +127,7 @@ slots:
   holder:  {type: filler, class: Entity, role: Experiencer, required: true,
             doc: "who holds the attitude: the subject; for an attribution, the source named after according to (a person, a body, a document)"}
   content: {type: refs, class: Proposition, required: false,
-            doc: "the complement clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group (the potters each left); for an infinitival complement, its predication with the holder (or the object) as its actor; the referents it mentions are not listed — except an EVENT NOUN predicated of a place or a time by be (the closure was in the granary on Friday, Marisol said), which has no predication: list the eventive witness itself, and its place and time follow it into the seal; an EXISTENTIAL complement (Marisol suspects that there is a stork) is the indefinite witness itself, sealed whole — its existence is the claim; never an attachment (a time, an oblique, a purpose): it follows its head. Left out when none of the complement can be kept (a clause no template covers, a choice between two clauses): the attitude alone, the complement reported as unmapped"}
+            doc: "the complement clause: the ids of the instances that state it, that is its predication or the scope operator (negation, modal) over that predication, and the distribution instance when the clause says something of each member of a group (the potters each left), and what is said OF that clause beside it — a judgment of it (said that, sadly, P: the evaluation instance), a particle over its denial (said that P has not come yet); for an infinitival complement, its predication with the holder (or the object) as its actor; the referents it mentions are not listed — except an EVENT NOUN predicated of a place or a time by be (the closure was in the granary on Friday, Marisol said), which has no predication: list the eventive witness itself, and its place and time follow it into the seal; an EXISTENTIAL complement (Marisol suspects that there is a stork) is the indefinite witness itself, sealed whole — its existence is the claim; never an attachment (a time, an oblique, a purpose): it follows its head. Left out when none of the complement can be kept (a clause no template covers, a choice between two clauses): the attitude alone, the complement reported as unmapped"}
   question: {type: refs, class: Proposition, required: false,
              doc: "a QUESTION as the complement — wonders whether P, does not remember if P, knows who left: the clause asked about, listed as for `content`; never stated, whatever the verb. A WH-QUESTION (who, what, which N, whose, where, when, why, how, how many …) is written exactly as the direct question would be, with a wh instance in the slot the answer fills (knows who fed the stork: the feeding, its actor the wh instance), and with NO question instance. A choice (whether P or Q) fills neither slot: report it as unmapped (G00)"}
   factive: {type: bool, required: true,
@@ -288,13 +292,13 @@ examples:
         - "(: wonder Class)"
     - category: positive
       note: a reported clause no template covers — the report stays with its content empty; the clause reported with the code of what blocks it
-      text: "Odile said that Pieter sings unless it snows."
+      text: "Odile said that Pieter may sing only if the hut is warm."
       instances:
         - {t: named-entity, id: n1, name: "Odile", span: "Odile"}
         - {t: named-entity, id: n2, name: "Pieter", span: "Pieter"}
         - {t: attitude, id: a1, verb: say, holder: "@n1", factive: false, tense: past, span: "Odile said"}
       unmapped:
-        - {span: "Pieter sings unless it snows", code: G08}
+        - {span: "Pieter may sing only if the hut is warm", code: G08}
     - category: abstain
       text: "Pieter told Henrike that Odile sold the bobbin."
       expected: {abstain: true, template: communication}             # an addressee
@@ -770,25 +774,24 @@ examples:
       text: "Lamine never said that Ottoline no longer bakes loaves."
       expected: {abstain: true, gap: G00, span: "never said that Ottoline no longer bakes loaves"}
     - category: positive
-      note: an unless-condition in the reported clause — none of it kept; the report stays with its own time
-      text: "On Friday, Teodor said that the mill opens unless it rains."
+      note: a permission limited by only if in the reported clause — none of it kept; the report stays with its own time
+      text: "On Friday, Teodor said that the mill may open only if the weir is low."
       instances:
         - {t: named-entity, id: n1, name: "Teodor"}
         - {t: attitude, id: a1, verb: say, holder: "@n1", factive: false, tense: past}
         - {t: time, id: t1, event: "@a1", weekday: friday}
       unmapped:
-        - {span: "the mill opens unless it rains", code: G08}
+        - {span: "the mill may open only if the weir is low", code: G08}
     - category: positive
-      note: an evaluative adverb inside the reported clause — the rest stays sealed, the adverb reported
+      note: an evaluative adverb inside the reported clause — the judgment is sealed with the clause it judges
       text: "Lamine said that, luckily, Yusra sold the quilt."
       instances:
         - {t: named-entity, id: n1, name: "Lamine"}
         - {t: named-entity, id: n2, name: "Yusra"}
         - {t: witness, id: x1, class: quilt, definite: true}
         - {t: transfer, id: e1, verb: sell, giver: "@n2", object: "@x1", tense: past}
-        - {t: attitude, id: a1, verb: say, holder: "@n1", content: ["@e1"], factive: false, tense: past}
-      unmapped:
-        - {span: "luckily", code: G02}
+        - {t: evaluation, id: y1, over: ["@e1"], word: luckily}
+        - {t: attitude, id: a1, verb: say, holder: "@n1", content: ["@e1", "@y1"], factive: false, tense: past}
     - category: positive
       note: an idiom added to the reported clause — the arriving stays sealed, the idiom reported
       text: "Ottoline said that Teodor arrived in the nick of time."
@@ -910,3 +913,19 @@ examples:
         - {t: copular, id: c1, subject: "@m1", predicate: blunder, form: noun, props: [major], tense: present}
         - {t: attitude, id: a1, verb: describe, holder: "@g1", content: ["@c1"], factive: false, tense: present, aspect: perfect}
         - {t: distribution, id: d1, group: "@g1", over: ["@a1"]}
+    - category: positive
+      note: find for coming upon a thing in a state — factive, the state in the clause's tense and so stated too
+      text: "Corvin found the ferret asleep."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: asleep, form: adjective, tense: past}
+        - {t: attitude, id: a1, verb: find, holder: "@n1", content: ["@c1"], factive: true, tense: past}
+    - category: positive
+      note: find as a judgment — the contrast, not factive and the claim in the present
+      text: "Ottoline finds the ruling unfair."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: ruling, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: unfair, form: adjective, tense: present}
+        - {t: attitude, id: a1, verb: find, holder: "@n1", content: ["@c1"], factive: false, tense: present}

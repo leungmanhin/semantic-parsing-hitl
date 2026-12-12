@@ -81,8 +81,8 @@ trigger:
       a hedge on a number — about 40 years old, roughly 3 metres: the measure template's own
       hedge slot, the number kept
     - >-
-      an evaluation — unfortunately, luckily, sadly: the speaker's feeling about the clause, not
-      a commitment to it; keep the clause and report the adverb as unmapped (G02)
+      an evaluation — unfortunately, luckily, sadly: the speaker's judgment of the fact, not a
+      commitment to it; the evaluation template, and the clause keeps its truth value
     - >-
       a frequency adverb — usually, often, sometimes: the frequency template; a degree adverb —
       very, almost, barely: a degree or an extent
@@ -273,7 +273,7 @@ examples:
       expected: {abstain: true, template: frequency}                  # a frequency adverb
     - category: abstain
       text: "Unfortunately, Yusra left."
-      expected: {abstain: true, gap: G02, span: "Unfortunately"}      # an evaluation: the adverb reported, the clause kept
+      expected: {abstain: true, template: evaluation}                 # the speaker's judgment of the fact: no commitment dial
     - category: positive
       note: a report over a locative clause — the matrix present, the clause present
       text: "Teodor is believed to be in Calderwick."

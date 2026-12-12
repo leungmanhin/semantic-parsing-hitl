@@ -177,6 +177,18 @@
       "opaque": false,
       "gloss": "Measured temporal gap: the first eventuality or time instance precedes the second (an eventuality, or a time instance such as the text's reference time now) by n units; 0 units = the same period (today = 0 day before now)."
     },
+    "BeforeByPhrase": {
+      "kind": "surface-record",
+      "arity": 3,
+      "arg_types": [
+        "Event|TimeTerm",
+        "Event|TimeTerm",
+        "String"
+      ],
+      "out": "Proposition",
+      "opaque": false,
+      "gloss": "Records a vague distance between two ordered eventualities or times ('long', 'shortly', 'just', 'moments'), as written: (BeforeByPhrase a b \"long\") beside (Before a b) for a long before b. Surface record: a literal string, never decoded; the measured form is (BeforeBy a b n unit). Excluded from the faithful mining view."
+    },
     "Beneficiary": {
       "kind": "role",
       "arity": 2,
@@ -506,7 +518,7 @@
       "gloss": "Seals a positive imperative's commanded eventuality."
     },
     "Duration": {
-      "kind": "temporal",
+      "kind": "surface-record",
       "arity": 2,
       "arg_types": [
         "Event",
@@ -514,7 +526,7 @@
       ],
       "out": "Proposition",
       "opaque": false,
-      "gloss": "Licensed duration-adverb slot: the surface adverb lemma on an eventuality. A surface-record-like slot (vague extent); the measured form is (Measure e duration n unit)."
+      "gloss": "Records a duration the text gives with no number ('all day', 'years', 'several hours', 'a long time'), as written, on the eventuality that lasts so long (the duration template). Surface record: a literal string, never decoded; the measured form is (Measure e duration n unit). Excluded from the faithful mining view."
     },
     "During": {
       "kind": "temporal",
@@ -559,6 +571,17 @@
       "opaque": false,
       "gloss": "Symmetric equivalence of two propositions; strength = P(P and Q | P or Q). The reversible-packaging link; lowers to the engine's BiImplication.",
       "status": "proposed"
+    },
+    "Evaluation": {
+      "kind": "particle",
+      "arity": 2,
+      "arg_types": [
+        "Proposition",
+        "Class"
+      ],
+      "out": "Proposition",
+      "opaque": true,
+      "gloss": "The speaker's judgment of a fact, by an evaluative sentence adverb (unfortunately, luckily, sadly): (Evaluation P luckily) — P the clause as stated, a denial or a possibility as it stands; the adverb as written. The clause is stated on its own beside it; nothing is derived from the judgment."
     },
     "Even": {
       "kind": "particle",
@@ -1198,6 +1221,17 @@
       "opaque": true,
       "gloss": "Exclusive focus particle ('only / just / solely'). Filler = the focused constituent: an instance (subject / object focus) or a class lemma (VP / predicate focus); the prejacent is asserted normally; no exclusion rule is emitted (closure-gated)."
     },
+    "OnlyCount": {
+      "kind": "particle",
+      "arity": 2,
+      "arg_types": [
+        "Instance",
+        "Event"
+      ],
+      "out": "Proposition",
+      "opaque": true,
+      "gloss": "Exclusive particle on a count ('only three postcards', 'just one badger'). Filler = the counted phrase's referent (a group; a witness for one): no more of its kind took part in the event, whatever else did; the prejacent is asserted normally; no exclusion rule is emitted (closure-gated)."
+    },
     "Or": {
       "kind": "core-link",
       "arity": 2,
@@ -1273,7 +1307,7 @@
       ],
       "out": "Proposition",
       "opaque": true,
-      "gloss": "NPI 'yet' particle: expected but not yet (under negation or a question); the expectation is recorded, never asserted — its own positive atom outside any denial. Renamed from the arity-1 sense of Yet to free Yet for the adversative connective.",
+      "gloss": "NPI 'yet' particle: expected but not yet (under negation or a question); the expectation is recorded, never asserted — its own positive atom outside any denial. Renamed from the arity-1 sense of Yet to free Yet for the adversative connective. Not emitted: the catalog writes 'not yet' as still not, (Still (Not P)) (the particle template), as it writes 'either' as Also.",
       "status": "proposed"
     },
     "Permitted": {
@@ -1586,7 +1620,7 @@
       ],
       "out": "Proposition",
       "opaque": true,
-      "gloss": "Continuative: the eventuality still holds (positive counterpart of cessation)."
+      "gloss": "Continuative: the eventuality still holds (positive counterpart of cessation). Over a denial — still has not left, has not left yet — it holds the denial, (Still (Not P)), which stays stated on its own."
     },
     "Stimulus": {
       "kind": "role",
@@ -1882,6 +1916,17 @@
       "out": "Proposition",
       "opaque": false,
       "gloss": "Count of occurrences of a plural episode: (Times e 2) for two particular knocks, and on an occasion's episode inside a rate rule, (Times (sk_visit $w) 2) for twice a week. A numeric period is Every."
+    },
+    "TimesPhrase": {
+      "kind": "surface-record",
+      "arity": 2,
+      "arg_types": [
+        "Event",
+        "String"
+      ],
+      "out": "Proposition",
+      "opaque": false,
+      "gloss": "Records a vague count of occurrences ('several', 'a few', 'many'), as written, in the place of a Times count: (TimesPhrase e \"many\") for many times, and on an occasion's episode inside a rate rule, (TimesPhrase (sk_visit $w) \"several\") for several times a week. Surface record: a literal string, never decoded. Excluded from the faithful mining view."
     },
     "Habitual": {
       "kind": "temporal",

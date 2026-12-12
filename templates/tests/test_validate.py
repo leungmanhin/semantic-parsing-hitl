@@ -388,6 +388,87 @@ class ScopeAndLinkLintTests(unittest.TestCase):
         self.assertEqual(kinds(V.inspect(reply(seats + room), CATALOG)), ["unit-not-in-text"])    # another unit is stated
         self.assertEqual([f["kind"] for f in V.lints(room, CATALOG, [], context=hall)], [])       # stated in an earlier sentence
 
+    def test_the_understood_standard_is_another_thing_and_none_a_rule_binds(self):
+        """The link beside a comparison with no stated standard is an identity, stated at the top level: it may not
+        name the comparison's own subject, nor a thing that only a rule binds (there it is a variable)."""
+        shed = [{"t": "witness", "id": "x1", "class": "shed", "definite": True},
+                {"t": "copular", "id": "p1", "subject": "@x1", "predicate": "old", "form": "adjective", "tense": "present"}]
+        barn = {"t": "witness", "id": "x2", "class": "barn", "definite": True}
+
+        def older(than):
+            return {"t": "comparative", "id": "c1", "subject": "@x2", "scale": "old", "relation": "more", "tense": "present",
+                    "standard_understood": than, "standard_certainty": "certain"}
+
+        self.assertEqual(kinds(V.inspect(reply(shed + [barn, older("@x1")]), CATALOG)), [])
+        self.assertEqual(kinds(V.inspect(reply([barn, older("@x2")]), CATALOG)), ["standard-is-subject"])
+        word = kinds(V.inspect(reply([barn, older("shed")]), CATALOG))          # a word where an id belongs: said once, by its name
+        self.assertIn("standard-is-a-word", word)
+        self.assertNotIn("standard-bound-by-rule", word)
+        rule = [{"t": "range", "id": "q1", "class": "weaver", "quantifier": "every"},
+                {"t": "witness", "id": "x1", "class": "spindle"}, {"t": "witness", "id": "x2", "class": "loom"},
+                {"t": "possession", "id": "e1", "verb": "own", "holder": "@q1", "possessed": "@x1", "tense": "present"},
+                {"t": "possession", "id": "e2", "verb": "own", "holder": "@q1", "possessed": "@x2", "tense": "present"},
+                older("@x1"), {"t": "generic", "id": "r1", "ranges": ["@q1"], "condition": ["@e1", "@e2"], "over": ["@c1"]}]
+        self.assertEqual(kinds(V.inspect(reply(rule), CATALOG)), ["standard-bound-by-rule"])
+        unlinked = [dict(r) for r in rule]
+        del unlinked[5]["standard_understood"], unlinked[5]["standard_certainty"]
+        self.assertEqual(kinds(V.inspect(reply(unlinked), CATALOG)), [])                   # the standard stays unknown: nothing to report
+
+    def test_a_particle_over_a_denial_names_the_negation_and_stands_with_it(self):
+        """``over`` is for still not / not yet: it names the one negation the particle is over (which may be over a
+        modal: still cannot), and the particle stands where that denial stands — whatever lists the negation lists it."""
+        bram = {"t": "named-entity", "id": "n1", "name": "Bram"}
+        swim = {"t": "activity", "id": "v1", "verb": "swim", "actor": "@n1", "tense": "present"}
+        still = {"t": "particle", "id": "p1", "over": ["@s1"], "head": "Still"}
+        no = {"t": "negation", "id": "s1", "over": ["@v1"]}
+        self.assertEqual(kinds(V.inspect(reply([bram, swim, no, still]), CATALOG)), [])
+        self.assertEqual(kinds(V.inspect(reply([bram, swim, dict(still, over=["@v1"])]), CATALOG)), ["particle-over-no-denial"])
+        cannot = [bram, swim, {"t": "modal", "id": "s2", "head": "Can", "over": ["@v1"]}, {"t": "negation", "id": "s1", "over": ["@s2"]}, still]
+        self.assertEqual(kinds(V.inspect(reply(cannot), CATALOG)), [])
+        ines = {"t": "named-entity", "id": "n2", "name": "Ines"}
+
+        def said(*content):
+            return {"t": "communication", "id": "c1", "verb": "say", "speaker": "@n2", "content": list(content), "tense": "past"}
+
+        self.assertEqual(kinds(V.inspect(reply([bram, swim, no, still, ines, said("@s1", "@p1")]), CATALOG)), [])
+        self.assertEqual(kinds(V.inspect(reply([bram, swim, no, still, ines, said("@s1")]), CATALOG)), ["particle-apart-from-denial"])
+
+    def test_a_judgment_names_its_clause_as_stated_and_stands_with_it(self):
+        """An evaluation's ``over`` names the clause the adverb judges by its outermost instance — the predication, or the
+        negation over it — never a rule and nothing of a question; and the judgment stands where that clause stands. A
+        slot that only names what it lists holds nothing: a particle and a judgment may both be said of one denial."""
+        ines = {"t": "named-entity", "id": "n1", "name": "Ines"}
+        skate = {"t": "activity", "id": "v1", "verb": "skate", "actor": "@n1", "tense": "past"}
+        no = {"t": "negation", "id": "s1", "over": ["@v1"]}
+
+        def sadly(*over):
+            return {"t": "evaluation", "id": "y1", "over": list(over), "word": "sadly"}
+
+        self.assertEqual(kinds(V.inspect(reply([ines, skate, sadly("@v1")]), CATALOG)), [])
+        self.assertEqual(kinds(V.inspect(reply([ines, skate, no, sadly("@s1")]), CATALOG)), [])
+        self.assertEqual(kinds(V.inspect(reply([ines, skate, no, sadly("@v1")]), CATALOG)), ["evaluation-under-a-scope"])
+        denied_with = [ines, skate, sadly("@v1"), {"t": "negation", "id": "s1", "over": ["@v1", "@y1"]}]
+        self.assertEqual(kinds(V.inspect(reply(denied_with), CATALOG)), ["evaluation-under-a-scope"])
+        yet = {"t": "particle", "id": "p1", "over": ["@s1"], "head": "Still"}
+        self.assertEqual(kinds(V.inspect(reply([ines, skate, no, yet, sadly("@s1")]), CATALOG)), [])
+        bram = {"t": "named-entity", "id": "n2", "name": "Bram"}
+
+        def said(*content):
+            return {"t": "communication", "id": "c1", "verb": "say", "speaker": "@n2", "content": list(content), "tense": "past"}
+
+        self.assertEqual(kinds(V.inspect(reply([ines, skate, sadly("@v1"), bram, said("@v1", "@y1")]), CATALOG)), [])
+        self.assertEqual(kinds(V.inspect(reply([ines, skate, sadly("@v1"), bram, said("@v1")]), CATALOG)),
+                         ["evaluation-apart-from-clause"])
+        herons = [{"t": "range", "id": "q1", "class": "heron"},
+                  {"t": "activity", "id": "v1", "verb": "stumble", "actor": "@q1", "tense": "present"},
+                  {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@v1"]}]
+        self.assertEqual(kinds(V.inspect(reply(herons), CATALOG)), [])
+        self.assertEqual(kinds(V.inspect(reply(herons + [sadly("@r1")]), CATALOG)), ["evaluation-over-no-clause"])
+        self.assertEqual(kinds(V.inspect(reply(herons + [sadly("@v1")]), CATALOG)),      # (and the rule's variable would
+                         ["evaluation-over-no-clause", "free-variable"])                 # stand in a stored statement)
+        asked = [ines, skate, sadly("@v1"), {"t": "question", "id": "a1"}]
+        self.assertEqual(kinds(V.inspect(reply(asked), CATALOG)), ["evaluation-over-no-clause"])
+
     def test_an_instance_no_statement_carries_is_reported(self):
         """``instance-not-stated``: what the parser wrote and the emitter rendered nowhere. With the catalog's
         shapes nothing is left out; a rule shape that renders a clause without its attachments (the conditional's,

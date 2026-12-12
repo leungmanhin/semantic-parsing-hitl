@@ -38,8 +38,8 @@ trigger:
       a domain or scope adverb — nationally, internationally, locally: reported as unmapped
     - >-
       a hedge — probably, certainly, apparently: the speaker's commitment to the clause, the hedge
-      template, which sets the clause's truth value; an evaluation — unfortunately, luckily: the
-      speaker's feeling, reported as unmapped (G02), the clause kept
+      template, which sets the clause's truth value; an evaluation — unfortunately, luckily, or
+      sadly set off from the clause: the speaker's judgment of the fact, the evaluation template
     - >-
       a direction word — climbed back, went away, looked up, ran uphill: where the motion heads,
       the direction template; a particle that belongs to the verb (came out, set off) stays in
@@ -124,6 +124,13 @@ examples:
         - {t: named-entity, id: n1, name: "Lamine"}
         - {t: activity, id: v1, verb: wait, actor: "@n1", tense: past}
         - {t: manner, id: a1, event: "@v1", manner: patiently}
+    - category: positive
+      note: an adverb that elsewhere judges the fact — after the verb it says how
+      text: "Wren nodded sadly."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: activity, id: v1, verb: nod, actor: "@n1", tense: past}
+        - {t: manner, id: a1, event: "@v1", manner: sadly}
     - category: positive
       note: well is a manner word
       text: "Ottoline sang well."

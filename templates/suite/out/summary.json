@@ -1,21 +1,21 @@
 {
   "prompt": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_body_sha256": "6ce40d66d73228073fe1535ea2b7ac6978c966688d4195fcf468fb9bad99d3dd",
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
   "manifest": {
-    "id": "b67942964ce2",
+    "id": "1033676590bd",
     "parts": {
-      "catalog": "82e15f7b88611e22d4898a352eae224121e76f2e36f0ef5fa10355052ac2f911",
-      "prompt": "72b862a35ce49adfda78c846371ae4a4e38c67554e56a1656b9fb842a4c9f56d",
-      "substrate": "7fceddfd8fcdfaeb87ee140230d0a8487d64d7647618ca2e8e4e59b48b74ed5b",
-      "atom_types": "013f9f57fdc7921176b3ee0e983c862c992ecf53c72caac07ea94f1c87611a99",
+      "catalog": "03f0b634cfe16a644d41dce2ca6b983cc46bd34d63aaeaeda19f25d2f365464b",
+      "prompt": "7d267004fe40e54b5ef9203cdd2f6b20fe6c23f2d067676e272608c62d67e1ef",
+      "substrate": "0b4781a77f9db87754beb3156548a212bcb294fde7162c99f801526940449711",
+      "atom_types": "b7456be83a35e763f795cdc903d89627bb9e763c9a6db0e222fd1b3d89f83809",
       "rules": "67e9277e5f221692993789f3873982d4d2d795fba013104dd94be6d3c22f95dc",
       "seeded_rules": "82ea96cb37de1edd9193b5879d4ef5374dbae45a73930deea3ea4f0ff5c6e97a",
-      "emitter": "227704d6ed8ed9e4206b7447ad8a0f1090942937ce2efeb1b81ae25d39e2baa2"
+      "emitter": "5ad289ed3603a49048e8c9786281cfaf92c487199ff1c17cb073c8c3a18837a7"
     }
   },
   "typecheck": "ran",
   "checks": {
-    "examples": 1927,
+    "examples": 2006,
     "findings": [],
     "pending": {},
     "shared": [
@@ -731,21 +731,21 @@
     },
     "attitude": {
       "held_out": {
-        "records": 201,
-        "cases": 67,
+        "records": 198,
+        "cases": 66,
         "status": {
-          "ok": 201
+          "ok": 198
         },
-        "stale_prompt": 201,
-        "stale_manifest": 150,
+        "stale_prompt": 198,
+        "stale_manifest": 147,
         "unstamped": 51,
         "by_category": {
           "positive": {
-            "cases": 52,
-            "runs": 156,
-            "pass": 156,
-            "fired": 156,
-            "exact": 156
+            "cases": 51,
+            "runs": 153,
+            "pass": 150,
+            "fired": 153,
+            "exact": 150
           },
           "contrast": {
             "cases": 2,
@@ -779,35 +779,35 @@
             }
           }
         },
-        "pass": 201,
+        "pass": 195,
         "selection": {
-          "fire_runs": 192,
-          "fired": 192,
+          "fire_runs": 189,
+          "fired": 189,
           "abstain_runs": 9,
           "false_fires": 0
         },
         "fill": {
-          "fired": 192,
-          "exact": 192,
-          "rate": 1.0
+          "fired": 189,
+          "exact": 186,
+          "rate": 0.984
         },
         "stability": {
-          "cases": 67,
-          "pairs": 201,
+          "cases": 66,
+          "pairs": 198,
           "pairwise_agreement": 1.0,
-          "unanimous": 67
+          "unanimous": 66
         },
         "typecheck": {
-          "checked": 201,
-          "passed": 201
+          "checked": 198,
+          "passed": 198
         },
         "usage": {
-          "input": 22916280,
-          "output": 46835,
+          "input": 22546164,
+          "output": 46222,
           "thinking": 48434,
-          "total": 23011549,
-          "cached": 21855095,
-          "calls": 201,
+          "total": 22640820,
+          "cached": 21612450,
+          "calls": 198,
           "thinking_calls": 78
         },
         "issues": [],
@@ -815,8 +815,8 @@
         "lints": {},
         "advisory": {},
         "spans": {
-          "instances": 930,
-          "with_span": 930,
+          "instances": 921,
+          "with_span": 921,
           "missing": 0,
           "not_verbatim": 0,
           "malformed": 0
@@ -1316,8 +1316,8 @@
         "unstamped": 54,
         "by_category": {
           "positive": {
-            "cases": 19,
-            "runs": 57,
+            "cases": 21,
+            "runs": 63,
             "pass": 57,
             "fired": 57,
             "exact": 57
@@ -1330,21 +1330,21 @@
             "exact": 12
           },
           "abstain": {
-            "cases": 7,
-            "runs": 21,
-            "pass": 21,
+            "cases": 5,
+            "runs": 15,
+            "pass": 15,
             "false_fires": 0,
             "outcomes": {
               "target_fired": 9,
-              "gap_reported": 12
+              "gap_reported": 6
             }
           }
         },
-        "pass": 90,
+        "pass": 84,
         "selection": {
-          "fire_runs": 69,
+          "fire_runs": 75,
           "fired": 69,
-          "abstain_runs": 21,
+          "abstain_runs": 15,
           "false_fires": 0
         },
         "fill": {
@@ -1422,8 +1422,8 @@
         "unstamped": 39,
         "by_category": {
           "positive": {
-            "cases": 14,
-            "runs": 42,
+            "cases": 15,
+            "runs": 45,
             "pass": 42,
             "fired": 42,
             "exact": 42
@@ -1436,21 +1436,21 @@
             "exact": 6
           },
           "abstain": {
-            "cases": 5,
-            "runs": 15,
-            "pass": 15,
+            "cases": 4,
+            "runs": 12,
+            "pass": 12,
             "false_fires": 0,
             "outcomes": {
               "target_fired": 9,
-              "gap_reported": 6
+              "gap_reported": 3
             }
           }
         },
-        "pass": 63,
+        "pass": 60,
         "selection": {
-          "fire_runs": 48,
+          "fire_runs": 51,
           "fired": 48,
-          "abstain_runs": 15,
+          "abstain_runs": 12,
           "false_fires": 0
         },
         "fill": {
@@ -3114,15 +3114,15 @@
           "abstain": {
             "cases": 10,
             "runs": 30,
-            "pass": 30,
+            "pass": 27,
             "false_fires": 0,
             "outcomes": {
               "target_fired": 27,
-              "gap_reported": 3
+              "target_missed": 3
             }
           }
         },
-        "pass": 99,
+        "pass": 96,
         "selection": {
           "fire_runs": 69,
           "fired": 69,
@@ -4990,15 +4990,16 @@
           "abstain": {
             "cases": 5,
             "runs": 15,
-            "pass": 15,
+            "pass": 12,
             "false_fires": 0,
             "outcomes": {
               "target_fired": 9,
-              "gap_reported": 6
+              "target_missed": 3,
+              "gap_reported": 3
             }
           }
         },
-        "pass": 54,
+        "pass": 51,
         "selection": {
           "fire_runs": 39,
           "fired": 39,
@@ -5613,8 +5614,8 @@
             "pass": 21,
             "false_fires": 0,
             "outcomes": {
-              "gap_reported": 6,
-              "target_fired": 15
+              "target_fired": 18,
+              "gap_reported": 3
             }
           }
         },

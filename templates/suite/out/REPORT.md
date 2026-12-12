@@ -1,10 +1,10 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 6ce40d66d7322807) · manifest b67942964ce2 · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 13b4eb8fb8511f32) · manifest 1033676590bd · type check: ran
 
 ## Catalog checks
 
-1927 examples checked; findings: 0
+2006 examples checked; findings: 0
 
 Sentences two templates claim with the same expected atoms (composition, fine):
 - "Ottoline bought the quilt for forty euros." — acquisition, measure
@@ -239,24 +239,24 @@ Mismatches: none
 
 ## attitude — held_out
 
-67 cases, 201 records (ok 201; stale prompt 201; stale manifest 150, unstamped 51) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
+66 cases, 198 records (ok 198; stale prompt 198; stale manifest 147, unstamped 51) · gemini-4-argon effort=low; gemini-4-hydrogen effort=low
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 52 | 156 | 156 | 156 | 156 |
+| positive | 51 | 153 | 153 | 150 | 150 |
 | contrast | 2 | 6 | 6 | 6 | 6 |
 | scoped | 9 | 27 | 27 | 27 | 27 |
 | optional | 1 | 3 | 3 | 3 | 3 |
 | abstain | 3 | 9 | 0 (false fires) | – | 9 |
 
-- selection: fire cases fired 192/192 · abstain cases false fires 0/9
-- fill: exact 192/192 among fires
-- stability: pairwise agreement 1.0 (67 cases, 201 pairs), unanimous 67/67
-- type check: 201/201 emitted parses type
+- selection: fire cases fired 189/189 · abstain cases false fires 0/9
+- fill: exact 186/189 among fires
+- stability: pairwise agreement 1.0 (66 cases, 198 pairs), unanimous 66/66
+- type check: 198/198 emitted parses type
 - graph lints: none
 - advisory lints (reported, never a failure): none
-- spans: 930/930 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
-- usage: 201 calls · in 22,916,280 · cached 21,855,095 (95% of the input) · out 46,835 · thinking 48,434 (calls with thought tokens: 78)
+- spans: 921/921 instances carry one · missing 0 · not verbatim 0 · malformed 0 (a missing or non-verbatim span fails the record)
+- usage: 198 calls · in 22,546,164 · cached 21,612,450 (96% of the input) · out 46,222 · thinking 48,434 (calls with thought tokens: 78)
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
@@ -264,7 +264,10 @@ Abstain cases (what the parser did, per run):
 - "Yusra knows Lamine." (target `stative-relation`): r1 target_fired [named-entity×2, stative-relation×1] · r2 target_fired [named-entity×2, stative-relation×1] · r3 target_fired [named-entity×2, stative-relation×1]
 - "Yusra told Teodor that Ottoline sent the quilt." (target `communication`): r1 target_fired [communication×1, named-entity×3, transfer×1, witness×1] · r2 target_fired [communication×1, named-entity×3, transfer×1, witness×1] · r3 target_fired [communication×1, named-entity×3, transfer×1, witness×1]
 
-Mismatches: none
+Mismatches:
+- positive · "Lamine said that, luckily, Yusra sold the quilt." · r1: atoms differ; unmapped spans in a covered sentence · only expected: `Theme/And/(Evaluation _ luckily)`, `Theme/And/Evaluation/And/(Agent sk_sell_* sk_yusra_*)`, `Theme/And/Evaluation/And/(Member sk_sell_* sell)`, `Theme/And/Evaluation/And/(Past sk_sell_*)`, `Theme/And/Evaluation/And/(Theme sk_sell_* sk_quilt_*)` · kinds: core-link, particle, role, temporal
+- positive · "Lamine said that, luckily, Yusra sold the quilt." · r2: atoms differ; unmapped spans in a covered sentence · only expected: `Theme/And/(Evaluation _ luckily)`, `Theme/And/Evaluation/And/(Agent sk_sell_* sk_yusra_*)`, `Theme/And/Evaluation/And/(Member sk_sell_* sell)`, `Theme/And/Evaluation/And/(Past sk_sell_*)`, `Theme/And/Evaluation/And/(Theme sk_sell_* sk_quilt_*)` · kinds: core-link, particle, role, temporal
+- positive · "Lamine said that, luckily, Yusra sold the quilt." · r3: atoms differ; unmapped spans in a covered sentence · only expected: `Theme/And/(Evaluation _ luckily)`, `Theme/And/Evaluation/And/(Agent sk_sell_* sk_yusra_*)`, `Theme/And/Evaluation/And/(Member sk_sell_* sell)`, `Theme/And/Evaluation/And/(Past sk_sell_*)`, `Theme/And/Evaluation/And/(Theme sk_sell_* sk_quilt_*)` · kinds: core-link, particle, role, temporal
 
 ## causative — held_out
 
@@ -427,11 +430,11 @@ Mismatches: none
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 19 | 57 | 57 | 57 | 57 |
+| positive | 21 | 63 | 57 | 57 | 57 |
 | scoped | 4 | 12 | 12 | 12 | 12 |
-| abstain | 7 | 21 | 0 (false fires) | – | 21 |
+| abstain | 5 | 15 | 0 (false fires) | – | 15 |
 
-- selection: fire cases fired 69/69 · abstain cases false fires 0/21
+- selection: fire cases fired 69/75 · abstain cases false fires 0/15
 - fill: exact 69/69 among fires
 - stability: pairwise agreement 0.978 (30 cases, 90 pairs), unanimous 29/30
 - type check: 87/87 emitted parses type
@@ -447,13 +450,17 @@ Mismatches: none
 Abstain cases (what the parser did, per run):
 - "The stew is too hot." (target `degree`): r1 target_fired [degree×1, witness×1] · r2 target_fired [degree×1, witness×1] · r3 target_fired [degree×1, witness×1]
 - "Teodor has more quilts than Yusra." (gap G00): r1 gap_reported [named-entity×2, possession×1; unmapped G00] · r2 gap_reported [named-entity×2; unmapped G00] · r3 gap_reported [named-entity×2; unmapped G00]
-- "The bracket is sturdier." (gap G01): r1 gap_reported [nothing fired; unmapped G01] · r2 gap_reported [nothing fired; unmapped G01] · r3 gap_reported [nothing fired; unmapped G01]
 - "Ines is poorer than Wren thinks." (gap G00): r1 gap_reported [named-entity×2; unmapped G00] · r2 gap_reported [named-entity×2; unmapped G00] · r3 gap_reported [named-entity×2; unmapped G00]
 - "An older weaver is mending a quilt." (target `witness`): r1 target_fired [activity×1, witness×2] · r2 target_fired [activity×1, witness×2] · r3 target_fired [activity×1, witness×2]
 - "Yusra is the tallest weaver." (target `superlative`): r1 target_fired [named-entity×1, superlative×1] · r2 target_fired [named-entity×1, superlative×1] · r3 target_fired [named-entity×1, superlative×1]
-- "Teodor swam farther." (gap G01): r1 gap_reported [motion×1, named-entity×1; unmapped G01] · r2 gap_reported [activity×1, named-entity×1; unmapped G01] · r3 gap_reported [activity×1, named-entity×1; unmapped G01]
 
-Mismatches: none
+Mismatches:
+- positive · "The bracket is sturdier." · r1: comparative did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `(Member sk_bracket_* bracket)`, `(More sturdy sk_bracket_* sk_standard_*)` · kinds: core-link, measure
+- positive · "The bracket is sturdier." · r2: comparative did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `(Member sk_bracket_* bracket)`, `(More sturdy sk_bracket_* sk_standard_*)` · kinds: core-link, measure
+- positive · "The bracket is sturdier." · r3: comparative did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `(Member sk_bracket_* bracket)`, `(More sturdy sk_bracket_* sk_standard_*)` · kinds: core-link, measure
+- positive · "Teodor swam farther." · r1: comparative did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `(More far sk_swim_* sk_standard_*)` · kinds: measure
+- positive · "Teodor swam farther." · r2: comparative did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `(More far sk_swim_* sk_standard_*)` · kinds: measure
+- positive · "Teodor swam farther." · r3: comparative did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `(More far sk_swim_* sk_standard_*)` · kinds: measure
 
 ## conditional — held_out
 
@@ -461,11 +468,11 @@ Mismatches: none
 
 | category | cases | runs | fired | exact | pass |
 |---|---|---|---|---|---|
-| positive | 14 | 42 | 42 | 42 | 42 |
+| positive | 15 | 45 | 42 | 42 | 42 |
 | scoped | 2 | 6 | 6 | 6 | 6 |
-| abstain | 5 | 15 | 0 (false fires) | – | 15 |
+| abstain | 4 | 12 | 0 (false fires) | – | 12 |
 
-- selection: fire cases fired 48/48 · abstain cases false fires 0/15
+- selection: fire cases fired 48/51 · abstain cases false fires 0/12
 - fill: exact 48/48 among fires
 - stability: pairwise agreement 1.0 (21 cases, 63 pairs), unanimous 21/21
 - type check: 63/63 emitted parses type
@@ -480,10 +487,12 @@ Abstain cases (what the parser did, per run):
 - "If Lamine had sung, Yusra would have left." (target `counterfactual`): r1 target_fired [activity×1, counterfactual×1, motion×1, named-entity×2] · r2 target_fired [activity×1, counterfactual×1, motion×1, named-entity×2] · r3 target_fired [activity×1, counterfactual×1, motion×1, named-entity×2]
 - "Whenever Yusra sang, the ferret hid." (target `frequency`): r1 target_fired [activity×2, frequency×1, named-entity×1, witness×1] · r2 target_fired [activity×2, frequency×1, named-entity×1, witness×1] · r3 target_fired [activity×2, frequency×1, named-entity×1, witness×1]
 - "Teodor may leave only if Yusra arrives." (gap G08): r1 gap_reported [named-entity×2; unmapped G08] · r2 gap_reported [named-entity×2; unmapped G08] · r3 gap_reported [named-entity×2; unmapped G08]
-- "Unless Yusra sings, Lamine leaves." (gap G08): r1 gap_reported [named-entity×2; unmapped G08] · r2 gap_reported [named-entity×2; unmapped G08] · r3 gap_reported [named-entity×2; unmapped G08]
 - "Tin is brittle when cold." (target `conditional-property`): r1 target_fired [conditional-property×1, copular×2, range×1] · r2 target_fired [conditional-property×1, copular×2, range×1] · r3 target_fired [conditional-property×1, copular×2, range×1]
 
-Mismatches: none
+Mismatches:
+- positive · "Unless Yusra sings, Lamine leaves." · r1: conditional did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `Implication/And/(Agent _ sk_lamine_*) (STV 1.0 0.9)`, `Implication/And/(Agent _ sk_lamine_*) (STV 1.0 0.9)`, `Implication/And/(Agent _ sk_lamine_*) (STV 1.0 0.9)`, `Implication/And/(Member _ leave) (STV 1.0 0.9)`, `Implication/And/(Member _ leave) (STV 1.0 0.9)`, `Implication/And/(Member _ leave) (STV 1.0 0.9)`, `Implication/And/Agent/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Agent/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Agent/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Member/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Member/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Member/(sk_leave $e) (STV 1.0 0.9)`, `Implication/Not/And/(Agent $e sk_yusra_*) (STV 1.0 0.9)`, `Implication/Not/And/(Agent $e sk_yusra_*) (STV 1.0 0.9)`, `Implication/Not/And/(Agent $e sk_yusra_*) (STV 1.0 0.9)`, `Implication/Not/And/(Future $e) (STV 1.0 0.9)`, `Implication/Not/And/(Member $e sing) (STV 1.0 0.9)`, `Implication/Not/And/(Member $e sing) (STV 1.0 0.9)`, `Implication/Not/And/(Member $e sing) (STV 1.0 0.9)`, `Implication/Not/And/(Past $e) (STV 1.0 0.9)` · kinds: ?, core-link, role, temporal
+- positive · "Unless Yusra sings, Lamine leaves." · r2: conditional did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `Implication/And/(Agent _ sk_lamine_*) (STV 1.0 0.9)`, `Implication/And/(Agent _ sk_lamine_*) (STV 1.0 0.9)`, `Implication/And/(Agent _ sk_lamine_*) (STV 1.0 0.9)`, `Implication/And/(Member _ leave) (STV 1.0 0.9)`, `Implication/And/(Member _ leave) (STV 1.0 0.9)`, `Implication/And/(Member _ leave) (STV 1.0 0.9)`, `Implication/And/Agent/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Agent/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Agent/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Member/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Member/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Member/(sk_leave $e) (STV 1.0 0.9)`, `Implication/Not/And/(Agent $e sk_yusra_*) (STV 1.0 0.9)`, `Implication/Not/And/(Agent $e sk_yusra_*) (STV 1.0 0.9)`, `Implication/Not/And/(Agent $e sk_yusra_*) (STV 1.0 0.9)`, `Implication/Not/And/(Future $e) (STV 1.0 0.9)`, `Implication/Not/And/(Member $e sing) (STV 1.0 0.9)`, `Implication/Not/And/(Member $e sing) (STV 1.0 0.9)`, `Implication/Not/And/(Member $e sing) (STV 1.0 0.9)`, `Implication/Not/And/(Past $e) (STV 1.0 0.9)` · kinds: ?, core-link, role, temporal
+- positive · "Unless Yusra sings, Lamine leaves." · r3: conditional did not fire; atoms differ; unmapped spans in a covered sentence · only expected: `Implication/And/(Agent _ sk_lamine_*) (STV 1.0 0.9)`, `Implication/And/(Agent _ sk_lamine_*) (STV 1.0 0.9)`, `Implication/And/(Agent _ sk_lamine_*) (STV 1.0 0.9)`, `Implication/And/(Member _ leave) (STV 1.0 0.9)`, `Implication/And/(Member _ leave) (STV 1.0 0.9)`, `Implication/And/(Member _ leave) (STV 1.0 0.9)`, `Implication/And/Agent/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Agent/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Agent/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Member/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Member/(sk_leave $e) (STV 1.0 0.9)`, `Implication/And/Member/(sk_leave $e) (STV 1.0 0.9)`, `Implication/Not/And/(Agent $e sk_yusra_*) (STV 1.0 0.9)`, `Implication/Not/And/(Agent $e sk_yusra_*) (STV 1.0 0.9)`, `Implication/Not/And/(Agent $e sk_yusra_*) (STV 1.0 0.9)`, `Implication/Not/And/(Future $e) (STV 1.0 0.9)`, `Implication/Not/And/(Member $e sing) (STV 1.0 0.9)`, `Implication/Not/And/(Member $e sing) (STV 1.0 0.9)`, `Implication/Not/And/(Member $e sing) (STV 1.0 0.9)`, `Implication/Not/And/(Past $e) (STV 1.0 0.9)` · kinds: ?, core-link, role, temporal
 
 ## conditional-property — held_out
 
@@ -1028,7 +1037,7 @@ Mismatches: none
 |---|---|---|---|---|---|
 | positive | 21 | 63 | 63 | 63 | 63 |
 | scoped | 2 | 6 | 6 | 6 | 6 |
-| abstain | 10 | 30 | 0 (false fires) | – | 30 |
+| abstain | 10 | 30 | 0 (false fires) | – | 27 |
 
 - selection: fire cases fired 69/69 · abstain cases false fires 0/30
 - fill: exact 69/69 among fires
@@ -1043,7 +1052,7 @@ Mismatches: none
 Abstain cases (what the parser did, per run):
 - "Teodor might be tired." (target `modal`): r1 target_fired [copular×1, modal×1, named-entity×1] · r2 target_fired [copular×1, modal×1, named-entity×1] · r3 target_fired [copular×1, modal×1, named-entity×1]
 - "Lamine was about to sing." (target `activity`): r1 target_fired [activity×1, named-entity×1] · r2 target_fired [activity×1, named-entity×1] · r3 target_fired [activity×1, named-entity×1]
-- "Unfortunately, Yusra left." (gap G02): r1 gap_reported [motion×1, named-entity×1; unmapped G02] · r2 gap_reported [motion×1, named-entity×1; unmapped G02] · r3 gap_reported [motion×1, named-entity×1; unmapped G02]
+- "Unfortunately, Yusra left." (target `evaluation`): r1 target_missed [motion×1, named-entity×1; unmapped G02] · r2 target_missed [motion×1, named-entity×1; unmapped G02] · r3 target_missed [motion×1, named-entity×1; unmapped G02]
 - "Teodor believes that Lamine did not sell the spindle." (target `attitude`): r1 target_fired [attitude×1, named-entity×2, negation×1, transfer×1, witness×1] · r2 target_fired [attitude×1, named-entity×2, negation×1, transfer×1, witness×1] · r3 target_fired [attitude×1, named-entity×2, negation×1, transfer×1, witness×1]
 - "Lamine often laughed." (target `frequency`): r1 target_fired [activity×1, frequency×1, named-entity×1, range×1] · r2 target_fired [activity×1, frequency×1, named-entity×1, range×1] · r3 target_fired [activity×1, frequency×1, named-entity×1, range×1]
 - "According to Lamine, the gate is open." (target `attitude`): r1 target_fired [attitude×1, copular×1, named-entity×1, witness×1] · r2 target_fired [attitude×1, copular×1, named-entity×1, witness×1] · r3 target_fired [attitude×1, copular×1, named-entity×1, witness×1]
@@ -1052,7 +1061,10 @@ Abstain cases (what the parser did, per run):
 - "Lamine is sure that Yusra left." (target `attitude`): r1 target_fired [attitude×1, motion×1, named-entity×2] · r2 target_fired [attitude×1, motion×1, named-entity×2] · r3 target_fired [attitude×1, motion×1, named-entity×2]
 - "Teodor is supposed to wait." (target `norm`): r1 target_fired [activity×1, named-entity×1, norm×1] · r2 target_fired [activity×1, named-entity×1, norm×1] · r3 target_fired [activity×1, named-entity×1, norm×1]
 
-Mismatches: none
+Mismatches:
+- abstain · "Unfortunately, Yusra left." · r1: target_missed · fired: motion×1, named-entity×1
+- abstain · "Unfortunately, Yusra left." · r2: target_missed · fired: motion×1, named-entity×1
+- abstain · "Unfortunately, Yusra left." · r3: target_missed · fired: motion×1, named-entity×1
 
 ## identity — held_out
 
@@ -1652,7 +1664,7 @@ Mismatches: none
 |---|---|---|---|---|---|
 | positive | 8 | 24 | 24 | 24 | 24 |
 | scoped | 5 | 15 | 15 | 15 | 15 |
-| abstain | 5 | 15 | 0 (false fires) | – | 15 |
+| abstain | 5 | 15 | 0 (false fires) | – | 12 |
 
 - selection: fire cases fired 39/39 · abstain cases false fires 0/15
 - fill: exact 39/39 among fires
@@ -1667,11 +1679,14 @@ Mismatches: none
 Abstain cases (what the parser did, per run):
 - "Lamine decided to leave." (target `attitude`): r1 target_fired [attitude×1, motion×1, named-entity×1] · r2 target_fired [attitude×1, motion×1, named-entity×1] · r3 target_fired [attitude×1, motion×1, named-entity×1]
 - "Ottoline sang, so the ferret left." (target `link`): r1 target_fired [activity×1, link×1, motion×1, named-entity×1, witness×1] · r2 target_fired [activity×1, link×1, motion×1, named-entity×1, witness×1] · r3 target_fired [activity×1, link×1, motion×1, named-entity×1, witness×1]
-- "Teodor woke to find the gate open." (gap G06): r1 gap_reported [change-of-state×1, named-entity×1; unmapped G06] · r2 gap_reported [change-of-state×1, named-entity×1; unmapped G06] · r3 gap_reported [change-of-state×1, named-entity×1; unmapped G06]
+- "Teodor woke to find the gate open." (target `time-relation`): r1 target_missed [change-of-state×1, named-entity×1; unmapped G06] · r2 target_missed [change-of-state×1, named-entity×1; unmapped G06] · r3 target_missed [change-of-state×1, named-entity×1; unmapped G06]
 - "Ottoline refused to sing." (target `control`): r1 target_fired [activity×1, control×1, named-entity×1] · r2 target_fired [activity×1, control×1, named-entity×1] · r3 target_fired [activity×1, control×1, named-entity×1]
 - "Yusra is too tired to sing." (gap G00): r1 gap_reported [degree×1, named-entity×1; unmapped G00] · r2 gap_reported [degree×1, named-entity×1; unmapped G00] · r3 gap_reported [degree×1, named-entity×1; unmapped G00]
 
-Mismatches: none
+Mismatches:
+- abstain · "Teodor woke to find the gate open." · r1: target_missed · fired: change-of-state×1, named-entity×1
+- abstain · "Teodor woke to find the gate open." · r2: target_missed · fired: change-of-state×1, named-entity×1
+- abstain · "Teodor woke to find the gate open." · r3: target_missed · fired: change-of-state×1, named-entity×1
 
 ## question — held_out
 
@@ -1872,7 +1887,7 @@ Mismatches: none
 - issues reported by the parser: none
 
 Abstain cases (what the parser did, per run):
-- "Ines left immediately after the audit." (gap G02): r1 gap_reported [motion×1, named-entity×1, time-relation×1, witness×1; unmapped G02] · r2 gap_reported [motion×1, named-entity×1, time-relation×1, witness×1; unmapped G02] · r3 gap_reported [motion×1, named-entity×1, time-relation×1, witness×1; unmapped G02]
+- "Ines left immediately after the audit." (target `time-relation`): r1 target_fired [motion×1, named-entity×1, time-relation×1, witness×1; unmapped G02] · r2 target_fired [motion×1, named-entity×1, time-relation×1, witness×1; unmapped G02] · r3 target_fired [motion×1, named-entity×1, time-relation×1, witness×1; unmapped G02]
 - "Teodor reads every day." (target `frequency`): r1 target_fired [activity×1, frequency×1, named-entity×1] · r2 target_fired [activity×1, frequency×1, named-entity×1] · r3 target_fired [activity×1, frequency×1, named-entity×1]
 - "Yusra rang the bell early." (target `manner`): r1 target_fired [activity×1, manner×1, named-entity×1, witness×1] · r2 target_fired [activity×1, manner×1, named-entity×1, witness×1] · r3 target_fired [activity×1, manner×1, named-entity×1, witness×1]
 - "Lamine left after the audit." (target `time-relation`): r1 target_fired [motion×1, named-entity×1, time-relation×1, witness×1] · r2 target_fired [motion×1, named-entity×1, time-relation×1, witness×1] · r3 target_fired [motion×1, named-entity×1, time-relation×1, witness×1]

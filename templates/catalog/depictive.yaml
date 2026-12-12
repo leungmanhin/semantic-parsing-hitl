@@ -48,7 +48,9 @@ trigger:
     - >-
       a verb of judging, describing or appointing with a predicate on its object — considers
       Pieter a rogue, called the plan a farce, elected Odile mayor: an attitude, or a change of
-      state with the role as its result; nothing is said of what the object is meanwhile
+      state with the role as its result; nothing is said of what the object is meanwhile. Find
+      with the state a thing is come upon in (found the hatch open) is an attitude too, a
+      factive one: the state is its content
     - >-
       an adjective set off by a comma — Tired, Pieter slept; Pieter slept, tired: a clause cut
       short whose relation to the main clause is not stated, as a participial clause's is not
@@ -225,6 +227,9 @@ examples:
     - category: abstain
       text: "Lamine waited patiently."
       expected: {abstain: true, template: manner}                     # an adverb
+    - category: abstain
+      text: "Corvin found the ferret asleep."
+      expected: {abstain: true, template: attitude}                   # the state is the content of the finding, a factive attitude
     - category: abstain
       text: "Lamine looked pale."
       expected: {abstain: true, template: evidential}                 # a verb of appearance linking the subject to the word

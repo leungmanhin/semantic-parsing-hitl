@@ -1,0 +1,127 @@
+# Template: duration  (how long an event lasts, said with no number: "Odile waited all day", "Marisol was ill for years")
+#
+# A duration with a number is a measure of the event — (Measure sk_wait_1 duration 6 hour). With
+# no number — all day, for years, for several hours, for a long time — there is nothing to put
+# in the number's place, so the phrase is kept as written, a surface record on the event:
+# (Duration sk_wait_1 "all day"). It is what a vague count is for a group ((CardinalityPhrase
+# sk_group_1 "several")), for a frequency ((TimesPhrase e "several")) and a vague distance for a
+# time relation ((BeforeByPhrase e x "long")): the words are the record. Like every attachment it
+# is part of the clause and follows its event into a negation, a modal or a rule.
+
+id: duration
+family: attachment
+shape: attachment
+title: How long an event lasts, with no number
+status: draft
+
+trigger:
+  construction: >
+    A phrase that says how long the clause's event or state lasts and gives NO NUMBER: "all" or
+    "the whole" with a period (all day, all night, all winter, the whole week), "for" with a
+    bare plural unit (for years, for hours, for days) or with a vague count of a unit (for
+    several hours, for a few days, for many years), or "for" with a vague length (for a long
+    time, for a while, for some time, for ages, for long). The clause is parsed with its own
+    template; this instance names its predication and holds the phrase as written, "for" left
+    out. One instance per phrase.
+  surface_forms:
+    - "<clause> all <period>"                          # Odile waited all day
+    - "<clause> for <unit>s / for several <unit>s"     # Marisol was ill for years
+    - "<clause> for a long time / a while / long"      # the hut stood empty for a long time
+  boundary:                   # looks like a duration with no number but is not one
+    - >-
+      a duration with a number — for six hours, for two weeks, for a year: a measure of the
+      event (dimension duration), the number and the unit in their slots
+    - >-
+      when, not how long — that night, in winter, on a foggy day: a time; how often — every
+      day, daily: a frequency; from when or until when — since May, until dawn: a time relation
+    - >-
+      how long something did NOT happen — for years, Odile did not sleep: no slot; report the
+      whole clause as unmapped (G00), as for a measured duration. A duration that is itself
+      denied — Odile did not sleep for long — is this template under the negation
+
+slots:
+  id:     {type: id, required: true, doc: "your label for the attachment (a1, a2 …)"}
+  event:  {type: filler, class: Event, attaches: true, required: true,
+           doc: "the predication that lasts so long: the id of the clause's event instance — a verb's, or a copular, locative or stative one (the program mints its state)"}
+  phrase: {type: string, required: true,
+           doc: "the duration as written, lowercase, the preposition left out (all day, the whole week, years, several hours, a long time, a while, long); never a phrase with a number"}
+
+emits:
+  - atom: "(Duration {event} \"{phrase}\")"
+
+notes:
+  - >-
+    A surface record: the phrase is a literal string, never decoded into a number or a unit (years
+    is not some number of year, all day not one day). A count of units belongs to the measure
+    template, where it is a number; the two never stand for one phrase.
+
+depends_on: [activity, copular]
+composes_with: [negation, modal, generic]
+
+examples:
+  shown:                     # rendered into the prompt
+    - category: positive
+      text: "Odile waited all day."
+      instances:
+        - {t: named-entity, id: n1, name: "Odile", span: "Odile"}
+        - {t: activity, id: v1, verb: wait, actor: "@n1", tense: past, span: "Odile waited"}
+        - {t: duration, id: a1, event: "@v1", phrase: "all day", span: "all day"}
+    - category: positive
+      note: a state that lasts — the phrase with its preposition left out
+      text: "Marisol was ill for years."
+      instances:
+        - {t: named-entity, id: n1, name: "Marisol", span: "Marisol"}
+        - {t: copular, id: c1, subject: "@n1", predicate: ill, form: adjective, tense: past, span: "Marisol was ill"}
+        - {t: duration, id: a1, event: "@c1", phrase: "years", span: "for years"}
+
+  held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: a bare plural unit after for — the phrase with the preposition left out
+      text: "Teodor worked for hours."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: activity, id: v1, verb: work, actor: "@n1", tense: past}
+        - {t: duration, id: a1, event: "@v1", phrase: "hours"}
+    - category: positive
+      note: a vague length on a state — the program mints the state the phrase hangs on
+      text: "The loom was idle for a long time."
+      instances:
+        - {t: witness, id: x1, class: loom, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: idle, form: adjective, tense: past}
+        - {t: duration, id: a1, event: "@c1", phrase: "a long time"}
+    - category: positive
+      note: all with a period the instructions do not list
+      text: "Ilse hummed all afternoon."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v1, verb: hum, actor: "@n1", tense: past}
+        - {t: duration, id: a1, event: "@v1", phrase: "all afternoon"}
+    - category: positive
+      note: a vague count of a unit — no number, so no measure
+      text: "Lamine slept for several hours."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: activity, id: v1, verb: sleep, actor: "@n1", tense: past}
+        - {t: duration, id: a1, event: "@v1", phrase: "several hours"}
+    - category: scoped
+      note: a denied duration — the phrase is part of what is denied
+      text: "Bram did not rest for long."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: activity, id: v1, verb: rest, actor: "@n1", tense: past}
+        - {t: duration, id: a1, event: "@v1", phrase: "long"}
+        - {t: negation, id: s1, over: ["@v1"]}
+    - category: scoped
+      note: under a modal — sealed with its event
+      text: "Wren might sing all night."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: activity, id: v1, verb: sing, actor: "@n1", tense: present}
+        - {t: duration, id: a1, event: "@v1", phrase: "all night"}
+        - {t: modal, id: s1, over: ["@v1"], head: Might, surface: might}
+    - category: abstain
+      text: "Lamine worked for six hours."
+      expected: {abstain: true, template: measure}                    # a number: a measure of the event
+    - category: abstain
+      text: "For years, Ilse did not sing."
+      expected: {abstain: true, gap: G00, span: "For years, Ilse did not sing"}   # how long something did not happen: no slot, the whole clause reported

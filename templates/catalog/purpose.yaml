@@ -53,8 +53,10 @@ trigger:
       got Odile to send the blanket: the infinitive is the verb's complement, not an aim; those
       templates
     - >-
-      a result or outcome infinitive — woke to find the hatch open, rebounded to close at par:
-      no aim is stated; report the infinitive as unmapped (G06)
+      an outcome infinitive — returned to find the granary empty, rebounded to close at par,
+      outran Ludo to take the prize: what came of the event, and the sentence says it happened;
+      no aim is stated — two asserted clauses and a time relation After between them (the
+      time-relation template)
     - >-
       the consequence of too, enough or so — too tired to sing, tall enough to reach the shelf,
       so tired that she slept: a degree with a consequence, not an aim; the degree is recorded,
@@ -243,7 +245,7 @@ examples:
       expected: {abstain: true, gap: G00, span: "to sing"}            # the consequence of too
     - category: abstain
       text: "Teodor woke to find the gate open."
-      expected: {abstain: true, gap: G06, span: "to find the gate open"}   # a result infinitive
+      expected: {abstain: true, template: time-relation}              # an outcome infinitive: what came next, no aim
     - category: positive
       note: so that with a finite clause — the aim has its own subject and a Can over it
       text: "Lamine left so that Yusra could sleep."

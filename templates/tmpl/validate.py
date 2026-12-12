@@ -44,7 +44,20 @@ Checks, in order:
   (``mention-several-antecedents``: "them" for a cable and a stand — a link is an identity, and the link rules
   would give each antecedent the other's facts; links marked ``part`` are no identities and are not counted), a
   unit understood for a figure that no measure of the text states (``unit-not-in-text``: the link beside a measure
-  whose unit the text leaves out may only point at a unit the text gives), an instance the emitter rendered in no
+  whose unit the text leaves out may only point at a unit the text gives), a comparison whose understood standard is
+  its own subject (``standard-is-subject``: the link beside a comparison with no stated standard is an identity, and
+  nothing exceeds itself on a scale), a thing a rule binds (``standard-bound-by-rule``: the link stands at the top
+  level, where a rule's variable is nothing) or a word (``standard-is-a-word``: the link names a thing or an event of
+  the text by its id; a kind is not linked), a particle whose ``over`` names something else than one negation
+  (``particle-over-no-denial``: ``over`` is for still not / not yet, a statement about the denial; a particle on a
+  clause names it in ``event``) or that stands elsewhere than that denial (``particle-apart-from-denial``: what
+  somebody said, a possibility lists the two together), an evaluation whose ``over`` names no clause it could judge
+  (``evaluation-over-no-clause``: a predication, or the negation, modal, norm, hedge or appearance verb over one —
+  never a rule, whose variables no stored statement may hold, and nothing of a question, where it would be asked),
+  names a clause under a scope instead of that scope (``evaluation-under-a-scope``: the adverb judges the clause as
+  stated, and is never denied or supposed with it) or stands elsewhere than its clause
+  (``evaluation-apart-from-clause``: outside what somebody said it would state a judgment of a fact the text does not
+  state), an instance the emitter rendered in no
   statement (``instance-not-stated``: the scope, the rule or the head that holds it does not render it — the place
   of a clause whose rule shape leaves the clause's attachments out; the parser wrote it and the program dropped it),
   a truth value the emitter wrote into no statement (the emitter's ``dropped_truth``: an instance with a strength of
@@ -194,6 +207,7 @@ def inspect(reply, catalog: dict | None = None, reference_time=None, text: str |
     reported = res["unmapped"] + [{"span": span, "left_out": True} for left in left_out for span in left["spans"]]
     res["findings"].extend(lints(cleaned, catalog, reported, text))
     res["findings"].extend(unstated_lints(out.get("unstated"), cleaned))
+    res["findings"].extend(link_lints(out.get("records"), cleaned))
     res["findings"].extend(truth_lints(out.get("dropped_truth"), cleaned))
     res["revisions"] = revision_entries(out.get("revisions"), cleaned, catalog, out["records"])   # the links, as data
     res["findings"].extend(revision_lints(out.get("revisions"), cleaned))
@@ -299,6 +313,34 @@ def unstated_lints(unstated: list | None, insts: list) -> list:
 #: written without that strength, says the opposite of the text. The emitter's line: it writes a rule's denial into
 #: the term on the same side of it.
 DENIAL_BELOW = E.DENIAL_BELOW
+
+
+def link_lints(records: list | None, insts: list) -> list:
+    """``standard-bound-by-rule``: the link beside a comparison with no stated standard names a thing that stands in no
+    other statement — a rule binds it (inside the rule it is a variable), so the link, stated at the top level, would
+    be about nothing. (A link that names the rule's range itself holds a variable: ``free-variable``; a word in the
+    slot is no reference at all and has its own finding, ``standard-is-a-word``.)"""
+    def leaves(term):
+        if isinstance(term, list):
+            for x in term:
+                yield from leaves(x)
+        else:
+            yield term
+
+    out, recs = [], records or []
+    for r in insts:
+        if not E.is_ref(r.get("standard_understood")):
+            continue
+        for rec in recs:
+            t = rec.get("term")
+            if rec.get("inst") != r["id"] or not (isinstance(t, list) and len(t) == 3 and t[0] == "Coref" and isinstance(t[2], str)) \
+                    or t[2].startswith("$"):
+                continue
+            if not any(t[2] in leaves(o.get("term")) for o in recs if o is not rec):
+                out.append({"kind": "standard-bound-by-rule", "instance": r["id"],
+                            "detail": f"{r.get('t')} {r['id']}: standard_understood names {r['standard_understood']}, which a rule binds — "
+                                      f"outside the rule it is no thing a link can name; leave it out (the standard stays unknown)"})
+    return out
 
 
 def truth_lints(dropped: list | None, insts: list) -> list:
@@ -421,6 +463,9 @@ def _subject_left_out(r: dict, text: str | None) -> bool:
     return before == "" or before[-1] in ".;:,!?—–-)"
 
 
+NO_FACT = ("counterfactual", "imperative")              # scopes that state no fact for an evaluation to judge
+
+
 def lints(insts: list, catalog: dict, unmapped: list, text: str | None = None, context: list | None = None) -> list:
     """Structural lints on well-formed instances (the emitter has accepted them). ``context``: the instances of the
     earlier sentences of the text (the sentence-by-sentence mode) — what a reference of ``insts`` may name; they are
@@ -535,6 +580,62 @@ def lints(insts: list, catalog: dict, unmapped: list, text: str | None = None, c
             out.append({"kind": "unit-not-in-text", "instance": r["id"],
                         "detail": f"measure {r['id']}: unit_understood is {r['unit_understood']}, a unit no measure of the text states "
                                   f"({', '.join(sorted(stated)) or 'none stated'}) — the link may only point at a unit the text gives"})
+    for r in insts:                             # a standard understood for a comparison: another thing than its subject
+        if r.get("standard_understood") not in (None, "") and r.get("standard_understood") == r.get("subject"):
+            out.append({"kind": "standard-is-subject", "instance": r["id"],
+                        "detail": f"{r.get('t')} {r['id']}: standard_understood is the comparison's own subject ({r['subject']}) — the link "
+                                  f"is an identity, and nothing exceeds itself on a scale; leave it out (the standard stays unknown)"})
+        elif r.get("standard_understood") not in (None, "") and not E.is_ref(r.get("standard_understood")):
+            out.append({"kind": "standard-is-a-word", "instance": r["id"],
+                        "detail": f"{r.get('t')} {r['id']}: standard_understood holds the word {r['standard_understood']!r} — it names a thing "
+                                  f"or an event of the text by its id, and a kind is not linked; leave it out (the standard stays unknown)"})
+    def listed_in(iid: str) -> set:             # the instances that HOLD an instance in a list: (the holder, its slot)
+        ref = "@" + iid                         # (a slot that only names what it lists — `consumes: false` — holds nothing)
+        return {(x["id"], sname) for x in by_id.values()
+                for sname, spec in ((catalog.get(x.get("t")) or {}).get("slots") or {}).items()
+                if spec["type"] == "refs" and isinstance(x.get(sname), list) and ref in x[sname]
+                and E.consumes(spec, x, (catalog.get(x.get("t")) or {}).get("lexicon"))}
+
+    for r in insts:                             # a particle over a denial: `over` names the one negation, and the
+        if r.get("t") != "particle" or not isinstance(r.get("over"), list) or not r["over"]:   # two stand together
+            continue
+        over = [by_id.get(x[1:]) if E.is_ref(x) else None for x in r["over"]]
+        if len(over) != 1 or (over[0] or {}).get("t") != "negation":
+            out.append({"kind": "particle-over-no-denial", "instance": r["id"],
+                        "detail": f"particle {r['id']}: over holds {', '.join(map(str, r['over']))} — it names the ONE negation instance "
+                                  f"the particle is over (still has not come, has not come yet); a particle on a clause names "
+                                  f"that clause in `event`"})
+        elif listed_in(r["id"]) != listed_in(over[0]["id"]):
+            out.append({"kind": "particle-apart-from-denial", "instance": r["id"],
+                        "detail": f"particle {r['id']}: it is over the denial @{over[0]['id']} and stands elsewhere — whatever lists "
+                                  f"that negation (what somebody said, a possibility) lists the particle with it"})
+
+    def family(x) -> str:
+        return (catalog.get((x or {}).get("t")) or {}).get("family") or ""
+
+    asking = any(family(x) == "question" for x in insts)
+    for r in insts:                             # a judgment of a fact: `over` names clauses as stated, and it stands with them
+        if r.get("t") != "evaluation" or not isinstance(r.get("over"), list) or not r["over"]:
+            continue
+        over = [by_id.get(x[1:]) if E.is_ref(x) else None for x in r["over"]]
+        holders = {h for x in over if x for h, _ in listed_in(x["id"])}
+        if asking or any(family(by_id.get(h)) == "rule" for h in holders) \
+                or any(family(x) != "predication" and (family(x) != "scope" or (x or {}).get("t") in NO_FACT) for x in over):
+            out.append({"kind": "evaluation-over-no-clause", "instance": r["id"],
+                        "detail": f"evaluation {r['id']}: over holds {', '.join(map(str, r['over']))} — it names the clause the adverb "
+                                  f"judges: a predication, or the negation, modal, norm, hedge or appearance verb over one; a "
+                                  f"generalization, a conditional and a question have no judgment: report the adverb"})
+            continue
+        under = sorted(h for h in holders if family(by_id.get(h)) == "scope")
+        if under:
+            out.append({"kind": "evaluation-under-a-scope", "instance": r["id"],
+                        "detail": f"evaluation {r['id']}: it names a clause that stands under @{', @'.join(under)} — the adverb judges "
+                                  f"the clause as stated: name that negation, modal, norm, hedge or appearance verb instead "
+                                  f"(sadly, the hut is not dry: the negation instance)"})
+        elif any(listed_in(r["id"]) != listed_in(x["id"]) for x in over):
+            out.append({"kind": "evaluation-apart-from-clause", "instance": r["id"],
+                        "detail": f"evaluation {r['id']}: it stands elsewhere than the clause it judges — whatever lists that clause "
+                                  f"(what somebody said or thinks) lists the judgment beside it, and nothing else lists it"})
     return out
 
 

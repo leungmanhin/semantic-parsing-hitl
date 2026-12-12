@@ -10,6 +10,8 @@
 # Under negation the particle decides what is denied: "not only X" denies the focus (the
 # negation scopes over the focus instance); "only X did not", "not even X", "X did not either"
 # deny the prejacent (the negation scopes over the clause; the focus atom stays outside).
+# "Only" before a COUNT (only three herons flew) excludes more of the same kind, not other things:
+# a head of its own, (OnlyCount sk_group_1 sk_fly_1), the counted phrase's referent its filler.
 
 id: focus
 family: link
@@ -25,21 +27,27 @@ trigger:
     pseudo-cleft (what Pieter read was the postcard). The clause is parsed with its own template
     as if the particle were absent; the focus instance names the head, the focused constituent
     — the referent id of the subject or object the particle sits on, or the verb's lemma for a
-    focus on the verb phrase (Pieter only slept → sleep) — and the clause's event. A
+    focus on the verb phrase (Pieter only slept → sleep) — and the clause's event. ONLY or JUST
+    BEFORE A COUNT — only one badger, only three postcards, just a few potters — is exclusive on
+    the number, not on the thing: no more of that kind took part, whatever else did. That is the
+    head OnlyCount, its filler the counted phrase's referent (the group; a witness for one). On
+    a DEFINITE counted phrase (only the three postcards) the particle is on the phrase: Only. A
     clause-final too / as well / either focuses the subject unless the text says otherwise.
     One instance per particle or cleft. The only or the sole N predicated of X (Ludo is the only
     heir) is the copular instance with this template's Only on X, the copular instance its event.
   surface_forms:
     - "only / even / also <subject> V …"           # only Marisol laughed; even Henrike laughed
     - "<subject> V only <object>"                  # Pieter read only the postcard
+    - "only / just <n> <N>s V …; <subject> V only <n> <N>s"   # only three postcards: OnlyCount, the group its filler
     - "<subject> only / even V"                    # Pieter only slept: the verb phrase
     - "<subject> V … too / as well / either"       # Odile laughed too
     - "it was <X> who / that <clause>"             # it was Odile who washed the blanket
     - "what <clause> was <X>"                      # what Pieter read was the postcard
   boundary:                   # looks like a focus but is not one
     - >-
-      a particle on a count — only one badger, only three postcards: no carrier for the
-      exclusivity on a number; report the particle under G07
+      a particle on a measured amount — weighs only 20 kilograms, only three days ago: the
+      amount is exact and the particle says it is little; no slot carries that, so parse the
+      measure and report the particle under G07
     - >-
       a particle on a class-level property — storks are also common, badgers are even
       widespread: the clause has no event for the atom to name; keep the predication and report
@@ -53,8 +61,9 @@ trigger:
     - >-
       "even though", "even if" — a connective or a conditional, not a scalar particle
     - >-
-      "just" meaning recently — has just arrived: a time adverb with no slot (G02); "alone"
-      meaning without company — slept alone: a manner
+      "just" meaning recently — has just arrived: a time adverb with no slot (G02); "just" before a
+      temporal connective — just before the session: the time relation's distance; "alone" meaning
+      without company — slept alone: a manner
     - >-
       "also" or "too" opening a sentence as a discourse connective — Also, Pieter left: a
       connective with no clause to relate here (G05)
@@ -67,10 +76,10 @@ trigger:
 
 slots:
   id:      {type: id, required: true, doc: "your label for the focus (f1, f2 …)"}
-  head:    {type: enum, values: [Only, Even, Also, Cleft], required: true,
-            doc: "Only for only / just / solely / alone; Even for even; Also for also / too / as well / either / neither; Cleft for an it-cleft or a pseudo-cleft"}
+  head:    {type: enum, values: [Only, OnlyCount, Even, Also, Cleft], required: true,
+            doc: "Only for only / just / solely / alone on a phrase or a verb; OnlyCount for only / just before the count of an indefinite phrase (only three postcards, just one badger); Even for even; Also for also / too / as well / either / neither; Cleft for an it-cleft or a pseudo-cleft"}
   filler:  {type: filler, class: Class, required: true,
-            doc: "the focused constituent: the referent id of the subject or object the particle sits on (@n1, @x1), the class lemma for a particle on a class statement's subject (only storks are patient → stork), or the verb's lemma for a focus on the verb phrase (sleep)"}
+            doc: "the focused constituent: the referent id of the subject or object the particle sits on (@n1, @x1), the class lemma for a particle on a class statement's subject (only storks are patient → stork), or the verb's lemma for a focus on the verb phrase (sleep); for OnlyCount the counted phrase's referent (the group; the witness for one)"}
   event:   {type: filler, class: Event, required: true,
             doc: "the clause's event: the id of its predication instance — never the id of a negation or modal over it"}
   surface: {type: string, required: false,
@@ -92,6 +101,10 @@ notes:
   - >-
     A focus on the verb phrase names the verb's lemma, the same class symbol the event is a
     member of.
+  - >-
+    OnlyCount says that its filler is all there was of that kind in the event — only three
+    postcards: no fourth postcard — and nothing of other things. Like Only it is a record: the
+    parse infers nothing from it.
 
 depends_on: [activity, transfer, motion, psych, communication]
 composes_with: [negation, modal, time, location]
@@ -131,9 +144,13 @@ examples:
         - {t: witness, id: x1, class: blanket, definite: true, span: "the blanket"}
         - {t: activity, id: v1, verb: wash, actor: "@n1", patient: "@x1", tense: past, span: "Odile who washed the blanket"}
         - {t: focus, id: f1, head: Cleft, filler: "@n1", event: "@v1", span: ["It was", "who"]}
-    - category: abstain
+    - category: positive
+      note: the particle before a count — exclusive on the number (no second badger slept), the counted phrase's referent the filler
       text: "Only one badger slept."
-      expected: {abstain: true, gap: G07, span: "only"}                # a particle on a count
+      instances:
+        - {t: witness, id: x1, class: badger, span: "one badger"}
+        - {t: activity, id: v1, verb: sleep, actor: "@x1", tense: past, span: "one badger slept"}
+        - {t: focus, id: f1, head: OnlyCount, filler: "@x1", event: "@v1", surface: only, span: "Only"}
 
   held_out:                  # tests; never rendered into the prompt
     - category: positive
@@ -299,3 +316,45 @@ examples:
       note: a phrase no template takes narrows an only-claim — the whole clause reported, never "only Ottoline sang"
       text: "Only Ottoline sang in honour of Teodor."
       expected: {abstain: true, gap: G00, span: "Only Ottoline sang in honour of Teodor"}
+    - category: positive
+      note: the particle before a count of one — OnlyCount on the witness
+      text: "Only one weaver laughed."
+      instances:
+        - {t: witness, id: x1, class: weaver}
+        - {t: activity, id: v1, verb: laugh, actor: "@x1", tense: past}
+        - {t: focus, id: f1, head: OnlyCount, filler: "@x1", event: "@v1", surface: only}
+    - category: positive
+      note: the particle before a count — OnlyCount on the group; each heron flew
+      text: "Only four herons flew."
+      instances:
+        - {t: group, id: g1, class: heron, count: 4}
+        - {t: motion, id: m1, verb: fly, mover: "@g1", tense: past}
+        - {t: distribution, id: d1, group: "@g1", over: ["@m1"]}
+        - {t: focus, id: f1, head: OnlyCount, filler: "@g1", event: "@m1", surface: only}
+    - category: positive
+      note: the contrast — a definite counted phrase, the particle on the phrase (nothing else flew)
+      text: "Only the four herons flew."
+      instances:
+        - {t: group, id: g1, class: heron, count: 4, definite: true}
+        - {t: motion, id: m1, verb: fly, mover: "@g1", tense: past}
+        - {t: distribution, id: d1, group: "@g1", over: ["@m1"]}
+        - {t: focus, id: f1, head: Only, filler: "@g1", event: "@m1", surface: only}
+    - category: positive
+      note: the particle before the count of an object
+      text: "Yusra sold only two spindles."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: group, id: g1, class: spindle, count: 2}
+        - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@g1", tense: past}
+        - {t: focus, id: f1, head: OnlyCount, filler: "@g1", event: "@e1", surface: only}
+    - category: positive
+      note: just before a vague count
+      text: "Just a couple of farmers waited."
+      instances:
+        - {t: group, id: g1, class: farmer, quantity: "a couple of"}
+        - {t: activity, id: v1, verb: wait, actor: "@g1", tense: past}
+        - {t: distribution, id: d1, group: "@g1", over: ["@v1"]}
+        - {t: focus, id: f1, head: OnlyCount, filler: "@g1", event: "@v1", surface: just}
+    - category: abstain
+      text: "The thermos holds only two pints."
+      expected: {abstain: true, gap: G07, span: "only"}                # on a measured amount: the measure is parsed, the particle reported

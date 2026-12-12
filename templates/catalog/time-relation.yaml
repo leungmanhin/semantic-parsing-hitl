@@ -33,6 +33,15 @@ trigger:
     mention to the earlier clause's event with a coref instance and its certainty; with no
     sentence before it the mention has no coref, like a pronoun's. Inside one sentence (Joost
     ate, then Femke waved) then names the clause before it directly and no mention is written.
+    AN OUTCOME INFINITIVE tells what came of the main clause's event or followed it, and the
+    sentence says it happened — returned to find the granary empty, came back to learn that
+    Joost had left, rebounded to close at par, outran Ludo to take the prize, hurried back only
+    to learn that Odile had left — where a purpose infinitive tells what the action was for and
+    leaves open whether it happened. The infinitive is a clause of its own, parsed with its
+    verb's template, its subject the main clause's subject and its tense the main clause's,
+    asserted as the main clause is, and placed After it: the infinitive's event the event, the
+    main clause's the reference, word to (only to). After a verb of lasting the outcome falls
+    within it instead (lived to be ninety: During).
     A RANGE written with a dash is the same pair, Start and End — the siege of 1702–1704 (the
     noun eventive), ruled (1790–1801), on 2–3 May —, and a range in brackets after an office or a
     reign dates that holding or that reign. BETWEEN two times (flooded between 1820 and 1830) is a
@@ -46,12 +55,17 @@ trigger:
     TimeAtMost (within) or TimeAtLeast (in the past / last) on it. The span is the connective alone
     when the reference is a clause (the clause's words have their own span), the whole phrase when
     the reference is a noun phrase or a time (after the inspection, until dawn, by Monday, within three
-    days).
+    days). A VAGUE DISTANCE said before the connective — long before the inspection, shortly after
+    noon, soon after Odile sang, moments before the session — stays with the relation: the phrase
+    as written in `distance`, on a Before or an After, and the span takes it in. A distance with a
+    number is a time point instead (the time template).
   surface_forms:
     - "<clause> before / after / until / since / by / during <event noun or time>"       # left after the inspection; waited until dawn; will arrive by Monday
+    - "<clause> long / shortly / soon / just / right / immediately before / after <reference>"   # arrived shortly after noon: After; distance: shortly
     - "<clause> before / after / while / when / until / since / once / as soon as <clause>"   # laughed after Odile sang; waited while Marisol sang
     - "Before / After / While / When / Until / Once <clause>, <clause>"                 # When Marisol sang, Odile laughed
     - "<clause>, then <clause>"                                                        # Odile sang, then Marisol left
+    - "<clause> to / only to <V …>   (what came of it, not an aim)"                    # returned to find the granary empty: both clauses asserted, After
     - "Then <clause>. / Meanwhile, <clause>."                                          # after, or during, what an earlier sentence told: the word a mention, a coref beside it
     - "<clause> from <time> to / until <time>"                                          # worked from 2015 to 2019: two instances
     - "<event noun> of <time>–<time>; <clause> (<time>–<time>)"                         # the siege of 1702–1704: Start and End
@@ -72,6 +86,9 @@ trigger:
       relation in time
     - >-
       a frequency or a schedule — every day, twice a week, often: a frequency
+    - >-
+      a purpose infinitive — went to the bazaar to buy a flask, waited to see Odile: what the
+      action is for, and nothing says it happened; the purpose template, the aim sealed
     - >-
       a causal since or as — Marisol left, since the hatch was open: a reason, a link; a temporal
       since or as is this template
@@ -104,9 +121,6 @@ trigger:
     - >-
       an ordering only the tense implies, with no connective — Odile had left. Marisol arrived.:
       the perfect is the clause's own aspect; no relation is stated
-    - >-
-      a vague distance beside the relation — long before the inspection, shortly after noon, just
-      before dawn: record the relation; report the adverb as unmapped (G02)
 
 slots:
   id:        {type: id, required: true, doc: "your label for the relation (r1, r2 …)"}
@@ -117,6 +131,8 @@ slots:
   head:      {type: enum, values: [Before, After, During, Start, End, TimeAtMost, TimeAtLeast], required: true,
               doc: "the relation as read: Before for before / prior to / ahead of; After for after / following / once / as soon as / then; During for during / while / as / when / throughout / amid; Start for since / from / as of / starting; End for until / till / through / up to and the to of from … to; TimeAtMost for by / no later than / at the latest and for within n units (on the time at the offset); TimeAtLeast for not before / no earlier than / at the earliest and for in the past / last n units (on the time at the offset)"}
   word:      {type: string, required: true, doc: "the preposition or connective as written (after, while, until, as soon as …)"}
+  distance:  {type: string, required: false, only_when: "head == Before or head == After",
+              doc: "a vague distance said before the connective, as written, lowercase (long before → long; shortly after → shortly; just before → just; not long after → not long; moments before → moments); never a distance with a number, which is a time point"}
   tense:     {type: enum, values: [past, present, future], required: false,
               doc: "only when the relation is predicated of an event noun by be (the inspection was before the session): the clause's tense; otherwise absent, the event's own template records it"}
 
@@ -124,6 +140,13 @@ emits:
   - atom: "({head} {event} {reference})"
     when: "head != After"
   - atom: "(Before {reference} {event})"                  # after: the same ordering, read from the other side
+    when: "head == After"
+  # a vague distance beside the ordering: the phrase as written, a surface record over the same two ends
+  - atom: "(BeforeByPhrase {event} {reference} \"{distance}\")"
+    if_filled: distance
+    when: "head == Before"
+  - atom: "(BeforeByPhrase {reference} {event} \"{distance}\")"
+    if_filled: distance
     when: "head == After"
   - atom: "(Past {event})"
     when: "tense == past"
@@ -143,6 +166,11 @@ notes:
     same question; the word is kept in the instance. During nests the event inside the reference's
     time; Start and End bound it by where it begins or stops; TimeAtMost and TimeAtLeast are
     inclusive bounds (by Monday includes Monday; before Monday does not).
+  - >-
+    A vague distance is a surface record beside the ordering: long before the inspection is
+    (Before e x) with (BeforeByPhrase e x "long"), the phrase a literal string that is never
+    decoded into an amount. A measured distance needs no relation: it is a time point at the
+    offset, (BeforeBy t x 3 day), and the event sits at it.
   - >-
     When renders as During: the event falls within the time of the reference. Whether it also
     follows it (when Yusra arrived, Lamine left) is a consumer's inference over the word, which
@@ -200,6 +228,24 @@ examples:
         - {t: activity, id: v1, verb: wait, actor: "@n1", tense: past, span: "Pieter waited"}
         - {t: time, id: t1, name: dawn, span: "dawn"}
         - {t: time-relation, id: r1, event: "@v1", reference: "@t1", head: End, word: until, span: "until dawn"}
+    - category: positive
+      note: an outcome infinitive, not an aim — both clauses asserted, the finding with the main clause's subject and tense, After the returning; the granary was found in that state, so the state is stated
+      text: "Henrike returned to find the granary empty."
+      instances:
+        - {t: named-entity, id: n1, name: "Henrike", span: "Henrike"}
+        - {t: witness, id: x1, class: granary, definite: true, span: "the granary"}
+        - {t: motion, id: m1, verb: return, mover: "@n1", tense: past, span: "Henrike returned"}
+        - {t: copular, id: c1, subject: "@x1", predicate: empty, form: adjective, tense: past, span: "the granary empty"}
+        - {t: attitude, id: a1, verb: find, holder: "@n1", content: ["@c1"], factive: true, tense: past, span: "to find the granary empty"}
+        - {t: time-relation, id: r1, event: "@a1", reference: "@m1", head: After, word: to, span: "to"}
+    - category: positive
+      note: a vague distance before the connective — kept as written beside the ordering
+      text: "Joost arrived shortly after noon."
+      instances:
+        - {t: named-entity, id: n1, name: "Joost", span: "Joost"}
+        - {t: motion, id: m1, verb: arrive, mover: "@n1", tense: past, span: "Joost arrived"}
+        - {t: time, id: t1, hour: 12, span: "noon"}
+        - {t: time-relation, id: r1, event: "@m1", reference: "@t1", head: After, word: after, distance: shortly, span: "shortly after noon"}
     - category: abstain
       text: "Three days ago, Marisol left."
       expected: {abstain: true, template: time}                       # a measured distance: a time point
@@ -603,3 +649,92 @@ examples:
         - {t: motion, id: m1, verb: return, mover: "@n2", tense: present}
         - {t: modal, id: s1, over: ["@m1"], head: Can, surface: could}
         - {t: time-relation, id: r1, event: "@v1", reference: "@m1", head: Before, word: before}
+    - category: positive
+      note: an outcome infinitive — the finding with the waker as its holder, in the past, After the waking; the gate was found open, so that is stated
+      text: "Teodor woke to find the gate open."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: change-of-state, id: e1, verb: wake, undergoer: "@n1", tense: past}
+        - {t: copular, id: c1, subject: "@x1", predicate: open, form: adjective, tense: past}
+        - {t: attitude, id: a1, verb: find, holder: "@n1", content: ["@c1"], factive: true, tense: past}
+        - {t: time-relation, id: r1, event: "@a1", reference: "@e1", head: After, word: to}
+    - category: positive
+      note: an outcome infinitive with a that-clause — both clauses asserted, the discovering After the arrival
+      text: "Bram arrived to discover that the barn had burned."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: witness, id: x1, class: barn, definite: true}
+        - {t: motion, id: m1, verb: arrive, mover: "@n1", tense: past}
+        - {t: change-of-state, id: e1, verb: burn, undergoer: "@x1", tense: past, aspect: perfect}
+        - {t: attitude, id: a1, verb: discover, holder: "@n1", content: ["@e1"], factive: true, tense: past}
+        - {t: time-relation, id: r1, event: "@a1", reference: "@m1", head: After, word: to}
+    - category: positive
+      note: an outcome infinitive after only
+      text: "Lamine knocked only to find the shed dark."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: witness, id: x1, class: shed, definite: true}
+        - {t: activity, id: v1, verb: knock, actor: "@n1", tense: past}
+        - {t: copular, id: c1, subject: "@x1", predicate: dark, form: adjective, tense: past}
+        - {t: attitude, id: a1, verb: find, holder: "@n1", content: ["@c1"], factive: true, tense: past}
+        - {t: time-relation, id: r1, event: "@a1", reference: "@v1", head: After, word: only to}
+    - category: positive
+      note: an outcome the sentence says came about, of the kind a report states — the winning asserted, After the beating; no aim
+      text: "Lamine beat Corvin to win the cup."
+      instances:
+        - {t: named-entity, id: n1, name: "Lamine"}
+        - {t: named-entity, id: n2, name: "Corvin"}
+        - {t: witness, id: x1, class: cup, definite: true}
+        - {t: activity, id: v1, verb: beat, actor: "@n1", patient: "@n2", tense: past}
+        - {t: acquisition, id: e1, verb: win, acquirer: "@n1", object: "@x1", tense: past}
+        - {t: time-relation, id: r1, event: "@e1", reference: "@v1", head: After, word: to}
+    - category: positive
+      note: an outcome within a lasting main clause — the age held during the living
+      text: "Wren lived to be eighty years old."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: activity, id: v1, verb: live, actor: "@n1", tense: past}
+        - {t: measure, id: m1, bearer: "@n1", head: Measure, dimension: old, magnitude: 80, unit: year, tense: past}
+        - {t: time-relation, id: r1, event: "@m1", reference: "@v1", head: During, word: to}
+    - category: abstain
+      text: "Yusra went to the market to buy a thermos."
+      expected: {abstain: true, template: purpose}                    # an aim, and nothing says the buying happened
+    # a vague distance before the connective: the relation's `distance`
+    - category: positive
+      note: a vague distance — the time template's old abstain case; the relation as before, the word in its slot
+      text: "Ines left immediately after the audit."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: audit, definite: true, eventive: true}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: time-relation, id: r1, event: "@m1", reference: "@x1", head: After, word: after, distance: immediately}
+    - category: positive
+      note: a vague distance before a clause — both events asserted
+      text: "Bram arrived long before Corvin spoke."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: named-entity, id: n2, name: "Corvin"}
+        - {t: motion, id: m1, verb: arrive, mover: "@n1", tense: past}
+        - {t: activity, id: v1, verb: speak, actor: "@n2", tense: past}
+        - {t: time-relation, id: r1, event: "@m1", reference: "@v1", head: Before, word: before, distance: long}
+    - category: positive
+      note: just before a connective — a distance here, no focus word and no time adverb
+      text: "Wren knocked just after dusk."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: activity, id: v1, verb: knock, actor: "@n1", tense: past}
+        - {t: time, id: t1, name: dusk}
+        - {t: time-relation, id: r1, event: "@v1", reference: "@t1", head: After, word: after, distance: just}
+    - category: scoped
+      note: under a modal — the ordering and its distance sealed with the event
+      text: "Ottoline might arrive soon after the audit."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: witness, id: x1, class: audit, definite: true, eventive: true}
+        - {t: motion, id: m1, verb: arrive, mover: "@n1", tense: present}
+        - {t: time-relation, id: r1, event: "@m1", reference: "@x1", head: After, word: after, distance: soon}
+        - {t: modal, id: s1, over: ["@m1"], head: Might, surface: might}
+    - category: abstain
+      text: "Yusra arrived two days after the audit."
+      expected: {abstain: true, template: time}                       # a distance with a number: a time point

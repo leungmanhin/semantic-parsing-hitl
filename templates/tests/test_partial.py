@@ -186,6 +186,19 @@ class TheSmallestPieceOrTheWholeClaim(unittest.TestCase):
             '(: s1_not (Not (And (Member sk_take_1 take) (Agent sk_take_1 sk_lamine_1) (Patient sk_take_1 sk_coach_1) '
             '(Past sk_take_1))) (STV 1.0 0.99))'])
 
+    def test_under_an_only_on_a_count_a_word_of_the_counted_noun_takes_the_whole_claim(self):
+        # "Only three noon coaches left." never becomes: only three coaches left (a fourth coach may have, at another hour)
+        insts = [{"t": "time", "id": "t1", "hour": 12, "span": "noon"},
+                 {"t": "group", "id": "g1", "class": "coach", "count": 3, "mods": ["@t1"], "span": "three noon coaches"},
+                 {"t": "motion", "id": "m1", "verb": "leave", "mover": "@g1", "tense": "past", "span": "left"}]
+        out, left, kept = go(insts)                                                  # with no particle the word goes by itself
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("entry", ["t1"])])
+        self.assertIn('(: g1_cardinality (Cardinality sk_group_1 3) (STV 1.0 0.99))', out["statements"])
+        only = insts + [{"t": "focus", "id": "f1", "head": "OnlyCount", "filler": "@g1", "event": "@m1", "surface": "only", "span": "Only"}]
+        out, left, kept = go(only)
+        self.assertEqual(out["statements"], [])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("claim", ["t1", "g1", "m1", "f1"])])
+
     def test_in_the_class_a_rule_ranges_over_it_takes_the_rule_and_two_pieces_are_two_reports(self):
         # "Every noon coach stops at Leith." never becomes: every coach stops; the place lacks a slot the template needs
         insts = [named("n1", "Leith"), {"t": "time", "id": "t1", "hour": 12, "span": "noon"},
@@ -251,6 +264,55 @@ class TheSmallestPieceOrTheWholeClaim(unittest.TestCase):
         out, left, kept = self.left_and_gone({"t": "negation", "id": "s1", "over": ["@e1"], "span": "did not leave the other day"})
         self.assertEqual([(x["kind"], x["ids"]) for x in left], [("claim", ["e1", "t1", "s1"])])
         self.assertEqual(out["statements"], ['(: n1_name (Name sk_teodor_1 "Teodor") (STV 1.0 0.99))'])
+
+    def test_a_particle_over_a_denial_goes_with_the_denial_and_by_itself_when_it_is_the_piece(self):
+        # "Lamine has not bought a noon ticket yet." never becomes: he has not bought a ticket yet — and nothing of "yet"
+        # stays without its denial; an unusable particle goes by itself, the denial stays
+        yet = {"t": "particle", "id": "p1", "over": ["@s1"], "head": "Still", "span": "yet"}
+        buy = {"t": "activity", "id": "e1", "verb": "buy", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "buy"}
+        no = {"t": "negation", "id": "s1", "over": ["@e1"], "span": "has not bought"}
+        out, left, kept = go([named("n1", "Lamine"), *noon("ticket"), buy, no, yet])
+        self.assertEqual(out["statements"], ['(: n1_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))'])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("claim", ["t1", "x1", "e1", "s1", "p1"])])
+        ticket = {"t": "witness", "id": "x1", "class": "ticket", "span": "a ticket"}
+        out, left, kept = go([named("n1", "Lamine"), ticket, buy, no, dict(yet, head="Stil")])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("instance", ["p1"])])
+        self.assertTrue(any(s.startswith("(: s1_not (Not (And (Member sk_buy_1 buy)") for s in out["statements"]))
+        self.assertFalse(any("Still" in s for s in out["statements"]))
+
+    def test_a_duration_with_no_number_adds_to_its_claim(self):
+        # "Lamine worked for hours." with a duration that cannot be written: it goes by itself and the clause stays (it
+        # only added) — but not out of a denial, which would then deny more; a clause that cannot be written takes its
+        # duration along
+        work = {"t": "activity", "id": "e1", "verb": "work", "actor": "@n1", "tense": "past", "span": "worked"}
+        hours = {"t": "duration", "id": "a1", "event": "@e1", "phrase": "hours", "span": "for hours"}
+        out, left, kept = go([named("n1", "Lamine"), work, hours])
+        self.assertEqual(left, [])
+        self.assertIn('(: a1_duration (Duration sk_work_1 "hours") (STV 1.0 0.99))', out["statements"])
+        out, left, kept = go([named("n1", "Lamine"), work, dict(hours, holder="@n9")])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("instance", ["a1"])])
+        self.assertIn("(: e1_member (Member sk_work_1 work) (STV 1.0 0.99))", out["statements"])
+        self.assertFalse(any("Duration" in s for s in out["statements"]))
+        no = {"t": "negation", "id": "s1", "over": ["@e1"], "span": "not"}
+        out, left, kept = go([named("n1", "Lamine"), work, dict(hours, holder="@n9"), no])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("claim", ["e1", "a1", "s1"])])
+        out, left, kept = go([named("n1", "Lamine"), dict(work, actor="@n9"), hours])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("claim", ["e1", "a1"])])
+        self.assertEqual(out["statements"], ['(: n1_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))'])
+
+    def test_a_judgment_of_a_fact_goes_with_its_clause_and_by_itself_when_it_is_the_piece(self):
+        # "Sadly, Lamine bought a noon ticket." never becomes: sadly, he bought a ticket (another fact judged); a judgment
+        # that cannot be written goes by itself, and the clause stays
+        buy = {"t": "activity", "id": "e1", "verb": "buy", "actor": "@n1", "patient": "@x1", "tense": "past", "span": "bought"}
+        sadly = {"t": "evaluation", "id": "y1", "over": ["@e1"], "word": "sadly", "span": "Sadly"}
+        out, left, kept = go([named("n1", "Lamine"), *noon("ticket"), buy, sadly])
+        self.assertEqual(out["statements"], ['(: n1_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))'])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("claim", ["t1", "x1", "e1", "y1"])])
+        ticket = {"t": "witness", "id": "x1", "class": "ticket", "span": "a ticket"}
+        out, left, kept = go([named("n1", "Lamine"), ticket, buy, dict(sadly, holder="@n9")])
+        self.assertEqual([(x["kind"], x["ids"]) for x in left], [("instance", ["y1"])])
+        self.assertIn("(: e1_member (Member sk_buy_1 buy) (STV 1.0 0.99))", out["statements"])
+        self.assertFalse(any("Evaluation" in s for s in out["statements"]))
 
     def test_a_depictives_state_never_stands_without_it(self):
         # "Yusra left angry." with a state the emitter cannot write: the state and the depictive go, the leaving stays

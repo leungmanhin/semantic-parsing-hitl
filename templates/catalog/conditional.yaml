@@ -7,8 +7,12 @@
 # With a stative condition on an individual the rule holds between the states: (Implication
 # (Member sk_ladder_1 cold) (Member sk_ladder_1 brittle)). A class subject is a range, and the
 # rule has its member among the premises. Neither clause is asserted. A counterfactual (if
-# Lamine had sung, Yusra would have left) is another template; "unless" and "if not" have no
-# form yet, since a rule premise cannot say that something is not the case. "Q only if P" is
+# Lamine had sung, Yusra would have left) is another template. A DENIED condition — if Lamine
+# does not sing, unless Lamine sings — is the negation over its clause, named in `condition`:
+# the denied event is the rule's variable under the Not, the premise that a stated denial meets,
+#   (Implication (Not (And (Member $e sing) (Agent $e sk_lamine_1))) (And (Member (sk_leave $e) leave) (Agent (sk_leave $e) sk_yusra_1)))
+# and a clause in the present is written once more for a past and for a future denial, which
+# seal their tense under the Not. "Q only if P" is
 # the rule from Q to P: whenever the main clause holds, the only-if clause does. A place, a time
 # or a manner on the condition says which events the rule is about and stands among its premises:
 #   "If Lamine sings in a barn, Yusra leaves" = (Implication (And (Member $e sing) (Agent $e
@@ -34,7 +38,12 @@ trigger:
     quantifier word). "Q ONLY IF P" turns the roles round: it says that whenever Q holds, P
     does, so the MAIN clause is the `condition` and the only-if clause the `over` (Odile sings
     only if Marisol waits: `condition` the singing, `over` the waiting, `word` only if); it does
-    not say that Q follows from P. The mood is indicative: the clauses are real possibilities; a subjunctive
+    not say that Q follows from P. A DENIED CONDITION — if Marisol does not sing, Odile leaves —
+    is the negation instance over the condition's clause, and `condition` names that NEGATION,
+    never the clause under it. UNLESS P says what IF NOT P says: parse P as written, put a
+    negation instance over it, name that negation in `condition` and record `word` unless (unless
+    Marisol waits, Odile leaves: the negation over the waiting); nothing is said of the case
+    where P holds. The mood is indicative: the clauses are real possibilities; a subjunctive
     (if Odile had sung, Marisol would have left; if Marisol sang, Pieter would leave) is a
     counterfactual. The span is the whole sentence.
   surface_forms:
@@ -43,17 +52,16 @@ trigger:
     - "<class>s are ADJ if <P>"                            # storks are drowsy if the weather is windy: ranges + condition + over
     - "Provided that / as long as / in case <P>, <Q>"      # the same rule, the words recorded
     - "<Q> only if <P>"                                    # the roles turned round: condition Q (the main clause), over P
+    - "If <P … not …>, <Q> / Unless <P>, <Q>"              # a denied condition: condition the negation over P; unless recorded in word
   boundary:                   # looks like a conditional but is not one
     - >-
       a counterfactual or a hypothetical with would — if Odile had sung, Marisol would have left;
       if Marisol sang, Pieter would leave: the counterfactual template
     - >-
-      unless, or if not — unless it rains, Odile sings; if Marisol does not sing, Odile leaves:
-      a negated condition, with no form yet; report the clause as unmapped (G08)
-    - >-
       only if on a command, a permission or a duty — wait only if the bell rings, Odile may sing
       only if Marisol waits, Pieter must leave only if it rains: it limits what is asked or
-      allowed, a negated condition again; report the whole clause as unmapped (G08)
+      allowed — without the only-if clause, no permission and no duty — and the rule from the
+      main clause does not say that; report the whole clause as unmapped (G08)
     - >-
       an eventive when-clause — when Odile sings, Marisol leaves; whenever the bell rang: a
       generalization over the when-clause's events, the frequency template
@@ -68,20 +76,20 @@ trigger:
       "if" introducing an embedded question — asked if Marisol had left: a sealed question under
       the verb, not a condition
     - >-
-      a purpose or a result infinitive — left to sleep, woke to find the door open: not a
-      condition
+      a purpose or an outcome infinitive — left to sleep, returned to find the granary empty:
+      not a condition
 
 slots:
   id:        {type: id, required: true, doc: "your label for the rule (r1, r2 …)"}
-  condition: {type: refs, class: Proposition, required: true, as_variable: true,
-              doc: "the if-clause — for only if, the MAIN clause: the id of its predication (its event becomes the rule's variable) or of its copular / locative instance for a state (the copular for cold, its subject the thing it is said of); several conditions are several ids"}
+  condition: {type: refs, class: Proposition, required: true, as_variable: true, through_denial: true, denied_tenses: [past, future], denial_when: "word == unless",
+              doc: "the if-clause — for only if, the MAIN clause: the id of its predication (its event becomes the rule's variable) or of its copular / locative instance for a state (the copular for cold, its subject the thing it is said of); for a denied condition (if … not, unless) the id of the NEGATION over that clause; several conditions are several ids"}
   over:      {type: refs, class: Proposition, required: true, skolemize: true,
               doc: "the consequence — for only if, the only-if clause: the id of its predication, or of the negation, modal or norm over it, or of its copular instance for a state; nothing else"}
   ranges:    {type: refs, class: Proposition, required: false,
               doc: "the range instance of a class subject (storks are drowsy if the weather is windy): its id; absent otherwise"}
   generic:   {type: bool, required: false,
               doc: "true when the subject is a bare plural or mass noun read generically, with no quantifier word (storks are …): a bare generalization; absent otherwise"}
-  word:      {type: string, required: false, doc: "the conditional word as written when it is not if (provided that, as long as, in case, even if, when, only if); recorded, not rendered"}
+  word:      {type: string, required: false, doc: "the conditional word as written when it is not if (provided that, as long as, in case, even if, when, only if, unless); recorded, not rendered"}
 
 truth:
   strength:                    # a class subject takes its quantifier's value; a bare generic 0.9; a conditional about individuals 1.0
@@ -133,8 +141,27 @@ notes:
     conditional-property templates do.
   - >-
     "Q only if P" is the rule from Q to P, recorded with `word: only if`: every case of the main
-    clause is a case of the only-if clause. The converse is not stated, and the reading "without
-    P, no Q" would need a negated premise, which a rule cannot carry yet (as for unless).
+    clause is a case of the only-if clause. The converse is not stated. The reading "without P,
+    no Q" is the same claim turned round — a denied condition and a denied consequence — and the
+    record keeps the one rule, from Q to P. On a command, a permission or a duty the turned
+    reading is the whole point, and no instance says it: the clause stays reported (G08).
+  - >-
+    A denied condition (if Lamine does not sing; unless Lamine sings) is the negation over its
+    clause, named in `condition`. The program writes the denied event as the rule's variable
+    under the Not — (Implication (Not (And (Member $e sing) (Agent $e sk_lamine_1))) (And (Member
+    (sk_leave $e) leave) (Agent (sk_leave $e) sk_yusra_1))) — so a STATED denial of such a clause
+    instantiates the rule (Lamine did not sing: a leaving by Yusra, a function of the denied
+    event); nothing follows from silence, and nothing from a stated singing. A stated denial
+    seals its tense among the denied parts, so a condition in the present is written once more
+    for a past and for a future denial — three rules from the one record, the consequence as
+    written in each — while a past or a future condition is one rule. An indefinite that only
+    the denied clause mentions is a variable under the Not (does not buy a ladder: no buying of
+    any ladder); one that the consequence names again (if a ferret does not eat, Wren feeds it)
+    has its own statement beside the Not. A denied state (if the gate is not open) is the flat
+    atom under the Not, as the stated denial of a state is: it binds no state, takes no other
+    tense, and no During names it. "Unless" is recorded in `word`; its parse is that of "if not",
+    and an instance that records the word with no negation in `condition` — the clause itself
+    named, which would read as the opposite rule — is refused (`denial_when`).
   - >-
     "If" is a condition, "when" a time: an eventive when-clause is the frequency template's
     generalization over occasions, and a stative when-clause (when cold) is a condition here.
@@ -194,9 +221,16 @@ examples:
     - category: abstain
       text: "All resins are brittle when cold."
       expected: {abstain: true, template: conditional-property}        # a class's property under a state of its members
-    - category: abstain
-      text: "Unless it rains, Odile sings."
-      expected: {abstain: true, gap: G08, span: "Unless it rains"}     # a negated condition
+    - category: positive
+      note: unless — a denied condition, the negation over the unless-clause named in condition
+      text: "Unless Pieter calls, Henrike leaves."
+      instances:
+        - {t: named-entity, id: n1, name: "Pieter", span: "Pieter"}
+        - {t: named-entity, id: n2, name: "Henrike", span: "Henrike"}
+        - {t: activity, id: v1, verb: call, actor: "@n1", tense: present, span: "Pieter calls"}
+        - {t: negation, id: s1, over: ["@v1"], span: "Unless"}
+        - {t: motion, id: m1, verb: leave, mover: "@n2", tense: present, span: "Henrike leaves"}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@m1"], word: unless, span: "Unless Pieter calls, Henrike leaves"}
 
   held_out:                  # tests; never rendered into the prompt
     - category: positive
@@ -289,9 +323,112 @@ examples:
     - category: abstain
       text: "If Lamine had sung, Yusra would have left."
       expected: {abstain: true, template: counterfactual}             # a subjunctive
-    - category: abstain
+    - category: positive
+      note: unless — the negation over the unless-clause is the condition, the word recorded
       text: "Unless Yusra sings, Lamine leaves."
-      expected: {abstain: true, gap: G08, span: "Unless Yusra sings"}   # a negated condition
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: activity, id: v1, verb: sing, actor: "@n1", tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: motion, id: m1, verb: leave, mover: "@n2", tense: present}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@m1"], word: unless}
+    - category: positive
+      note: if not — the negation over the if-clause is the condition
+      text: "If Teodor does not arrive, Ottoline waits."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: named-entity, id: n2, name: "Ottoline"}
+        - {t: motion, id: m1, verb: arrive, mover: "@n1", tense: present}
+        - {t: negation, id: s1, over: ["@m1"]}
+        - {t: activity, id: v1, verb: wait, actor: "@n2", tense: present}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@v1"]}
+    - category: positive
+      note: a denied condition in the past — the denied clause with its own tense, one rule
+      text: "If Ines did not knock, Corvin left."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: named-entity, id: n2, name: "Corvin"}
+        - {t: activity, id: v1, verb: knock, actor: "@n1", tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: motion, id: m1, verb: leave, mover: "@n2", tense: past}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@m1"]}
+    - category: positive
+      note: unless with a future consequence
+      text: "Unless Ilse rests, Bram will return."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: activity, id: v1, verb: rest, actor: "@n1", tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: motion, id: m1, verb: return, mover: "@n2", tense: future}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@m1"], word: unless}
+    - category: positive
+      note: a denied state as the condition — the negation over the copular instance
+      text: "If the trench is not dry, Corvin waits."
+      instances:
+        - {t: witness, id: x1, class: trench, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: dry, form: adjective, tense: present}
+        - {t: negation, id: s1, over: ["@c1"]}
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: activity, id: v1, verb: wait, actor: "@n1", tense: present}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@v1"]}
+    - category: positive
+      note: the denied clause's indefinite named again in the consequence — the heron's own id there, no mention and no link; any heron
+      text: "If a heron does not eat, Ines feeds it."
+      instances:
+        - {t: witness, id: x1, class: heron}
+        - {t: activity, id: v1, verb: eat, actor: "@x1", tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: activity, id: v2, verb: feed, actor: "@n1", patient: "@x1", tense: present}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@v2"]}
+    - category: positive
+      note: an indefinite object under the denial — no buying of any spindle
+      text: "Unless Bram buys a spindle, Wren frowns."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: witness, id: x1, class: spindle}
+        - {t: acquisition, id: q1, verb: buy, acquirer: "@n1", object: "@x1", tense: present}
+        - {t: negation, id: s1, over: ["@q1"]}
+        - {t: named-entity, id: n2, name: "Wren"}
+        - {t: activity, id: v1, verb: frown, actor: "@n2", tense: present}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@v1"], word: unless}
+    - category: positive
+      note: a condition and a denied condition — two ids, the second the negation
+      text: "If Corvin whistles and Bram does not hum, Ottoline dances."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: named-entity, id: n2, name: "Bram"}
+        - {t: named-entity, id: n3, name: "Ottoline"}
+        - {t: activity, id: v1, verb: whistle, actor: "@n1", tense: present}
+        - {t: activity, id: v2, verb: hum, actor: "@n2", tense: present}
+        - {t: negation, id: s1, over: ["@v2"]}
+        - {t: activity, id: v3, verb: dance, actor: "@n3", tense: present}
+        - {t: conditional, id: r1, condition: ["@v1", "@s1"], over: ["@v3"]}
+    - category: scoped
+      note: a denied condition and a denied consequence
+      text: "If Teodor does not knock, Ottoline does not laugh."
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: named-entity, id: n2, name: "Ottoline"}
+        - {t: activity, id: v1, verb: knock, actor: "@n1", tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: activity, id: v2, verb: laugh, actor: "@n2", tense: present}
+        - {t: negation, id: s2, over: ["@v2"]}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@s2"]}
+    - category: scoped
+      note: an unless-rule inside a report — the rule sealed with its denied condition
+      text: "Wren said that unless Lamine rests, Ines departs."
+      instances:
+        - {t: named-entity, id: n1, name: "Wren"}
+        - {t: named-entity, id: n2, name: "Lamine"}
+        - {t: named-entity, id: n3, name: "Ines"}
+        - {t: activity, id: v1, verb: rest, actor: "@n2", tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: motion, id: m1, verb: depart, mover: "@n3", tense: present}
+        - {t: conditional, id: r1, condition: ["@s1"], over: ["@m1"], word: unless}
+        - {t: attitude, id: a1, verb: say, holder: "@n1", factive: false, tense: past, content: ["@r1"]}
     - category: positive
       note: only if between two states — the main clause is the condition
       text: "The barn is warm only if the hatch is shut."
@@ -320,7 +457,7 @@ examples:
         - {t: copular, id: c1, subject: "@x2", predicate: open, form: adjective, tense: present}
         - {t: conditional, id: r1, condition: ["@m1"], over: ["@c1"], word: "only if"}
     - category: abstain
-      note: only if on a permission — a negated condition, nothing is stated
+      note: only if on a permission — it limits what is allowed, and no instance says that; nothing is stated
       text: "Teodor may leave only if Yusra arrives."
       expected: {abstain: true, gap: G08, span: "Teodor may leave only if Yusra arrives"}
     - category: positive

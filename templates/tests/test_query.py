@@ -350,6 +350,59 @@ class Answers(unittest.TestCase):
         return (f"(: (conjunction p1 b1) (And (Member sk_daughter_1 daughter) (Bearer sk_daughter_1 {who}) "
                 f"(Theme sk_daughter_1 sk_stanley_1)) (STV {s} {c}))")
 
+    def test_a_question_s_unstated_standard_is_a_variable_and_its_link_a_resolution(self):
+        """"Is the bracket sturdier?": any standard answers — a variable, never the constant of the question's own
+        emission, which would match a stored unknown by its number alone. With the standard the reader understands,
+        the antecedent takes its place: no link in the pattern, the reading at the link's certainty."""
+        bracket = {"t": "witness", "id": "x1", "class": "bracket", "definite": True}
+        sturdier = {"t": "comparative", "id": "c1", "subject": "@x1", "scale": "sturdy", "relation": "more", "tense": "present"}
+        out = Q.ask([bracket, sturdier, {"t": "question", "id": "a1"}], CATALOG)
+        self.assertEqual([r["conjuncts"] for r in out["readings"]],
+                         [[["Member", "$bracket_1", "bracket"], ["More", "sturdy", "$bracket_1", "$standard_1"]]])
+        self.assertEqual([(r["resolution"], r["certainty"]) for r in out["readings"]], [([], 1.0)])
+        which = Q.ask([{"t": "wh", "id": "w1", "word": "which", "class": "bracket"}, dict(sturdier, subject="@w1"),
+                       {"t": "question", "id": "a1"}], CATALOG)
+        self.assertEqual([r["conjuncts"] for r in which["readings"]],
+                         [[["Member", "$which", "bracket"], ["More", "sturdy", "$which", "$standard_1"]]])
+        shed = {"t": "witness", "id": "x2", "class": "shed", "definite": True}
+        linked = Q.ask([bracket, shed, dict(sturdier, standard_understood="@x2", standard_certainty="likely"), {"t": "question", "id": "a1"}], CATALOG)
+        self.assertEqual([r["conjuncts"] for r in linked["readings"]],
+                         [[["Member", "$bracket_1", "bracket"], ["Member", "$shed_1", "shed"], ["More", "sturdy", "$bracket_1", "$shed_1"]]])
+        self.assertEqual([(r["resolution"], r["certainty"]) for r in linked["readings"]],
+                         [([{"mention": "c1", "slot": "standard", "antecedent": "x2", "certainty": 0.8}], 0.8)])
+        # after a text: the stored comparison's unknown is the text's constant, the question's own a variable beside it
+        earlier = B.qualify([bracket, sturdier], 1)
+        own = B.qualify([dict(bracket), dict(sturdier), {"t": "question", "id": "a1"}], 2)
+        after = Q.ask(own, CATALOG, earlier=earlier)
+        self.assertEqual([r["conjuncts"] for r in after["readings"]],
+                         [[["Member", "$bracket_2", "bracket"], ["More", "sturdy", "$bracket_2", "$standard_2"]]])
+
+    def test_a_question_is_asked_with_the_understood_unit_in_place(self):
+        """"The cistern holds 900 gallons. Does the keg hold 30?": the question's figure has no unit and the reader
+        understands gallons — the pattern asks for the figure in gallons, the link is its resolution and no conjunct,
+        and the reading carries the link's certainty."""
+        cistern = B.qualify([{"t": "witness", "id": "x1", "class": "cistern", "definite": True},
+                             {"t": "measure", "id": "m1", "bearer": "@x1", "head": "Measure", "dimension": "capacity", "magnitude": 900,
+                              "unit": "gallon", "tense": "present"}], 1)
+
+        def keg(**unit):
+            return B.qualify([{"t": "witness", "id": "x1", "class": "keg", "definite": True},
+                              dict({"t": "measure", "id": "m1", "bearer": "@x1", "head": "Measure", "dimension": "capacity",
+                                    "magnitude": 30, "tense": "present"}, **unit), {"t": "question", "id": "a1"}], 2)
+
+        asked = [["Member", "$keg_1", "keg"], ["Measure", "$keg_1", "capacity", 30, "gallon"]]
+        out = Q.ask(keg(unit="unspecified", unit_understood="gallon", unit_certainty="likely"), CATALOG, earlier=cistern)
+        self.assertEqual([r["conjuncts"] for r in out["readings"]], [asked])
+        self.assertEqual([(r["resolution"], r["certainty"]) for r in out["readings"]],
+                         [([{"mention": "s2.m1", "slot": "unit", "understood": "gallon", "certainty": 0.8}], 0.8)])
+        stated = Q.ask(keg(unit="gallon"), CATALOG, earlier=cistern)                     # the pattern of the unit stated
+        self.assertEqual([(r["conjuncts"], r["resolution"], r["certainty"]) for r in stated["readings"]], [(asked, [], 1.0)])
+        bare = Q.ask(keg(unit="unspecified"), CATALOG, earlier=cistern)                  # nothing understood: asked as written
+        self.assertEqual([r["conjuncts"] for r in bare["readings"]],
+                         [[["Member", "$keg_1", "keg"], ["Measure", "$keg_1", "capacity", 30, "unspecified"]]])
+        with self.assertRaises(E.EmitError):                                             # the instances are checked as written
+            Q.ask(keg(unit="gallon", unit_understood="gallon", unit_certainty="likely"), CATALOG, earlier=cistern)
+
     def test_coreferent_bindings_are_one_answer_and_every_proof_is_kept(self):
         got = A.answers([self.line("sk_valerie_1", 0.99, 0.9), self.line("sk_valerie_2", 0.98, 0.9), self.line("sk_her_1", 0.98, 0.9)],
                         self.PATTERN, ["$who"], self.STATEMENTS)

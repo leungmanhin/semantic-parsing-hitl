@@ -327,7 +327,7 @@ def _pattern(span: str) -> str:
 #: connective opening the text with no first clause (G05), the wording of a quotation whose content is parsed
 #: (G10): a convention each, never a gap in the catalog, so a sentence whose only unmapped spans carry one
 #: counts as covered — unless the quotation's content was neither parsed nor reported (quotation-content-missing):
-#: then it is partial. The named gaps (G01, G02, G04, G06 … G09) and the catch-all G00 stay gaps.
+#: then it is partial. Every other code — a named gap or the catch-all G00 — stays a gap.
 REPORTED = {"G03", "G05", "G10", "G13", "G14"}
 
 

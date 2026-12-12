@@ -6,6 +6,12 @@
 # predication with no event of its own — the well is still dry — the program mints the state of the
 # fact holding, as for a time). The presupposition the particle carries (an earlier laughing, a time
 # when the barn was cold) is the particle's meaning, not a separate claim.
+#
+# Beside a negation the particle stands on one side of it. INSIDE — did not laugh again: no second
+# laughing — it is named in `event` and denied with its clause, as every attachment is. OVER it —
+# still has not left, has not left yet: the not-leaving goes on — it names the negation instance in
+# `over` and is a statement of its own that holds the denial, (Still (Not …)); the denial stays
+# stated beside it, exactly as it would be without the particle.
 
 id: particle
 family: attachment
@@ -18,14 +24,19 @@ trigger:
     An aspectual particle on a clause: again (wept again, was wet again), still (still sings, is
     still warm), already (had already gone, is already open). The clause is parsed with its
     own template; this instance names its event and the particle, capitalized as the head
-    (again → Again). One instance per particle.
+    (again → Again). One instance per particle. OVER A DENIED CLAUSE — still has not come, has not
+    come yet, is still not warm: the not-coming goes on, and yet is still's form there (head
+    Still) — the instance names the NEGATION instance in `over` instead of `event`. A particle
+    that is denied with its clause (did not weep again: no second weeping) stays in `event`.
   surface_forms:
     - "<clause> again"                    # Odile sang again
     - "<subject> still <V> / is still <ADJ>"   # Pieter still knits; the well is still dry
     - "<subject> already <V> / is already <ADJ>"   # Marisol had already gone; the lamp is already lit
+    - "<subject> still has not <V> / has not <V> yet"   # Pieter still has not come; the lamp is not lit yet
   boundary:                   # looks like a particle but is not one
     - >-
-      not yet, yet — had not yet arrived: no slot; report it as unmapped (G02)
+      yet with no negation over its clause — has Odile come yet?, has yet to come: no slot;
+      report it as unmapped (G02)
     - >-
       still or again joining clauses — it rained; still, Ludo went; then again: a connective,
       not this (the link template between two clauses, G05 at the start of a text)
@@ -34,13 +45,35 @@ trigger:
 
 slots:
   id:    {type: id, required: true, doc: "your label for the particle (p1, p2 …)"}
-  event: {type: filler, class: Event, attaches: true, required: true,
-          doc: "the clause's predication instance the particle is on: a verb's, or a copular, locative or degree one (the program mints its state)"}
+  event: {type: filler, class: Event, attaches: true, required: false,
+          doc: "the clause's predication instance the particle is on: a verb's, or a copular, locative or degree one (the program mints its state); a negation over that clause denies the particle with it (did not weep again)"}
+  over:  {type: refs, class: Proposition, consumes: false, required: false,
+          doc: "instead of event, for a particle OVER a denial (still has not come, has not come yet, is still not warm): the id of the negation instance, nothing else; the denial stays stated on its own and the particle says that it goes on. Whatever lists that negation (what somebody said) lists this instance beside it"}
   head:  {type: enum, values: [Again, Still, Already], required: true,
-          doc: "the particle as written, capitalized: again → Again, still → Still, already → Already"}
+          doc: "the particle as written, capitalized: again → Again, still → Still, already → Already; yet over a denial → Still"}
+
+one_of: [[event, over]]
 
 emits:
   - atom: "({head} {event})"
+    if_filled: event
+  # over a denial: a statement that holds the denial, which stays stated beside it (`consumes: false`)
+  - atom: "({head} {over})"
+    if_filled: over
+
+notes:
+  - >-
+    A particle over a denial — has not left yet, still has not left — is no part of what is denied.
+    The denial stays the plain denial of the clause, (Not (And (Member sk_leave_1 leave) …)), exactly
+    as without the particle, and the particle is a second statement that holds it: (Still (Not (And
+    (Member sk_leave_1 leave) …))), the not-leaving goes on. A denied state needs no state symbol
+    for it: (Not (Member sk_barn_1 cold)) and (Still (Not (Member sk_barn_1 cold))). Inside the
+    denial — (Not (And … (Again sk_laugh_1))), did not laugh again — the particle is part of what is
+    denied, and the sentence does not say that there was no laughing.
+  - >-
+    Not yet is written as still not: the two say the same, and yet is the form still takes with a
+    negation (as either is also's in the focus template); the word stays in the instance's span.
+    Yet in a question, and has yet to with no negation written, are reported.
 
 depends_on: [activity, copular]
 composes_with: [negation, modal]
@@ -53,6 +86,13 @@ examples:
         - {t: named-entity, id: n1, name: "Odile", span: "Odile"}
         - {t: activity, id: v1, verb: sing, actor: "@n1", tense: past, span: "Odile sang"}
         - {t: particle, id: p1, event: "@v1", head: Again, span: "again"}
+    - category: scoped
+      text: "Femke has not come yet."
+      instances:
+        - {t: named-entity, id: n1, name: "Femke", span: "Femke"}
+        - {t: motion, id: m1, verb: come, mover: "@n1", tense: present, aspect: perfect, span: "Femke has not come"}
+        - {t: negation, id: s1, over: ["@m1"], span: "has not"}
+        - {t: particle, id: p1, over: ["@s1"], head: Still, span: "yet"}
   held_out:
     - category: positive
       note: again on a verb's event
@@ -75,3 +115,38 @@ examples:
         - {t: named-entity, id: n1, name: "Teodor"}
         - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past, aspect: perfect}
         - {t: particle, id: p1, event: "@m1", head: Already}
+    - category: scoped
+      note: not yet — the particle over the denial; yet is Still
+      text: "Ottoline has not replied yet."
+      instances:
+        - {t: named-entity, id: n1, name: "Ottoline"}
+        - {t: activity, id: v1, verb: reply, actor: "@n1", tense: present, aspect: perfect}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: particle, id: p1, over: ["@s1"], head: Still}
+    - category: scoped
+      note: still before the negation — the same reading
+      text: "Corvin still does not gamble."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: activity, id: v1, verb: gamble, actor: "@n1", tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: particle, id: p1, over: ["@s1"], head: Still}
+    - category: scoped
+      note: over a denied copular clause — the denial stays the plain one, no state is minted
+      text: "The trench is not straight yet."
+      instances:
+        - {t: witness, id: x1, class: trench, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: straight, form: adjective, tense: present}
+        - {t: negation, id: s1, over: ["@c1"]}
+        - {t: particle, id: p1, over: ["@s1"], head: Still}
+    - category: scoped
+      note: the contrast — again inside the denial, denied with its clause (no second sneezing)
+      text: "Ilse did not sneeze again."
+      instances:
+        - {t: named-entity, id: n1, name: "Ilse"}
+        - {t: activity, id: v1, verb: sneeze, actor: "@n1", tense: past}
+        - {t: particle, id: p1, event: "@v1", head: Again}
+        - {t: negation, id: s1, over: ["@v1"]}
+    - category: abstain
+      text: "Has Wren unpacked yet?"
+      expected: {abstain: true, gap: G02, span: "yet"}                 # yet in a question: no negation for it to stand over

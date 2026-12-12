@@ -221,7 +221,9 @@ relatives:
   parsed with its own template, the noun it modifies filling the role the relative word stands for — the
   subject (the stork that ate the frog: the stork the eater), the object (the lantern that Joost mended: the
   lantern the thing mended) or a prepositional object; the relative word is not an instance and never a
-  mention. The clause keeps its own tense. WHOSE makes the noun the possessor of what follows (the woman whose
+  mention. The clause keeps its own tense, and its own negation or modal: that instance stands over the
+  relative clause's predication alone (the stork that did not fish: the negation over the fishing; the bridge
+  that would have collapsed: Would over the collapsing). WHOSE makes the noun the possessor of what follows (the woman whose
   kettle whistled: the kettle's possessor the woman); WHERE, and in / at / on which, make the noun the place
   of the clause's event (the granary where Femke slept: a location, preposition as written); WHEN makes it what
   the event falls during (the week when Ludo left: a time relation During, the week its reference).
@@ -376,9 +378,9 @@ unmapped:
   keep the instances the templates license and report just that part: an added time, date bound, duration,
   place, manner, amount or tag leaves the event itself true ("was demolished before 1960" still says it
   was demolished). When the rest would NOT follow without the unmapped part, leave the whole claim out
-  and report the whole clause: a negated condition ("unless it rains, Odile sings"), an unencodable quantity
-  ("too much salt"), an exception no template takes ("apart from Joost, the weavers left"). An evaluative adverb
-  ("unfortunately, Marisol left") leaves the clause entailed: keep the clause and report the adverb (G02).
+  and report the whole clause: a permission limited by only if ("Odile may sing only if Marisol waits"), an unencodable quantity
+  ("too much salt"), an exception no template takes ("apart from Joost, the weavers left"). An adverb about the
+  saying ("frankly, Marisol left") leaves the clause entailed: keep the clause and report the adverb (G02).
 - >-
   UNDER A NEGATION, A NO OR FEW GENERALIZATION OR AN ONLY the test turns round: leaving out a part that
   narrows the claim makes the claim STRONGER, and the sentence does not say the stronger thing. "Pieter did not
@@ -388,13 +390,13 @@ unmapped:
   Joost's is closed" does not say that every mill is closed). When such a narrowing part cannot be mapped — a
   phrase on the event (a place, a time, a manner, an amount, a phrase with a preposition no template takes) or
   a word or a clause on a noun that is not a particular thing (woollen blankets → blanket) — report the WHOLE
-  clause, never the part alone. What does not narrow the claim is still reported by itself: an evaluative adverb
-  (sadly), an added example no template takes (grains — barley, rye), a word inside the phrase of a particular thing, a definite, possessed
+  clause, never the part alone. What does not narrow the claim is still reported by itself: an adverb about the
+  saying (frankly), an added example no template takes (grains — barley, rye), a word inside the phrase of a particular thing, a definite, possessed
   or named one ("did not read the June edition" keeps the clause and reports June).
 - >-
   The same rule holds INSIDE a sealed clause (a reported or believed clause, a complement): keep in it what the
-  WHOLE SENTENCE still says without the unmapped part, and report that part ("Henrike said that, sadly, Pieter
-  sold the hatch" still says that Henrike said Pieter sold the hatch: report sadly, G02). Judge it on the whole
+  WHOLE SENTENCE still says without the unmapped part, and report that part ("Henrike said that Pieter sold the
+  hatch very cheaply" still says that Henrike said Pieter sold the hatch cheaply: report very, G02). Judge it on the whole
   sentence, not on the sealed clause alone: after a denial, a doubt or a failure (denied that, doubts that,
   failed to) a smaller clause no longer follows ("Odile denied that Pieter sold the hatch for a song" does not
   say that she denied he sold it), so keep none of it. When none of the sealed clause can be kept, keep the
@@ -418,22 +420,22 @@ unmapped:
 gap_codes:
   G00: anything no template here covers and no other code names
   G01: >-
-    a predicative or adverbial comparative with no stated standard ('prices ended lower', 'this one is
-    better'); before a noun ('a sturdier bracket') the comparative is an ordinary adjective of the noun
+    a comparative as the result of a change ('prices ended lower', 'the lantern grew dimmer') or grading the predicate
+    itself ('trusts Odile less'); a predicative or adverbial one with no stated standard is the comparative template's,
+    and before a noun ('a sturdier bracket') it is an ordinary adjective of the noun
   G02: >-
-    an adverb with no slot: scope or domain (nationally, locally), an evaluation (unfortunately, luckily,
-    sadly), a degree word on a manner adverb or on a class-level statement (laughed very loudly; badgers are
-    very curious)
+    an adverb with no slot: scope or domain (nationally, locally), one about the saying (frankly, honestly),
+    a hope (hopefully), a judgment of a generalization or in a question (sadly, badgers bite), a degree word on
+    a manner adverb or on a class-level statement (laughed very loudly; badgers are very curious)
   G03: >-
     a pronunciation after a name; a tag with nothing to carry it — on an amount, on a bare lemma (Tags after a
     name)
-  G04: >-
-    an irrealis relative clause ('the bridge that would have collapsed'); a lone would-have main clause is the modal's Would
   G05: >-
     a connective at the start of the text with no first clause to relate ('But the vote stood.')
-  G06: a result or outcome infinitive ('woke to find the door open')
-  G07: '''only one N'' — a focus particle on a bare count'
-  G08: an 'unless' or 'if not' conditional, or an 'only if' on a command, a permission or a duty
+  G07: >-
+    only or just on a measured amount ('weighs only 20 kilograms') — the particle says the amount is little; on a count
+    it is the focus template's OnlyCount
+  G08: an 'only if' on a command, a permission or a duty ('Odile may sing only if Marisol waits')
   G10: >-
     the verbatim wording of a quotation (its content is parsed; the wording itself is not kept)
   G11: >-

@@ -96,16 +96,16 @@ NOT_UP = {("act", "clause"), ("adjective-complement", "complement"), ("aspectual
           ("attitude", "question"), ("causative", "complement"), ("communication", "content"),
           ("communication", "question"), ("conditional", "condition"),
           ("conditional", "ranges"), ("conditional-property", "condition"), ("conditional-property", "ranges"),
-          ("control", "complement"), ("counterfactual", "antecedent"), ("counterfactual", "consequent"),
+          ("control", "complement"), ("counterfactual", "antecedent"), ("counterfactual", "consequent"), ("evaluation", "over"),
           ("frequency", "occasion"), ("frequency", "ranges"), ("frequency", "restrictor"), ("generic", "condition"),
           ("generic", "ranges"), ("imperative", "over"), ("modal", "over"), ("negation", "over"), ("norm", "over"),
-          ("oblique", "complement"), ("postmodifier", "complement"), ("psych", "complement"), ("purpose", "aim"),
+          ("oblique", "complement"), ("particle", "over"), ("postmodifier", "complement"), ("psych", "complement"), ("purpose", "aim"),
           ("question", "options"), ("revision", "target"), ("stative-relation", "complement")}
 # the templates whose word lists only describe their noun (never the class a rule ranges over or a comparison class)
 WORD_LISTS = ("witness", "group", "named-entity", "copular", "oblique", "postmodifier", "time")
 # an attachment or a link that only ADDS to what its head states: the rest follows without it (in an upward place) …
 ADDS = {"time", "time-relation", "location", "direction", "manner", "adjunct", "particle", "oblique", "postmodifier", "depictive",
-        "coref", "link", "focus", "purpose", "existential"}
+        "coref", "link", "focus", "purpose", "existential", "evaluation", "duration"}
 # … but not under these heads (an exception, a rate), and not these, which say HOW FAR the claim holds
 QUALIFYING_HEADS = ("Except", "Per")
 QUALIFIES = {"extent", "habitual", "reciprocal", "frequency", "revision"}   # (a revision takes a claim back: it adds nothing)
@@ -235,7 +235,7 @@ class _Reply:
             if spec["type"] == "filler" and spec.get("attaches"):
                 continue                                     # p hangs on it: where it stands is not p's doing
             if t.get("family") == "link" and spec["type"] != "refs":
-                if p.get("t") == "focus" and str(p.get("head")) == "Only":
+                if p.get("t") == "focus" and str(p.get("head")) in ("Only", "OnlyCount"):
                     return False                             # "only" excludes: the test turns round
                 continue                                     # a resolution, a relation between two stated clauses
             if spec["type"] not in ("refs", "list", "filler"):

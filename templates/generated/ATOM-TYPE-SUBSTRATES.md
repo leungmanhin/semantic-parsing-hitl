@@ -2,7 +2,7 @@
 
 Generated from `templates/atom-type-substrates.json` (schema `atom-type-substrates/1`) by `templates/tmpl/gen_substrate.py`, together with `templates/generated/atom-types.metta`. Do not edit by hand; regenerate with `cd templates && python -m tmpl.gen_substrate`.
 
-191 heads in 15 kinds (9 proposed; 191 with a reviewed type declaration so far). `type-def` is the PeTTa declaration emitted for the head; `?` as the output type means the head is not yet reviewed and is absent from the `.metta` file; `%Undefined%` marks a position the head takes but the JSON does not type.
+195 heads in 15 kinds (9 proposed; 195 with a reviewed type declaration so far). `type-def` is the PeTTa declaration emitted for the head; `?` as the output type means the head is not yet reviewed and is absent from the `.metta` file; `%Undefined%` marks a position the head takes but the JSON does not type.
 
 Every atom is carried as a statement (: <proof-name> <atom> <tv>), tv = (STV strength confidence) or another engine truth value. The carrier is not an atom kind: ':' is never type-declared (it is also PeTTa's type-declaration head) and the truth value is declared by the engine, not by this substrate.
 
@@ -380,7 +380,7 @@ type-def: (: Would (-> Proposition Proposition))
 gloss: The conditional mood with its condition unstated ('would', 'would have'): (Would P) — P holds under circumstances the text does not state; nothing under it is asserted. A stated condition makes a Counterfactual; a would seen from a past moment is the Prospective aspect, a past habit Habitual, a wish want / prefer.
 
 
-## particle (8)
+## particle (10)
 
 head: Again
 kind: particle
@@ -410,6 +410,13 @@ type-def: (: Cleft (-> Instance Event Proposition))  ; and 1 more (per arity / p
 gloss: It-cleft / pseudo-cleft focus marker. Filler = the clefted phrase; the backgrounded clause is the asserted prejacent.
 
 
+head: Evaluation
+kind: particle
+arity: 2
+type-def: (: Evaluation (-> Proposition Class Proposition))
+gloss: The speaker's judgment of a fact, by an evaluative sentence adverb (unfortunately, luckily, sadly): (Evaluation P luckily) — P the clause as stated, a denial or a possibility as it stands; the adverb as written. The clause is stated on its own beside it; nothing is derived from the judgment.
+
+
 head: Even
 kind: particle
 arity: 2
@@ -424,11 +431,18 @@ type-def: (: Only (-> Instance Event Proposition))  ; and 1 more (per arity / pe
 gloss: Exclusive focus particle ('only / just / solely'). Filler = the focused constituent: an instance (subject / object focus) or a class lemma (VP / predicate focus); the prejacent is asserted normally; no exclusion rule is emitted (closure-gated).
 
 
+head: OnlyCount
+kind: particle
+arity: 2
+type-def: (: OnlyCount (-> Instance Event Proposition))
+gloss: Exclusive particle on a count ('only three postcards', 'just one badger'). Filler = the counted phrase's referent (a group; a witness for one): no more of its kind took part in the event, whatever else did; the prejacent is asserted normally; no exclusion rule is emitted (closure-gated).
+
+
 head: Pending
 kind: particle
 arity: 1
 type-def: (: Pending (-> Event Proposition))  ; and 1 more (per arity / per union alternative)
-gloss: NPI 'yet' particle: expected but not yet (under negation or a question); the expectation is recorded, never asserted — its own positive atom outside any denial. Renamed from the arity-1 sense of Yet to free Yet for the adversative connective.
+gloss: NPI 'yet' particle: expected but not yet (under negation or a question); the expectation is recorded, never asserted — its own positive atom outside any denial. Renamed from the arity-1 sense of Yet to free Yet for the adversative connective. Not emitted: the catalog writes 'not yet' as still not, (Still (Not P)) (the particle template), as it writes 'either' as Also.
 status: proposed
 
 
@@ -436,10 +450,10 @@ head: Still
 kind: particle
 arity: 1
 type-def: (: Still (-> Event Proposition))  ; and 1 more (per arity / per union alternative)
-gloss: Continuative: the eventuality still holds (positive counterpart of cessation).
+gloss: Continuative: the eventuality still holds (positive counterpart of cessation). Over a denial — still has not left, has not left yet — it holds the denial, (Still (Not P)), which stays stated on its own.
 
 
-## temporal (29)
+## temporal (28)
 
 head: Before
 kind: temporal
@@ -475,13 +489,6 @@ kind: temporal
 arity: 2
 type-def: (: Decade (-> TimeTerm Number Proposition))
 gloss: The decade of a time instance, by its first year: (Decade t 1880) for the 1880s.
-
-
-head: Duration
-kind: temporal
-arity: 2
-type-def: (: Duration (-> Event String Proposition))
-gloss: Licensed duration-adverb slot: the surface adverb lemma on an eventuality. A surface-record-like slot (vague extent); the measured form is (Measure e duration n unit).
 
 
 head: During
@@ -1289,13 +1296,27 @@ type-def: (: permitted (-> Class Class))
 gloss: Builds the reified permission property term from an action; a class-valued term kept nested: (Inheritance visitor (permitted enter)); a class-level prohibition is the same term at strength 0.0.
 
 
-## surface-record (6)
+## surface-record (9)
+
+head: BeforeByPhrase
+kind: surface-record
+arity: 3
+type-def: (: BeforeByPhrase (-> Event Event String Proposition))  ; and 3 more (per arity / per union alternative)
+gloss: Records a vague distance between two ordered eventualities or times ('long', 'shortly', 'just', 'moments'), as written: (BeforeByPhrase a b "long") beside (Before a b) for a long before b. Surface record: a literal string, never decoded; the measured form is (BeforeBy a b n unit). Excluded from the faithful mining view.
+
 
 head: CardinalityPhrase
 kind: surface-record
 arity: 2
 type-def: (: CardinalityPhrase (-> Entity String Proposition))
 gloss: Records a vague count phrase on a group ('several', 'dozens'). Surface record: a literal string; excluded from the faithful mining view.
+
+
+head: Duration
+kind: surface-record
+arity: 2
+type-def: (: Duration (-> Event String Proposition))
+gloss: Records a duration the text gives with no number ('all day', 'years', 'several hours', 'a long time'), as written, on the eventuality that lasts so long (the duration template). Surface record: a literal string, never decoded; the measured form is (Measure e duration n unit). Excluded from the faithful mining view.
 
 
 head: LikelihoodPhrase
@@ -1333,6 +1354,13 @@ kind: surface-record
 arity: 2
 type-def: (: Tag (-> Entity String Proposition))
 gloss: Records a label or a code the text writes right after a referent's name or noun phrase (a ticker, a registry code, a commit hash, a party tag, the letters of an honour), as written. What it stands for is not decoded, and it is not a name of the referent (a name is a Name). Surface record: a literal string; excluded from the faithful mining view.
+
+
+head: TimesPhrase
+kind: surface-record
+arity: 2
+type-def: (: TimesPhrase (-> Event String Proposition))
+gloss: Records a vague count of occurrences ('several', 'a few', 'many'), as written, in the place of a Times count: (TimesPhrase e "many") for many times, and on an occasion's episode inside a rate rule, (TimesPhrase (sk_visit $w) "several") for several times a week. Surface record: a literal string, never decoded. Excluded from the faithful mining view.
 
 
 ## meta (1)

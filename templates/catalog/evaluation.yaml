@@ -1,0 +1,142 @@
+# Template: evaluation  (the speaker's judgment of a fact: "Luckily, Joost cleaned the kettle", "Sadly, the hut is not dry")
+#
+# An evaluative sentence adverb — unfortunately, luckily, sadly, surprisingly, oddly — says what
+# the speaker makes of the clause being so. It takes nothing from the clause and adds nothing to
+# it: the clause is parsed with its own templates and stays stated exactly as it would be without
+# the adverb. The judgment is one more statement, which holds the clause as stated — a denial or
+# a possibility as it stands — with the adverb as written: (Evaluation (And (Member sk_clean_1
+# clean) …) luckily), (Evaluation (Not (Member sk_hut_1 dry)) sadly). It is no commitment to the
+# clause (the hedge template sets a truth value; this sets none) and no manner of the event (the
+# cleaning was not done luckily).
+
+id: evaluation
+family: link
+shape: link
+title: The speaker's judgment of a fact
+status: draft
+
+trigger:
+  construction: >
+    An EVALUATIVE sentence adverb, which says what the speaker makes of the fact the clause
+    states — unfortunately, fortunately, luckily, sadly, regrettably, surprisingly, oddly,
+    strangely, thankfully, tragically — at the start of the clause or set off inside it: it was
+    unfortunate THAT it happened, and the sentence still says that it happened. The clause is
+    parsed with its own template as if the adverb were absent and is stated as usual; this
+    instance names it in `over` and the adverb in `word`. `over` holds the clause AS STATED, by
+    its outermost instance: the predication, or the negation, modal, norm, hedge or appearance
+    verb over it (sadly, the hut is not dry: the negation instance). The judgment stands where
+    its clause stands: inside what somebody said — Henrike said that, sadly, Pieter sold the
+    hatch — the report's `content` lists the sale and this instance. One instance per adverb.
+  surface_forms:
+    - "<ADV>, <clause>"                       # luckily, Joost cleaned the kettle
+    - "<subject>, <ADV>, <V> …"               # the stork, surprisingly, came back
+    - "<clause>, <ADV>"                       # the beam held, fortunately
+  boundary:                   # looks like a judgment of the fact but is not one
+    - >-
+      the same word on the verb — Odile sang sadly, Pieter guessed luckily: how it was done, a
+      manner
+    - >-
+      a word of likelihood or commitment — probably, certainly, clearly, apparently: the hedge
+      template, which sets the clause's truth value
+    - >-
+      hopefully — the speaker's hope, and the sentence does not say that the clause is so: keep
+      nothing of the clause; report the whole clause as unmapped (G02)
+    - >-
+      a word about the saying, not the fact — frankly, honestly: no slot; keep the clause and
+      report the adverb (G02)
+    - >-
+      a judgment of a generalization or a conditional, or in a question — sadly, badgers bite;
+      luckily, if it rains the bazaar moves indoors: no slot holds a rule; keep the rule and
+      report the adverb (G02)
+
+slots:
+  id:   {type: id, required: true, doc: "your label for the judgment (y1, y2 …)"}
+  over: {type: refs, class: Proposition, consumes: false, required: true,
+         doc: "the clause the adverb judges, as stated: the id of its predication, or of the negation, modal, norm, hedge or appearance-verb instance over that predication — two ids when it judges two coordinated clauses together; the clause stays stated on its own"}
+  word: {type: lemma, class: Class, required: true,
+         doc: "the adverb as written, lowercase (unfortunately, luckily, sadly); never the adjective it comes from"}
+
+emits:
+  # a statement that holds the clause, which stays stated beside it (`consumes: false`)
+  - atom: "(Evaluation {over} {word})"
+
+notes:
+  - >-
+    The judged clause is written twice: once as the sentence's own claim, exactly as without the
+    adverb, and once inside the judgment, which is opaque — nothing is derived from it, and the
+    clause's truth value is its own. Over a denial the judgment holds the denial ((Evaluation (Not
+    …) sadly): it is sad that the hut is not dry), so no state is minted for a clause that has no
+    event of its own. A rule has no judgment: its variables would stand in a stored statement.
+  - >-
+    The adverb is the record, as a manner adverb is: no adjective is derived from it (thankfully
+    is not "it is thankful that"), and no holder is minted — the judgment is the sentence's.
+
+depends_on: [activity, copular]
+composes_with: [negation, modal, attitude]
+
+examples:
+  shown:
+    - category: positive
+      text: "Luckily, Joost cleaned the kettle."
+      instances:
+        - {t: named-entity, id: n1, name: "Joost", span: "Joost"}
+        - {t: witness, id: x1, class: kettle, definite: true, span: "the kettle"}
+        - {t: activity, id: v1, verb: clean, actor: "@n1", patient: "@x1", tense: past, span: "Joost cleaned the kettle"}
+        - {t: evaluation, id: y1, over: ["@v1"], word: luckily, span: "Luckily"}
+    - category: scoped
+      text: "Sadly, the hut is not dry."
+      instances:
+        - {t: witness, id: x1, class: hut, definite: true, span: "the hut"}
+        - {t: copular, id: c1, subject: "@x1", predicate: dry, form: adjective, tense: present, span: "the hut is not dry"}
+        - {t: negation, id: s1, over: ["@c1"], span: "is not"}
+        - {t: evaluation, id: y1, over: ["@s1"], word: sadly, span: "Sadly"}
+  held_out:                  # tests; never rendered into the prompt
+    - category: positive
+      note: a judgment of a verbal clause — the clause stated as without the adverb
+      text: "Unfortunately, Yusra left."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: motion, id: m1, verb: leave, mover: "@n1", tense: past}
+        - {t: evaluation, id: y1, over: ["@m1"], word: unfortunately}
+    - category: positive
+      note: of a copular clause — no state is minted for it
+      text: "Fortunately, the thermos is intact."
+      instances:
+        - {t: witness, id: x1, class: thermos, definite: true}
+        - {t: copular, id: c1, subject: "@x1", predicate: intact, form: adjective, tense: present}
+        - {t: evaluation, id: y1, over: ["@c1"], word: fortunately}
+    - category: positive
+      note: set off inside the clause
+      text: "The ferret, surprisingly, purred."
+      instances:
+        - {t: witness, id: x1, class: ferret, definite: true}
+        - {t: activity, id: v1, verb: purr, actor: "@x1", tense: past}
+        - {t: evaluation, id: y1, over: ["@v1"], word: surprisingly}
+    - category: scoped
+      note: over a denial — the judgment names the negation and holds the denial
+      text: "Sadly, Ines did not skate."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: activity, id: v1, verb: skate, actor: "@n1", tense: past}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: evaluation, id: y1, over: ["@s1"], word: sadly}
+    - category: scoped
+      note: over an ability — the judgment names the modal
+      text: "Luckily, Corvin can juggle."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: activity, id: v1, verb: juggle, actor: "@n1", tense: present}
+        - {t: modal, id: s1, over: ["@v1"], head: Can, surface: can}
+        - {t: evaluation, id: y1, over: ["@s1"], word: luckily}
+    - category: abstain
+      text: "Wren nodded sadly."
+      expected: {abstain: true, template: manner}                     # on the verb: how she nodded
+    - category: abstain
+      text: "Frankly, Bram overslept."
+      expected: {abstain: true, gap: G02, span: "Frankly"}            # about the saying, not the fact
+    - category: abstain
+      text: "Hopefully, the heron fled."
+      expected: {abstain: true, gap: G02, span: "Hopefully, the heron fled"}   # a hope: the sentence does not say that it fled
+    - category: abstain
+      text: "Sadly, herons stumble."
+      expected: {abstain: true, gap: G02, span: "Sadly"}              # a judgment of a generalization: the rule kept, the adverb reported

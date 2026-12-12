@@ -470,6 +470,7 @@ def block_records(sentences: list[dict], catalog: dict | None = None, reference_
             reported = rec["unmapped"] + [{"span": span, "left_out": True} for x in left for span in x["spans"]]
             rec["findings"] += _lints({**s, "instances": kept}, {**rec, "unmapped": reported}, catalog_k, accepted)
             rec["findings"] += V.unstated_lints([i for i in em.get("unstated") or [] if i not in unstated_before], prefix)
+            rec["findings"] += V.link_lints(em.get("records"), kept)   # read on the whole prefix: the link names an earlier thing
             unstated_before |= set(em.get("unstated") or [])
             dropped = [d for d in em.get("dropped_truth") or [] if (d["inst"], d["holder"]) not in dropped_before]
             rec["findings"] += V.truth_lints(dropped, prefix)

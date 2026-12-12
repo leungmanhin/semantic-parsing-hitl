@@ -74,13 +74,16 @@ trigger:
   boundary:                   # looks like the time of an event but is not one
     - >-
       a relation with no measured distance — before the inspection, after noon, until noon, since
-      May, by Monday, during the session, while Marisol sang: a time relation
+      May, by Monday, during the session, while Marisol sang: a time relation; a vague distance
+      before its connective — long before the inspection, immediately after the session — is that
+      relation's own (its distance), not a named time
     - >-
       a frequency or a schedule — every day, every morning, on Sundays as a habit, twice a week:
       a frequency (a period of one unit is a range over its class, not a time instance); a clock
       time or a date beside it — at noon every day — is a time instance on the event
     - >-
-      a duration — for six hours, lasted two days: the measure template, not a time
+      a duration — for six hours, lasted two days: the measure template, not a time; with no
+      number — all day, for years: the duration template
     - >-
       an era — the Victorian era, in his generation: no slot yet; reported as unmapped (a decade
       or a century has its slot: in the 1880s, in the 18th century)
@@ -841,7 +844,7 @@ examples:
         - {t: negation, id: s1, over: ["@c1"]}
     - category: abstain
       text: "Ines left immediately after the audit."
-      expected: {abstain: true, gap: G02, span: "immediately"}        # a vague distance beside a time relation (its boundary)
+      expected: {abstain: true, template: time-relation}              # a vague distance beside a time relation: that relation's distance
     - category: abstain
       text: "Yusra has since moved."
       expected: {abstain: true, gap: G02, span: "since"}              # since with nothing after it: outside the list, reported

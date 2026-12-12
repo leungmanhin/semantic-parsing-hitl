@@ -37,7 +37,8 @@ trigger:
     month, year; morning, night; sunday, monday; and `occasion` for an adverb with no stated
     period), the clause is parsed with its own template, and this instance names the range in
     `occasion` and the predication in `over`, with `every: 1` for a period, `times` for a rate
-    (the count in each occasion: twice a week → 2 with a range over week) or `level` for the
+    (the count in each occasion: twice a week → 2 with a range over week; a vague count as
+    written in `quantity` instead: several times a week → several) or `level` for the
     adverb; a generic subject or object (badgers often bite, every badger sleeps every night) is
     a range listed in `ranges`, and no generic instance is written. Two cases take their
     restrictor from the sentence instead of an occasion range. (1b) An ADVERB ON A CLAUSE WITH AN
@@ -52,8 +53,9 @@ trigger:
     clause, and `every: 1` again for a bare "when" clause read as a generalization. (2) A PATTERN
     RECORDED ON
     THE EVENT: a period of more than one unit (every two weeks, every other day, every three
-    years) or a bare count of occurrences (once, twice, three times): the clause's predication is
-    named in `event` with `every` and `unit`, or with `times`. One instance per frequency
+    years) or a bare count of occurrences (once, twice, three times; many times): the clause's
+    predication is named in `event` with `every` and `unit`, or with `times` (a vague count with
+    `quantity`). One instance per frequency
     expression; a clock time, a date or a place beside it (at noon every day) is an attachment
     on the event as always, rendered inside the rule.
   surface_forms:
@@ -67,6 +69,7 @@ trigger:
     - "<clause> once / twice / <n> times a / per <unit>"       # visits the bazaar twice a week: a range over week; times: 2
     - "<clause> every <n> <units> / every other <unit>"        # visits every two weeks: event, every: 2, unit: week
     - "<clause> once / twice / <n> times"                      # knocked twice: event, times: 2
+    - "<clause> several / a few / many times [a / per <unit>]"   # several times a week: a range over week, quantity: several; knocked many times: event, quantity: many
   boundary:                   # looks like a frequency but is not one
     - >-
       a quantifier on a non-temporal noun with no frequency — every badger slept, most students
@@ -80,10 +83,9 @@ trigger:
       again, still, already, yet — laughed again, still waits: an aspectual particle, a
       presupposition about an earlier state, not how often
     - >-
-      a duration — for six hours: how long, the measure template; a vague one — all day, for
-      years: no slot anywhere; report
-      the phrase as unmapped; how long the habit itself held — twice a week for three years: no slot
-      yet either, that phrase reported and the frequency kept
+      a duration — for six hours, all day, for years: how long, the measure template with a
+      number, the duration template with none; how long the habit itself held — twice a week for
+      three years: no slot yet, that phrase reported and the frequency kept
     - >-
       an if-clause — if the bell rings, the badger hides: the conditional template; a stative
       when-clause — the barrow is brittle when cold — is a condition there too, not a frequency
@@ -96,9 +98,6 @@ trigger:
     - >-
       once meaning formerly — Odile once lived in Brackenford: a vague past time, not one
       occurrence; the time template's named time once
-    - >-
-      a vague count — several times a week, a few times a year, many times: no number to
-      record; report the phrase as unmapped
     - >-
       a rate per something that is not a time — one per person, twice per visit: a
       distribution, no slot here; report the phrase as unmapped
@@ -122,6 +121,8 @@ slots:
              doc: "the period as a number of units: 1 with occasion (every day, every morning, on Sundays, daily, annually) and for whenever / every time / each time with restrictor; the stated number with event (every two weeks → 2, every other day → 2, with unit)"}
   times:    {type: number, required: false,
              doc: "a count of occurrences — twice → 2, once → 1, three times → 3: with over, the count in each occasion of the range (twice a week → 2 with a range over week; once a year → 1 with a range over year); with event, a bare count (knocked twice)"}
+  quantity: {type: string, required: false,
+             doc: "a vague count of occurrences in the place of times, as written, lowercase, without the word times (several times a week → several; a few times a year → a few; many times → many; dozens of times → dozens): with over or with event, as times"}
   unit:     {type: lemma, class: Class, required: false,
              doc: "with event only: the time unit of a numeric period, singular and lowercase (every two weeks → week, every other day → day); with over the occasion range carries the class, so leave it empty"}
   level:    {type: lemma, class: Level, required: false,
@@ -129,7 +130,7 @@ slots:
   word:     {type: string, required: false,
              doc: "the frequency expression as written (every morning, on Sundays, daily, twice a week, often); recorded, not rendered"}
 
-one_of: [[occasion, restrictor, event], [every, times, level]]
+one_of: [[occasion, restrictor, event], [every, times, level, quantity]]
 
 truth:
   strength:                    # a weak norm under the frequency 0.7; else the quantifier over occasions: the adverb's dial, else a norm 1.0, else a graded class range, else every
@@ -157,6 +158,9 @@ emits:
   - atom: "(Times {over} {times})"                       # a rate: the count in each occasion, on that occasion's episode
     within: over
     if_filled: times
+  - atom: "(TimesPhrase {over} \"{quantity}\")"          # a vague rate: the count phrase as written, in the count's place
+    within: over
+    if_filled: quantity
   # the rule over the clause's own events: the predication is the restrictor, its attachments the scope
   - atom: "(Implication {restrictor|own} {restrictor|attachments})"
     if_filled: restrictor
@@ -183,6 +187,10 @@ emits:
   - atom: "(Times {event} {times})"
     if_filled: event
     when: "times"
+    stv: [1.0, 0.99]
+  - atom: "(TimesPhrase {event} \"{quantity}\")"         # a vague bare count: many times
+    if_filled: event
+    when: "quantity"
     stv: [1.0, 0.99]
 
 notes:
@@ -235,6 +243,11 @@ notes:
     obligation, as a stated member instantiates a class norm. The rule's strength is the norm's
     force first (a weak should 0.7, on the one dial), else the frequency word's proportion, else
     the norm's 1.0; its confidence the norm's 0.99.
+  - >-
+    A vague count keeps its words in the count's place, a surface record: several times a week is
+    the rule over the weeks with (TimesPhrase (sk_visit $w) "several") on each week's episode,
+    many times is (TimesPhrase e "many") on the event. The phrase is a literal string, never
+    decoded into a number; the rule's strength is as with a number.
 
 depends_on: [range, time, activity]
 composes_with: [negation, modal, norm, time, location]
@@ -289,7 +302,7 @@ examples:
       expected: {abstain: true, template: generic}                    # a quantifier over a class, no frequency
     - category: abstain
       text: "Odile waited all day."
-      expected: {abstain: true, gap: G00, span: "all day"}            # a duration
+      expected: {abstain: true, template: duration}                   # a duration with no number
 
   held_out:                  # tests; never rendered into the prompt
     - category: positive
@@ -550,3 +563,20 @@ examples:
         - {t: named-entity, id: n1, name: "Corvin"}
         - {t: activity, id: v1, verb: photograph, actor: "@n1", patient: "@x1", tense: present}
         - {t: frequency, id: f1, restrictor: ["@m1"], over: ["@v1"], every: 1, word: Whenever}
+    # a vague count in the place of the number: `quantity`
+    - category: positive
+      note: a vague rate — the rule over the years, the count phrase as written on each year's episode
+      text: "Corvin mows the meadow several times a year."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: witness, id: x1, class: meadow, definite: true}
+        - {t: activity, id: v1, verb: mow, actor: "@n1", patient: "@x1", tense: present}
+        - {t: range, id: q1, class: year}
+        - {t: frequency, id: f1, occasion: ["@q1"], over: ["@v1"], quantity: "several", word: "several times a year"}
+    - category: positive
+      note: a vague bare count — the phrase on the event
+      text: "Ines coughed many times."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: activity, id: v1, verb: cough, actor: "@n1", tense: past}
+        - {t: frequency, id: f1, event: "@v1", quantity: "many", word: "many times"}

@@ -11,7 +11,10 @@
 # is wrapped by its tense, (Past (More …)), and takes a negation or a modal over it. Anchored by
 # a time, a duration, a time relation, a link or a focus, the comparison gains, from the program,
 # the state of the ordering holding — (Holds sk_tall_1 (More tall sk_yusra_1 sk_lamine_1)) — and
-# the attachment hangs on it, as on a copular clause.
+# the attachment hangs on it, as on a copular clause. With no stated standard (the bracket is
+# sturdier) the standard slot stays empty and the program writes the comparison against an unknown
+# of that comparison's own, (More sturdy sk_bracket_1 sk_standard_1); what the reader takes the
+# standard to be is a coreference link beside it, at its certainty.
 
 id: comparative
 family: predication
@@ -20,7 +23,7 @@ title: A comparison of two things on a scale
 
 trigger:
   construction: >
-    A comparison with a STATED standard: X is ADJ-er / more ADJ / less ADJ than Y; X is as ADJ as
+    A comparison on a scale: X is ADJ-er / more ADJ / less ADJ than Y; X is as ADJ as
     Y; X is N units ADJ-er than Y; X is twice / half / N times as ADJ as Y; and the adverbial
     form, X Vs ADV-er / more ADV than Y. The two sides are referents — a name, a witness, or a
     bare lemma for a non-specific or a class-level standard (smaller than a cat; marble is harder
@@ -43,6 +46,13 @@ trigger:
     duration, a time relation, a link or a focus on a copular comparison names this instance as
     its event, as it would a copular predication, and the program mints the state of the ordering
     holding.
+    WITH NO STATED STANDARD — the hut is colder, this one is better, Pieter ran faster — the
+    comparison is the same instance with `standard` left EMPTY: the
+    program gives it an unknown standard of its own, and nothing more is said of that standard.
+    When the text makes plain what the comparison is against — usually a thing or an event an
+    earlier sentence tells of (The barrow is long. The beam is longer: the barrow) — name it in
+    `standard_understood` with `standard_certainty`, as for a coreference link: the comparison
+    keeps its unknown standard and the link stands beside it.
   surface_forms:
     - "<X> is ADJ-er / more ADJ than <Y>"                  # Odile is older than Henrike: relation more
     - "<X> is less ADJ than <Y>"                           # Henrike is less patient than Odile: relation less, the pair swapped
@@ -51,6 +61,7 @@ trigger:
     - "<X> is twice / half / <n> times as ADJ as <Y>"      # Odile is twice as tall as Henrike: factor 2
     - "<X> Vs ADV-er / more ADV than <Y>"                  # Marisol swims faster than Odile: two events, scale fast
     - "<class> is ADJ-er than <class>"                     # marble is harder than chalk: bare lemmas, classes true
+    - "<X> is ADJ-er.  <X> Vs ADV-er."                     # the hut is colder; Pieter ran faster: no standard stated — `standard` empty
   boundary:                   # looks like a comparison but is not one
     - >-
       a comparison against a number — taller than 2 metres, more than 150 metres long, weighs
@@ -62,11 +73,11 @@ trigger:
       a bigger barn: an ordinary adjective of the noun, kept as written (sturdier) among the
       witness's properties; no comparison
     - >-
-      a predicative or adverbial comparative with no stated standard — prices ended lower, this
-      one is better, Pieter ran faster: nothing fills the standard; the rest of the clause is
-      parsed and the comparative reported as unmapped (G01). Where the comparative grades the
-      predicate itself and not how an event went (trusts Odile less, enjoys the bazaar more),
-      the clause without it says what the sentence does not: report the clause whole (G01)
+      a comparative as the RESULT of a change, or one that grades the predicate itself — prices
+      ended lower, the lantern grew dimmer; trusts Odile less, enjoys the bazaar more: no slot holds
+      the comparison there, with or without a standard. For a change, parse the rest of the
+      clause and report the comparative as unmapped (G01); where it grades the predicate, the
+      clause without it says what the sentence does not: report the clause whole (G01)
     - >-
       a superlative or an ordinal — the tallest weaver, one of the oldest orchards, the third
       climber: the superlative template
@@ -98,8 +109,8 @@ slots:
   id:       {type: id, required: true, doc: "your label for the comparison (c1, c2 …)"}
   subject:  {type: filler, class: Class, required: true, as_state: true,
              doc: "the side that is compared: the subject's referent id (a name, a witness), or the clause's event for an adverbial comparison (its place or copular predication when the clause is no event), or a bare lemma for a class (marble)"}
-  standard: {type: filler, class: Class, required: true, as_state: true, staged_by: standard_tense,
-             doc: "the than-phrase or as-phrase: a referent id, the elliptical second event for an adverbial comparison (the second place or copular predication when the clause is no event), or a bare lemma for a non-specific or a class-level standard (smaller than a cat; harder than chalk)"}
+  standard: {type: filler, class: Class, required: false, as_state: true, staged_by: standard_tense, when_empty: {stem: standard, like: subject},
+             doc: "the than-phrase or as-phrase: a referent id, the elliptical second event for an adverbial comparison (the second place or copular predication when the clause is no event), or a bare lemma for a non-specific or a class-level standard (smaller than a cat; harder than chalk). EMPTY when the text states no standard (the hut is colder; Pieter ran faster): the program then gives the comparison an unknown standard of its own"}
   scale:    {type: lemma, class: Class, required: true,
              doc: "the adjective or adverb lemmatized to its base form (taller → tall, more careful → careful, faster → fast, more loudly → loud, better → good, worse → bad); the pole as written, never its opposite (shorter → short)"}
   relation: {type: enum, values: [more, less, as], required: true,
@@ -111,8 +122,12 @@ slots:
              doc: "true when both sides are classes, a kind-level comparison (marble is harder than chalk; badgers are faster than storks); absent otherwise"}
   tense:    {type: enum, values: [past, present, future], required: false, default: present,
              doc: "the copular clause's tense (is / was / will be taller); omit for an adverbial comparison, whose events carry the tense"}
-  standard_tense: {type: enum, class: Class, values: [past, present, future], required: false,
+  standard_tense: {type: enum, class: Class, values: [past, present, future], required: false, only_when: "standard",
              doc: "only for a copular comparison whose standard has a clause of its own in ANOTHER tense than the comparison's (is taller than Marisol was → past; was taller than Marisol is → present): the standard as it was, is or will be then; absent when the tenses agree or no second clause is written"}
+  standard_understood: {type: filler, class: Instance, required: false, only_when: "not standard and standard_certainty",
+             doc: "only when `standard` is empty and the text makes plain what the comparison is against: that thing's referent id, or that event's for an adverbial comparison — in a text of several sentences usually an earlier sentence's (@s1.x1). An id only: a kind (than storks in general) is not linked. Never the subject itself, and never a thing a rule binds. The comparison keeps its unknown standard; this is the link beside it"}
+  standard_certainty: {type: enum, values: [certain, likely, unsure, unlikely], required: false, only_when: "standard_understood",
+             doc: "with standard_understood: how sure the text makes it, as for a coreference link — certain when nothing else could be meant, likely when one reading fits clearly better than another, unsure when the text leaves it open"}
 
 truth:
   strength:                    # an individual comparison is a fact; a class-level one is a bare generalization
@@ -174,6 +189,14 @@ emits:
   - atom: "(Future (TimesAs {scale} {subject} {standard} {factor}))"
     if_filled: factor
     when: "tense == future"
+  # a standard the text leaves out, as the reader understands it: a coreference link beside the
+  # comparison, at the strength of its certainty and at the top level whatever scope the comparison
+  # sits in (the reader's resolution is no part of what is denied or supposed); the comparison
+  # itself keeps its unknown standard
+  - atom: "(Coref {standard} {standard_understood})"
+    if_filled: standard_understood
+    project: true
+    truth: {strength: [{slot: standard_certainty, values: {certain: 0.99, likely: 0.8, unsure: 0.5, unlikely: 0.2}}], confidence: [0.9]}
   # an anchored comparison: the state of the ordering holding, minted only when something
   # attaches to this instance (a time, a duration, a relation, a link, a focus); the one atom
   # the comparison emits, inside Holds, the clause's tense beside it
@@ -227,6 +250,20 @@ notes:
     Lamine's: a second event with the same verb and the standard as its actor, a predication of
     its own, and the comparison holds between the two events. "Smaller than a cat" compares with
     the class, a bare lemma; "than the cat" with the witness.
+  - >-
+    A standard the text does not state is not the parser's to supply, any more than a pronoun's
+    referent is: with `standard` empty the program writes the comparison against an unknown of
+    that comparison's own — (More cold sk_hut_1 sk_standard_1) — never one shared by two
+    comparisons (More is transitive: a shared unknown would order the two subjects). What the
+    reader takes the standard to be is the link (Coref sk_standard_1 sk_barrow_1) beside it, at
+    the strength of `standard_certainty` (0.99 / 0.8 / 0.5 / 0.2 at confidence 0.9, the
+    coreference dial) and at the top level whatever scope the comparison sits in; the seeded link
+    rules then carry the comparison onto the antecedent, and a consumer that drops the link keeps
+    exactly what the text said. In a question the unknown is a variable (any standard answers)
+    and the link a resolution, as a pronoun's. The validator reports a link to the comparison's
+    own subject (`standard-is-subject`) and one to a thing that only a rule binds
+    (`standard-bound-by-rule`); inside a rule the unknown is one constant, as an unlinked
+    pronoun is.
   - >-
     An anchored comparison — Yusra was taller than Lamine until 2019, only the beam is longer
     than the ladder — keeps its flat atom and gains, from the program, the state of the ordering
@@ -297,7 +334,7 @@ examples:
       expected: {abstain: true, template: witness}                    # before a noun: the adjective as written, no comparison
     - category: abstain
       text: "Prices ended lower."
-      expected: {abstain: true, gap: G01, span: "lower"}              # predicative, no stated standard
+      expected: {abstain: true, gap: G01, span: "lower"}              # the state a change ends in: no slot holds a comparison there
 
   held_out:                  # tests; never rendered into the prompt
     - category: abstain
@@ -418,9 +455,12 @@ examples:
     - category: abstain
       text: "The stew is too hot."
       expected: {abstain: true, template: degree}                     # a degree, no standard
-    - category: abstain
+    - category: positive
+      note: no stated standard — `standard` empty, the comparison against an unknown standard of its own
       text: "The bracket is sturdier."
-      expected: {abstain: true, gap: G01, span: "sturdier"}           # no stated standard
+      instances:
+        - {t: witness, id: x1, class: bracket, definite: true}
+        - {t: comparative, id: c1, subject: "@x1", scale: sturdy, relation: more, tense: present}
     - category: abstain
       text: "Teodor has more quilts than Yusra."
       expected: {abstain: true, gap: G00, span: "more quilts than Yusra"}   # a comparison of quantities
@@ -471,9 +511,13 @@ examples:
         - {t: activity, id: v2, verb: swim, actor: "@n2", tense: past}
         - {t: comparative, id: c1, subject: "@v1", standard: "@v2", scale: far, relation: more}
         - {t: negation, id: s1, over: ["@v1", "@c1"]}
-    - category: abstain
+    - category: positive
+      note: an adverbial comparative with no stated standard — the swimming against an unknown standard
       text: "Teodor swam farther."
-      expected: {abstain: true, gap: G01, span: "farther"}            # an adverbial comparative with no standard
+      instances:
+        - {t: named-entity, id: n1, name: "Teodor"}
+        - {t: activity, id: v1, verb: swim, actor: "@n1", tense: past}
+        - {t: comparative, id: c1, subject: "@v1", scale: far, relation: more}
     - category: positive
       note: a clause that is no event — the two place predications are the sides, the states of their holding compared
       text: "Ottoline had been in Aldmoor longer than Teodor."
@@ -504,3 +548,36 @@ examples:
         - {t: locative, id: l2, thing: "@n2", place: "@x1", head: LocatedIn, preposition: in, tense: past}
         - {t: comparative, id: c1, subject: "@l1", standard: "@l2", scale: long, relation: more}
         - {t: negation, id: s1, over: ["@l1", "@c1"]}
+    - category: positive
+      note: less with no stated standard — the unknown standard is the greater side
+      text: "The quilt is less thick."
+      instances:
+        - {t: witness, id: x1, class: quilt, definite: true}
+        - {t: comparative, id: c1, subject: "@x1", scale: thick, relation: less, tense: present}
+    - category: positive
+      note: a measured gap with no stated standard
+      text: "The trench is three inches broader."
+      instances:
+        - {t: witness, id: x1, class: trench, definite: true}
+        - {t: comparative, id: c1, subject: "@x1", scale: broad, relation: more, gap: 3, unit: inch, tense: present}
+    - category: scoped
+      note: a denied comparison with no stated standard — the denial over the comparison, its unknown standard inside
+      text: "The farmer was not blunter."
+      instances:
+        - {t: witness, id: x1, class: farmer, definite: true}
+        - {t: comparative, id: c1, subject: "@x1", scale: blunt, relation: more, tense: past}
+        - {t: negation, id: s1, over: ["@c1"]}
+    - category: positive
+      note: read after a context — the standard the reader understands is the earlier thing, a link beside the comparison
+      context:
+        - text: "The loom is rusty."
+          instances:
+            - {t: witness, id: x1, class: loom, definite: true}
+            - {t: copular, id: c1, subject: "@x1", predicate: rusty, form: adjective, tense: present}
+      text: "The spindle is rustier."
+      instances:
+        - {t: witness, id: x1, class: spindle, definite: true}
+        - {t: comparative, id: c1, subject: "@x1", scale: rusty, relation: more, tense: present, standard_understood: "@s1.x1", standard_certainty: certain}
+    - category: abstain
+      text: "The fence got shabbier."
+      expected: {abstain: true, gap: G01, span: "shabbier"}              # the result of a change: no slot holds a comparison there

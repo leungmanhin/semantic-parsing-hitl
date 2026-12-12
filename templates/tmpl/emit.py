@@ -33,7 +33,9 @@ slot values with ``slot == value`` / ``slot != value`` clauses joined by ``and``
 list of the template's ``lexicon`` (a fact about the words, applied here, never judged by the
 parser), ``project: true`` emits the shape
 at the top level whatever scope the instance sits in (a presupposition projects through
-negation), ``if_stative`` / ``unless_stative: <refs slot>`` emit the shape only when every instance
+negation), ``resolves: <slot>`` on such a shape makes it the resolution of a slot that holds a word (the unit a
+measure leaves out): a question is asked with the shape's ``if_filled`` word in that slot, at the shape's strength
+(``tmpl.query``; the emitter itself does nothing with the key), ``if_stative`` / ``unless_stative: <refs slot>`` emit the shape only when every instance
 the slot names is (or is not) a STATE predication — a template that mints its state on demand: a
 copular, a locative, a degree … (a continuation of a state, remained closed, is marked apart from a
 phase of an action, kept reading) —, and ``within: <refs slot>`` renders the shape INSIDE that slot's bundle, under the
@@ -53,6 +55,22 @@ clause, where the clause's place, time or manner says WHICH events the rule is a
 every bundle but ``|own`` and ``|attachments`` — what the attachments bring in (a time of their
 own, an indefinite place or instrument) is a variable like an indefinite participant: a singing
 in a barn is a singing in any barn; a name, a definite and a named time stay constants.
+
+A denied condition.  With ``through_denial: true`` on such a slot, a DENIAL the slot names — an instance whose shape
+is ``(Not {slot})``: if Yusra does not sing, unless Yusra sings — stays where it is, and the clauses it denies are
+the slot's variable clauses in its place: the denied event is ``$e`` inside the ``Not``, an indefinite that the
+denial alone mentions is a variable there as well (does not sing in a barn: no singing in any barn), and the
+consequence is a function of the event as in the positive rule — ``(Implication (Not (And (Member $e sing) (Agent $e
+sk_yusra_1))) (And (Member (sk_leave $e) leave) (Agent (sk_leave $e) sk_lamine_1)))``, the premise that a stated denial
+of such a clause meets. An indefinite of the denied clause that the rule mentions again (if a ferret does not eat,
+Wren feeds it) is homed in the rule: its own statement stands in the condition beside the ``Not``, not under it. A
+denial seals its clause's tense among the denied parts (did not sing: ``(Past sk_sing_1)``), so a denied clause that
+leaves its tense open — the present — is written once more for each tense the slot lists (``denied_tenses: [past,
+future]``): one more rule of the same record with the denied clause in that tense and everything else as written; a
+variant that reads like a rule already written is not written twice. A denied state has no state to bind: it is the
+flat atom under the ``Not`` in every rule of the record, and it takes no other tense. ``denial_when`` on the slot is a
+condition on the instance's own slots under which the slot must name a denial (``word == unless``): a reply that
+records the word and names the clause itself would be read as the opposite rule, and is refused with that reason.
 
 Alternatives.  A ``refs`` slot with ``alternatives: true`` lists ALTERNATIVES (… or …): each instance it names is a
 bundle of its own, never one conjunction with the others, and ``{slot|apart}`` renders one term per alternative,
@@ -149,7 +167,10 @@ Symbols.  A template that ``mints`` a symbol says its class and how it is named:
 ``symbol: name`` derives the symbol from the ``name`` slot (``"Ilse Varga"`` -> ``ilse_varga``,
 duplicates numbered), otherwise a witness ``sk_<stem>_<n>`` whose stem is the ``stem`` slot's value, or the
 ``literal`` word (``literal: group`` -> ``sk_group_n``), else ``verb``, else ``kind``, else the
-template id, numbered per stem in instance order.
+template id, numbered per stem in instance order.  A filler slot with ``when_empty: {stem, like}`` that an
+instance leaves empty is filled by the program with an unknown of that instance's own, ``sk_<stem>_<n>`` (a
+comparison with no stated standard: ``sk_standard_1``), declared with the kind of the ``like`` slot's filler; it is
+no instance's symbol, so nothing can name it, and ``unknowns`` maps ``(instance, slot)`` to it.
 
 Homes.  An instance's own atoms are emitted at the top level unless every instance that
 mentions it sits inside one scope; then they are emitted inside that scope (an indefinite
@@ -465,6 +486,8 @@ class _Emitter:
         self.mod_pick: dict = {}                         # (instance, slot) -> the one modifier a pass renders
         self.antecedent: dict = {}                       # a mention's symbol -> its certain antecedent's
         self.state_mode = 0                             # > 0 while a `states: true` shape renders: on-demand predications are state binders / state functions
+        self.retensed: dict[str, str] = {}              # while a rule is written once more in a tense (denied_tenses): a denied clause -> that tense
+        self._denied_flat: set | None = None            # the flat predications a rule's through_denial slot denies (denied_flat)
         self.item, self.cat = item, catalog
         self.insts = [dict(r) if isinstance(r, dict) else r for r in (item.get("instances") or [])]   # never mutate the caller's records
         self.by_id = {r["id"]: r for r in self.insts if "id" in r}
@@ -695,6 +718,10 @@ class _Emitter:
                 problems.at = {**piece, "slot": sname}
                 if spec.get("only_when") and v not in (None, "", []) and not holds(spec["only_when"], r, self.lexicon_of(r, t)):
                     problems.append(f"{where}: {sname} is filled only when {spec['only_when']}")
+                if spec.get("denial_when") and isinstance(v, list) and holds(str(spec["denial_when"]), r, self.lexicon_of(r, t)) and not any(
+                        is_ref(x) and self.denied_by(x[1:]) is not None for x in v):
+                    problems.append(f"{where}: {sname} names a negation when {spec['denial_when']} — the negation instance over the "
+                                    f"clause, never the clause itself")
                 rh = spec.get("restriction_head")                 # a phrase that narrows a class: its noun here, its head there
                 if rh and (v in (None, "")) != (r.get(rh) in (None, "")):
                     problems.append(f"{where}: {sname} and {rh} are the noun and the head of one phrase: both are filled, or neither")
@@ -820,6 +847,60 @@ class _Emitter:
                 if sp["type"] == "refs" and (sp.get("as_variable") or sp.get("state_variable"))
                 for x in (r.get(sn) or []) if is_ref(x) and x[1:] in self.by_id and self.is_on_demand(x[1:])]
 
+    def denied_by(self, iid: str) -> list[str] | None:
+        """The instances a DENIAL denies — an instance whose own shape is ``(Not {slot})`` over a refs slot: the ids
+        that slot names. ``None`` for any other instance."""
+        r = self.by_id.get(iid)
+        if r is None:
+            return None
+        t = self.cat.get(r.get("t")) or {}             # (an instance of no template is no denial)
+        for e in t.get("emits") or []:
+            m = re.fullmatch(r"\(Not \{([a-z_0-9]+)\}\)", str(e.get("atom") or "").strip())
+            if m and ((t.get("slots") or {}).get(m.group(1)) or {}).get("type") == "refs":
+                return [x[1:] for x in r.get(m.group(1)) or [] if is_ref(x)]
+        return None
+
+    def condition_clauses(self, scope_iid: str, sname: str) -> list[tuple[str, str | None]]:
+        """The clauses a rule's variable slot stands for, each with the denial it is read through (or ``None``): the
+        instances the slot names and — on a ``through_denial`` slot — in the place of a denial it names, the clauses
+        that denial denies (if Yusra does not sing: the singing)."""
+        inst = self.by_id[scope_iid]
+        sp = self.cat[inst["t"]]["slots"][sname]
+        out: list[tuple[str, str | None]] = []
+        for ref in inst.get(sname) or []:
+            if not is_ref(ref):
+                continue
+            denied = self.denied_by(ref[1:]) if sp.get("through_denial") else None
+            if denied is None:
+                out.append((ref[1:], None))
+            else:
+                out.extend((d, ref[1:]) for d in denied)
+        return out
+
+    def open_denied(self, iid: str) -> dict[str, list[str]]:
+        """``{denied clause: the tenses it is written in once more}`` for a rule instance: the events its
+        ``through_denial`` slots deny whose clause leaves the tense open (the present), each with the slot's
+        ``denied_tenses``. A denied state takes none."""
+        r = self.by_id[iid]
+        out: dict[str, list[str]] = {}
+        for sname, sp in (self.cat[r["t"]].get("slots") or {}).items():
+            if sp["type"] == "refs" and sp.get("through_denial") and sp.get("denied_tenses"):
+                for rid, denial in self.condition_clauses(iid, sname):
+                    if denial is not None and rid in self.sym and str(self.by_id[rid].get("tense") or "present") == "present":
+                        out[rid] = list(sp["denied_tenses"])
+        return out
+
+    def denied_flat(self) -> set:
+        """The flat predications (a state that no Event filler names: no symbol) that a rule's ``through_denial`` slot
+        denies. Under the ``Not`` they are the flat atom in every rule of the record — in its state rule too, where any
+        other flat predication is a state binder or a state function — and no shape names one as an occasion."""
+        if self._denied_flat is None:
+            self._denied_flat = {rid for r in self.insts for sname, sp in (self.cat[r["t"]].get("slots") or {}).items()
+                                 if sp["type"] == "refs" and sp.get("through_denial")
+                                 for rid, denial in self.condition_clauses(r["id"], sname)
+                                 if denial is not None and rid in self.by_id and rid not in self.sym and self.is_on_demand(rid)}
+        return self._denied_flat
+
     def attach_head(self, r: dict) -> str | None:
         """The id of the instance an attachment attaches to (its filled ``attaches: true`` slot)."""
         t = self.cat.get(r.get("t")) or {}
@@ -882,8 +963,14 @@ class _Emitter:
                 k += 1
                 var = f"{base}_{k}"
             self.sym[iid] = var
+        self.unknowns = {}                                # (instance, slot) -> the unknown the program puts in an empty slot
         for r in self.insts:
             t = self.cat[r["t"]]
+            for sname, spec in (t.get("slots") or {}).items():    # a slot the text leaves empty and the program fills
+                if spec.get("when_empty") and r.get(sname) in (None, "", []):   # (a comparison's standard): this instance's own
+                    stem = slug(str(spec["when_empty"]["stem"]))
+                    counters[stem] = counters.get(stem, 0) + 1
+                    self.unknowns[(r["id"], sname)] = f"sk_{stem}_{counters[stem]}"
             m = t.get("mints")
             if not m or r["id"] in self.embedded:
                 continue
@@ -987,24 +1074,26 @@ class _Emitter:
         for sname, sp in (self.cat[inst["t"]].get("slots") or {}).items():
             if sp["type"] != "refs" or not sp.get("as_variable"):
                 continue
-            for ref in inst.get(sname) or []:
-                r = self.by_id.get(ref[1:]) if is_ref(ref) else None
+            for rid, _denial in self.condition_clauses(scope_iid, sname):
+                r = self.by_id.get(rid)
                 for s2, sp2 in ((self.cat[r["t"]].get("slots") or {}).items() if r else ()):
                     if sp2["type"] == "filler" and is_ref(r.get(s2)) and not sp2.get("attaches") and r[s2][1:] in mapping:
                         out.add(r[s2][1:])
                         out.update(m for m in self.members_of(r[s2][1:]) if m in mapping)
         return out
 
-    def bind_participants(self, rid: str, scope_iid: str, mapping: dict, free: list) -> list:
+    def bind_participants(self, rid: str, scope_iid: str, mapping: dict, free: list, denial: str | None = None) -> list:
         """Map the non-rigid participants of a clause of a rule's condition (an indefinite, a group), and the
         members bound with one made of others, to free variables; the participants' own variables, in order. A
-        participant the text also mentions outside the rule is no variable of it (``stated_outside``)."""
+        participant the text also mentions outside the rule is no variable of it (``stated_outside``); one that only
+        the ``denial`` the clause is read through mentions is homed in that denial, and is a variable under it."""
         taken: list = []
         r = self.by_id[rid]
         for s2, sp2 in (self.cat[r["t"]].get("slots") or {}).items():
             if sp2["type"] == "filler" and is_ref(r.get(s2)) and not sp2.get("attaches"):
                 pid = r[s2][1:]
-                if pid in self.sym and pid not in mapping and not self.is_rigid(pid) and not self.stated_outside(pid, scope_iid):
+                if pid in self.sym and pid not in mapping and not self.is_rigid(pid) \
+                        and not (self.stated_outside(pid, scope_iid) and (denial is None or self.stated_outside(pid, denial))):
                     mapping[pid] = free.pop(0) if free else f"$p{len(mapping)}"
                     taken.append(mapping[pid])
                     for m in self.bound_with(pid, scope_iid, mapping):       # made of others: they are bound with it
@@ -1701,6 +1790,10 @@ class _Emitter:
         if part == "opt" and inst.get(slot) in (None, "", []):   # an optional position: absent, it is not there
             return OMIT
         v = element if element is not None else inst.get(slot)
+        if v in (None, "") and (inst["id"], slot) in self.unknowns:
+            sym = self.unknowns[(inst["id"], slot)]      # what the text leaves out: an unknown of this instance's own,
+            self.declare(sym, self.kind_beside(inst, spec["when_empty"]["like"]))   # of the kind of what it stands beside
+            return sym
         if spec["type"] == "refs":
             if part == "apart":                          # alternatives: one term each (what differs, when they share a part)
                 return _Splice(self.alternatives(inst["id"], slot)[1])
@@ -1724,6 +1817,15 @@ class _Emitter:
         if isinstance(v, str) and v in (spec.get("emit_as") or {}):
             return spec["emit_as"][v]                     # the word as written, emitted under another symbol (past: PastPlace)
         return v
+
+    def kind_beside(self, inst: dict, slot: str) -> str:
+        """The class of an unknown the program puts in an empty slot: that of the filler of ``slot`` (a comparison's
+        unstated standard beside its subject) — a thing's, an event's or a state's when that filler is an instance,
+        ``Class`` when it is a bare lemma."""
+        v = inst.get(slot)
+        if is_ref(v) and v[1:] in self.by_id:
+            return str((self.cat[self.by_id[v[1:]]["t"]].get("mints") or {}).get("id") or "Entity")
+        return "Class"
 
     def is_scope(self, iid: str) -> bool:
         """An instance that mints no symbol and holds a clause in a refs slot: a negation, a modal,
@@ -1801,6 +1903,8 @@ class _Emitter:
         """``(term, shape)`` pairs for an instance's own shapes; ``projecting`` selects the
         ``project: true`` shapes instead of the ordinary ones."""
         r = self.by_id[iid]
+        if iid in self.retensed:                         # a denied condition, in one of the tenses its clause leaves open
+            r = {**r, "tense": self.retensed[iid]}
         t = self.cat[r["t"]]
         terms = []
         self._within_of.pop(iid, None)                   # (alternatives: what this rendering takes from the scope over it)
@@ -1812,8 +1916,10 @@ class _Emitter:
             return terms
         if iid in getattr(self, "untaken", ()):          # it could not take back what it names: it states nothing
             return terms
-        on_demand = self.state_mode and self.is_on_demand(iid)
-        for e in t.get("emits") or []:
+        on_demand = self.state_mode and self.is_on_demand(iid) and iid not in self.denied_flat()
+        open_denied = {} if projecting else self.open_denied(iid)
+        again = list(dict.fromkeys(tn for tenses in open_denied.values() for tn in tenses))
+        for e, tense in [(e, tn) for e in t.get("emits") or [] for tn in [None] + again]:
             if e.get("within"):                          # rendered inside that slot's bundle, see within_terms
                 continue
             if bool(e.get("project")) != projecting:
@@ -1868,6 +1974,9 @@ class _Emitter:
             outermost = self._outer is None              # this shape becomes a statement; what is rendered inside it
             if outermost:                                # asks whether that statement has its truth value (stated_term)
                 self._outer = (iid, e)
+            retensed = self.retensed
+            if tense is not None:                        # the rule once more, its denied clauses in that tense
+                self.retensed = {**retensed, **{d: tense for d, tenses in open_denied.items() if tense in tenses}}
             try:
                 for kind, pick in passes:
                     if kind == "bare":
@@ -1897,14 +2006,18 @@ class _Emitter:
                                 try:
                                     self._open(outermost)
                                     term = self.stated_term(iid, e, self.substitute(shape, r, t["slots"], slot, element))
-                                    terms.append((self._close(outermost, iid, term, bundled), e))
+                                    term = self._close(outermost, iid, term, bundled)
+                                    if tense is None or render(term) not in {render(x) for x, _e in terms}:
+                                        terms.append((term, e))
                                 finally:
                                     for sname in narrowing_lists:
                                         self.mod_pick.pop((iid, sname), None)
                         else:
                             self._open(outermost)
                             term = self.stated_term(iid, e, self.substitute(shape, r, t["slots"]))
-                            terms.append((self._close(outermost, iid, term), e))
+                            term = self._close(outermost, iid, term)
+                            if tense is None or render(term) not in {render(x) for x, _e in terms}:
+                                terms.append((term, e))
                     finally:
                         self.bare.discard((iid, head))
                         if kind in ("pick", "plain"):
@@ -1917,6 +2030,7 @@ class _Emitter:
                     self._inside = None
                 if e.get("states"):
                     self.state_mode -= 1
+                self.retensed = retensed
         return terms
 
     def _open(self, outermost: bool):
@@ -1960,6 +2074,8 @@ class _Emitter:
                 self.declare(sym, cls)
             if "each" in e:                              # one shape per element of the slot (a During per condition)
                 for element in r.get(e["each"]) or []:
+                    if t["slots"][e["each"]].get("through_denial") and is_ref(element) and self.denied_by(element[1:]) is not None:
+                        continue                         # a denied clause is no event or state for the shape to name
                     terms.append(self.substitute(parse_shape(e["atom"]), r, t["slots"], e["each"], element, within=True))
             else:
                 terms.append(self.substitute(parse_shape(e["atom"]), r, t["slots"], within=True))
@@ -2045,25 +2161,22 @@ class _Emitter:
         for sname, sp in (self.cat[inst["t"]].get("slots") or {}).items():
             if sp["type"] != "refs" or not (sp.get("as_variable") or (self.state_mode and sp.get("state_variable"))):
                 continue
-            for ref in inst.get(sname) or []:
-                if not is_ref(ref):
-                    continue
-                rid = ref[1:]
+            for rid, denial in self.condition_clauses(scope_iid, sname):
                 if rid not in self.sym:
                     if rid in self.by_id and self.is_on_demand(rid):
-                        if self.state_mode:
+                        if self.state_mode and denial is None:        # (a denied state is no state: it binds none)
                             sv = "$s" if not svars else f"$s{len(svars) + 1}"     # a stative condition: its state is the bound variable
                             mapping[rid] = sv
                             svars.append(sv)
                         if sp.get("as_variable"):         # … and what it is said of, when indefinite, a variable as an event's participant is
-                            pvars.extend(self.bind_participants(rid, scope_iid, mapping, free))
+                            pvars.extend(self.bind_participants(rid, scope_iid, mapping, free, denial))
                     continue
                 if not sp.get("as_variable"):
                     continue
                 ev = "$e" if not evars else f"$e{len(evars) + 1}"
                 mapping[rid] = ev
                 evars.append(ev)
-                self.bind_participants(rid, scope_iid, mapping, free)
+                self.bind_participants(rid, scope_iid, mapping, free, denial)
         # THE CLAUSE SEALED UNDER A PHRASE OF A RANGE (every barrow to mend; every plan to sell the granary) is described
         # of each member: its event is a variable of the premise, as a relative clause's is, and so is an indefinite it
         # alone brings in. It is no event of the rule — nothing in the consequent is a function of it (not in ``evars``).
@@ -2114,7 +2227,7 @@ class _Emitter:
         used = {str(s) for s in self.sym.values() if isinstance(s, str) and s.startswith("$")} | {str(v) for v in mapping.values()} \
             | self.member_variable(scope_iid)
         free = [v for v in VARIABLES if v not in used]
-        homed = self.homed_in.get(scope_iid, [])
+        homed = list(self.homed_in.get(scope_iid, []))
 
         def take(iid):
             sym = self.sym.get(iid)
@@ -2127,8 +2240,9 @@ class _Emitter:
         for sname, sp in (self.cat[inst["t"]].get("slots") or {}).items():
             if sp["type"] != "refs" or not sp.get("as_variable"):
                 continue
-            todo = [a for ref in inst.get(sname) or [] if is_ref(ref) and ref[1:] in mapping
-                    for a in self.attachments_of.get(ref[1:], [])]
+            clauses = self.condition_clauses(scope_iid, sname)
+            homed += [h for d in dict.fromkeys(d for _c, d in clauses if d) for h in self.homed_in.get(d, [])]   # … and in a denial read through
+            todo = [a for rid, _d in clauses if rid in mapping for a in self.attachments_of.get(rid, [])]
             while todo:
                 a = todo.pop(0)
                 if a in chain or a not in self.by_id or a in self.ties:
@@ -2696,8 +2810,10 @@ class _Emitter:
                     if render(term) in defined:
                         continue
                     defined.add(render(term))
-                # a projected clause is stated at its own truth value, as the clause alone would be (stated_term)
-                self.add(term, r["t"], r["id"], e.get("stv") or self.clause_truth.get((r["id"], render(term))))
+                # a projected clause is stated at its own truth value, as the clause alone would be (stated_term);
+                # a shape with a truth value of its own (a link at its certainty) at that one
+                self.add(term, r["t"], r["id"], e.get("stv") or (self.truth_of(r["id"], e["truth"]) if e.get("truth") else None)
+                         or self.clause_truth.get((r["id"], render(term))))
         fired: dict[str, int] = {}
         for r in self.insts:
             fired[r["t"]] = fired.get(r["t"], 0) + 1

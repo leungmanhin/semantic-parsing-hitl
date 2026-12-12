@@ -71,6 +71,32 @@ def block(*parts):
             for k, part in enumerate(parts, start=1)]
 
 
+class UnderstoodStandard(unittest.TestCase):
+    def test_a_later_sentence_s_comparison_is_linked_to_an_earlier_thing(self):
+        """"The shed is old. The barn is older.": the second sentence's record holds the comparison against its own
+        unknown standard and the link to the first sentence's shed; nothing is reported. A link to what a rule of the
+        same sentence binds is reported there too (the check reads the whole prefix's statements)."""
+        old = [{"t": "witness", "id": "x1", "class": "shed", "definite": True, "span": "The shed"},
+               {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "old", "form": "adjective", "tense": "present", "span": "The shed is old"}]
+        older = [{"t": "witness", "id": "x1", "class": "barn", "definite": True, "span": "The barn"},
+                 {"t": "comparative", "id": "c1", "subject": "@x1", "scale": "old", "relation": "more", "tense": "present",
+                  "standard_understood": "@s1.x1", "standard_certainty": "certain", "span": "The barn is older"}]
+        recs = B.block_records(block(("The shed is old.", old), ("The barn is older.", older)), CATALOG)
+        self.assertEqual([r["findings"] for r in recs], [[], []])
+        self.assertEqual(recs[1]["statements"], ["(: s2_x1_member (Member sk_barn_1 barn) (STV 1.0 0.99))",
+                                                 "(: s2_c1_more (More old sk_barn_1 sk_standard_1) (STV 1.0 0.99))",
+                                                 "(: s2_c1_coref (Coref sk_standard_1 sk_shed_1) (STV 0.99 0.9))"])
+        rule = [{"t": "range", "id": "q1", "class": "weaver", "quantifier": "every", "span": "Every weaver"},
+                {"t": "witness", "id": "x1", "class": "spindle", "span": "a spindle"}, {"t": "witness", "id": "x2", "class": "loom", "span": "a loom"},
+                {"t": "possession", "id": "e1", "verb": "own", "holder": "@q1", "possessed": "@x1", "tense": "present", "span": "owns a spindle"},
+                {"t": "possession", "id": "e2", "verb": "own", "holder": "@q1", "possessed": "@x2", "tense": "present", "span": "owns a loom"},
+                {"t": "comparative", "id": "c1", "subject": "@x2", "scale": "old", "relation": "more", "tense": "present",
+                 "standard_understood": "@x1", "standard_certainty": "certain", "span": "the loom is older"},
+                {"t": "generic", "id": "r1", "ranges": ["@q1"], "condition": ["@e1", "@e2"], "over": ["@c1"], "span": "Every weaver"}]
+        recs = B.block_records(block(("The shed is old.", old), ("For every weaver who owns a spindle and a loom the loom is older.", rule)), CATALOG)
+        self.assertIn("standard-bound-by-rule", [f["kind"] for f in recs[1]["findings"]])
+
+
 class QualifiedIds(unittest.TestCase):
     def test_local_ids_are_qualified_and_earlier_references_kept(self):
         q = B.qualify(BLUE + [{"t": "time", "id": "t1", "event": "@c1", "deictic": "yesterday", "anchor": "@now",

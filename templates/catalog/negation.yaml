@@ -11,13 +11,16 @@ trigger:
     A clause negated by not / n't / never / no (as a sentential negator). The negated content is
     the whole predication the negator attaches to, with its tense and its own attachments; a
     witness or a group introduced inside the negated clause (did not send a postcard, did not
-    send three postcards) belongs to the negation's scope. Would not as
+    send three postcards) belongs to the negation's scope. An UNLESS-clause is negated by its
+    connective: the negation instance over it is the condition of the conditional template
+    (unless Odile waits, …: the negation over the waiting). Would not as
     a refusal in a past narrative — the lid would not budge — is this negation over the clause
     in the past tense; the refusal has no head of its own.
   surface_forms:
     - "<S> did not <V> …"
     - "<S> is not <Adj>"
     - "<S> never <V> …"
+    - "unless <S> <V> …"                           # the connective is the negator: the condition of a conditional
     - "<S> would not <V> … (a refusal)"            # the lid would not budge: the clause past
   boundary:
     - >-
@@ -113,3 +116,12 @@ examples:
     - category: abstain
       text: "For two weeks, Ilse did not sing."
       expected: {abstain: true, gap: G00, span: "For two weeks, Ilse did not sing"}   # a denial bounded by a duration: without the duration it would say more, so nothing of the clause is written
+    - category: positive
+      note: a negation inside a relative clause on a definite — the denial is the heron's, the feeding stays asserted
+      text: "Ines fed the heron that did not fly."
+      instances:
+        - {t: named-entity, id: n1, name: "Ines"}
+        - {t: witness, id: x1, class: heron, definite: true}
+        - {t: activity, id: v1, verb: feed, actor: "@n1", patient: "@x1", tense: past}
+        - {t: motion, id: m1, verb: fly, mover: "@x1", tense: past}
+        - {t: negation, id: s1, over: ["@m1"]}

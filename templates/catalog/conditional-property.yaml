@@ -63,8 +63,8 @@ slots:
   id:        {type: id, required: true, doc: "your label for the rule"}
   ranges:    {type: refs, class: Proposition, required: true,
               doc: "the range instance for the class (one, as a rule): the arbitrary member the condition and the property are about"}
-  condition: {type: refs, class: Proposition, required: true, state_variable: true, as_variable: true,
-              doc: "the predication(s) that must hold of the member: a copular instance over the range for a state (wet), a locative instance for a place, or a relative clause on the class (storks that fish are patient: the fishing, its event a variable); their ids; a pronoun bound by the range is the range (subject @q1)"}
+  condition: {type: refs, class: Proposition, required: true, state_variable: true, as_variable: true, through_denial: true, denied_tenses: [past, future],
+              doc: "the predication(s) that must hold of the member: a copular instance over the range for a state (wet), a locative instance for a place, or a relative clause on the class (storks that fish are patient: the fishing, its event a variable); their ids — for a denied one (when not wet, storks that do not fish) the id of the NEGATION over it; a pronoun bound by the range is the range (subject @q1)"}
   over:      {type: refs, class: Proposition, required: true, skolemize: true,
               doc: "the copular predication over the range that then holds, or the negation / modal over it: its id, nothing else"}
 
@@ -227,6 +227,24 @@ examples:
         - {t: activity, id: v1, verb: bite, actor: "@q1", tense: present}
         - {t: copular, id: c1, subject: "@q1", predicate: dangerous, form: adjective, tense: present}
         - {t: conditional-property, id: r1, ranges: ["@q1"], condition: ["@v1"], over: ["@c1"]}
+    - category: positive
+      note: a denied relative clause on the class — the negation over the clause is the condition
+      text: "Ferrets that do not sleep are restless."
+      instances:
+        - {t: range, id: q1, class: ferret}
+        - {t: activity, id: v1, verb: sleep, actor: "@q1", tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: copular, id: c1, subject: "@q1", predicate: restless, form: adjective, tense: present}
+        - {t: conditional-property, id: r1, ranges: ["@q1"], condition: ["@s1"], over: ["@c1"]}
+    - category: positive
+      note: a denied state of the member — the negation over the copular instance is the condition
+      text: "Wax is stiff when not warm."
+      instances:
+        - {t: range, id: q1, class: wax}
+        - {t: copular, id: c1, subject: "@q1", predicate: stiff, form: adjective, tense: present}
+        - {t: copular, id: c2, subject: "@q1", predicate: warm, form: adjective, tense: present}
+        - {t: negation, id: s1, over: ["@c2"]}
+        - {t: conditional-property, id: r1, ranges: ["@q1"], condition: ["@s1"], over: ["@c1"]}
     - category: positive
       note: any on the class — a universal over the members that meet the condition
       text: "Any stoat that bites is dangerous."

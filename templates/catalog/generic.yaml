@@ -73,8 +73,8 @@ slots:
            doc: "the range instance(s) the rule quantifies over, in text order: one per quantified class noun"}
   over:   {type: refs, class: Proposition, required: true, skolemize: true,
            doc: "the predication (or the part-whole relation) over the range(s), or the negation / modal / norm over that predication: its id, nothing else"}
-  condition: {type: refs, class: Proposition, required: false, state_variable: true, as_variable: true,
-              doc: "a predication over the range that must hold for the generalization to apply (badgers bite when cornered: the copular instance for cornered, its subject the range), or a relative clause on the subject (storks that fish: the fishing; its event becomes a variable, an indefinite inside it too); its id; absent as a rule"}
+  condition: {type: refs, class: Proposition, required: false, state_variable: true, as_variable: true, through_denial: true, denied_tenses: [past, future],
+              doc: "a predication over the range that must hold for the generalization to apply (badgers bite when cornered: the copular instance for cornered, its subject the range), or a relative clause on the subject (storks that fish: the fishing; its event becomes a variable, an indefinite inside it too); its id — for a denied one (storks that do not fish, when not cornered) the id of the NEGATION over it; absent as a rule"}
 
 truth:
   strength:
@@ -456,6 +456,25 @@ examples:
     - category: abstain
       text: "Ferrets escaped yesterday."
       expected: {abstain: true, template: group}                      # one occasion: some ferrets, no rule
+    - category: positive
+      note: a denied relative clause on the subject — the negation over the clause is the condition
+      text: "Farmers who do not rest grumble."
+      instances:
+        - {t: range, id: q1, class: farmer}
+        - {t: activity, id: v1, verb: rest, actor: "@q1", tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: activity, id: v2, verb: grumble, actor: "@q1", tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], condition: ["@s1"], over: ["@v2"]}
+    - category: positive
+      note: a denied relative clause under every, with an indefinite object — no mending of any fence
+      text: "Every farmer who does not mend a fence loses sheep."
+      instances:
+        - {t: range, id: q1, class: farmer, quantifier: every}
+        - {t: witness, id: x1, class: fence}
+        - {t: activity, id: v1, verb: mend, actor: "@q1", patient: "@x1", tense: present}
+        - {t: negation, id: s1, over: ["@v1"]}
+        - {t: activity, id: v2, verb: lose, actor: "@q1", patient: sheep, tense: present}
+        - {t: generic, id: r1, ranges: ["@q1"], condition: ["@s1"], over: ["@v2"]}
     - category: positive
       note: a pronoun for the indefinite of a quantified subject's relative clause — the loom's own id in the main clause
       text: "Every weaver who owns a loom oils it."

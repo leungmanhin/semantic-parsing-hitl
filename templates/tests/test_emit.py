@@ -181,6 +181,72 @@ class EmitTests(unittest.TestCase):
         self.assertFalse(any("sk_weight_1" in s or "sk_time_1" in s for s in dated), dated)   # no state and no time of the pair
         self.assertTrue(any("(Year (sk_time $x) 1990)" in s for s in dated), dated)
 
+    def test_a_comparison_with_no_stated_standard_is_against_an_unknown_of_its_own(self):
+        """"The bracket is sturdier and the ladder is longer.": each comparison against an unknown standard of its own —
+        never one shared, More is transitive — of the kind of what it stands beside; "less" puts the unknown on the
+        greater side; a gap, a factor and "as" keep their shapes; a stated standard mints nothing."""
+        things = [{"t": "witness", "id": "x1", "class": "bracket", "definite": True},
+                  {"t": "witness", "id": "x2", "class": "ladder", "definite": True}]
+
+        def cmp(i, subject, scale, **more):
+            return dict({"t": "comparative", "id": i, "subject": subject, "scale": scale, "relation": "more", "tense": "present"}, **more)
+
+        out = E.emit({"id": "t", "instances": things + [cmp("c1", "@x1", "sturdy"), cmp("c2", "@x2", "long")]}, CATALOG)
+        atoms = atoms_of(out["statements"])
+        self.assertIn("(More sturdy sk_bracket_1 sk_standard_1)", atoms)
+        self.assertIn("(More long sk_ladder_1 sk_standard_2)", atoms)
+        self.assertIn("(: sk_standard_1 Entity)", out["declarations"])
+        self.assertIn("(: sk_standard_2 Entity)", out["declarations"])
+        for more, atom in (({"relation": "less"}, "(More sturdy sk_standard_1 sk_bracket_1)"),
+                           ({"relation": "as"}, "(SameDegree sturdy sk_bracket_1 sk_standard_1)"),
+                           ({"relation": "as", "factor": 2}, "(TimesAs sturdy sk_bracket_1 sk_standard_1 2)"),
+                           ({"gap": 3, "unit": "metre"}, "(MoreBy sturdy sk_bracket_1 sk_standard_1 3 metre)")):
+            self.assertIn(atom, atoms_of(E.emit({"id": "t", "instances": things[:1] + [cmp("c1", "@x1", "sturdy", **more)]}, CATALOG)["statements"]))
+        stated = E.emit({"id": "t", "instances": things + [cmp("c1", "@x1", "sturdy", standard="@x2")]}, CATALOG)
+        self.assertIn("(More sturdy sk_bracket_1 sk_ladder_1)", atoms_of(stated["statements"]))
+        self.assertFalse(any("sk_standard" in s for s in stated["statements"] + stated["declarations"]))
+        swim = [{"t": "named-entity", "id": "n1", "name": "Teodor"}, {"t": "activity", "id": "v1", "verb": "swim", "actor": "@n1", "tense": "past"},
+                {"t": "comparative", "id": "c1", "subject": "@v1", "scale": "far", "relation": "more"}]
+        out = E.emit({"id": "t", "instances": swim}, CATALOG)
+        self.assertIn("(More far sk_swim_1 sk_standard_1)", atoms_of(out["statements"]))
+        self.assertIn("(: sk_standard_1 Event)", out["declarations"])                      # an event beside an event
+        kind = E.emit({"id": "t", "instances": [cmp("c1", "basalt", "hard", classes=True)]}, CATALOG)
+        self.assertIn("(More hard basalt sk_standard_1)", atoms_of(kind["statements"]))
+        self.assertIn("(: sk_standard_1 Class)", kind["declarations"])                     # a kind beside a kind
+
+    def test_the_standard_the_reader_understands_is_a_link_at_the_top_level(self):
+        """"Yusra ran. Teodor did not run faster.": the comparison keeps its unknown standard, inside the denial; what
+        the reader takes the standard to be is a coreference link beside it — outside the denial, at its certainty."""
+        def stmts(**link):
+            insts = [{"t": "named-entity", "id": "n1", "name": "Yusra"}, {"t": "activity", "id": "v1", "verb": "run", "actor": "@n1", "tense": "past"},
+                     {"t": "named-entity", "id": "n2", "name": "Teodor"}, {"t": "activity", "id": "v2", "verb": "run", "actor": "@n2", "tense": "past"},
+                     dict({"t": "comparative", "id": "c1", "subject": "@v2", "scale": "fast", "relation": "more"}, **link),
+                     {"t": "negation", "id": "s1", "over": ["@v2", "@c1"]}]
+            return E.emit({"id": "t", "instances": insts}, CATALOG)["statements"]
+
+        denial = "(Not (And (Member sk_run_2 run) (Agent sk_run_2 sk_teodor_1) (Past sk_run_2) (More fast sk_run_2 sk_standard_1)))"
+        likely = stmts(standard_understood="@v1", standard_certainty="likely")
+        self.assertIn(denial, atoms_of(likely))                                            # the link is no part of what is denied
+        self.assertIn("(: c1_coref (Coref sk_standard_1 sk_run_1) (STV 0.8 0.9))", likely)
+        self.assertIn("(: c1_coref (Coref sk_standard_1 sk_run_1) (STV 0.99 0.9))", stmts(standard_understood="@v1", standard_certainty="certain"))
+        self.assertIn(denial, atoms_of(stmts()))
+        self.assertFalse(any("Coref" in s for s in stmts()))
+        for bad in ({"standard_understood": "@v1"}, {"standard_certainty": "certain"},                     # one without the other
+                    {"standard": "@v1", "standard_understood": "@v1", "standard_certainty": "certain"},   # a stated standard has nothing to understand
+                    {"standard_tense": "past"}):                                                           # no standard, no clause of its own
+            with self.assertRaises(E.EmitError, msg=bad):
+                stmts(**bad)
+
+    def test_when_empty_is_for_an_optional_filler_slot_beside_another(self):
+        t = {k: (dict(v) if isinstance(v, dict) else v) for k, v in CATALOG["comparative"].items()}
+        self.assertEqual(CAT.check_template(t, "comparative.yaml"), [])
+        for spec in ({"type": "filler", "class": "Class", "required": True, "when_empty": {"stem": "standard", "like": "subject"}},
+                     {"type": "filler", "class": "Class", "required": False, "when_empty": {"stem": "standard", "like": "standard"}},
+                     {"type": "filler", "class": "Class", "required": False, "when_empty": {"stem": "standard", "like": "scale"}},
+                     {"type": "filler", "class": "Class", "required": False, "when_empty": "standard"}):
+            bad = dict(t, slots=dict(t["slots"], standard=spec))
+            self.assertTrue(any("when_empty applies to" in p for p in CAT.check_template(bad, "comparative.yaml")), spec)
+
     def test_a_unit_the_text_leaves_out_is_a_link_beside_the_measure(self):
         """The chapel seats 90 people and the annex seats 40: the 40 keeps its unit unspecified, and what the reader
         understands is one more statement, at the strength of its certainty."""
@@ -203,6 +269,281 @@ class EmitTests(unittest.TestCase):
                     {"unit": "seat", "unit_understood": "person", "unit_certainty": "certain"}):   # a stated unit has nothing to understand
             with self.assertRaises(E.EmitError, msg=bad):
                 stmts(**bad)
+
+    def test_the_understood_unit_stands_outside_a_denial_or_a_modal(self):
+        """"The lorry weighs nine tonnes and the trailer does not weigh four.": the denial covers the figure, and what
+        the reader takes its unit to be is stated beside it — at the top level, at its own certainty."""
+        def stmts(scope, certainty="certain"):
+            insts = [{"t": "witness", "id": "x1", "class": "lorry", "definite": True},
+                     {"t": "measure", "id": "m1", "bearer": "@x1", "head": "Measure", "dimension": "weight", "magnitude": 9,
+                      "unit": "tonne", "tense": "present"},
+                     {"t": "witness", "id": "x2", "class": "trailer", "definite": True},
+                     {"t": "measure", "id": "m2", "bearer": "@x2", "head": "Measure", "dimension": "weight", "magnitude": 4,
+                      "unit": "unspecified", "unit_understood": "tonne", "unit_certainty": certainty, "tense": "present"}, scope]
+            return E.emit({"id": "t", "instances": insts}, CATALOG)["statements"]
+
+        denied = stmts({"t": "negation", "id": "s1", "over": ["@m2"]})
+        self.assertIn("(: s1_not (Not (Measure sk_trailer_1 weight 4 unspecified)) (STV 1.0 0.99))", denied)
+        self.assertIn("(: m2_impliedunit (ImpliedUnit sk_trailer_1 weight tonne) (STV 0.99 0.9))", denied)
+        might = stmts({"t": "modal", "id": "s1", "head": "Might", "over": ["@m2"]}, "likely")
+        self.assertIn("(: s1_might (Might (Measure sk_trailer_1 weight 4 unspecified)) (STV 1.0 0.99))", might)
+        self.assertIn("(: m2_impliedunit (ImpliedUnit sk_trailer_1 weight tonne) (STV 0.8 0.9))", might)
+
+    def test_resolves_is_for_a_projected_link_whose_strength_a_slot_gives(self):
+        t = {k: (dict(v) if isinstance(v, dict) else v) for k, v in CATALOG["measure"].items()}
+        self.assertEqual(CAT.check_template(t, "measure.yaml"), [])
+        link = next(e for e in t["emits"] if e.get("resolves"))
+        for bad in (dict(link, resolves="units"), {k: v for k, v in link.items() if k != "project"},
+                    {k: v for k, v in link.items() if k != "truth"}, {k: v for k, v in link.items() if k != "if_filled"}):
+            broken = dict(t, emits=[bad if e is link else e for e in t["emits"]])
+            self.assertTrue(any("resolves names" in p for p in CAT.check_template(broken, "measure.yaml")), bad)
+
+    def test_a_denied_condition_is_a_rule_that_a_stated_denial_meets(self):
+        """"If Yusra does not sing, Lamine leaves" names the negation in ``condition``: the denied event is the rule's
+        variable under the Not and the consequence a function of it, as in the positive rule, so the premise is a
+        stated denial's own term with the variable in the event's place; a clause in the present is written once more
+        for a past and for a future denial. An indefinite that the denial alone mentions is a variable under the Not,
+        one that the consequence names again has its statement beside it; a denied state is the flat atom, and no
+        shape names a denied clause as an occasion."""
+        def stmts(*insts):
+            return E.emit({"id": "t", "instances": list(insts)}, CATALOG)["statements"]
+
+        def rules(*insts):
+            return [s for s in stmts(*insts) if "(Implication " in s]
+
+        yusra, lamine = ({"t": "named-entity", "id": i, "name": n} for i, n in (("n1", "Yusra"), ("n2", "Lamine")))
+        sing = {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "present"}
+        no = {"t": "negation", "id": "s1", "over": ["@v1"]}
+        leave = {"t": "motion", "id": "m1", "verb": "leave", "mover": "@n2", "tense": "present"}
+        rule = {"t": "conditional", "id": "r1", "condition": ["@s1"], "over": ["@m1"]}
+        then = "(And (Member (sk_leave $e) leave) (Agent (sk_leave $e) sk_lamine_1))"
+        denied = "(Not (And (Member $e sing) (Agent $e sk_yusra_1){}))"
+        three = rules(yusra, lamine, sing, no, leave, rule)
+        self.assertEqual(three, [f"(: r1_implication{n} (Implication {denied.format(tense)} {then}) (STV 1.0 0.9))"
+                                 for n, tense in (("", ""), ("_2", " (Past $e)"), ("_3", " (Future $e)"))])
+        self.assertEqual(rules(yusra, lamine, sing, no, leave, dict(rule, word="unless")), three)      # the word is recorded only …
+        for word in ("unless", "Unless"):                                # … and a reply that records it over the clause itself would
+            with self.assertRaises(E.EmitError) as caught:               # read as the opposite rule: refused, nothing is repaired
+                stmts(yusra, lamine, sing, leave, dict(rule, condition=["@v1"], word=word))
+            self.assertIn("condition names a negation when word == unless", str(caught.exception))
+        self.assertEqual(len(rules(yusra, lamine, sing, {"t": "activity", "id": "v2", "verb": "hum", "actor": "@n2", "tense": "present"},
+                                   dict(no, over=["@v2"]), leave, dict(rule, condition=["@v1", "@s1"], word="unless"))), 3)   # one denial is enough
+        # the positive rule is as it was: one rule, any singing
+        self.assertEqual(rules(yusra, lamine, sing, leave, dict(rule, condition=["@v1"])),
+                         [f"(: r1_implication (Implication (And (Member $e sing) (Agent $e sk_yusra_1)) {then}) (STV 1.0 0.9))"])
+        # a stated denial in any tense is the premise of exactly one of the three, the denied event in the variable's place
+        premises = [r.split("(Implication ")[1].split(" (And (Member (sk_leave")[0].replace("$e", "sk_sing_1") for r in three]
+        for tense in ("present", "past", "future"):
+            stated = stmts(yusra, dict(sing, tense=tense), no)[-1]
+            self.assertEqual([f"(: s1_not {p} (STV 1.0 0.99))" == stated for p in premises].count(True), 1, tense)
+        # a condition with a tense of its own is one rule
+        past = rules(yusra, lamine, dict(sing, tense="past"), no, dict(leave, tense="past"), rule)
+        self.assertEqual(past, ["(: r1_implication (Implication (Not (And (Member $e sing) (Agent $e sk_yusra_1) (Past $e))) "
+                                "(And (Member (sk_leave $e) leave) (Agent (sk_leave $e) sk_lamine_1) (Past (sk_leave $e)))) (STV 1.0 0.9))"])
+        perfect = rules(yusra, lamine, dict(sing, aspect="perfect"), no, leave, rule)       # has not sung: the past is its own,
+        self.assertEqual([r.count("(Past $e)") + r.count("(Future $e)") for r in perfect], [1, 2])   # and no rule is written twice
+        # an indefinite that the denial alone mentions is a variable under it …
+        ferret = {"t": "witness", "id": "x1", "class": "ferret"}
+        eat = {"t": "activity", "id": "v1", "verb": "eat", "actor": "@x1", "tense": "present"}
+        worry = {"t": "activity", "id": "v2", "verb": "worry", "actor": "@n2", "tense": "present"}
+        self.assertIn("(Implication (Not (And (Member $e eat) (Agent $e $x) (Member $x ferret))) (And (Member (sk_worry $e) worry)",
+                      rules(lamine, ferret, eat, no, worry, dict(rule, over=["@v2"]))[0])
+        barn = {"t": "witness", "id": "x1", "class": "barn"}
+        place = {"t": "location", "id": "l1", "event": "@v1", "place": "@x1", "head": "Location", "preposition": "in"}
+        self.assertIn("(Not (And (Member $e sing) (Agent $e sk_yusra_1) (Location $e $x) (Member $x barn)))",
+                      rules(yusra, lamine, barn, sing, place, no, leave, rule)[0])
+        # … and one that the consequence names again has its own statement beside the denial, once
+        feed = {"t": "activity", "id": "v2", "verb": "feed", "actor": "@n2", "patient": "@x1", "tense": "present"}
+        fed = rules(lamine, ferret, eat, no, feed, dict(rule, over=["@v2"]))
+        self.assertEqual(len(fed), 3)
+        self.assertIn("(Implication (And (Not (And (Member $e eat) (Agent $e $x))) (Member $x ferret)) "
+                      "(And (Member (sk_feed $e) feed) (Agent (sk_feed $e) sk_lamine_1) (Patient (sk_feed $e) $x)))", fed[0])
+        # a condition beside a denied one: both events are the rule's
+        hum = {"t": "activity", "id": "v2", "verb": "hum", "actor": "@n2", "tense": "present"}
+        both = rules(yusra, lamine, sing, hum, dict(no, over=["@v2"]), leave, dict(rule, condition=["@v1", "@s1"]))
+        self.assertEqual(len(both), 3)
+        self.assertIn("(Implication (And (Member $e sing) (Agent $e sk_yusra_1) (Not (And (Member $e2 hum) (Agent $e2 sk_lamine_1)))) "
+                      "(And (Member (sk_leave $e $e2) leave)", both[0])
+        # a denied state is the flat atom — in the state rule of another condition too — and no During names a denied clause
+        gate, hatch = ({"t": "witness", "id": i, "class": c, "definite": True} for i, c in (("x1", "gate"), ("x2", "hatch")))
+        is_open = {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "open", "form": "adjective", "tense": "present"}
+        shut = {"t": "copular", "id": "c2", "subject": "@x2", "predicate": "shut", "form": "adjective", "tense": "present"}
+        left = "(And (Member sk_leave_1 leave) (Agent sk_leave_1 sk_lamine_1))"
+        self.assertEqual(rules(gate, lamine, is_open, dict(no, over=["@c1"]), leave, rule),
+                         [f"(: r1_implication (Implication (Not (Member sk_gate_1 open)) {left}) (STV 1.0 0.9))"])
+        self.assertEqual(rules(gate, hatch, lamine, is_open, shut, dict(no, over=["@c2"]), leave, dict(rule, condition=["@c1", "@s1"])), [
+            f"(: r1_implication (Implication (And (Member sk_gate_1 open) (Not (Member sk_hatch_1 shut))) {left}) (STV 1.0 0.9))",
+            "(: r1_implication_2 (Implication (And (Holds $s (Member sk_gate_1 open)) (Not (Member sk_hatch_1 shut))) "
+            "(And (Member (sk_leave $s) leave) (Agent (sk_leave $s) sk_lamine_1) (During (sk_leave $s) $s))) (STV 1.0 0.9))"])
+        event = rules(gate, yusra, lamine, is_open, sing, no, leave, dict(rule, condition=["@c1", "@s1"]))
+        self.assertEqual(len(event), 6)                                               # the flat rule and the state rule, three tenses each
+        self.assertTrue(all("(During" not in r for r in event[:3]))
+        self.assertTrue(all(r.count("(During ") == 1 and "(During (sk_leave $e $s) $s)" in r for r in event[3:]))
+
+    def test_a_denied_clause_on_a_class_is_under_the_not_with_its_event_a_variable(self):
+        """The same two keys on a generalization's and on a class property's ``condition``: "farmers who do not rest
+        grumble" denies any resting by the member — the event a variable under the Not, the member's own grumbling a
+        function of both, a rule per tense — where the event was a fixed symbol, a premise nothing could meet. An
+        indefinite of the denied clause is a variable under the Not; a denied state of the member (when not warm) was a
+        live rule before and reads the same."""
+        def rules(*insts):
+            return [s for s in E.emit({"id": "t", "instances": list(insts)}, CATALOG)["statements"] if "(Implication " in s]
+
+        farmer = {"t": "range", "id": "q1", "class": "farmer"}
+        rest = {"t": "activity", "id": "v1", "verb": "rest", "actor": "@q1", "tense": "present"}
+        no = {"t": "negation", "id": "s1", "over": ["@v1"]}
+        grumble = {"t": "activity", "id": "v2", "verb": "grumble", "actor": "@q1", "tense": "present"}
+        rule = {"t": "generic", "id": "r1", "ranges": ["@q1"], "condition": ["@s1"], "over": ["@v2"]}
+        then = "(And (Member (sk_grumble $x $e) grumble) (Agent (sk_grumble $x $e) $x))"
+        self.assertEqual(rules(farmer, rest, no, grumble, rule), [
+            f"(: r1_implication{n} (Implication (And (Member $x farmer) (Not (And (Member $e rest) (Agent $e $x){tense}))) {then}) (STV 0.9 0.7))"
+            for n, tense in (("", ""), ("_2", " (Past $e)"), ("_3", " (Future $e)"))])
+        fence = {"t": "witness", "id": "x1", "class": "fence"}
+        mend = {"t": "activity", "id": "v1", "verb": "mend", "actor": "@q1", "patient": "@x1", "tense": "present"}
+        self.assertIn("(Not (And (Member $e mend) (Agent $e $x) (Patient $e $y) (Member $y fence)))", rules(farmer, fence, mend, no, grumble, rule)[0])
+        restless = {"t": "copular", "id": "c1", "subject": "@q1", "predicate": "restless", "form": "adjective", "tense": "present"}
+        prop = {"t": "conditional-property", "id": "r1", "ranges": ["@q1"], "condition": ["@s1"], "over": ["@c1"]}
+        got = rules(farmer, rest, no, restless, prop)
+        self.assertEqual(len(got), 3)
+        self.assertIn("(Implication (And (Member $x farmer) (Not (And (Member $e rest) (Agent $e $x)))) (Member $x restless))", got[0])
+        warm = {"t": "copular", "id": "c2", "subject": "@q1", "predicate": "warm", "form": "adjective", "tense": "present"}
+        self.assertEqual(rules(farmer, restless, warm, dict(no, over=["@c2"]), prop),
+                         ["(: r1_implication (Implication (And (Member $x farmer) (Not (Member $x warm))) (Member $x restless)) (STV 0.9 0.7))"])
+        for tid in ("generic", "conditional-property"):
+            self.assertEqual([CATALOG[tid]["slots"]["condition"].get(k) for k in ("through_denial", "denied_tenses")], [True, ["past", "future"]], tid)
+
+    def test_the_catalog_check_holds_the_keys_of_a_denied_condition(self):
+        fresh = lambda: json.loads(json.dumps(CATALOG["conditional"]))    # noqa: E731
+        self.assertEqual([fresh()["slots"]["condition"][k] for k in ("through_denial", "denied_tenses", "denial_when")],
+                         [True, ["past", "future"], "word == unless"])
+        for change, message in (
+                (lambda t: t["slots"]["condition"].pop("as_variable"), "through_denial: true applies to a refs slot with as_variable: true"),
+                (lambda t: t["slots"]["over"].update(through_denial=True), "through_denial: true applies to a refs slot with as_variable: true"),
+                (lambda t: t["slots"]["word"].update(through_denial=True), "through_denial applies to refs slots only"),
+                (lambda t: t["slots"]["condition"].pop("through_denial"), "denied_tenses lists tenses, on a slot with through_denial: true"),
+                (lambda t: t["slots"]["condition"].update(denied_tenses=[]), "denied_tenses lists tenses"),
+                (lambda t: t["slots"]["over"].update(denial_when="word == unless"), "denial_when applies to a slot with through_denial: true"),
+                (lambda t: t["slots"]["condition"].update(denial_when="words == unless"), "denial_when: when mentions 'words', not a slot")):
+            t = fresh()
+            change(t)
+            self.assertIn(message, " | ".join(CAT.check_template(t, "catalog/conditional.yaml")), message)
+
+    def test_a_vague_amount_is_kept_as_written_where_the_number_would_stand(self):
+        """Where the text gives no number the phrase is kept as written, a surface record on the same thing: a vague
+        distance beside its ordering ("immediately after the audit"), a vague count in the count's place ("many times",
+        "several times a year"), a duration with no number on the event ("for hours"). Nothing else changes, the record
+        follows its event under a scope, and a phrase never stands beside the number it replaces."""
+        def stmts(*insts):
+            return E.emit({"id": "t", "instances": list(insts)}, CATALOG)["statements"]
+
+        ines = {"t": "named-entity", "id": "n1", "name": "Ines"}
+        audit = {"t": "witness", "id": "x1", "class": "audit", "definite": True, "eventive": True}
+        leave = {"t": "motion", "id": "m1", "verb": "leave", "mover": "@n1", "tense": "past"}
+        after = {"t": "time-relation", "id": "r1", "event": "@m1", "reference": "@x1", "head": "After", "word": "after"}
+        self.assertEqual(stmts(ines, audit, leave, dict(after, distance="immediately")), stmts(ines, audit, leave, after)
+                         + ['(: r1_beforebyphrase (BeforeByPhrase sk_audit_1 sk_leave_1 "immediately") (STV 1.0 0.99))'])
+        before = dict(after, head="Before", word="before", distance="long")
+        self.assertEqual(stmts(ines, audit, leave, before)[-2:],
+                         ["(: r1_before (Before sk_leave_1 sk_audit_1) (STV 1.0 0.99))",
+                          '(: r1_beforebyphrase (BeforeByPhrase sk_leave_1 sk_audit_1 "long") (STV 1.0 0.99))'])
+        might = {"t": "modal", "id": "s1", "over": ["@m1"], "head": "Might", "surface": "might"}
+        self.assertIn('(Before sk_leave_1 sk_audit_1) (BeforeByPhrase sk_leave_1 sk_audit_1 "long")))',
+                      stmts(ines, audit, dict(leave, tense="present"), before, might)[-1])
+        with self.assertRaises(E.EmitError):                                          # a distance is said of an ordering only
+            stmts(ines, audit, leave, dict(after, head="During", word="during", distance="long"))
+
+        cough = {"t": "activity", "id": "v1", "verb": "cough", "actor": "@n1", "tense": "past"}
+        twice = {"t": "frequency", "id": "f1", "event": "@v1", "times": 2, "word": "twice"}
+        many = {"t": "frequency", "id": "f1", "event": "@v1", "quantity": "many", "word": "many times"}
+        self.assertEqual(stmts(ines, cough, many),
+                         stmts(ines, cough) + ['(: f1_timesphrase (TimesPhrase sk_cough_1 "many") (STV 1.0 0.99))'])
+        with self.assertRaises(E.EmitError):                                          # the phrase or the number, never both
+            stmts(ines, cough, dict(twice, quantity="many"))
+        meadow = {"t": "witness", "id": "x1", "class": "meadow", "definite": True}
+        mow = {"t": "activity", "id": "v1", "verb": "mow", "actor": "@n1", "patient": "@x1", "tense": "present"}
+        year = {"t": "range", "id": "q1", "class": "year"}
+        rate = {"t": "frequency", "id": "f1", "occasion": ["@q1"], "over": ["@v1"], "times": 2, "word": "twice a year"}
+        vague = {"t": "frequency", "id": "f1", "occasion": ["@q1"], "over": ["@v1"], "quantity": "several", "word": "several times a year"}
+        counted = stmts(ines, meadow, mow, year, rate)
+        self.assertIn("(Times (sk_mow $x) 2)", counted[-1])
+        self.assertEqual(stmts(ines, meadow, mow, year, vague),
+                         [s.replace("(Times (sk_mow $x) 2)", '(TimesPhrase (sk_mow $x) "several")') for s in counted])
+
+        work = {"t": "activity", "id": "v1", "verb": "work", "actor": "@n1", "tense": "past"}
+        hours = {"t": "duration", "id": "a1", "event": "@v1", "phrase": "hours"}
+        self.assertEqual(stmts(ines, work, hours), stmts(ines, work) + ['(: a1_duration (Duration sk_work_1 "hours") (STV 1.0 0.99))'])
+        no = {"t": "negation", "id": "s1", "over": ["@v1"]}
+        self.assertEqual(stmts(ines, work, dict(hours, phrase="long"), no)[-1],
+                         '(: s1_not (Not (And (Member sk_work_1 work) (Agent sk_work_1 sk_ines_1) (Past sk_work_1) '
+                         '(Duration sk_work_1 "long"))) (STV 1.0 0.99))')
+        loom = {"t": "witness", "id": "x1", "class": "loom", "definite": True}
+        idle = {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "idle", "form": "adjective", "tense": "past"}
+        state = stmts(loom, idle, {"t": "duration", "id": "a1", "event": "@c1", "phrase": "a long time"})
+        self.assertIn("(: c1_holds (Holds sk_idle_1 (Member sk_loom_1 idle)) (STV 1.0 0.99))", state)   # the state the phrase hangs on
+        self.assertEqual(state[-1], '(: a1_duration (Duration sk_idle_1 "a long time") (STV 1.0 0.99))')
+
+    def test_a_judgment_of_a_fact_is_a_statement_that_holds_the_clause(self):
+        """"Regrettably, Teodor sold the loom.": the clause is stated exactly as without the adverb, and the judgment is one
+        more statement that holds it, ``(Evaluation (And …) regrettably)``. Over a denial it holds the denial, and a clause
+        with no event of its own gets no state for it. In what somebody said it is sealed with its clause."""
+        teo = {"t": "named-entity", "id": "n1", "name": "Teodor"}
+        loom = {"t": "witness", "id": "x1", "class": "loom", "definite": True}
+        sell = {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@n1", "object": "@x1", "tense": "past"}
+        judged = {"t": "evaluation", "id": "y1", "over": ["@e1"], "word": "regrettably"}
+
+        def stmts(*insts):
+            return E.emit({"id": "t", "instances": list(insts)}, CATALOG)["statements"]
+
+        sale = "(And (Member sk_sell_1 sell) (Agent sk_sell_1 sk_teodor_1) (Theme sk_sell_1 sk_loom_1) (Past sk_sell_1))"
+        self.assertEqual(stmts(teo, loom, sell, judged),
+                         stmts(teo, loom, sell) + [f"(: y1_evaluation (Evaluation {sale} regrettably) (STV 1.0 0.99))"])
+        thermos = [{"t": "witness", "id": "x1", "class": "thermos", "definite": True},
+                   {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "intact", "form": "adjective", "tense": "present"}]
+        no = {"t": "negation", "id": "s1", "over": ["@c1"]}
+        denied = stmts(*thermos, no, {"t": "evaluation", "id": "y1", "over": ["@s1"], "word": "sadly"})
+        self.assertEqual(denied, stmts(*thermos, no)
+                         + ["(: y1_evaluation (Evaluation (Not (Member sk_thermos_1 intact)) sadly) (STV 1.0 0.99))"])
+        flat = stmts(*thermos, {"t": "evaluation", "id": "y1", "over": ["@c1"], "word": "fortunately"})
+        self.assertEqual(flat[-1], "(: y1_evaluation (Evaluation (Member sk_thermos_1 intact) fortunately) (STV 1.0 0.99))")
+        self.assertFalse(any("Holds" in s for s in denied + flat))
+        lam = {"t": "named-entity", "id": "n2", "name": "Lamine"}
+        said = stmts(lam, teo, loom, sell, judged,
+                     {"t": "attitude", "id": "a1", "verb": "say", "holder": "@n2", "content": ["@e1", "@y1"], "factive": False, "tense": "past"})
+        self.assertIn(f"(: a1_theme (Theme sk_say_1 (And {sale[5:-1]} (Evaluation {sale} regrettably))) (STV 1.0 0.99))", said)
+        self.assertFalse(any(s.startswith(("(: y1_", "(: e1_")) for s in said))
+
+    def test_a_particle_over_a_denial_is_a_statement_that_holds_it(self):
+        """"Ottoline has not replied yet." / "still has not replied": the not-replying goes on — the denial is stated
+        exactly as without the particle, and the particle is a second statement that holds it, ``(Still (Not …))``;
+        "did not reply again" denies the particle with its clause. A denied state needs no state symbol. In what
+        somebody said the particle is listed with the denial."""
+        ott = {"t": "named-entity", "id": "n1", "name": "Ottoline"}
+        reply = {"t": "activity", "id": "v1", "verb": "reply", "actor": "@n1", "tense": "past"}
+        no = {"t": "negation", "id": "s1", "over": ["@v1"]}
+        still = {"t": "particle", "id": "p1", "over": ["@s1"], "head": "Still"}
+
+        def stmts(*more):
+            return E.emit({"id": "t", "instances": [ott, reply, *more]}, CATALOG)["statements"]
+
+        denial = "(Not (And (Member sk_reply_1 reply) (Agent sk_reply_1 sk_ottoline_1) (Past sk_reply_1)))"
+        self.assertEqual(stmts(no, still), stmts(no) + [f"(: p1_still (Still {denial}) (STV 1.0 0.99))"])
+        self.assertIn(f"(: s1_not {denial} (STV 1.0 0.99))", stmts(no, still))
+        inside = stmts({"t": "particle", "id": "p1", "event": "@v1", "head": "Again"}, no)
+        self.assertIn(f"(: s1_not {denial[:-2]} (Again sk_reply_1))) (STV 1.0 0.99))", inside)
+        self.assertFalse(any(s.startswith("(: p1_") for s in inside))
+        trench = [{"t": "witness", "id": "x1", "class": "trench", "definite": True},
+                  {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "straight", "form": "adjective", "tense": "present"},
+                  {"t": "negation", "id": "s1", "over": ["@c1"]}, still]
+        state = E.emit({"id": "t", "instances": trench}, CATALOG)["statements"]
+        self.assertIn("(: s1_not (Not (Member sk_trench_1 straight)) (STV 1.0 0.99))", state)             # the plain denial, no state minted
+        self.assertIn("(: p1_still (Still (Not (Member sk_trench_1 straight))) (STV 1.0 0.99))", state)
+        said = stmts(no, still, {"t": "named-entity", "id": "n2", "name": "Ines"},
+                     {"t": "communication", "id": "c1", "verb": "say", "speaker": "@n2", "content": ["@s1", "@p1"], "tense": "past"})
+        self.assertIn(f"(: c1_theme (Theme sk_say_1 (And {denial} (Still {denial}))) (STV 1.0 0.99))", said)
+        self.assertFalse(any(s.startswith(("(: p1_", "(: s1_")) for s in said))
+        for bad in ({"event": "@v1", "over": ["@s1"]}, {}):                               # exactly one of the two
+            with self.assertRaises(E.EmitError, msg=bad):
+                stmts(no, dict({"t": "particle", "id": "p1", "head": "Still"}, **bad))
 
     def test_a_plural_pronoun_for_several_things_has_them_as_parts(self):
         """A kettle and a lamp … them: with ``part`` each thing is a part of what the pronoun names, at the link's
@@ -768,6 +1109,27 @@ class EmitTests(unittest.TestCase):
         out = E.emit({"id": "t", "instances": vp}, CATALOG)
         self.assertIn("(Even laugh sk_laugh_1)", atoms_of(out["statements"]))
         self.assertIn("(: laugh Class)", out["declarations"])
+
+    def test_only_before_a_count_is_a_head_of_its_own(self):
+        """"Only four herons flew" excludes a fifth heron, not other things: OnlyCount on the counted phrase's
+        referent, never Only; "not only four" denies the atom and leaves the flying asserted; for one, the filler is
+        the witness."""
+        base = [{"t": "group", "id": "g1", "class": "heron", "count": 4},
+                {"t": "motion", "id": "m1", "verb": "fly", "mover": "@g1", "tense": "past"}]
+        count = base + [{"t": "focus", "id": "f1", "head": "OnlyCount", "filler": "@g1", "event": "@m1", "surface": "only"}]
+        atoms = atoms_of(E.emit({"id": "t", "instances": count}, CATALOG)["statements"])
+        self.assertIn("(OnlyCount sk_group_1 sk_fly_1)", atoms)
+        self.assertIn("(Cardinality sk_group_1 4)", atoms)
+        self.assertNotIn("(Only sk_group_1 sk_fly_1)", atoms)
+        denied = count + [{"t": "negation", "id": "s1", "over": ["@f1"]}]
+        atoms = atoms_of(E.emit({"id": "t", "instances": denied}, CATALOG)["statements"])
+        self.assertIn("(Not (OnlyCount sk_group_1 sk_fly_1))", atoms)
+        self.assertIn("(Past sk_fly_1)", atoms)                                          # the flying stays asserted
+        one = [{"t": "witness", "id": "x1", "class": "weaver"},
+               {"t": "activity", "id": "v1", "verb": "laugh", "actor": "@x1", "tense": "past"},
+               {"t": "focus", "id": "f1", "head": "OnlyCount", "filler": "@x1", "event": "@v1", "surface": "only"}]
+        atoms = atoms_of(E.emit({"id": "t", "instances": one}, CATALOG)["statements"])
+        self.assertIn("(OnlyCount sk_weaver_1 sk_laugh_1)", atoms)
 
     def test_a_norm_under_a_frequency_rule_seals_the_act_with_its_time(self):
         """A frequency whose ``over`` names a norm renders the rule's consequent as the norm over

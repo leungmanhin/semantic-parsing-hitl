@@ -194,6 +194,209 @@ class Forms(unittest.TestCase):
             {"t": "modal", "id": "s1", "over": ["@v1"], "head": "Might", "surface": "might", "span": "might"}])
         self.assertEqual(claims(alone), {"(exists ($e) (and (whistle $e) (agent $e lamine-1)))": K.MIDDLE})
 
+    def test_a_comparison_with_no_stated_standard_is_kept(self):
+        """"The bracket is sturdier.": the consumer's words have none for a standard the text does not state, and the
+        emitter's symbol is no word of theirs — the comparison is kept, never written with our symbol; with a stated
+        standard it is a claim as before."""
+        bracket = {"t": "witness", "id": "x1", "class": "bracket", "definite": True, "span": "The bracket"}
+        sturdier = {"t": "comparative", "id": "c1", "subject": "@x1", "scale": "sturdy", "relation": "more", "tense": "present",
+                    "span": "The bracket is sturdier"}
+        res = lowered("The bracket is sturdier.", [bracket, sturdier])
+        self.assertEqual(claims(res), {})
+        self.assertEqual([(k["record"], k["why"]) for k in res["kept"]],
+                         [("c1_more", "a comparison with no stated standard has no form yet")])
+        self.assertFalse(any("standard" in p["term"] for p in res["proposals"]))
+        ladder = {"t": "witness", "id": "x2", "class": "ladder", "definite": True, "span": "the ladder"}
+        res = lowered("The bracket is sturdier than the ladder.", [bracket, ladder, dict(sturdier, standard="@x2", span="The bracket is sturdier than the ladder")])
+        self.assertEqual(claims(res), {'(more sturdy (unresolved "the bracket") (unresolved "the ladder"))': K.PLAIN})
+        self.assertEqual(res["kept"], [])
+
+    def test_a_denied_measure_goes_out_with_the_unit_the_link_is_sure_of(self):
+        """"… and the trailer does not weigh four.": the link stands beside the denial, so the denied figure is a claim in
+        the understood unit, low on its scale — a link inside the denial held the whole denial back."""
+        insts = [{"t": "witness", "id": "x1", "class": "lorry", "definite": True, "span": "The lorry"},
+                 {"t": "measure", "id": "m1", "bearer": "@x1", "head": "Measure", "dimension": "weight", "magnitude": 9, "unit": "tonne",
+                  "tense": "present", "span": "The lorry weighs nine tonnes"},
+                 {"t": "witness", "id": "x2", "class": "trailer", "definite": True, "span": "the trailer"},
+                 {"t": "measure", "id": "m2", "bearer": "@x2", "head": "Measure", "dimension": "weight", "magnitude": 4, "unit": "unspecified",
+                  "unit_understood": "tonne", "unit_certainty": "certain", "tense": "present", "span": "the trailer does not weigh four"},
+                 {"t": "negation", "id": "s1", "over": ["@m2"], "span": "does not"}]
+        res = lowered("The lorry weighs nine tonnes and the trailer does not weigh four.", insts)
+        got = claims(res)
+        self.assertEqual(res["kept"], [])
+        self.assertLess(got['(equal (weight (unresolved "the trailer")) (quantity 4 tonne))'], 0.1)
+        self.assertEqual(got['(equal (weight (unresolved "the lorry")) (quantity 9 tonne))'], K.PLAIN)
+
+    def test_a_denied_condition_is_one_rule_closed_under_its_denial(self):
+        """What a denied condition binds is closed under its denial — ``(implies (not (exists ($e) …)) …)`` —, an
+        indefinite that the consequence names again is bound once for the whole rule, and the rule our engine has once
+        more for a denial in another tense is not carried: the claim states the rule once."""
+        yusra, lamine = name("n1", "Yusra"), name("n2", "Lamine")
+        sing = {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "present", "span": "Yusra does not sing"}
+        no = {"t": "negation", "id": "s1", "over": ["@v1"], "span": "not"}
+        leave = {"t": "motion", "id": "m1", "verb": "leave", "mover": "@n2", "tense": "present", "span": "Lamine leaves"}
+        rule = {"t": "conditional", "id": "r1", "condition": ["@s1"], "over": ["@m1"], "span": "If Yusra does not sing, Lamine leaves"}
+        res = lowered("If Yusra does not sing, Lamine leaves.", [yusra, lamine, sing, no, leave, rule])
+        left = "(exists ($e2) (and (leave $e2) (agent $e2 lamine-1)))"
+        self.assertEqual(claims(res), {f"(implies (not (exists ($e) (and (agent $e yusra-1) (sing $e)))) {left})": K.PLAIN})
+        self.assertEqual(res["kept"], [])
+        self.assertEqual([(x["record"], x["why"].split(",")[0]) for x in res["not_carried"]],
+                         [(r, "the rule once more for a denial stated in another tense") for r in ("r1_implication_2", "r1_implication_3")])
+        # a denied consequence closes its own event, never the condition's
+        stay = lowered("If Yusra does not sing, Lamine does not leave.", [
+            yusra, lamine, sing, no, dict(leave, span="Lamine does not leave"), {"t": "negation", "id": "s2", "over": ["@m1"], "span": "not"},
+            dict(rule, over=["@s2"], span="If Yusra does not sing, Lamine does not leave")])
+        self.assertEqual(claims(stay), {f"(implies (not (exists ($e) (and (agent $e yusra-1) (sing $e)))) (not {left}))": K.PLAIN})
+        # an indefinite of the denied clause that the consequence names again: one binding for the whole rule
+        ferret = {"t": "witness", "id": "x1", "class": "ferret", "span": "a ferret"}
+        eat = {"t": "activity", "id": "v1", "verb": "eat", "actor": "@x1", "tense": "present", "span": "a ferret does not eat"}
+        feed = {"t": "activity", "id": "v2", "verb": "feed", "actor": "@n2", "patient": "@x1", "tense": "present", "span": "Lamine feeds it"}
+        fed = lowered("If a ferret does not eat, Lamine feeds it.", [
+            lamine, ferret, eat, no, feed, dict(rule, over=["@v2"], span="If a ferret does not eat, Lamine feeds it")])
+        self.assertEqual(claims(fed), {"(forall ($x) (implies (and (not (exists ($e) (and (agent $e $x) (eat $e)))) (ferret $x)) "
+                                       "(exists ($e2) (and (feed $e2) (agent $e2 lamine-1) (patient $e2 $x)))))": K.PLAIN})
+        self.assertEqual(fed["kept"], [])
+        # a denied relative clause on a class: the member bound for the whole rule, the resting closed under the denial
+        farmers = lowered("Farmers who do not rest grumble.", [
+            {"t": "range", "id": "q1", "class": "farmer", "span": "Farmers"},
+            {"t": "activity", "id": "v1", "verb": "rest", "actor": "@q1", "tense": "present", "span": "who do not rest"}, no,
+            {"t": "activity", "id": "v2", "verb": "grumble", "actor": "@q1", "tense": "present", "span": "grumble"},
+            {"t": "generic", "id": "r1", "ranges": ["@q1"], "condition": ["@s1"], "over": ["@v2"], "span": "Farmers who do not rest grumble"}])
+        self.assertEqual(claims(farmers), {"(forall ($x) (implies (and (farmer $x) (not (exists ($e) (and (agent $e $x) (rest $e))))) "
+                                           "(exists ($e2) (and (grumble $e2) (agent $e2 $x)))))": K.PLAIN})
+        self.assertEqual((farmers["kept"], [x["record"] for x in farmers["not_carried"]]), ([], ["r1_implication_2", "r1_implication_3"]))
+        # the positive rule is as it was
+        plain = lowered("If Yusra sings, Lamine leaves.", [yusra, lamine, dict(sing, span="Yusra sings"), leave,
+                                                           dict(rule, condition=["@v1"], span="If Yusra sings, Lamine leaves")])
+        self.assertEqual(claims(plain), {f"(implies (exists ($e) (and (agent $e yusra-1) (sing $e))) {left})": K.PLAIN})
+        self.assertEqual(plain["not_carried"], [])
+
+    def test_a_vague_amount_stands_where_the_amount_stands_in_its_own_words(self):
+        """A vague count is written as that notation writes one, the word in the number's place — ``(quantity $e (quantity
+        many cough))`` — and a habit's recurrence keeps its words; a duration with no number stands where the amount
+        stands, in its own words; a vague distance is a role of ours beside the ordering. Each claim is its counted
+        twin's with that one part changed, and nothing is kept back."""
+        ines = name("n1", "Ines")
+        cough = {"t": "activity", "id": "v1", "verb": "cough", "actor": "@n1", "tense": "past", "span": "Ines coughed"}
+
+        def one(text, *insts):
+            res = lowered(text, [ines, *insts])
+            self.assertEqual(res["kept"], [], text)
+            (term,) = claims(res)
+            return term
+
+        twice = one("Ines coughed twice.", cough, {"t": "frequency", "id": "f1", "event": "@v1", "times": 2, "word": "twice", "span": "twice"})
+        self.assertIn("(quantity $e (quantity 2 cough))", twice)
+        for phrase, written in (("many", "many"), ("a few", '(unresolved "a few")')):
+            got = one(f"Ines coughed {phrase} times.", cough,
+                      {"t": "frequency", "id": "f1", "event": "@v1", "quantity": phrase, "word": f"{phrase} times", "span": f"{phrase} times"})
+            self.assertEqual(got, twice.replace("(quantity 2 cough)", f"(quantity {written} cough)"))
+        meadow = {"t": "witness", "id": "x1", "class": "meadow", "definite": True, "span": "the meadow"}
+        mow = {"t": "activity", "id": "v1", "verb": "mow", "actor": "@n1", "patient": "@x1", "tense": "present", "span": "Ines mows the meadow"}
+        year = {"t": "range", "id": "q1", "class": "year", "span": "a year"}
+        rate = one("Ines mows the meadow twice a year.", meadow, mow, year,
+                   {"t": "frequency", "id": "f1", "occasion": ["@q1"], "over": ["@v1"], "times": 2, "word": "twice a year", "span": "twice a year"})
+        self.assertIn(" (twice a year) ", rate)
+        vague = one("Ines mows the meadow several times a year.", meadow, mow, year,
+                    {"t": "frequency", "id": "f1", "occasion": ["@q1"], "over": ["@v1"], "quantity": "several",
+                     "word": "several times a year", "span": "several times a year"})
+        self.assertEqual(vague, rate.replace(" (twice a year) ", " (several times a year) "))
+
+        work = {"t": "activity", "id": "v1", "verb": "work", "actor": "@n1", "tense": "past", "span": "Ines worked"}
+        six = one("Ines worked for six hours.", work, {"t": "measure", "id": "m1", "event": "@v1", "head": "Measure",
+                                                         "dimension": "duration", "magnitude": 6, "unit": "hour", "span": "for six hours"})
+        self.assertIn("(quantity $e (quantity 6 hour))", six)
+        self.assertEqual(one("Ines worked all day.", work, {"t": "duration", "id": "a1", "event": "@v1", "phrase": "all day", "span": "all day"}),
+                         six.replace("(quantity 6 hour)", '(unresolved "all day")'))
+        loom = {"t": "witness", "id": "x1", "class": "loom", "definite": True, "span": "The loom"}
+        idle = {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "idle", "form": "adjective", "tense": "past", "span": "The loom was idle"}
+        weeks = one("The loom was idle for six weeks.", loom, idle, {"t": "measure", "id": "m1", "event": "@c1", "head": "Measure",
+                                                                      "dimension": "duration", "magnitude": 6, "unit": "week", "span": "for six weeks"})
+        self.assertIn('(equal (duration (idle (unresolved "the loom"))) (quantity 6 week))', weeks)
+        self.assertEqual(one("The loom was idle for a long time.", loom, idle,
+                             {"t": "duration", "id": "a1", "event": "@c1", "phrase": "a long time", "span": "for a long time"}),
+                         weeks.replace("(quantity 6 week)", '(unresolved "a long time")'))
+
+        audit = {"t": "witness", "id": "x1", "class": "audit", "definite": True, "eventive": True, "span": "the audit"}
+        leave = {"t": "motion", "id": "m1", "verb": "leave", "mover": "@n1", "tense": "past", "span": "Ines left"}
+        after = {"t": "time-relation", "id": "r1", "event": "@m1", "reference": "@x1", "head": "After", "word": "after", "span": "after the audit"}
+        plain = one("Ines left after the audit.", audit, leave, after)
+        self.assertIn("(before $e $e2)", plain)
+        self.assertEqual(one("Ines left immediately after the audit.", audit, leave,
+                             dict(after, distance="immediately", span="immediately after the audit")),
+                         plain.replace("(before $e $e2)", '(before $e $e2) (before-by $e $e2 (unresolved "immediately"))'))
+
+    def test_a_judgment_of_a_fact_is_said_of_the_clause(self):
+        """"Regrettably, Teodor sold the loom.": the sale is the claim it always was, and the judgment is a claim of its own
+        that holds it — ``(evaluation (exists …) regrettably)``, a head of ours; over a denial it holds the denial; a
+        possibility beside it is still carried."""
+        teo = {"t": "named-entity", "id": "n1", "name": "Teodor", "span": "Teodor"}
+        loom = {"t": "witness", "id": "x1", "class": "loom", "definite": True, "span": "the loom"}
+        sell = {"t": "transfer", "id": "e1", "verb": "sell", "giver": "@n1", "object": "@x1", "tense": "past", "span": "Teodor sold the loom"}
+        plain = claims(lowered("Teodor sold the loom.", [teo, loom, sell]))
+        res = lowered("Regrettably, Teodor sold the loom.",
+                      [teo, loom, sell, {"t": "evaluation", "id": "y1", "over": ["@e1"], "word": "regrettably", "span": "Regrettably"}])
+        got = claims(res)
+        (sale,) = plain
+        self.assertEqual(got, {sale: K.PLAIN, f"(evaluation {sale} regrettably)": K.PLAIN})
+        self.assertEqual(res["kept"], [])
+        res = lowered("Sadly, the thermos is not intact.", [
+            {"t": "witness", "id": "x1", "class": "thermos", "definite": True, "span": "the thermos"},
+            {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "intact", "form": "adjective", "tense": "present", "span": "the thermos is intact"},
+            {"t": "negation", "id": "s1", "over": ["@c1"], "span": "not"},
+            {"t": "evaluation", "id": "y1", "over": ["@s1"], "word": "sadly", "span": "Sadly"}])
+        got = claims(res)
+        self.assertLess(got['(intact (unresolved "the thermos"))'], 0.1)
+        self.assertEqual(got['(evaluation (not (intact (unresolved "the thermos"))) sadly)'], K.PLAIN)
+        self.assertEqual(res["kept"], [])
+        res = lowered("Luckily, Corvin can juggle.", [
+            {"t": "named-entity", "id": "n1", "name": "Corvin", "span": "Corvin"},
+            {"t": "activity", "id": "v1", "verb": "juggle", "actor": "@n1", "tense": "present", "span": "Corvin juggle"},
+            {"t": "modal", "id": "s1", "over": ["@v1"], "head": "Can", "surface": "can", "span": "can"},
+            {"t": "evaluation", "id": "y1", "over": ["@s1"], "word": "luckily", "span": "Luckily"}])
+        got = claims(res)
+        can = "(can (exists ($e) (and (juggle $e) (agent $e corvin-1))))"
+        self.assertEqual(got, {can: K.PLAIN, f"(evaluation {can} luckily)": K.PLAIN})
+        self.assertEqual(res["kept"], [])
+
+    def test_a_particle_over_a_denial_is_said_of_the_denial(self):
+        """"Ottoline still does not reply.": the denial is a claim of its own, low on its scale, and the particle is said
+        of it — ``(still (not …))``; a denied state likewise; "does not reply again" stays one denied claim with the
+        particle on its event."""
+        ott = {"t": "named-entity", "id": "n1", "name": "Ottoline", "span": "Ottoline"}
+        reply = {"t": "activity", "id": "v1", "verb": "reply", "actor": "@n1", "tense": "present", "span": "Ottoline replies"}
+        no = {"t": "negation", "id": "s1", "over": ["@v1"], "span": "not"}
+        res = lowered("Ottoline still does not reply.", [ott, reply, no, {"t": "particle", "id": "p1", "over": ["@s1"], "head": "Still", "span": "still"}])
+        got = claims(res)
+        clause = "(exists ($e) (and (reply $e) (agent $e ottoline-1)))"
+        self.assertLess(got[clause], 0.1)
+        self.assertEqual(got[f"(still (not {clause}))"], K.PLAIN)
+        self.assertEqual(res["kept"], [])
+        res = lowered("The trench is not straight yet.", [
+            {"t": "witness", "id": "x1", "class": "trench", "definite": True, "span": "The trench"},
+            {"t": "copular", "id": "c1", "subject": "@x1", "predicate": "straight", "form": "adjective", "tense": "present", "span": "The trench is straight"},
+            {"t": "negation", "id": "s1", "over": ["@c1"], "span": "not"}, {"t": "particle", "id": "p1", "over": ["@s1"], "head": "Still", "span": "yet"}])
+        got = claims(res)
+        self.assertLess(got['(straight (unresolved "the trench"))'], 0.1)
+        self.assertEqual(got['(still (not (straight (unresolved "the trench"))))'], K.PLAIN)
+        self.assertEqual(res["kept"], [])
+        res = lowered("Ottoline does not reply again.", [ott, reply, {"t": "particle", "id": "p1", "event": "@v1", "head": "Again", "span": "again"}, no])
+        got = claims(res)
+        self.assertLess(got["(exists ($e) (and (reply $e) (agent $e ottoline-1) (again $e)))"], 0.1)
+        self.assertFalse(any(t.startswith("(again (not") for t in got))
+
+    def test_only_before_a_count_is_a_focus_word_of_ours_too(self):
+        """"Only four herons flew.": the count's own word on the event, ``(only-count $e …)``, marked as ours like
+        ``only``, and nothing kept back."""
+        res = lowered("Only four herons flew.", [
+            {"t": "group", "id": "g1", "class": "heron", "count": 4, "span": "four herons"},
+            {"t": "motion", "id": "m1", "verb": "fly", "mover": "@g1", "tense": "past", "span": "four herons flew"},
+            {"t": "focus", "id": "f1", "head": "OnlyCount", "filler": "@g1", "event": "@m1", "surface": "only", "span": "Only"}])
+        self.assertEqual(claims(res), {
+            f"(exists ($e) (and (fly $e) (agent $e (quantity 4 heron)) (only-count $e (quantity 4 heron)) {PAST}))": K.PLAIN})
+        self.assertEqual((res["kept"], res["not_carried"]), ([], []))
+        self.assertEqual([d["own_heads"] for d in res["detail"]], [["only-count"]])
+
     def test_a_question_is_the_asking_and_what_is_asked_a_bound_variable(self):
         """Whoever or whatever is asked for is a variable the asking binds — in an argument's place for a person or a
         thing, in the PREDICATE's place for a kind (what is he, what did she do, what is he to her)."""

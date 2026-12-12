@@ -21,8 +21,10 @@ trigger:
     in the sentence and no past moment it is seen from — the conditional mood, true under
     circumstances the text does not state: the mill would need a new wheel, a bigger cart would
     help, Joost would have stayed — is Would with `surface` would; a lone would-have puts its
-    clause in the past with aspect perfect. The other readings of would are not this head (the
-    boundary lists them).
+    clause in the past with aspect perfect. Inside a RELATIVE CLAUSE a modal is the same instance
+    over that clause's own predication, the noun in its role (the bridge that would have
+    collapsed, a stork that can fish): nothing is asserted of the clause's event. The other
+    readings of would are not this head (the boundary lists them).
   surface_forms:
     - "<S> might <V> …"
     - "<S> must be <ADJ>"                     # epistemic must
@@ -31,6 +33,7 @@ trigger:
     - "Perhaps / maybe <clause>; <S> possibly <V> …"   # a possibility adverb: Might
     - "<S> would <V> … (no if-clause)"          # the mill would need a new wheel: Would, the condition unstated
     - "<S> would have <V>-ed …"                 # Joost would have stayed: Would over a past clause, aspect perfect
+    - "<N> that would have <V>-ed / that can <V> …"   # the bridge that would have collapsed: the modal over the relative clause's own clause
   boundary:
     - >-
       a modal word used deontically — must as an obligation, may or can as a permission, must
@@ -167,3 +170,31 @@ examples:
     - category: abstain
       text: "Would you close the window?"
       expected: {abstain: true, gap: G00, span: "Would you close the window"}   # a question asking for an action
+    - category: positive
+      note: a lone would-have inside a relative clause — Would over the relative clause's own clause, the gate in its role; nothing says it fell
+      text: "Yusra mended the gate that would have fallen."
+      instances:
+        - {t: named-entity, id: n1, name: "Yusra"}
+        - {t: witness, id: x1, class: gate, definite: true}
+        - {t: activity, id: v1, verb: mend, actor: "@n1", patient: "@x1", tense: past}
+        - {t: motion, id: m1, verb: fall, mover: "@x1", tense: past, aspect: perfect}
+        - {t: modal, id: s1, over: ["@m1"], head: Would, surface: would}
+    - category: positive
+      note: the same with the noun as the object of the relative clause
+      text: "Corvin sold the ladder that Ines would have used."
+      instances:
+        - {t: named-entity, id: n1, name: "Corvin"}
+        - {t: witness, id: x1, class: ladder, definite: true}
+        - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: past}
+        - {t: named-entity, id: n2, name: "Ines"}
+        - {t: activity, id: v1, verb: use, actor: "@n2", patient: "@x1", tense: past, aspect: perfect}
+        - {t: modal, id: s1, over: ["@v1"], head: Would, surface: would}
+    - category: positive
+      note: a capability inside a relative clause on an indefinite — the ferret and the feeding are asserted, the whistling is under Can
+      text: "Bram fed a ferret that can whistle."
+      instances:
+        - {t: named-entity, id: n1, name: "Bram"}
+        - {t: witness, id: x1, class: ferret}
+        - {t: activity, id: v1, verb: feed, actor: "@n1", patient: "@x1", tense: past}
+        - {t: activity, id: v2, verb: whistle, actor: "@x1", tense: present}
+        - {t: modal, id: s1, over: ["@v2"], head: Can, surface: can}

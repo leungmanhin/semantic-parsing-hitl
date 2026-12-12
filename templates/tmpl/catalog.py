@@ -16,7 +16,10 @@ Structural invariants checked here (content is reviewed by people, not checked h
   ``within`` names a refs slot (the shape is rendered inside that slot's bundle); a refs
   placeholder may carry ``|own`` or ``|attachments`` (the referenced predication's own atoms,
   or its attachments' — the two halves of a rule restricted to the clause's events) or ``|whole``
-  (both, as the antecedent of a rule whose consequent is another clause); the placeholder of a refs
+  (both, as the antecedent of a rule whose consequent is another clause); such a slot (``as_variable: true``) may
+  carry ``through_denial: true`` (the clauses that a denial named there denies are its variable clauses) and, with it,
+  ``denied_tenses`` (the tenses in which a denied clause with an open tense is written once more) and ``denial_when`` (a
+  condition on the instance's own slots under which the slot must name a denial); the placeholder of a refs
   slot with ``alternatives: true`` (each instance it lists is an alternative, a bundle of its own)
   may carry ``|apart`` (one term per alternative, spliced into the shape) or, under ``each`` over
   that slot, ``|shared`` (what alternatives that are one predication share);
@@ -50,7 +53,7 @@ CATALOG_DIR = os.path.abspath(os.path.join(HERE, os.pardir, "catalog"))
 SLOT_TYPES = {"id", "lemma", "filler", "refs", "enum", "bool", "string", "number", "int", "list"}
 CLASSED = {"lemma", "filler", "refs"}
 CATEGORIES = {"positive", "contrast", "scoped", "optional", "abstain"}
-SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "carries", "bare_content", "participant", "as_variable", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "restriction_head", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives", "withdraws", "consumes_when", "restores_when", "in_place_of", "as_state", "staged_by"}
+SLOT_KEYS = {"type", "class", "role", "required", "default", "values", "doc", "consumes", "bind", "skolemize", "attaches", "carries", "bare_content", "participant", "as_variable", "through_denial", "denied_tenses", "denial_when", "state_variable", "narrowed_by", "stands_alone", "ids", "restriction", "restriction_head", "only_when", "emit_as", "asked_apart", "verbatim", "alternatives", "withdraws", "consumes_when", "restores_when", "in_place_of", "as_state", "staged_by", "when_empty"}
 #: The trigger fields render_prompt renders: text under any other key would never reach the parser.
 TRIGGER_KEYS = {"construction", "verbs", "verbs_note", "surface_forms", "boundary"}
 #: A template's sections. The prompt renders title, trigger, slots, one_of, any_of and the shown
@@ -176,7 +179,8 @@ def check_template(t: dict, path: str) -> list[str]:
             if spec["type"] != "enum" or not isinstance(ea, dict) or not ea \
                     or any(k not in (spec.get("values") or []) or not isinstance(v, str) or not v for k, v in ea.items()):
                 problems.append(f"slot {sname}: emit_as maps values of an enum slot to the symbols they are emitted as")
-        for key in ("consumes", "bind", "skolemize", "bare_content", "as_variable", "alternatives", "withdraws", "consumes_when", "restores_when"):
+        for key in ("consumes", "bind", "skolemize", "bare_content", "as_variable", "through_denial", "denied_tenses", "denial_when", "alternatives",
+                    "withdraws", "consumes_when", "restores_when"):
             if key in spec and spec["type"] != "refs":
                 problems.append(f"slot {sname}: {key} applies to refs slots only")
         if "withdraws" in spec and (not isinstance(spec["withdraws"], bool) or spec.get("consumes", True) is False     # what a slot takes back
@@ -210,9 +214,28 @@ def check_template(t: dict, path: str) -> list[str]:
         if "as_state" in spec and not (spec["type"] == "filler" and spec["as_state"] is True and not spec.get("attaches")):
             problems.append(f"slot {sname}: as_state: true applies to a filler slot that attaches nothing (a flat predication named there is "
                             f"named as the state of its holding)")
+        if "when_empty" in spec:
+            u = spec["when_empty"]
+            if not (spec["type"] == "filler" and not spec.get("required") and isinstance(u, dict) and set(u) == {"stem", "like"}
+                    and isinstance(u["stem"], str) and (slots.get(u["like"]) or {}).get("type") == "filler" and u["like"] != sname):
+                problems.append(f"slot {sname}: when_empty applies to an optional filler slot and is {{stem, like}}: the stem of the unknown "
+                                f"the program puts there when the text leaves the slot empty, and the filler slot whose kind it shares")
         if "staged_by" in spec and not (spec["type"] == "filler" and (slots.get(spec["staged_by"]) or {}).get("type") == "enum"):
             problems.append(f"slot {sname}: staged_by applies to a filler slot and names an enum slot of the template (the tense of the "
                             f"filler's own clause: with another tense than the instance's the filler is written as a stage)")
+        if "through_denial" in spec and not (spec["through_denial"] is True and spec.get("as_variable")):
+            problems.append(f"slot {sname}: through_denial: true applies to a refs slot with as_variable: true (the clauses that a denial "
+                            f"named there denies are the slot's variable clauses in its place)")
+        if "denied_tenses" in spec:
+            dt = spec["denied_tenses"]
+            if not (spec.get("through_denial") and isinstance(dt, list) and dt and all(isinstance(x, str) and x for x in dt)):
+                problems.append(f"slot {sname}: denied_tenses lists tenses, on a slot with through_denial: true (a denied clause that "
+                                f"leaves its tense open is written once more in each)")
+        if "denial_when" in spec:
+            if not spec.get("through_denial"):
+                problems.append(f"slot {sname}: denial_when applies to a slot with through_denial: true (the condition under which "
+                                f"the slot names a denial)")
+            problems += [f"slot {sname}: denial_when: {m}" for m in check_when(str(spec["denial_when"]), slots, t.get("lexicon"))]
         if "state_variable" in spec and not (spec["type"] == "refs" and spec["state_variable"] is True):
             problems.append(f"slot {sname}: state_variable: true applies to refs slots only (the on-demand predications it names bind a state rule)")
         if "narrowed_by" in spec:
@@ -303,6 +326,12 @@ def check_template(t: dict, path: str) -> list[str]:
             problems += [f"emits[{i}]: {m}" for m in check_when(e["when"], slots, lexicon)]
         if "project" in e and not isinstance(e["project"], bool):
             problems.append(f"emits[{i}]: project must be true or false")
+        if "resolves" in e:                                # a link that is the resolution of a slot holding a word (a measure's unit)
+            by = ((e["truth"].get("strength") or [None])[0]) if isinstance(e.get("truth"), dict) else None
+            if e["resolves"] not in slots or e.get("project") is not True or e.get("if_filled") not in slots \
+                    or not (isinstance(by, dict) and by.get("slot") in slots and isinstance(by.get("values"), dict)):
+                problems.append(f"emits[{i}]: resolves names a slot of the template, on a projected shape with if_filled and a "
+                                f"truth whose strength a slot gives")
         if "if_minted" in e and (not isinstance(e["if_minted"], bool) or not mints):
             problems.append(f"emits[{i}]: if_minted must be true or false, on a template that mints")
         if "state" in e and (not isinstance(e["state"], bool) or not mints.get("on_demand")):
