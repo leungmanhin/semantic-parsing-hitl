@@ -1,6 +1,6 @@
 # Suite report
 
-prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 c433a64f5e572310) · manifest fedcec796cce · type check: ran
+prompt `templates/generated/PROMPT_CATALOG.txt` (body sha256 c433a64f5e572310) · manifest d73193216e97 · type check: ran
 
 ## Catalog checks
 
@@ -13,6 +13,8 @@ Sentences two templates claim with the same expected atoms (composition, fine):
 - "Teodor seems tired." — copular, evidential
 - "Yusra deeply distrusts Lamine." — extent, psych
 - "Teodor ran across the field." — motion, oblique
+
+tested phrases: 340 held against the prompt — 105 recorded as standing in it (suite/prompt_phrases.json: 96 to word differently, 9 accepted)
 
 ## acquisition — held_out
 

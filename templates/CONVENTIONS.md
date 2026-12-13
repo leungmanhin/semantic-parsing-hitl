@@ -131,6 +131,12 @@ A question states nothing; its record is a query (`tmpl/query.py`).
 
 - **Two sections, two jobs.** `examples.shown` is rendered into the prompt and teaches; `examples.held_out` is
   never shown and tests. No sentence is in both, and no held-out sentence quotes the prompt (`tmpl.suite check`).
+- **What a case tests is not in the prompt.** The phrase a held-out case turns on — an abstain case's span, its
+  sentence when it names none; a span a firing case expects as unmapped — stands nowhere in the rendered prompt,
+  not even in another sentence: a line that shows the phrase has answered the case before it is asked. The same
+  check holds each such phrase against the prompt (`prompt-phrase`). `suite/prompt_phrases.json` records the cases
+  that broke this when the check was written — each to be worded differently, or accepted because the phrase is
+  the construction's own marker — and takes no entry for a new case.
 - **Two casts.** The shown examples use one set of names and places (Odile, Pieter, Marisol, Henrike, Femke, Anouk,
   Joost; Westmarch, Brackenford), the held-out cases another (Yusra, Lamine, Teodor, Ottoline; Calderwick,
   Aldmoor). A new example keeps to its section's cast.

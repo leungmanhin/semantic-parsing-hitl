@@ -15,7 +15,14 @@ expected atoms is an OVERLAP; a firing case holds at least one instance of its o
 that holds none can never pass: what a template leaves to another is an abstain case); a held-out
 sentence that is also a shown sentence anywhere would leak into the prompt; a gap-coded abstain whose sentence some template claims is stale; gap
 codes must exist; example sentences never reuse a sentence of prompt.txt, the goldens or the
-corpora.
+corpora; and the PHRASE a held-out case tests — an abstain case's span (its sentence when it names
+none), a span a firing case expects reported as unmapped — does not stand in the rendered prompt,
+not even in another sentence: a phrase the parser has read beside its answer tests nothing
+(``prompt_phrases``). The cases that broke this when the check was written are recorded in
+``suite/prompt_phrases.json``, each to be settled by another wording — of the prompt's line or of
+the case — or accepted with its reason (a construction's own marker, each other or even though,
+has no other wording). A case outside that list whose phrase is in the prompt is a finding; an
+entry that is no longer found is listed, to be taken out.
 
 ``collect``.  Sends every held-out case of a template to the parser N times through
 ``semantic-parse.py`` (imported by path), one call per case and run, and stores each run record
@@ -43,6 +50,7 @@ No LLM judges anything here: the expected instances are the authority, the compa
 from __future__ import annotations
 
 import argparse
+import bisect
 import collections
 import glob
 import hashlib
@@ -66,6 +74,7 @@ PARSE_SCRIPT = os.path.join(REPO, "semantic-parse.py")
 FRESHNESS_FILES = [os.path.join(REPO, "prompt.txt"), os.path.join(REPO, "regression", "regression_cases.md")]
 CORPORA_GLOB = os.path.join(REPO, "fusenf", "corpora", "*.jsonl")
 SAMPLE_GLOB = os.path.join(REPO, "datasets", "sample", "*.jsonl")      # the coverage sample: never a regression sentence
+PHRASES = os.path.join(SUITE_DIR, "prompt_phrases.json")              # tested phrases recorded as standing in the prompt (the module doc)
 
 FIRING = ("positive", "contrast", "scoped", "optional")
 CATEGORIES = FIRING + ("abstain",)
@@ -445,9 +454,70 @@ def prompt_quotes(catalog: dict, general: dict, run: int = QUOTE_RUN) -> list[di
     return out
 
 
-def catalog_checks(catalog: dict, general: dict | None = None, freshness: bool = True) -> dict:
+def tested_phrases(case: dict) -> list[str]:
+    """What a held-out case tests by its wording: of an abstain case the span it expects (the whole sentence when it
+    names none), of a firing case every span it expects reported as unmapped."""
+    def text(span):
+        return " ".join(span) if isinstance(span, list) else span
+
+    if case["category"] == "abstain":
+        return [text((case.get("expected") or {}).get("span") or case["text"])]
+    return [text(u["span"]) for u in case.get("unmapped") or [] if isinstance(u, dict) and u.get("span")]
+
+
+def prompt_phrases(catalog: dict, general: dict) -> dict:
+    """Held-out cases whose TESTED PHRASE stands in the rendered prompt: ``{"spans": how many were held against it,
+    "found": [{template, text, phrase, where}]}`` — per case every run of consecutive words of what it tests that the
+    prompt holds too, with at least two content words, and that no longer such run contains (``where``: the prompt
+    heading the run first stands under). The prompt is rendered from the catalog as it stands. Mechanical: a run is
+    a lead to read, and ``known_phrases`` says what was made of each."""
+    from . import render_prompt as R
+    lines = R.generate(catalog, general).split("\n")
+    starts, heads, whole = [], [], " "                    # per line: where its words begin in ``whole``, its heading
+    for line in lines:
+        starts.append(len(whole))
+        heads.append(line.lstrip("# ").strip() if line.startswith("#") else heads[-1] if heads else "")
+        whole += "".join(w + " " for w in _words(line))
+
+    spans, found = 0, []
+    for tid in sorted(catalog):
+        for case in cases_of(catalog, tid, ("held_out",)):
+            seen = set()
+            for span in tested_phrases(case):
+                spans += 1
+                w, end = _words(span), 0
+                for i in range(len(w)):                   # the longest run from each word; one inside the run before it is no new run
+                    j = max(i + 1, end)
+                    while j < len(w) and f" {' '.join(w[i:j + 1])} " in whole:
+                        j += 1
+                    run = " ".join(w[i:j])
+                    if j > end and run not in seen and sum(x not in _QUOTE_STOP for x in w[i:j]) >= 2:
+                        seen.add(run)
+                        at = bisect.bisect_right(starts, whole.index(f" {run} ") + 1) - 1
+                        found.append({"template": tid, "text": case["text"], "phrase": run, "where": heads[at]})
+                    end = max(end, j)
+    return {"spans": spans, "found": found}
+
+
+def known_phrases(path: str = PHRASES) -> list[dict]:
+    """The recorded cases whose tested phrase stands in the prompt (the module doc): ``{template, text, phrase,
+    status}`` each — ``reword``: the prompt's line or the case is to be worded differently; ``accepted``: it stays,
+    for the reason in ``why``. No file, no entry."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        known = json.load(fh)["known"]
+    for e in known:
+        if e.get("status") not in ("reword", "accepted") or (e["status"] == "accepted") != bool(e.get("why")):
+            raise ValueError(f"{path}: an entry is `reword`, or `accepted` with its reason in `why`: {e!r}")
+    return known
+
+
+def catalog_checks(catalog: dict, general: dict | None = None, freshness: bool = True, known: list | None = None) -> dict:
     """The static checks; ``findings`` are defects, ``pending`` is the worklist of abstain
-    targets no template covers yet, ``shared`` lists sentences two templates agree on."""
+    targets no template covers yet, ``shared`` lists sentences two templates agree on, ``phrases`` counts the
+    tested phrases held against the prompt, the recorded ones among them and the recorded ones no longer found
+    (``known``: the recorded list to hold them against; None — ``known_phrases()``)."""
     general = general or CAT.load_general()
     gap_codes = set((general.get("gap_codes") or {}).keys())
     findings, pending, shared = [], collections.OrderedDict(), []
@@ -526,6 +596,16 @@ def catalog_checks(catalog: dict, general: dict | None = None, freshness: bool =
                                  "detail": f"also a shown example of {shown_texts[text]} (rendered into the prompt)"})
     for q in prompt_quotes(catalog, general):
         findings.append({"kind": "prompt-quote", **q})
+    phrases = prompt_phrases(catalog, general)
+    recorded = {(e["template"], e["text"], e["phrase"]): e["status"] for e in (known_phrases() if known is None else known)}
+    counts = collections.Counter()
+    for p in phrases["found"]:
+        status = recorded.pop((p["template"], p["text"], p["phrase"]), None)
+        counts[status] += 1
+        if status is None:
+            findings.append({"kind": "prompt-phrase", "template": p["template"], "text": p["text"],
+                             "detail": f"«{p['phrase']}», of what this case tests, is in the rendered prompt"
+                                       + (f" (under: {p['where']})" if p["where"] else "") + " — word the case differently"})
     if freshness:
         seen = _seen_sentences()
         for tid in sorted(catalog):
@@ -535,6 +615,8 @@ def catalog_checks(catalog: dict, general: dict | None = None, freshness: bool =
                         findings.append({"kind": "not-fresh", "template": tid, "section": case["section"],
                                          "text": s, "detail": "a sentence of prompt.txt, the goldens or a corpus"})
     return {"examples": n_examples, "findings": findings, "pending": pending, "shared": shared,
+            "phrases": {"spans": phrases["spans"], "reword": counts["reword"], "accepted": counts["accepted"],
+                        "settled": [{"template": t, "text": x, "phrase": ph} for t, x, ph in recorded]},
             "freshness": {"sentences": len(seen), **freshness_sources()} if freshness else None}
 
 
@@ -963,7 +1045,7 @@ def score(args, catalog: dict) -> int:
                "manifest": {"id": manifest["id"], "parts": manifest["parts"]},
                "typecheck": "ran" if typed is not None else "skipped (no petta package)",
                "checks": {"examples": checks["examples"], "findings": checks["findings"],
-                          "pending": checks["pending"], "shared": checks["shared"]},
+                          "pending": checks["pending"], "shared": checks["shared"], "phrases": checks["phrases"]},
                "orphans": orphans, "templates": collections.OrderedDict()}
     os.makedirs(args.out_dir, exist_ok=True)
     for tid in templates:
@@ -1010,6 +1092,13 @@ def _checks_lines(checks: dict) -> list[str]:
         out.append("Sentences two templates claim with the same expected atoms (composition, fine):")
         for s in checks["shared"]:
             out.append(f"- \"{s['text']}\" — {', '.join(s['templates'])}")
+    if checks.get("phrases"):                           # (a summary stored before this check carries none)
+        ph, name = checks["phrases"], f"suite/{os.path.basename(PHRASES)}"
+        out.append("")
+        out.append(f"tested phrases: {ph['spans']} held against the prompt — {ph['reword'] + ph['accepted']} recorded as standing in it "
+                   f"({name}: {ph['reword']} to word differently, {ph['accepted']} accepted)")
+        for e in ph["settled"]:
+            out.append(f"- recorded and no longer found, take the entry out of {name}: {e['template']} · \"{e['text']}\" «{e['phrase']}»")
     if "freshness" in checks:                           # a live check (a stored summary carries none)
         fr = checks["freshness"]
         out.append("")

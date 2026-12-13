@@ -129,6 +129,106 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(found.get(("transfer", whole)), "the whole sentence is in the rendered prompt")
         self.assertRegex(found.get(("transfer", part), ""), r"^«(\S+ ){4}\S+» is in the rendered prompt$")   # a five-word run
 
+    PHRASE_TEXT = "Zed quibbled the zither at dusk."
+
+    def _with_phrase(self, expected, in_prompt):
+        """A doctored catalog: transfer abstains on a sentence of words no template uses, and the copular trigger holds
+        ``in_prompt``."""
+        cat = copy.deepcopy(CATALOG)
+        cat["transfer"]["examples"]["held_out"].append({"category": "abstain", "text": self.PHRASE_TEXT, "expected": expected})
+        cat["copular"]["trigger"]["construction"] += f" Not, for instance, one who {in_prompt}."
+        return cat
+
+    def _phrases(self, cat):
+        return [(p["template"], p["phrase"]) for p in S.prompt_phrases(cat, CAT.load_general())["found"] if p["text"] == self.PHRASE_TEXT]
+
+    def test_what_a_case_tests_by_its_wording(self):
+        """An abstain case tests the span it expects — its whole sentence when it names none; a firing case tests the
+        spans it expects reported as unmapped, and nothing else by its wording."""
+        gap = {"category": "abstain", "text": self.PHRASE_TEXT, "expected": {"abstain": True, "gap": "G00", "span": "quibbled the zither"}}
+        other = {"category": "abstain", "text": self.PHRASE_TEXT, "expected": {"abstain": True, "template": "activity"}}
+        firing = {"category": "positive", "text": self.PHRASE_TEXT, "instances": [], "unmapped": [{"span": "at dusk", "code": "G02"}]}
+        self.assertEqual(S.tested_phrases(gap), ["quibbled the zither"])
+        self.assertEqual(S.tested_phrases(other), [self.PHRASE_TEXT])
+        self.assertEqual(S.tested_phrases(firing), ["at dusk"])
+        self.assertEqual(S.tested_phrases({**firing, "unmapped": []}), [])
+        held = [c for tid in CATALOG for c in S.cases_of(CATALOG, tid, ("held_out",))]
+        self.assertTrue(all(len(S.tested_phrases(c)) == 1 for c in held if c["category"] == "abstain"))
+        self.assertEqual(S.prompt_phrases(CATALOG, CAT.load_general())["spans"], sum(len(S.tested_phrases(c)) for c in held))
+
+    def test_a_tested_phrase_in_the_prompt_is_found(self):
+        """What a case tests is not in the prompt, not even in another sentence: a run of its span that the prompt holds
+        is found, with the heading it stands under — every such run once, the longest ones, two content words or more."""
+        span = {"abstain": True, "gap": "G00", "span": "quibbled the zither"}
+        whole = {"abstain": True, "template": "activity"}
+        cat = self._with_phrase(span, "quibbled the zither")
+        self.assertEqual(self._phrases(cat), [("transfer", "quibbled the zither")])
+        found = next(p for p in S.prompt_phrases(cat, CAT.load_general())["found"] if p["text"] == self.PHRASE_TEXT)
+        self.assertTrue(found["where"].startswith("copular"), found)
+        self.assertEqual(self._phrases(self._with_phrase(span, "zither at dusk")), [])              # outside the span
+        self.assertEqual(self._phrases(self._with_phrase(span, "the zither")), [])                  # one content word
+        self.assertEqual(self._phrases(self._with_phrase(whole, "zither at dusk")), [("transfer", "zither at dusk")])   # no span: the sentence
+        self.assertEqual(self._phrases(self._with_phrase(whole, "Zed quibbled, and the zither at dusk")),
+                         [("transfer", "zed quibbled"), ("transfer", "the zither at dusk")])        # two runs; none inside another
+        self.assertEqual(self._phrases(self._with_phrase(whole, "Zed never quibbled")), [])
+        unmapped = copy.deepcopy(CATALOG)
+        firing = next(c for c in unmapped["transfer"]["examples"]["held_out"] if c["category"] == "positive")
+        firing.setdefault("unmapped", []).append({"span": "quibbled the zither", "code": "G00"})
+        unmapped["copular"]["trigger"]["construction"] += " Not, for instance, one who quibbled the zither."
+        self.assertIn(("transfer", firing["text"], "quibbled the zither"),
+                      [(p["template"], p["text"], p["phrase"]) for p in S.prompt_phrases(unmapped, CAT.load_general())["found"]])
+
+    def test_a_found_phrase_is_a_finding_unless_it_is_recorded(self):
+        """The check fails on a case whose tested phrase is in the prompt and that the recorded list does not hold; a
+        recorded one is counted by its status; an entry that is no longer found is listed, to be taken out."""
+        general = CAT.load_general()
+        cat = self._with_phrase({"abstain": True, "gap": "G00", "span": "quibbled the zither"}, "quibbled the zither")
+        entry = {"template": "transfer", "text": self.PHRASE_TEXT, "phrase": "quibbled the zither", "status": "reword"}
+        real = S.catalog_checks(CATALOG, general, freshness=False)["phrases"]
+        self.assertEqual(real["settled"], [])
+
+        def new(checks):
+            return [(f["template"], f["text"], f["detail"]) for f in checks["findings"] if f["kind"] == "prompt-phrase"]
+
+        checks = S.catalog_checks(cat, general, freshness=False)
+        self.assertEqual([f[:2] for f in new(checks)], [("transfer", self.PHRASE_TEXT)])
+        self.assertRegex(new(checks)[0][2], r"^«quibbled the zither», of what this case tests, is in the rendered prompt \(under: copular .*\) — word the case differently$")
+        self.assertEqual(checks["phrases"], {**real, "spans": real["spans"] + 1})
+        recorded = S.catalog_checks(cat, general, freshness=False, known=S.known_phrases() + [entry])
+        self.assertEqual(new(recorded), [])
+        self.assertEqual(recorded["phrases"], {**real, "spans": real["spans"] + 1, "reword": real["reword"] + 1})
+        accepted = S.catalog_checks(cat, general, freshness=False, known=S.known_phrases() + [{**entry, "status": "accepted", "why": "a marker"}])
+        self.assertEqual((new(accepted), accepted["phrases"]["accepted"]), ([], real["accepted"] + 1))
+        other = S.catalog_checks(cat, general, freshness=False, known=S.known_phrases() + [{**entry, "phrase": "the zither at"}])
+        self.assertEqual(len(new(other)), 1)                                    # an entry holds for its own phrase
+        gone = S.catalog_checks(CATALOG, general, freshness=False, known=S.known_phrases() + [entry])
+        self.assertEqual((new(gone), gone["phrases"]["settled"]), ([], [{k: entry[k] for k in ("template", "text", "phrase")}]))
+        self.assertIn(f"- recorded and no longer found, take the entry out of suite/prompt_phrases.json: transfer · \"{self.PHRASE_TEXT}\" «quibbled the zither»",
+                      S._checks_lines(gone))
+        line = next(l for l in S._checks_lines(recorded) if l.startswith("tested phrases:"))
+        self.assertEqual(line, f"tested phrases: {real['spans'] + 1} held against the prompt — {real['reword'] + real['accepted'] + 1} recorded as "
+                               f"standing in it (suite/prompt_phrases.json: {real['reword'] + 1} to word differently, {real['accepted']} accepted)")
+        self.assertFalse(any(l.startswith("tested phrases:") for l in S._checks_lines({"examples": 3, "findings": [], "pending": {}, "shared": []})))
+
+    def test_the_recorded_list_says_what_is_to_be_done_with_each_entry(self):
+        """An entry is to be worded differently, or accepted with its reason; no entry twice; no file, no entry."""
+        known = S.known_phrases()
+        self.assertEqual(len({(e["template"], e["text"], e["phrase"]) for e in known}), len(known))
+        self.assertTrue(all(e["template"] in CATALOG for e in known))
+        self.assertEqual(S.known_phrases(os.path.join(tempfile.gettempdir(), "no-such-list.json")), [])
+        entry = {"template": "transfer", "text": self.PHRASE_TEXT, "phrase": "quibbled the zither"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "prompt_phrases.json")
+            for status, why, good in (("reword", None, True), ("accepted", "a marker", True), ("accepted", None, False),
+                                      ("reword", "later", False), ("later", None, False), (None, None, False)):
+                with open(path, "w", encoding="utf-8") as fh:
+                    json.dump({"known": [{**entry, **({"status": status} if status else {}), **({"why": why} if why else {})}]}, fh)
+                if good:
+                    self.assertEqual(S.known_phrases(path)[0]["status"], status)
+                else:
+                    with self.assertRaises(ValueError, msg=(status, why)):
+                        S.known_phrases(path)
+
     MIRROR_TEXT = "Zed took the zither from Quill."
 
     def _with_mirror(self, claim_instances=None):

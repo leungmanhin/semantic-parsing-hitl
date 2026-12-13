@@ -173,7 +173,12 @@ was wrong, and four more cases were read two ways for a reason beside their poin
   looked at under a denial, inside a rule (every …), inside a report and as a question before you believe that the
   base already writes it.
 - An example in a trigger, a note or a boundary line shares no content word with the held-out sentences of the
-  same point: what a case tests is not in the prompt.
+  same point: what a case tests is not in the prompt. `python -m tmpl.suite check` holds the phrase each case tests
+  — an abstain case's span, its whole sentence when it names none; a span expected as unmapped — against the whole
+  rendered prompt, and a run of it found there is a finding (`prompt-phrase`, with the heading it stands under):
+  word the case, or your own line, differently. `suite/prompt_phrases.json` lists older cases that still wait for
+  that; it is the maintainer's, and no new case goes into it. Where the run is the construction's own marker and
+  no wording avoids it, say so in the report.
 
 **5. Regenerate.** `python -m tmpl.propose regenerate` rewrites the generated files in the order they need.
 
