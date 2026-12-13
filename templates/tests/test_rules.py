@@ -144,10 +144,9 @@ class SourceTests(unittest.TestCase):
             self.assertEqual(written["premises"][0], written["tensed"], rid)      # lexicon fact (a measured cost)
         for src in RULES:                                                         # in every variant, whatever the rule's order —
             for variant in R.expand(src)[1:] if src.get("tensed") else []:        # unless the rule keeps its own (the link first)
-                under = [p.startswith(("(Past ", "(Future ")) for p in variant["premises"]]
+                under = [bool(re.match(r"\((?:Not \()?(?:Past|Future) ", p)) for p in variant["premises"]]   # a denied fact: (Not (Past …))
                 if src.get("tensed_order") == "as_written":
-                    self.assertEqual([p.startswith(("(Past ", "(Future ")) for p in variant["premises"]],
-                                     [p in R.tensed_facts(src) for p in src["premises"]], variant["id"])
+                    self.assertEqual(under, [p in R.tensed_facts(src) for p in src["premises"]], variant["id"])
                     continue
                 self.assertEqual(under, sorted(under, reverse=True), variant["id"])
                 self.assertEqual(sorted(re.sub(r"^\((?:Past|Future) (.*)\)$", r"\1", p) for p in variant["premises"]),
@@ -172,6 +171,29 @@ class SourceTests(unittest.TestCase):
         taken = {k: v for k, v in copy.deepcopy(unit).items() if k != "tensed"}
         taken["id"] = "unit_measure_past"                                                      # a variant's id is an id
         self.assertTrue(any("duplicate id" in p for p in R.check([copy.deepcopy(unit), taken], heads, ids)))
+
+    def test_a_denied_fact_keeps_its_denial_outside_the_tense(self):
+        """The catalog writes a denied state with the denial outside its tense — the keg did not hold 30: ``(Not (Past
+        (Measure sk_keg_1 capacity 30 unspecified)))`` —, so the variants of a rule that reads a DENIED fact state it that
+        way, and conclude that way: the three rules that carry a denied figure into the unit the text leaves out."""
+        for rid, head in (("unit_implied_denied", "Measure"), ("unit_implied_atleast_denied", "MeasureAtLeast"),
+                          ("unit_implied_atmost_denied", "MeasureAtMost")):
+            src = next(r for r in RULES if r["id"] == rid)
+            self.assertEqual(src["premises"], ["(ImpliedUnit $x $d $u)", f"(Not ({head} $x $d $n unspecified))"])
+            self.assertEqual(src["conclusion"], f"(Not ({head} $x $d $n $u))")
+            plain, past, future = R.expand(src)
+            self.assertEqual((plain["premises"], plain["conclusion"]), (src["premises"], src["conclusion"]))
+            for variant, tense in ((past, "Past"), (future, "Future")):                # the link first, as the rule is written
+                self.assertEqual(variant["premises"], ["(ImpliedUnit $x $d $u)", f"(Not ({tense} ({head} $x $d $n unspecified)))"])
+                self.assertEqual(variant["conclusion"], f"(Not ({tense} ({head} $x $d $n $u)))")
+                self.assertEqual(variant["truth"], src["truth"])
+        past = R.expand(next(r for r in RULES if r["id"] == "unit_implied_denied"))[1]
+        self.assertEqual(R.lower(past, R.MASTER),
+                         "(: unit_implied_denied_past (Implication (And (ImpliedUnit $x $d $u) (Not (Past (Measure $x $d $n unspecified)))) "
+                         "(Not (Past (Measure $x $d $n $u)))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))")
+        self.assertNotIn("(Past (Not ", R.render(RULES))                               # nowhere the other way round
+        positive = R.expand(next(r for r in RULES if r["id"] == "unit_implied"))[1]    # a stated fact as before
+        self.assertEqual(positive["premises"], ["(ImpliedUnit $x $d $u)", "(Past (Measure $x $d $n unspecified))"])
 
     def test_a_rule_over_two_stated_facts_reads_them_under_one_tense_as_a_default(self):
         """Two things said in the past need not have held together: a rule over two stated facts lists both as

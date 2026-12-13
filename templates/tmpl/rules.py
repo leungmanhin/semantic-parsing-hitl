@@ -24,8 +24,8 @@ A rule over a STATED FACT that a clause may put in the past or the future declar
 such a fact. A state is stated flat in the present and under its tense otherwise — the rope was 3 metres long:
 ``(Past (Measure sk_rope_1 long 3 metre))`` — so the rule as written never meets it. With ``tensed`` it also stands
 for two variants, ``id_past`` and ``id_future``: that premise and the conclusion under ``(Past …)`` / under
-``(Future …)``, every other premise as written; a conclusion that denies keeps its denial outside, as the catalog
-writes a denied state — ``(Not (Past (More …)))``. With ONE such fact the variants are as reliable as the rule: its
+``(Future …)``, every other premise as written; a fact or a conclusion that denies keeps its denial outside, as the
+catalog writes a denied state — ``(Not (Past (More …)))``, ``(Not (Past (Measure …)))``. With ONE such fact the variants are as reliable as the rule: its
 other premises hold whenever the fact does (a lexicon fact, an identity link, a computation). A rule over TWO OR
 MORE such facts lists them (``tensed: [fact, fact]``) and states ``tensed_truth``: its variants read all of them
 under the one tense, and they are a DEFAULT, not a consequence — two things said in the past need not have held
@@ -250,8 +250,8 @@ def expand(rule: dict) -> list[dict]:
             head = TENSES[tense]
             kept = rule.get("tensed_order") == "as_written"         # else the facts under the tense first (the module doc)
             variant = {**base, "id": f"{rule['id']}_{tense}",
-                       "premises": [f"({head} {p})" if p in facts else p for p in rule["premises"]] if kept
-                                   else [f"({head} {p})" for p in rule["premises"] if p in facts]
+                       "premises": [_under(head, p) if p in facts else p for p in rule["premises"]] if kept
+                                   else [_under(head, p) for p in rule["premises"] if p in facts]
                                         + [p for p in rule["premises"] if p not in facts],
                        "conclusion": _under(head, rule["conclusion"])}
             if rule.get("tensed_truth") is not None:      # several facts under one tense: a default (the module doc)

@@ -306,6 +306,20 @@ class BackgroundRulesOnUpstreamMaster(unittest.TestCase):
         self.near(values(kb(likely), "(Measure sk_room_1 capacity 120 person)"), 0.8, 0.9)
         self.assertEqual(values(kb(halls), "(MoreBy capacity sk_hall_1 sk_room_1 $g $u)", steps=1500), [])   # no link, no comparison
 
+    def test_a_denied_figure_is_denied_in_the_unit_the_text_leaves_out(self):
+        """The main hall seats 300 people and the side room does not seat 120. / … did not seat at least 120."""
+        hall, link = f"(: m1 (Measure sk_hall_1 capacity 300 person) {TV})", "(: m2_impliedunit (ImpliedUnit sk_room_1 capacity person) (STV 0.99 0.9))"
+        denied = [hall, f"(: s1_not (Not (Measure sk_room_1 capacity 120 unspecified)) {TV})"]
+        h = kb(denied + [link])
+        self.near(values(h, "(Measure sk_room_1 capacity 120 unspecified)"), 0.0, 0.99)            # the denial as stated
+        self.near(values(h, "(Measure sk_room_1 capacity 120 person)"), 0.01, 0.9)                 # … and in the understood unit
+        self.near(values(h, "(Not (Measure sk_room_1 capacity 120 person))"), 0.99, 0.9)
+        self.assertEqual(values(h, "(Measure sk_room_1 capacity 130 person)"), [])                 # another figure: nothing
+        self.assertEqual(values(kb(denied), "(Measure sk_room_1 capacity 120 person)"), [])        # no link: nothing
+        self.near(values(kb(denied + [link.replace("(STV 0.99 0.9)", "(STV 0.8 0.9)")]), "(Measure sk_room_1 capacity 120 person)"), 0.2, 0.9)
+        past = [hall, f"(: s1_not (Not (Past (MeasureAtLeast sk_room_1 capacity 120 unspecified))) {TV})", link]
+        self.near(values(kb(past), "(Past (MeasureAtLeast sk_room_1 capacity 120 person))"), 0.01, 0.9)
+
     def test_a_question_nothing_derives_gets_no_answer_once_the_predicates_are_declared(self):
         for goal in ("(Agent sk_wash_1 sk_pieter_1)", "(Member sk_marisol_1 glazier)", "(Member sk_marisol_1 potter)"):
             self.assertEqual(values(kb(WASH), goal), [], goal)

@@ -373,6 +373,36 @@ class SeededRulesOnTheEngine(unittest.TestCase):
         self.assertAlmostEqual(tv(self.query(self.space(likely), "(Measure sk_room_1 capacity 120 person)"))[0], 0.8, places=2)
         self.assertFalse(self.query(self.space(halls), "(MoreBy capacity sk_hall_1 sk_room_1 $g $u)", steps=1500))   # no link, no comparison
 
+    def test_a_denied_figure_is_denied_in_the_unit_the_text_leaves_out(self):
+        """The main hall seats 300 people and the side room does not seat 120. — the denial stands beside the link; the
+        rules for a stated figure conclude nothing from a denied one, so the denial has rules of its own."""
+        hall = "(: m1 (Measure sk_hall_1 capacity 300 person) (STV 1.0 0.99))"
+        link = "(: m2_impliedunit (ImpliedUnit sk_room_1 capacity person) (STV 0.99 0.9))"
+        denied = [hall, "(: s1_not (Not (Measure sk_room_1 capacity 120 unspecified)) (STV 1.0 0.99))"]
+        h = self.space(denied + [link])
+        s, c = tv(self.query(h, "(Measure sk_room_1 capacity 120 person)"))                    # asked with the unit in place: no,
+        self.assertAlmostEqual(s, 0.01, places=2)                                              # at the link's strength
+        self.assertGreater(c, 0.85)
+        s, c = tv(self.query(h, "(Measure sk_room_1 capacity 120 unspecified)"))               # the denial as stated
+        self.assertAlmostEqual(s, 0.0, places=2)
+        self.assertGreater(c, 0.95)
+        self.assertFalse(self.query(h, "(Measure sk_room_1 capacity 130 person)"))             # another figure: nothing
+        self.assertFalse(self.query(self.space(denied), "(Measure sk_room_1 capacity 120 person)"))    # no link: nothing
+        likely = denied + ["(: m2_impliedunit (ImpliedUnit sk_room_1 capacity person) (STV 0.8 0.9))"]
+        self.assertAlmostEqual(tv(self.query(self.space(likely), "(Measure sk_room_1 capacity 120 person)"))[0], 0.2, places=2)
+        for stated, asked in (("(Not (Past (Measure sk_room_1 capacity 120 unspecified)))", "(Past (Measure sk_room_1 capacity 120 person))"),
+                              ("(Not (MeasureAtLeast sk_room_1 capacity 120 unspecified))", "(MeasureAtLeast sk_room_1 capacity 120 person)"),
+                              ("(Not (Future (MeasureAtMost sk_room_1 capacity 120 unspecified)))", "(Future (MeasureAtMost sk_room_1 capacity 120 person))")):
+            s, c = tv(self.query(self.space([hall, f"(: s1_not {stated} (STV 1.0 0.99))", link]), asked))
+            self.assertAlmostEqual(s, 0.01, places=2, msg=asked)
+            self.assertGreater(c, 0.85, asked)
+        with self.gap("a conditional passes a premise's strength on at the premise's confidence whenever that strength is above 0: the "
+                      "figure denied in the understood unit is a premise at 0.01 for the rule of differences, and the ordering it feeds "
+                      "is then DENIED — that the hall seats more than the room, (0.01 0.83) — where a denied figure says nothing of "
+                      "the ordering (a figure denied outright, a premise at strength 0, leaves it at confidence 1e-06)"):
+            more = self.query(h, "(More capacity sk_hall_1 sk_room_1)", steps=1500)
+            self.assertFalse(more and tv(more)[1] > 0.05, more)
+
     def test_an_abbreviated_unit_converts_like_the_unit_it_stands_for(self):
         h = self.space(['(: m1 (Measure sk_amp_1 weight 12 kg) (STV 1.0 0.99))', '(: m2 (Measure sk_plank_1 long 30 cm) (STV 1.0 0.99))',
                         '(: m3 (Measure sk_beam_1 long 2 m) (STV 1.0 0.99))'])

@@ -402,6 +402,18 @@
 (: unit_implied_atmost (Implication (And (ImpliedUnit $x $d $u) (MeasureAtMost $x $d $n unspecified)) (MeasureAtMost $x $d $n $u)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 (: unit_implied_atmost_past (Implication (And (ImpliedUnit $x $d $u) (Past (MeasureAtMost $x $d $n unspecified))) (Past (MeasureAtMost $x $d $n $u))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 (: unit_implied_atmost_future (Implication (And (ImpliedUnit $x $d $u) (Future (MeasureAtMost $x $d $n unspecified))) (Future (MeasureAtMost $x $d $n $u))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; unit_implied_denied: a denied figure with no unit is denied in the unit the text is understood to mean (reads: measure, negation) — 3 variants: as stated, and with the fact and the conclusion in the past, in the future
+(: unit_implied_denied (Implication (And (ImpliedUnit $x $d $u) (Not (Measure $x $d $n unspecified))) (Not (Measure $x $d $n $u))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+(: unit_implied_denied_past (Implication (And (ImpliedUnit $x $d $u) (Not (Past (Measure $x $d $n unspecified)))) (Not (Past (Measure $x $d $n $u)))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+(: unit_implied_denied_future (Implication (And (ImpliedUnit $x $d $u) (Not (Future (Measure $x $d $n unspecified)))) (Not (Future (Measure $x $d $n $u)))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; unit_implied_atleast_denied: a denied lower bound with no unit is denied in the unit the text is understood to mean (reads: measure, negation) — 3 variants: as stated, and with the fact and the conclusion in the past, in the future
+(: unit_implied_atleast_denied (Implication (And (ImpliedUnit $x $d $u) (Not (MeasureAtLeast $x $d $n unspecified))) (Not (MeasureAtLeast $x $d $n $u))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+(: unit_implied_atleast_denied_past (Implication (And (ImpliedUnit $x $d $u) (Not (Past (MeasureAtLeast $x $d $n unspecified)))) (Not (Past (MeasureAtLeast $x $d $n $u)))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+(: unit_implied_atleast_denied_future (Implication (And (ImpliedUnit $x $d $u) (Not (Future (MeasureAtLeast $x $d $n unspecified)))) (Not (Future (MeasureAtLeast $x $d $n $u)))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+;; unit_implied_atmost_denied: a denied upper bound with no unit is denied in the unit the text is understood to mean (reads: measure, negation) — 3 variants: as stated, and with the fact and the conclusion in the past, in the future
+(: unit_implied_atmost_denied (Implication (And (ImpliedUnit $x $d $u) (Not (MeasureAtMost $x $d $n unspecified))) (Not (MeasureAtMost $x $d $n $u))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+(: unit_implied_atmost_denied_past (Implication (And (ImpliedUnit $x $d $u) (Not (Past (MeasureAtMost $x $d $n unspecified)))) (Not (Past (MeasureAtMost $x $d $n $u)))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
+(: unit_implied_atmost_denied_future (Implication (And (ImpliedUnit $x $d $u) (Not (Future (MeasureAtMost $x $d $n unspecified)))) (Not (Future (MeasureAtMost $x $d $n $u)))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; days_before_day: a time n days before an anchor has the anchor's day number minus n (reads: time, reference-time)
 (: days_before_day (Implication (And (BeforeBy $t $a $n day) (Day $a $d) (Compute - ($d $n) -> $e)) (Day $t $e)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))
 ;; days_after_day: a time n days after an anchor has the anchor's day number plus n (reads: time, reference-time)

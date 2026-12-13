@@ -408,6 +408,43 @@ rules:
     truth: {strength: 1.0, confidence: 0.99}
     semantics: deductive
     reads: [measure]
+  # The same for a figure the text DENIES ("… and the keg does not hold 30"): the denial stands beside
+  # the link, and the three rules above read a stated figure only — from a denied one they conclude
+  # nothing, so a question asked with the unit in place met the denial's strength with no confidence.
+  # These state the denial in the understood unit at the link's strength; under a tense the denial
+  # stays outside, as the catalog writes a denied state: (Not (Past (Measure …))).
+  - id: unit_implied_denied
+    meaning: a denied figure with no unit is denied in the unit the text is understood to mean
+    premises: ["(ImpliedUnit $x $d $u)", "(Not (Measure $x $d $n unspecified))"]
+    tensed: "(Not (Measure $x $d $n unspecified))"
+    tensed_order: as_written
+    conclusion: "(Not (Measure $x $d $n $u))"
+    truth: {strength: 1.0, confidence: 0.99}
+    semantics: deductive
+    reads: [measure, negation]
+    notes: >-
+      "The cistern holds 900 gallons and the keg does not hold 30." gives (Not (Measure sk_keg_1
+      capacity 30 unspecified)) and (ImpliedUnit sk_keg_1 capacity gallon) at (0.99, 0.9): that the
+      keg does not hold 30 gallons follows at the link's strength. Nothing follows for another
+      figure, and nothing without the link.
+  - id: unit_implied_atleast_denied
+    meaning: a denied lower bound with no unit is denied in the unit the text is understood to mean
+    premises: ["(ImpliedUnit $x $d $u)", "(Not (MeasureAtLeast $x $d $n unspecified))"]
+    tensed: "(Not (MeasureAtLeast $x $d $n unspecified))"
+    tensed_order: as_written
+    conclusion: "(Not (MeasureAtLeast $x $d $n $u))"
+    truth: {strength: 1.0, confidence: 0.99}
+    semantics: deductive
+    reads: [measure, negation]
+  - id: unit_implied_atmost_denied
+    meaning: a denied upper bound with no unit is denied in the unit the text is understood to mean
+    premises: ["(ImpliedUnit $x $d $u)", "(Not (MeasureAtMost $x $d $n unspecified))"]
+    tensed: "(Not (MeasureAtMost $x $d $n unspecified))"
+    tensed_order: as_written
+    conclusion: "(Not (MeasureAtMost $x $d $n $u))"
+    truth: {strength: 1.0, confidence: 0.99}
+    semantics: deductive
+    reads: [measure, negation]
 
   # Dates: a deictic time is an offset from the text's reference time (the anchor), and the anchor
   # carries calendar fields when the caller states the date. Within one month the day number
