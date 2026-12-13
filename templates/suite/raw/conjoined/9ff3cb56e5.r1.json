@@ -1,0 +1,138 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s9ff3cb56e5",
+    "text": "If a farmer and a glazier quarrel, Ilse calms them."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156713,
+    "output": 360,
+    "thinking": 1440,
+    "total": 158513,
+    "cached": 154658,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156713,
+    "candidatesTokenCount": 360,
+    "totalTokenCount": 158513,
+    "cachedContentTokenCount": 154658,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156713
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154658
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 360
+      }
+    ],
+    "thoughtsTokenCount": 1440,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s9ff3cb56e5\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"farmer\", \"span\": \"a farmer\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"glazier\", \"span\": \"a glazier\"},\n    {\"t\": \"conjoined\", \"id\": \"j1\", \"members\": [\"@x1\", \"@x2\"], \"span\": \"a farmer and a glazier\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"quarrel\", \"actor\": \"@j1\", \"tense\": \"present\", \"span\": \"a farmer and a glazier quarrel\"},\n    {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"calm\", \"actor\": \"@n1\", \"patient\": \"@j1\", \"tense\": \"present\", \"span\": \"Ilse calms them\"},\n    {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@j1\", \"over\": [\"@e2\"], \"span\": \"Ilse calms them\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@e1\"], \"over\": [\"@e2\", \"@d1\"], \"span\": \"If a farmer and a glazier quarrel, Ilse calms them\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s9ff3cb56e5",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "farmer",
+        "span": "a farmer"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "glazier",
+        "span": "a glazier"
+      },
+      {
+        "t": "conjoined",
+        "id": "j1",
+        "members": [
+          "@x1",
+          "@x2"
+        ],
+        "span": "a farmer and a glazier"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "quarrel",
+        "actor": "@j1",
+        "tense": "present",
+        "span": "a farmer and a glazier quarrel"
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "calm",
+        "actor": "@n1",
+        "patient": "@j1",
+        "tense": "present",
+        "span": "Ilse calms them"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@j1",
+        "over": [
+          "@e2"
+        ],
+        "span": "Ilse calms them"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@e1"
+        ],
+        "over": [
+          "@e2",
+          "@d1"
+        ],
+        "span": "If a farmer and a glazier quarrel, Ilse calms them"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "conjoined",
+    "section": "held_out",
+    "index": 14,
+    "category": "scoped",
+    "text": "If a farmer and a glazier quarrel, Ilse calms them.",
+    "key": "9ff3cb56e5"
+  }
+}

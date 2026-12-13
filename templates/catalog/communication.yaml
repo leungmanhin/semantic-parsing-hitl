@@ -53,8 +53,8 @@ trigger:
       an object that changes hands rather than a message — handed Henrike the postcard, sent
       Marisol a parcel: a transfer
     - >-
-      light-verb constructions — gave Henrike a call, had a word with Marisol: the noun carries
-      the event
+      light-verb constructions — had a word with Marisol, had a chat with Henrike: the noun
+      carries the event; one surface symbol (have_a_word), the activity template
     - >-
       a thing written, drawn or composed with no addressee — wrote a postcard, wrote a song, drew a
       map: a creation; write belongs here only with an addressee (wrote to Marisol, wrote Marisol a
@@ -292,7 +292,7 @@ examples:
         - {t: communication, id: e1, verb: ask, speaker: "@n1", addressee: "@n2", content: ["@s1"], tense: past}
     - category: abstain
       text: "Yusra gave Ottoline a call."
-      expected: {abstain: true, gap: G00, span: "gave Ottoline a call"}                 # light-verb construction
+      expected: {abstain: true, template: activity}                   # a light verb: one surface symbol, give_a_call
     - category: abstain
       text: "Lamine handed Teodor an envelope."
       expected: {abstain: true, template: transfer}                                     # an object changes hands

@@ -35,7 +35,8 @@ trigger:
     denial or withdrawal has no clause of its own: the revision instance is all it writes — no
     mention for "that", no copular, no negation — and that instance is what a later sentence
     names when it revises the denial or withdrawal in its turn (forget that, after that is not
-    true).
+    true); a correction that states a clause is named by that clause (scratch that, after in fact
+    it was in the shed).
   surface_forms:
     - "<claim>. That is not true / That is wrong."       # denies: no clause of its own
     - "<claim>. In fact / Actually / No, <clause>."      # replaces, also by a negated clause
@@ -260,7 +261,7 @@ examples:
       instances:
         - {t: revision, id: v1, kind: withdraws, target: ["@s2.v1"], certainty: certain}
     - category: positive
-      note: the sentence before was a correction — taken back, its revision instance is the target; what it stated goes with it
+      note: the sentence before was a correction — taken back, the clause it stated is the target; the correction goes with it and the first claim stands again
       context:
         - text: "The thimble is in the scullery."
           instances:
@@ -276,7 +277,7 @@ examples:
             - {t: revision, id: v1, kind: replaces, target: ["@s1.l1"], by: ["@l1"], certainty: certain}
       text: "Cancel my previous remark."
       instances:
-        - {t: revision, id: v1, kind: withdraws, target: ["@s2.v1"], certainty: certain}
+        - {t: revision, id: v1, kind: withdraws, target: ["@s2.l1"], certainty: certain}
     - category: positive
       note: the earlier clause is replaced by a clause with another verb — the target is the earlier predication, and the new clause stands in its place
       context:

@@ -1,0 +1,87 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s3d8dfbee40",
+    "text": "Teodor made a trip."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156703,
+    "output": 121,
+    "thinking": 283,
+    "total": 157107,
+    "cached": 154654,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156703,
+    "candidatesTokenCount": 121,
+    "totalTokenCount": 157107,
+    "cachedContentTokenCount": 154654,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156703
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154654
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 121
+      }
+    ],
+    "thoughtsTokenCount": 283,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s3d8dfbee40\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"make_a_trip\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Teodor made a trip\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s3d8dfbee40",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "make_a_trip",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Teodor made a trip"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 3,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 20,
+    "category": "positive",
+    "text": "Teodor made a trip.",
+    "key": "3d8dfbee40"
+  }
+}

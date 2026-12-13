@@ -829,13 +829,13 @@ examples:
       unmapped:
         - {span: "no longer sell quilts", code: G00}
     - category: positive
-      note: an attribution whose clause no template covers — the source stays, its content empty
+      note: an attribution whose clause is a comparison with no stated standard — the source's claim, the comparison sealed with its unknown standard
       text: "According to Teodor, the old mill is safer."
       instances:
         - {t: named-entity, id: n1, name: "Teodor"}
-        - {t: attitude, id: a1, verb: according_to, holder: "@n1", factive: false, tense: present}
-      unmapped:
-        - {span: "the old mill is safer", code: G01}
+        - {t: witness, id: x1, class: mill, definite: true, props: [old]}
+        - {t: comparative, id: c1, subject: "@x1", scale: safe, relation: more, tense: present}
+        - {t: attitude, id: a1, verb: according_to, holder: "@n1", content: ["@c1"], factive: false, tense: present}
     - category: positive
       note: a judging verb with an object and a noun predicate — the holder's claim, the copular clause sealed
       text: "Teodor considers Lamine a nuisance."

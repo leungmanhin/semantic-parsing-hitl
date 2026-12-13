@@ -1,0 +1,106 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "saf1b71ca97",
+    "text": "The trench is not straight yet."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156437,
+    "output": 167,
+    "thinking": 438,
+    "total": 157042,
+    "cached": 154386,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156437,
+    "candidatesTokenCount": 167,
+    "totalTokenCount": 157042,
+    "cachedContentTokenCount": 154386,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156437
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154386
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 167
+      }
+    ],
+    "thoughtsTokenCount": 438,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"saf1b71ca97\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"trench\", \"definite\": true, \"span\": \"The trench\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"straight\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"The trench is not straight\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@c1\"], \"span\": \"not\"}, {\"t\": \"particle\", \"id\": \"p1\", \"over\": [\"@s1\"], \"head\": \"Still\", \"span\": \"yet\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "saf1b71ca97",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "trench",
+        "definite": true,
+        "span": "The trench"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "straight",
+        "form": "adjective",
+        "tense": "present",
+        "span": "The trench is not straight"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@c1"
+        ],
+        "span": "not"
+      },
+      {
+        "t": "particle",
+        "id": "p1",
+        "over": [
+          "@s1"
+        ],
+        "head": "Still",
+        "span": "yet"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "particle",
+    "section": "held_out",
+    "index": 5,
+    "category": "scoped",
+    "text": "The trench is not straight yet.",
+    "key": "af1b71ca97"
+  }
+}

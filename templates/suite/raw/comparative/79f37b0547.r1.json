@@ -1,0 +1,98 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s79f37b0547",
+    "text": "The farmer was not blunter."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156440,
+    "output": 140,
+    "thinking": 275,
+    "total": 156855,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156440,
+    "candidatesTokenCount": 140,
+    "totalTokenCount": 156855,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156440
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 140
+      }
+    ],
+    "thoughtsTokenCount": 275,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s79f37b0547\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"farmer\", \"definite\": true, \"span\": \"The farmer\"}, {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@x1\", \"scale\": \"blunt\", \"relation\": \"more\", \"tense\": \"past\", \"span\": \"The farmer was not blunter\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@c1\"], \"span\": \"was not\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s79f37b0547",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "farmer",
+        "definite": true,
+        "span": "The farmer"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@x1",
+        "scale": "blunt",
+        "relation": "more",
+        "tense": "past",
+        "span": "The farmer was not blunter"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@c1"
+        ],
+        "span": "was not"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 32,
+    "category": "scoped",
+    "text": "The farmer was not blunter.",
+    "key": "79f37b0547"
+  }
+}

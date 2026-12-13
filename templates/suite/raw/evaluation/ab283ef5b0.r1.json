@@ -1,0 +1,105 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sab283ef5b0",
+    "text": "Sadly, Ines did not skate."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156438,
+    "output": 159,
+    "thinking": 318,
+    "total": 156915,
+    "cached": 154389,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156438,
+    "candidatesTokenCount": 159,
+    "totalTokenCount": 156915,
+    "cachedContentTokenCount": 154389,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156438
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154389
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 159
+      }
+    ],
+    "thoughtsTokenCount": 318,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sab283ef5b0\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"skate\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Ines did not skate\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"did not\"}, {\"t\": \"evaluation\", \"id\": \"y1\", \"over\": [\"@s1\"], \"word\": \"sadly\", \"span\": \"Sadly\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sab283ef5b0",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "skate",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Ines did not skate"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "evaluation",
+        "id": "y1",
+        "over": [
+          "@s1"
+        ],
+        "word": "sadly",
+        "span": "Sadly"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "evaluation",
+    "section": "held_out",
+    "index": 3,
+    "category": "scoped",
+    "text": "Sadly, Ines did not skate.",
+    "key": "ab283ef5b0"
+  }
+}

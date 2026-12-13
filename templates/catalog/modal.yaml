@@ -69,7 +69,10 @@ trigger:
       word would and the clause past; with a frequency word (would often walk, every winter
       would close the shutters) the frequency template
     - >-
-      would you …? — a question or a request: report it as unmapped (G00), as every question
+      would you …? asking the hearer to act — would you fetch the barrow?: a request worded as a
+      question, the imperative template over the requested clause; the would is the request's
+      form, no modal (a would-question ABOUT someone — would you regret it? — is a question:
+      the question template, with this instance over its clause as in the statement)
 
 slots:
   id:      {type: id, required: true}
@@ -169,7 +172,7 @@ examples:
         - {t: modal, id: s1, over: ["@m1"], head: Would, surface: would}
     - category: abstain
       text: "Would you close the window?"
-      expected: {abstain: true, gap: G00, span: "Would you close the window"}   # a question asking for an action
+      expected: {abstain: true, template: imperative}                 # a request worded as a question: the command, no modal
     - category: positive
       note: a lone would-have inside a relative clause — Would over the relative clause's own clause, the gate in its role; nothing says it fell
       text: "Yusra mended the gate that would have fallen."
@@ -177,7 +180,7 @@ examples:
         - {t: named-entity, id: n1, name: "Yusra"}
         - {t: witness, id: x1, class: gate, definite: true}
         - {t: activity, id: v1, verb: mend, actor: "@n1", patient: "@x1", tense: past}
-        - {t: motion, id: m1, verb: fall, mover: "@x1", tense: past, aspect: perfect}
+        - {t: motion, id: m1, verb: fall, moved: "@x1", tense: past, aspect: perfect}
         - {t: modal, id: s1, over: ["@m1"], head: Would, surface: would}
     - category: positive
       note: the same with the noun as the object of the relative clause

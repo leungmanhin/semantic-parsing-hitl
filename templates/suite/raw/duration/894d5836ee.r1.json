@@ -1,0 +1,97 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s894d5836ee",
+    "text": "The loom was idle for a long time."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156441,
+    "output": 145,
+    "thinking": 350,
+    "total": 156936,
+    "cached": 154388,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156441,
+    "candidatesTokenCount": 145,
+    "totalTokenCount": 156936,
+    "cachedContentTokenCount": 154388,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156441
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154388
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 145
+      }
+    ],
+    "thoughtsTokenCount": 350,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s894d5836ee\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"loom\", \"definite\": true, \"span\": \"The loom\"}, {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"idle\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"The loom was idle\"}, {\"t\": \"duration\", \"id\": \"a1\", \"event\": \"@c1\", \"phrase\": \"a long time\", \"span\": \"for a long time\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s894d5836ee",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "loom",
+        "definite": true,
+        "span": "The loom"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "idle",
+        "form": "adjective",
+        "tense": "past",
+        "span": "The loom was idle"
+      },
+      {
+        "t": "duration",
+        "id": "a1",
+        "event": "@c1",
+        "phrase": "a long time",
+        "span": "for a long time"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "duration",
+    "section": "held_out",
+    "index": 1,
+    "category": "positive",
+    "text": "The loom was idle for a long time.",
+    "key": "894d5836ee"
+  }
+}

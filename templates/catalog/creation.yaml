@@ -54,8 +54,9 @@ trigger:
       a message reaching an addressee — wrote to Marisol, wrote Marisol a postcard, told Henrike the
       news: a communication
     - >-
-      light-verb constructions — made a decision, made a trip, made a call, made a change: the
-      noun carries the event (gave birth to is not one of them: the verb give_birth, here)
+      light-verb constructions — made a decision, made a start, made a change: the noun carries
+      the event; one surface symbol (make_a_decision), the activity template (gave birth to is
+      not one of them: the verb give_birth, here)
     - >-
       make with a clause — made Pieter laugh, made Marisol send the blanket: a causative over a
       clause, a different construction
@@ -146,9 +147,6 @@ examples:
         - {t: named-entity, id: n1, name: "Marisol", span: "Marisol"}
         - {t: witness, id: x1, class: school, span: "a school"}
         - {t: creation, id: e1, verb: found, creator: "@n1", product: "@x1", tense: past, span: "Marisol founded a school"}
-    - category: abstain
-      text: "Odile made a decision."
-      expected: {abstain: true, gap: G00, span: "made a decision"}    # light-verb construction
     - category: abstain
       text: "Marisol broke the barrow."
       expected: {abstain: true, template: change-of-state}            # a thing already there changes

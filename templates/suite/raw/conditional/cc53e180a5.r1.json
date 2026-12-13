@@ -1,0 +1,121 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "scc53e180a5",
+    "text": "If Teodor does not arrive, Ottoline waits."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156443,
+    "output": 266,
+    "thinking": 337,
+    "total": 157046,
+    "cached": 154394,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156443,
+    "candidatesTokenCount": 266,
+    "totalTokenCount": 157046,
+    "cachedContentTokenCount": 154394,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156443
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154394
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 266
+      }
+    ],
+    "thoughtsTokenCount": 337,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"scc53e180a5\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"arrive\", \"mover\": \"@n1\", \"tense\": \"present\", \"span\": \"Teodor does not arrive\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"wait\", \"actor\": \"@n2\", \"tense\": \"present\", \"span\": \"Ottoline waits\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@m1\"], \"span\": \"does not\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@s1\"], \"over\": [\"@v1\"], \"span\": \"If Teodor does not arrive, Ottoline waits\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "scc53e180a5",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "arrive",
+        "mover": "@n1",
+        "tense": "present",
+        "span": "Teodor does not arrive"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "wait",
+        "actor": "@n2",
+        "tense": "present",
+        "span": "Ottoline waits"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@m1"
+        ],
+        "span": "does not"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@s1"
+        ],
+        "over": [
+          "@v1"
+        ],
+        "span": "If Teodor does not arrive, Ottoline waits"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "conditional",
+    "section": "held_out",
+    "index": 13,
+    "category": "positive",
+    "text": "If Teodor does not arrive, Ottoline waits.",
+    "key": "cc53e180a5"
+  }
+}

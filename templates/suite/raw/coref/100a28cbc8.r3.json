@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-neon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "9c55a422b9b5cfe2bac1f914e37cedcc21db53c5e14f1a0f5b08bcd3c4024b89",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s100a28cbc8",
     "text": "Bring a ladder and a rope. Wash them."
   },
+  "mode": "default",
   "usage": {
-    "input": 133134,
-    "output": 399,
-    "thinking": 1019,
-    "total": 134552,
-    "cached": 131085,
+    "input": 156708,
+    "output": 465,
+    "thinking": 939,
+    "total": 158112,
+    "cached": 154659,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -22,36 +23,35 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    },
-    "service_tier": "flex"
+    }
   },
   "raw_usage": {
-    "promptTokenCount": 133134,
-    "candidatesTokenCount": 399,
-    "totalTokenCount": 134552,
-    "cachedContentTokenCount": 131085,
+    "promptTokenCount": 156708,
+    "candidatesTokenCount": 465,
+    "totalTokenCount": 158112,
+    "cachedContentTokenCount": 154659,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 133134
+        "tokenCount": 156708
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 131085
+        "tokenCount": 154659
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 399
+        "tokenCount": 465
       }
     ],
-    "thoughtsTokenCount": 1019,
-    "serviceTier": "flex"
+    "thoughtsTokenCount": 939,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s100a28cbc8\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ladder\", \"span\": \"a ladder\"}, {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"rope\", \"span\": \"a rope\"}, {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"them\", \"span\": \"them\"}, {\"t\": \"motion\", \"id\": \"e1\", \"verb\": \"bring\", \"moved\": \"@x1\", \"tense\": \"present\", \"span\": \"Bring a ladder\"}, {\"t\": \"motion\", \"id\": \"e2\", \"verb\": \"bring\", \"moved\": \"@x2\", \"tense\": \"present\", \"span\": \"Bring a ladder and a rope\"}, {\"t\": \"activity\", \"id\": \"e3\", \"verb\": \"wash\", \"patient\": \"@m1\", \"tense\": \"present\", \"span\": \"Wash them\"}, {\"t\": \"imperative\", \"id\": \"s1\", \"over\": [\"@e1\", \"@e2\"], \"span\": \"Bring a ladder and a rope\"}, {\"t\": \"imperative\", \"id\": \"s2\", \"over\": [\"@e3\"], \"span\": \"Wash them\"}, {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@x1\", \"certainty\": \"certain\", \"part\": true, \"span\": [\"a ladder\", \"them\"]}, {\"t\": \"coref\", \"id\": \"c2\", \"mention\": \"@m1\", \"antecedent\": \"@x2\", \"certainty\": \"certain\", \"part\": true, \"span\": [\"a rope\", \"them\"]}], \"unmapped\": [], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"s100a28cbc8\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ladder\", \"span\": \"a ladder\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"rope\", \"span\": \"a rope\"},\n    {\"t\": \"mention\", \"id\": \"p1\", \"word\": \"them\", \"span\": \"them\"},\n    {\"t\": \"motion\", \"id\": \"e1\", \"verb\": \"bring\", \"moved\": \"@x1\", \"tense\": \"present\", \"span\": \"Bring a ladder\"},\n    {\"t\": \"motion\", \"id\": \"e2\", \"verb\": \"bring\", \"moved\": \"@x2\", \"tense\": \"present\", \"span\": [\"Bring\", \"a rope\"]},\n    {\"t\": \"activity\", \"id\": \"e3\", \"verb\": \"wash\", \"patient\": \"@p1\", \"tense\": \"present\", \"span\": \"Wash them\"},\n    {\"t\": \"imperative\", \"id\": \"s1\", \"over\": [\"@e1\", \"@e2\"], \"span\": \"Bring a ladder and a rope.\"},\n    {\"t\": \"imperative\", \"id\": \"s2\", \"over\": [\"@e3\"], \"span\": \"Wash them.\"},\n    {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@p1\", \"antecedent\": \"@x1\", \"certainty\": \"certain\", \"part\": true, \"span\": [\"a ladder\", \"them\"]},\n    {\"t\": \"coref\", \"id\": \"c2\", \"mention\": \"@p1\", \"antecedent\": \"@x2\", \"certainty\": \"certain\", \"part\": true, \"span\": [\"a rope\", \"them\"]},\n    {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@p1\", \"over\": [\"@s2\"], \"span\": \"Wash them.\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "s100a28cbc8",
     "instances": [
@@ -69,7 +69,7 @@
       },
       {
         "t": "mention",
-        "id": "m1",
+        "id": "p1",
         "word": "them",
         "span": "them"
       },
@@ -87,13 +87,16 @@
         "verb": "bring",
         "moved": "@x2",
         "tense": "present",
-        "span": "Bring a ladder and a rope"
+        "span": [
+          "Bring",
+          "a rope"
+        ]
       },
       {
         "t": "activity",
         "id": "e3",
         "verb": "wash",
-        "patient": "@m1",
+        "patient": "@p1",
         "tense": "present",
         "span": "Wash them"
       },
@@ -104,7 +107,7 @@
           "@e1",
           "@e2"
         ],
-        "span": "Bring a ladder and a rope"
+        "span": "Bring a ladder and a rope."
       },
       {
         "t": "imperative",
@@ -112,12 +115,12 @@
         "over": [
           "@e3"
         ],
-        "span": "Wash them"
+        "span": "Wash them."
       },
       {
         "t": "coref",
         "id": "c1",
-        "mention": "@m1",
+        "mention": "@p1",
         "antecedent": "@x1",
         "certainty": "certain",
         "part": true,
@@ -129,7 +132,7 @@
       {
         "t": "coref",
         "id": "c2",
-        "mention": "@m1",
+        "mention": "@p1",
         "antecedent": "@x2",
         "certainty": "certain",
         "part": true,
@@ -137,13 +140,22 @@
           "a rope",
           "them"
         ]
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@p1",
+        "over": [
+          "@s2"
+        ],
+        "span": "Wash them."
       }
     ],
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "4ec3a11b820922780ba78ec4c419ad60d7cad6baa378389139fb60b7cc8c7f78",
-  "manifest_id": "1efb90db0958",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 3,
   "case": {
     "template": "coref",

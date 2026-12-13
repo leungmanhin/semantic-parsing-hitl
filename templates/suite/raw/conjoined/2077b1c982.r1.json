@@ -1,0 +1,131 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s2077b1c982",
+    "text": "If a farmer and a glazier quarrel, they sulk."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156713,
+    "output": 319,
+    "thinking": 1107,
+    "total": 158139,
+    "cached": 154664,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156713,
+    "candidatesTokenCount": 319,
+    "totalTokenCount": 158139,
+    "cachedContentTokenCount": 154664,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156713
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154664
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 319
+      }
+    ],
+    "thoughtsTokenCount": 1107,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s2077b1c982\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"farmer\", \"span\": \"a farmer\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"glazier\", \"span\": \"a glazier\"},\n    {\"t\": \"conjoined\", \"id\": \"j1\", \"members\": [\"@x1\", \"@x2\"], \"span\": \"a farmer and a glazier\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"quarrel\", \"actor\": \"@j1\", \"tense\": \"present\", \"span\": \"a farmer and a glazier quarrel\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"sulk\", \"actor\": \"@j1\", \"tense\": \"present\", \"span\": \"they sulk\"},\n    {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@j1\", \"over\": [\"@v2\"], \"span\": \"they sulk\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@v1\"], \"over\": [\"@v2\", \"@d1\"], \"span\": \"If a farmer and a glazier quarrel, they sulk\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s2077b1c982",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "farmer",
+        "span": "a farmer"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "glazier",
+        "span": "a glazier"
+      },
+      {
+        "t": "conjoined",
+        "id": "j1",
+        "members": [
+          "@x1",
+          "@x2"
+        ],
+        "span": "a farmer and a glazier"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "quarrel",
+        "actor": "@j1",
+        "tense": "present",
+        "span": "a farmer and a glazier quarrel"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "sulk",
+        "actor": "@j1",
+        "tense": "present",
+        "span": "they sulk"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@j1",
+        "over": [
+          "@v2"
+        ],
+        "span": "they sulk"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@v1"
+        ],
+        "over": [
+          "@v2",
+          "@d1"
+        ],
+        "span": "If a farmer and a glazier quarrel, they sulk"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "conjoined",
+    "section": "held_out",
+    "index": 15,
+    "category": "scoped",
+    "text": "If a farmer and a glazier quarrel, they sulk.",
+    "key": "2077b1c982"
+  }
+}

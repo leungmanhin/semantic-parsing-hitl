@@ -1,0 +1,123 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s65ecc51e48",
+    "text": "If the trench is not dry, Corvin waits."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156442,
+    "output": 275,
+    "thinking": 389,
+    "total": 157106,
+    "cached": 154390,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156442,
+    "candidatesTokenCount": 275,
+    "totalTokenCount": 157106,
+    "cachedContentTokenCount": 154390,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156442
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154390
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 275
+      }
+    ],
+    "thoughtsTokenCount": 389,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s65ecc51e48\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"trench\", \"definite\": true, \"span\": \"the trench\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"dry\", \"form\": \"adjective\", \"tense\": \"present\", \"span\": \"the trench is not dry\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"wait\", \"actor\": \"@n1\", \"tense\": \"present\", \"span\": \"Corvin waits\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@c1\"], \"span\": \"not\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@s1\"], \"over\": [\"@v1\"], \"span\": \"If the trench is not dry, Corvin waits\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s65ecc51e48",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "trench",
+        "definite": true,
+        "span": "the trench"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "dry",
+        "form": "adjective",
+        "tense": "present",
+        "span": "the trench is not dry"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "wait",
+        "actor": "@n1",
+        "tense": "present",
+        "span": "Corvin waits"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@c1"
+        ],
+        "span": "not"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@s1"
+        ],
+        "over": [
+          "@v1"
+        ],
+        "span": "If the trench is not dry, Corvin waits"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "conditional",
+    "section": "held_out",
+    "index": 16,
+    "category": "positive",
+    "text": "If the trench is not dry, Corvin waits.",
+    "key": "65ecc51e48"
+  }
+}

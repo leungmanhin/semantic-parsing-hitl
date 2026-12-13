@@ -1,0 +1,90 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s1f0e06a291",
+    "text": "The quilt is less thick."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156439,
+    "output": 130,
+    "thinking": 398,
+    "total": 156967,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156439,
+    "candidatesTokenCount": 130,
+    "totalTokenCount": 156967,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156439
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 130
+      }
+    ],
+    "thoughtsTokenCount": 398,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s1f0e06a291\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"quilt\", \"definite\": true, \"span\": \"The quilt\"},\n    {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@x1\", \"scale\": \"thick\", \"relation\": \"less\", \"tense\": \"present\", \"span\": \"The quilt is less thick\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s1f0e06a291",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "quilt",
+        "definite": true,
+        "span": "The quilt"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@x1",
+        "scale": "thick",
+        "relation": "less",
+        "tense": "present",
+        "span": "The quilt is less thick"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 30,
+    "category": "positive",
+    "text": "The quilt is less thick.",
+    "key": "1f0e06a291"
+  }
+}

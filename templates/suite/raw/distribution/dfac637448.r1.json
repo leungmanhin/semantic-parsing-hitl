@@ -1,0 +1,106 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sdfac637448",
+    "text": "They cheered.",
+    "context_sha256": "4dcf20112f8896e62d223307f20e3840cfa685f74c7768186f718148d667fdd7"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156565,
+    "output": 170,
+    "thinking": 304,
+    "total": 157039,
+    "cached": 154398,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156565,
+    "candidatesTokenCount": 170,
+    "totalTokenCount": 157039,
+    "cachedContentTokenCount": 154398,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156565
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154398
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 170
+      }
+    ],
+    "thoughtsTokenCount": 304,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sdfac637448\", \"instances\": [{\"t\": \"mention\", \"id\": \"m1\", \"word\": \"they\", \"span\": \"They\"}, {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@s1.g1\", \"certainty\": \"certain\", \"span\": \"They\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"cheer\", \"actor\": \"@m1\", \"tense\": \"past\", \"span\": \"They cheered\"}, {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@m1\", \"over\": [\"@e1\"], \"span\": \"They cheered\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sdfac637448",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "they",
+        "span": "They"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@s1.g1",
+        "certainty": "certain",
+        "span": "They"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "cheer",
+        "actor": "@m1",
+        "tense": "past",
+        "span": "They cheered"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@m1",
+        "over": [
+          "@e1"
+        ],
+        "span": "They cheered"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "distribution",
+    "section": "held_out",
+    "index": 13,
+    "category": "positive",
+    "text": "They cheered.",
+    "key": "dfac637448"
+  }
+}

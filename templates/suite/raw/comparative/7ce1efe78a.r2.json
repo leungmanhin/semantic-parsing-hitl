@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "0adc5287ef4a2e2370e429ea2c77950ac219af92614de639ac71bae2aa152a52",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s7ce1efe78a",
     "text": "The bracket is sturdier."
   },
+  "mode": "default",
   "usage": {
-    "input": 65742,
-    "output": 65,
-    "thinking": null,
-    "total": 65807,
-    "cached": 63693,
+    "input": 156704,
+    "output": 160,
+    "thinking": 258,
+    "total": 157122,
+    "cached": 154655,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,49 +26,63 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 65742,
-    "candidatesTokenCount": 65,
-    "totalTokenCount": 65807,
-    "cachedContentTokenCount": 63693,
+    "promptTokenCount": 156704,
+    "candidatesTokenCount": 160,
+    "totalTokenCount": 157122,
+    "cachedContentTokenCount": 154655,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 65742
+        "tokenCount": 156704
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 63693
+        "tokenCount": 154655
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 65
-      }
-    ]
-  },
-  "raw_text": "{\"id\": \"s7ce1efe78a\", \"instances\": [], \"unmapped\": [{\"span\": \"The bracket is sturdier\", \"code\": \"G01\", \"construction\": \"A predicative comparative adjective with no stated standard of comparison.\"}], \"issues\": []}",
-  "response": {
-    "id": "s7ce1efe78a",
-    "instances": [],
-    "unmapped": [
-      {
-        "span": "The bracket is sturdier",
-        "code": "G01",
-        "construction": "A predicative comparative adjective with no stated standard of comparison."
+        "tokenCount": 160
       }
     ],
+    "thoughtsTokenCount": 258,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s7ce1efe78a\",\n  \"instances\": [\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"bracket\",\n      \"definite\": true,\n      \"span\": \"The bracket\"\n    },\n    {\n      \"t\": \"comparative\",\n      \"id\": \"c1\",\n      \"subject\": \"@x1\",\n      \"scale\": \"sturdy\",\n      \"relation\": \"more\",\n      \"tense\": \"present\",\n      \"span\": \"The bracket is sturdier\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s7ce1efe78a",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "bracket",
+        "definite": true,
+        "span": "The bracket"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@x1",
+        "scale": "sturdy",
+        "relation": "more",
+        "tense": "present",
+        "span": "The bracket is sturdier"
+      }
+    ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "c30354df8e4fc684c45690d37f85851bb984c8e5f7ac77efe6b2d0a54e51b297",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 2,
   "case": {
     "template": "comparative",
     "section": "held_out",
-    "index": 17,
-    "category": "abstain",
+    "index": 18,
+    "category": "positive",
     "text": "The bracket is sturdier.",
     "key": "7ce1efe78a"
   }

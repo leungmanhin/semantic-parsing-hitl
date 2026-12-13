@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "282ecb7055f19a6ab9bcdeea5210dce3b02264a4dec67f4e321fa68d84ad557c",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s5c6f90f741",
     "text": "Teodor lacks a trowel."
   },
+  "mode": "default",
   "usage": {
-    "input": 56507,
-    "output": 140,
-    "thinking": null,
-    "total": 56647,
-    "cached": 54458,
+    "input": 156706,
+    "output": 110,
+    "thinking": 289,
+    "total": 157105,
+    "cached": 154657,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,30 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 56507,
-    "candidatesTokenCount": 140,
-    "totalTokenCount": 56647,
-    "cachedContentTokenCount": 54458,
+    "promptTokenCount": 156706,
+    "candidatesTokenCount": 110,
+    "totalTokenCount": 157105,
+    "cachedContentTokenCount": 154657,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 56507
+        "tokenCount": 156706
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 54458
+        "tokenCount": 154657
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 140
+        "tokenCount": 110
       }
-    ]
+    ],
+    "thoughtsTokenCount": 289,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s5c6f90f741\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"trowel\", \"span\": \"a trowel\"}, {\"t\": \"possession\", \"id\": \"p1\", \"verb\": \"lack\", \"holder\": \"@n1\", \"possessed\": \"@x1\", \"tense\": \"present\", \"span\": \"Teodor lacks a trowel\"}], \"unmapped\": [], \"issues\": []}",
+  "raw_text": "{\"id\": \"s5c6f90f741\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"possession\", \"id\": \"p1\", \"verb\": \"lack\", \"holder\": \"@n1\", \"possessed\": \"trowel\", \"tense\": \"present\", \"span\": \"Teodor lacks a trowel\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "s5c6f90f741",
     "instances": [
@@ -59,17 +62,11 @@
         "span": "Teodor"
       },
       {
-        "t": "witness",
-        "id": "x1",
-        "class": "trowel",
-        "span": "a trowel"
-      },
-      {
         "t": "possession",
         "id": "p1",
         "verb": "lack",
         "holder": "@n1",
-        "possessed": "@x1",
+        "possessed": "trowel",
         "tense": "present",
         "span": "Teodor lacks a trowel"
       }
@@ -77,7 +74,8 @@
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "79893629ea5a1b2bda824f8f3750fda661e2a6b859302cbecd5389a48d33a9ea",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 3,
   "case": {
     "template": "possession",

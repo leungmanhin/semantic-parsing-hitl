@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "282ecb7055f19a6ab9bcdeea5210dce3b02264a4dec67f4e321fa68d84ad557c",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s25fa14d36f",
     "text": "Lamine paid Yusra a visit."
   },
+  "mode": "default",
   "usage": {
-    "input": 56508,
-    "output": 128,
-    "thinking": null,
-    "total": 56636,
-    "cached": 54459,
+    "input": 156707,
+    "output": 144,
+    "thinking": 364,
+    "total": 157215,
+    "cached": 154658,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,30 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 56508,
-    "candidatesTokenCount": 128,
-    "totalTokenCount": 56636,
-    "cachedContentTokenCount": 54459,
+    "promptTokenCount": 156707,
+    "candidatesTokenCount": 144,
+    "totalTokenCount": 157215,
+    "cachedContentTokenCount": 154658,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 56508
+        "tokenCount": 156707
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 54459
+        "tokenCount": 154658
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 128
+        "tokenCount": 144
       }
-    ]
+    ],
+    "thoughtsTokenCount": 364,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s25fa14d36f\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"}], \"unmapped\": [{\"span\": \"paid Yusra a visit\", \"code\": \"G00\", \"construction\": \"A light-verb construction where the noun 'visit' carries the event.\"}], \"issues\": []}",
+  "raw_text": "{\"id\": \"s25fa14d36f\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"pay_a_visit\", \"actor\": \"@n1\", \"patient\": \"@n2\", \"tense\": \"past\", \"span\": \"Lamine paid Yusra a visit\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "s25fa14d36f",
     "instances": [
@@ -63,18 +66,22 @@
         "id": "n2",
         "name": "Yusra",
         "span": "Yusra"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "paid Yusra a visit",
-        "code": "G00",
-        "construction": "A light-verb construction where the noun 'visit' carries the event."
+        "t": "activity",
+        "id": "e1",
+        "verb": "pay_a_visit",
+        "actor": "@n1",
+        "patient": "@n2",
+        "tense": "past",
+        "span": "Lamine paid Yusra a visit"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "79893629ea5a1b2bda824f8f3750fda661e2a6b859302cbecd5389a48d33a9ea",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 3,
   "case": {
     "template": "transfer",

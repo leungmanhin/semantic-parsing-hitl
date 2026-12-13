@@ -1,0 +1,114 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sb4cc014b6b",
+    "text": "If the wardens snore, Bram hums."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156442,
+    "output": 232,
+    "thinking": 358,
+    "total": 157032,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156442,
+    "candidatesTokenCount": 232,
+    "totalTokenCount": 157032,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156442
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 232
+      }
+    ],
+    "thoughtsTokenCount": 358,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sb4cc014b6b\",\n \"instances\": [\n   {\"t\": \"group\", \"id\": \"g1\", \"class\": \"warden\", \"definite\": true, \"span\": \"the wardens\"},\n   {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Bram\", \"span\": \"Bram\"},\n   {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"snore\", \"actor\": \"@g1\", \"tense\": \"present\", \"span\": \"the wardens snore\"},\n   {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"hum\", \"actor\": \"@n1\", \"tense\": \"present\", \"span\": \"Bram hums\"},\n   {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@v1\"], \"over\": [\"@v2\"], \"span\": \"If the wardens snore, Bram hums\"}\n ],\n \"unmapped\": [],\n \"issues\": []}",
+  "response": {
+    "id": "sb4cc014b6b",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "warden",
+        "definite": true,
+        "span": "the wardens"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "snore",
+        "actor": "@g1",
+        "tense": "present",
+        "span": "the wardens snore"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "hum",
+        "actor": "@n1",
+        "tense": "present",
+        "span": "Bram hums"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@v1"
+        ],
+        "over": [
+          "@v2"
+        ],
+        "span": "If the wardens snore, Bram hums"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "conditional",
+    "section": "held_out",
+    "index": 36,
+    "category": "positive",
+    "text": "If the wardens snore, Bram hums.",
+    "key": "b4cc014b6b"
+  }
+}

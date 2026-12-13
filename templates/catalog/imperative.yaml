@@ -29,7 +29,7 @@ trigger:
     by a communication verb (asked Henrike to send the blanket, told Odile to lock the hut) is
     an imperative instance too — over the requested clause, whose actor is the addressee —
     filling the communication's content. A REQUEST worded as a question — could / would / can /
-    will you V …? asking the hearer to act (could you close the hatch, would you send Marisol the
+    will you V …? asking the hearer to act (could you open the hatch, would you send Marisol the
     blanket) — is this template as well: the question words, like please, are the request's form
     and are not recorded; no question instance.
   surface_forms:
@@ -256,6 +256,13 @@ examples:
         - {t: witness, id: x1, class: thermos, definite: true}
         - {t: transfer, id: e1, verb: pass, recipient: "@n1", object: "@x1", tense: present}
         - {t: imperative, id: s1, over: ["@e1"]}
+    - category: positive
+      note: a request with would and a change of state — the hearer is to bring it about, so no causer; no modal
+      text: "Would you close the window?"
+      instances:
+        - {t: witness, id: x1, class: window, definite: true}
+        - {t: change-of-state, id: c1, verb: close, undergoer: "@x1", tense: present}
+        - {t: imperative, id: s1, over: ["@c1"]}
     - category: abstain
       text: "Can you swim?"
       expected: {abstain: true, template: question}                   # the hearer's ability asked, not a request

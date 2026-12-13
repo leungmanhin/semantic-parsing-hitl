@@ -1,0 +1,95 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s5ba3650193",
+    "text": "Lamine slept for several hours."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156439,
+    "output": 154,
+    "thinking": 187,
+    "total": 156780,
+    "cached": 154389,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156439,
+    "candidatesTokenCount": 154,
+    "totalTokenCount": 156780,
+    "cachedContentTokenCount": 154389,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156439
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154389
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154
+      }
+    ],
+    "thoughtsTokenCount": 187,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s5ba3650193\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"sleep\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Lamine slept\"},\n    {\"t\": \"duration\", \"id\": \"a1\", \"event\": \"@e1\", \"phrase\": \"several hours\", \"span\": \"for several hours\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s5ba3650193",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "sleep",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Lamine slept"
+      },
+      {
+        "t": "duration",
+        "id": "a1",
+        "event": "@e1",
+        "phrase": "several hours",
+        "span": "for several hours"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "duration",
+    "section": "held_out",
+    "index": 3,
+    "category": "positive",
+    "text": "Lamine slept for several hours.",
+    "key": "5ba3650193"
+  }
+}

@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "b97641834ac85a974ffc64530f6dddebca20f68cc2629df7b23c58b5cc54f45b",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s46688c6743",
     "text": "Lamine said that, luckily, Yusra sold the quilt."
   },
+  "mode": "default",
   "usage": {
-    "input": 123372,
-    "output": 265,
-    "thinking": null,
-    "total": 123637,
-    "cached": 121321,
+    "input": 156713,
+    "output": 390,
+    "thinking": 408,
+    "total": 157511,
+    "cached": 154664,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -22,34 +23,35 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    },
-    "service_tier": "flex"
+    }
   },
   "raw_usage": {
-    "promptTokenCount": 123372,
-    "candidatesTokenCount": 265,
-    "totalTokenCount": 123637,
-    "cachedContentTokenCount": 121321,
+    "promptTokenCount": 156713,
+    "candidatesTokenCount": 390,
+    "totalTokenCount": 157511,
+    "cachedContentTokenCount": 154664,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 123372
+        "tokenCount": 156713
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 121321
+        "tokenCount": 154664
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 265
+        "tokenCount": 390
       }
-    ]
+    ],
+    "thoughtsTokenCount": 408,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s46688c6743\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"quilt\", \"definite\": true, \"span\": \"the quilt\"}, {\"t\": \"transfer\", \"id\": \"e1\", \"verb\": \"sell\", \"giver\": \"@n2\", \"object\": \"@x1\", \"tense\": \"past\", \"span\": \"Yusra sold the quilt\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"say\", \"holder\": \"@n1\", \"content\": [\"@e1\"], \"factive\": false, \"tense\": \"past\", \"span\": \"Lamine said that, luckily, Yusra sold the quilt\"}], \"unmapped\": [{\"span\": \"luckily\", \"code\": \"G02\", \"construction\": \"Evaluative adverb inside a reported clause.\"}], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"s46688c6743\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Lamine\",\n      \"span\": \"Lamine\"\n    },\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n2\",\n      \"name\": \"Yusra\",\n      \"span\": \"Yusra\"\n    },\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"quilt\",\n      \"definite\": true,\n      \"span\": \"the quilt\"\n    },\n    {\n      \"t\": \"transfer\",\n      \"id\": \"e1\",\n      \"verb\": \"sell\",\n      \"giver\": \"@n2\",\n      \"object\": \"@x1\",\n      \"tense\": \"past\",\n      \"span\": \"Yusra sold the quilt\"\n    },\n    {\n      \"t\": \"attitude\",\n      \"id\": \"a1\",\n      \"verb\": \"say\",\n      \"holder\": \"@n1\",\n      \"content\": [\"@e1\", \"@y1\"],\n      \"factive\": false,\n      \"tense\": \"past\",\n      \"span\": \"Lamine said that, luckily, Yusra sold the quilt\"\n    },\n    {\n      \"t\": \"evaluation\",\n      \"id\": \"y1\",\n      \"over\": [\"@e1\"],\n      \"word\": \"luckily\",\n      \"span\": \"luckily\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "s46688c6743",
     "instances": [
@@ -87,29 +89,33 @@
         "verb": "say",
         "holder": "@n1",
         "content": [
-          "@e1"
+          "@e1",
+          "@y1"
         ],
         "factive": false,
         "tense": "past",
         "span": "Lamine said that, luckily, Yusra sold the quilt"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "luckily",
-        "code": "G02",
-        "construction": "Evaluative adverb inside a reported clause."
+        "t": "evaluation",
+        "id": "y1",
+        "over": [
+          "@e1"
+        ],
+        "word": "luckily",
+        "span": "luckily"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "0129bee729f0d2f81e29b6accfef9b0214884ca2d65381fd88cea9bdc596d7b8",
-  "manifest_id": "9b468a2f6140",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 3,
   "case": {
     "template": "attitude",
     "section": "held_out",
-    "index": 33,
+    "index": 52,
     "category": "positive",
     "text": "Lamine said that, luckily, Yusra sold the quilt.",
     "key": "46688c6743"

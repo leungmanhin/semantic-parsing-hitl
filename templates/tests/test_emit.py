@@ -1407,6 +1407,53 @@ class EmitTests(unittest.TestCase):
                         {"t": "postmodifier", "id": "a1", "noun": "@x1", "head": "That", "complement": ["@c2", "@d1"]}])
         self.assertEqual(sealed[1:], ["(That sk_story_1 (And (Member sk_they_1 giant) (Implication (PartOf $x sk_they_1) (Member $x giant))))"])
 
+    def test_a_distribution_inside_another_names_its_member_apart(self):
+        """Two per-member rules, one inside the other (the wardens said they will sing: each warden said it, and what
+        each said holds of each of them). A distribution's shape names each member $x; one rendered inside another's
+        bundle takes the next free name, or the outer member would be read as the inner one too — each warden saying
+        that HE, if one of them, will sing. The instance keeps its name wherever it is rendered: where the clause is
+        stated outside the outer rule the inner event is a function of its own member, inside it of both, the outer
+        first. A range of the reply keeps its name and the inner member takes the one after it; the event under all
+        three is a function of them in the order they are bound. Alone, or beside another distribution, a distribution
+        keeps $x."""
+        def atoms(insts):
+            return atoms_of(E.emit({"id": "m", "instances": insts}, CATALOG)["statements"])
+        wardens = {"t": "group", "id": "g1", "class": "warden", "definite": True}
+        they = {"t": "mention", "id": "p1", "word": "they"}
+        link = {"t": "coref", "id": "k1", "mention": "@p1", "antecedent": "@g1", "certainty": "certain"}
+        sing = {"t": "activity", "id": "v1", "verb": "sing", "actor": "@p1", "tense": "future"}
+        inner = {"t": "distribution", "id": "d2", "group": "@p1", "over": ["@v1"]}
+        say = {"t": "attitude", "id": "a1", "verb": "say", "holder": "@g1", "content": ["@v1", "@d2"], "factive": False, "tense": "past"}
+        outer = {"t": "distribution", "id": "d1", "group": "@g1", "over": ["@a1"]}
+        sung = "(And (Member sk_sing_1 sing) (Agent sk_sing_1 sk_they_1) (Future sk_sing_1)"
+        out = atoms([wardens, they, link, sing, inner, say, outer])
+        self.assertIn(f"(Theme sk_say_1 {sung} (Implication (PartOf $y sk_they_1) "
+                      "(And (Member (sk_sing $y) sing) (Agent (sk_sing $y) $y) (Future (sk_sing $y))))))", out)
+        self.assertEqual(out[-1],
+                         "(Implication (PartOf $x sk_group_1) (And (Member (sk_say $x) say) (Experiencer (sk_say $x) $x) "
+                         "(Theme (sk_say $x) (And (Member (sk_sing $x) sing) (Agent (sk_sing $x) sk_they_1) (Future (sk_sing $x)) "
+                         "(Implication (PartOf $y sk_they_1) "
+                         "(And (Member (sk_sing $x $y) sing) (Agent (sk_sing $x $y) $y) (Future (sk_sing $x $y)))))) "
+                         "(Past (sk_say $x))))")
+        alone = atoms([wardens, they, link, sing, inner, say])                 # no rule over the saying: the member is $x
+        self.assertIn(f"(Theme sk_say_1 {sung} (Implication (PartOf $x sk_they_1) "
+                      "(And (Member (sk_sing $x) sing) (Agent (sk_sing $x) $x) (Future (sk_sing $x))))))", alone)
+        beetle = {"t": "range", "id": "q1", "class": "beetle"}
+        chase = {"t": "activity", "id": "v2", "verb": "chase", "actor": "@p1", "patient": "@q1", "tense": "present"}
+        every = {"t": "generic", "id": "r1", "ranges": ["@q1"], "over": ["@v2"]}
+        ranged = atoms([wardens, they, link, beetle, chase, every, {**inner, "over": ["@r1"]}, {**say, "content": ["@r1", "@d2"]}, outer])
+        self.assertIn("(Implication (PartOf $z sk_they_1) (Implication (Member $y beetle) "
+                      "(And (Member (sk_chase $x $z $y) chase) (Agent (sk_chase $x $z $y) $z) (Patient (sk_chase $x $z $y) $y))))", ranged[-1])
+        self.assertIn("(Implication (PartOf $x sk_group_1) (And (Member (sk_say $x) say)", ranged[-1])
+        potters = {"t": "group", "id": "g2", "class": "potter", "definite": True}
+        beside = atoms([wardens, potters, {"t": "activity", "id": "s1", "verb": "sleep", "actor": "@g1", "tense": "past"},
+                        {"t": "activity", "id": "s2", "verb": "wake", "actor": "@g2", "tense": "past"},
+                        {"t": "distribution", "id": "d1", "group": "@g1", "over": ["@s1"]},
+                        {"t": "distribution", "id": "d2", "group": "@g2", "over": ["@s2"]}])
+        self.assertEqual(beside[-2:], [
+            "(Implication (PartOf $x sk_group_1) (And (Member (sk_sleep $x) sleep) (Agent (sk_sleep $x) $x) (Past (sk_sleep $x))))",
+            "(Implication (PartOf $x sk_group_2) (And (Member (sk_wake $x) wake) (Agent (sk_wake $x) $x) (Past (sk_wake $x))))"])
+
     def test_what_the_text_attaches_to_a_rules_clause_stands_among_its_premises(self):
         """A conditional's condition and a whenever-clause are rendered WHOLE: the place, the time, the manner or
         the instrument the text attaches to the clause's event is a premise of the rule — it says which events

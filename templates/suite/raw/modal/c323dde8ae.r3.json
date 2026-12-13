@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "3abd119cff3573e7f2a99fccf3e35d2365c145a9dfd6800c9354a7f84e181a36",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "sc323dde8ae",
     "text": "Would you close the window?"
   },
+  "mode": "default",
   "usage": {
-    "input": 100980,
-    "output": 60,
-    "thinking": null,
-    "total": 101040,
-    "cached": 98931,
+    "input": 156702,
+    "output": 203,
+    "thinking": 424,
+    "total": 157329,
+    "cached": 154653,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,44 +26,64 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 100980,
-    "candidatesTokenCount": 60,
-    "totalTokenCount": 101040,
-    "cachedContentTokenCount": 98931,
+    "promptTokenCount": 156702,
+    "candidatesTokenCount": 203,
+    "totalTokenCount": 157329,
+    "cachedContentTokenCount": 154653,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 100980
+        "tokenCount": 156702
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 98931
+        "tokenCount": 154653
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 60
-      }
-    ]
-  },
-  "raw_text": "{\"id\": \"sc323dde8ae\", \"instances\": [], \"unmapped\": [{\"span\": \"Would you close the window?\", \"code\": \"G00\", \"construction\": \"An interrogative clause asking for an action.\"}], \"issues\": []}",
-  "response": {
-    "id": "sc323dde8ae",
-    "instances": [],
-    "unmapped": [
-      {
-        "span": "Would you close the window?",
-        "code": "G00",
-        "construction": "An interrogative clause asking for an action."
+        "tokenCount": 203
       }
     ],
+    "thoughtsTokenCount": 424,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sc323dde8ae\",\n  \"instances\": [\n    {\n      \"t\": \"witness\",\n      \"id\": \"x1\",\n      \"class\": \"window\",\n      \"definite\": true,\n      \"span\": \"the window\"\n    },\n    {\n      \"t\": \"change-of-state\",\n      \"id\": \"c1\",\n      \"verb\": \"close\",\n      \"undergoer\": \"@x1\",\n      \"tense\": \"present\",\n      \"span\": \"close the window\"\n    },\n    {\n      \"t\": \"imperative\",\n      \"id\": \"s1\",\n      \"over\": [\n        \"@c1\"\n      ],\n      \"span\": \"Would you close the window?\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sc323dde8ae",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "window",
+        "definite": true,
+        "span": "the window"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "close",
+        "undergoer": "@x1",
+        "tense": "present",
+        "span": "close the window"
+      },
+      {
+        "t": "imperative",
+        "id": "s1",
+        "over": [
+          "@c1"
+        ],
+        "span": "Would you close the window?"
+      }
+    ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "3cb44d6f2e26ddb771a893720e0dd22b8cfff6ba7d41280f178d82cd75cf2bc9",
-  "manifest_id": "fbdefa0794dc",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 3,
   "case": {
     "template": "modal",

@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "7e6ab9ad9cc8e288957271053d9e2b9685164b11dde3729b028d02150277e6a6",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s36d7014d6d",
     "text": "Unfortunately, Yusra left."
   },
+  "mode": "default",
   "usage": {
-    "input": 92491,
-    "output": 131,
-    "thinking": null,
-    "total": 92622,
-    "cached": 90388,
+    "input": 156706,
+    "output": 155,
+    "thinking": 141,
+    "total": 157002,
+    "cached": 154657,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,30 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 92491,
-    "candidatesTokenCount": 131,
-    "totalTokenCount": 92622,
-    "cachedContentTokenCount": 90388,
+    "promptTokenCount": 156706,
+    "candidatesTokenCount": 155,
+    "totalTokenCount": 157002,
+    "cachedContentTokenCount": 154657,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 92491
+        "tokenCount": 156706
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 90388
+        "tokenCount": 154657
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 131
+        "tokenCount": 155
       }
-    ]
+    ],
+    "thoughtsTokenCount": 141,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s36d7014d6d\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"motion\", \"id\": \"e1\", \"verb\": \"leave\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra left\"}], \"unmapped\": [{\"span\": \"Unfortunately\", \"code\": \"G02\", \"construction\": \"Evaluative sentence adverb modifying the clause.\"}], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"s36d7014d6d\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"leave\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra left\"},\n    {\"t\": \"evaluation\", \"id\": \"y1\", \"over\": [\"@m1\"], \"word\": \"unfortunately\", \"span\": \"Unfortunately\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "s36d7014d6d",
     "instances": [
@@ -60,23 +63,27 @@
       },
       {
         "t": "motion",
-        "id": "e1",
+        "id": "m1",
         "verb": "leave",
         "mover": "@n1",
         "tense": "past",
         "span": "Yusra left"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "Unfortunately",
-        "code": "G02",
-        "construction": "Evaluative sentence adverb modifying the clause."
+        "t": "evaluation",
+        "id": "y1",
+        "over": [
+          "@m1"
+        ],
+        "word": "unfortunately",
+        "span": "Unfortunately"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "3e971f6009fc814b5fb18f3f2ba8e61752fde94c357a56c228a567bcf8742d1c",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 1,
   "case": {
     "template": "hedge",

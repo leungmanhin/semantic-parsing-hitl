@@ -1,0 +1,158 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s6231e56955",
+    "text": "Corvin mended a ladder and a gate. They were rusty."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156447,
+    "output": 460,
+    "thinking": 963,
+    "total": 157870,
+    "cached": 154391,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156447,
+    "candidatesTokenCount": 460,
+    "totalTokenCount": 157870,
+    "cachedContentTokenCount": 154391,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156447
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154391
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 460
+      }
+    ],
+    "thoughtsTokenCount": 963,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s6231e56955\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ladder\", \"span\": \"a ladder\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"gate\", \"span\": \"a gate\"},\n    {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"they\", \"span\": \"They\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"mend\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"Corvin mended a ladder\"},\n    {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"mend\", \"actor\": \"@n1\", \"patient\": \"@x2\", \"tense\": \"past\", \"span\": \"Corvin mended a ladder and a gate\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@m1\", \"predicate\": \"rusty\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"They were rusty\"},\n    {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@m1\", \"over\": [\"@c1\"], \"span\": \"They were rusty\"},\n    {\"t\": \"coref\", \"id\": \"k1\", \"mention\": \"@m1\", \"antecedent\": \"@x1\", \"certainty\": \"certain\", \"part\": true, \"span\": [\"a ladder\", \"They\"]},\n    {\"t\": \"coref\", \"id\": \"k2\", \"mention\": \"@m1\", \"antecedent\": \"@x2\", \"certainty\": \"certain\", \"part\": true, \"span\": [\"a gate\", \"They\"]}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s6231e56955",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ladder",
+        "span": "a ladder"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "gate",
+        "span": "a gate"
+      },
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "they",
+        "span": "They"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "mend",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "Corvin mended a ladder"
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "mend",
+        "actor": "@n1",
+        "patient": "@x2",
+        "tense": "past",
+        "span": "Corvin mended a ladder and a gate"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@m1",
+        "predicate": "rusty",
+        "form": "adjective",
+        "tense": "past",
+        "span": "They were rusty"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@m1",
+        "over": [
+          "@c1"
+        ],
+        "span": "They were rusty"
+      },
+      {
+        "t": "coref",
+        "id": "k1",
+        "mention": "@m1",
+        "antecedent": "@x1",
+        "certainty": "certain",
+        "part": true,
+        "span": [
+          "a ladder",
+          "They"
+        ]
+      },
+      {
+        "t": "coref",
+        "id": "k2",
+        "mention": "@m1",
+        "antecedent": "@x2",
+        "certainty": "certain",
+        "part": true,
+        "span": [
+          "a gate",
+          "They"
+        ]
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "distribution",
+    "section": "held_out",
+    "index": 12,
+    "category": "positive",
+    "text": "Corvin mended a ladder and a gate. They were rusty.",
+    "key": "6231e56955"
+  }
+}

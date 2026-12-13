@@ -509,8 +509,8 @@ examples:
         - {t: witness, id: x1, class: ferret}
         - {t: motion, id: m1, verb: escape, mover: "@x1", tense: present}
         - {t: named-entity, id: n1, name: "Wren"}
-        - {t: activity, id: v1, verb: catch, actor: "@n1", patient: "@x1", tense: present}
-        - {t: conditional, id: r1, condition: ["@m1"], over: ["@v1"]}
+        - {t: acquisition, id: q1, verb: catch, acquirer: "@n1", object: "@x1", tense: present}
+        - {t: conditional, id: r1, condition: ["@m1"], over: ["@q1"]}
     - category: positive
       note: two pronouns the rule binds — the glazier and the kiln of the condition, each by its id
       text: "If a glazier buys a kiln, he fires it."

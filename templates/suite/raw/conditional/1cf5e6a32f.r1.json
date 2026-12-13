@@ -1,0 +1,129 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s1cf5e6a32f",
+    "text": "If Teodor does not knock, Ottoline does not laugh."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156445,
+    "output": 301,
+    "thinking": 346,
+    "total": 157092,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156445,
+    "candidatesTokenCount": 301,
+    "totalTokenCount": 157092,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156445
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 301
+      }
+    ],
+    "thoughtsTokenCount": 346,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s1cf5e6a32f\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"knock\", \"actor\": \"@n1\", \"tense\": \"present\", \"span\": \"Teodor does not knock\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"laugh\", \"actor\": \"@n2\", \"tense\": \"present\", \"span\": \"Ottoline does not laugh\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"does not\"},\n    {\"t\": \"negation\", \"id\": \"s2\", \"over\": [\"@v2\"], \"span\": \"does not\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@s1\"], \"over\": [\"@s2\"], \"span\": \"If Teodor does not knock, Ottoline does not laugh\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s1cf5e6a32f",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "knock",
+        "actor": "@n1",
+        "tense": "present",
+        "span": "Teodor does not knock"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "laugh",
+        "actor": "@n2",
+        "tense": "present",
+        "span": "Ottoline does not laugh"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "does not"
+      },
+      {
+        "t": "negation",
+        "id": "s2",
+        "over": [
+          "@v2"
+        ],
+        "span": "does not"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@s1"
+        ],
+        "over": [
+          "@s2"
+        ],
+        "span": "If Teodor does not knock, Ottoline does not laugh"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "conditional",
+    "section": "held_out",
+    "index": 20,
+    "category": "scoped",
+    "text": "If Teodor does not knock, Ottoline does not laugh.",
+    "key": "1cf5e6a32f"
+  }
+}

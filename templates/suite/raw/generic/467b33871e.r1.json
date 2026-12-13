@@ -1,0 +1,118 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s467b33871e",
+    "text": "Every weaver who owns a loom oils it."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156442,
+    "output": 263,
+    "thinking": 532,
+    "total": 157237,
+    "cached": 154393,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156442,
+    "candidatesTokenCount": 263,
+    "totalTokenCount": 157237,
+    "cachedContentTokenCount": 154393,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156442
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154393
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 263
+      }
+    ],
+    "thoughtsTokenCount": 532,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s467b33871e\",\n  \"instances\": [\n    {\"t\": \"range\", \"id\": \"q1\", \"class\": \"weaver\", \"quantifier\": \"every\", \"span\": \"Every weaver\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"loom\", \"span\": \"a loom\"},\n    {\"t\": \"possession\", \"id\": \"p1\", \"verb\": \"own\", \"holder\": \"@q1\", \"possessed\": \"@x1\", \"tense\": \"present\", \"span\": \"who owns a loom\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"oil\", \"actor\": \"@q1\", \"patient\": \"@x1\", \"tense\": \"present\", \"span\": \"Every weaver who owns a loom oils it\"},\n    {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"condition\": [\"@p1\"], \"over\": [\"@v1\"], \"span\": \"Every weaver who owns a loom oils it\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s467b33871e",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "weaver",
+        "quantifier": "every",
+        "span": "Every weaver"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "loom",
+        "span": "a loom"
+      },
+      {
+        "t": "possession",
+        "id": "p1",
+        "verb": "own",
+        "holder": "@q1",
+        "possessed": "@x1",
+        "tense": "present",
+        "span": "who owns a loom"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "oil",
+        "actor": "@q1",
+        "patient": "@x1",
+        "tense": "present",
+        "span": "Every weaver who owns a loom oils it"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "condition": [
+          "@p1"
+        ],
+        "over": [
+          "@v1"
+        ],
+        "span": "Every weaver who owns a loom oils it"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 44,
+    "category": "positive",
+    "text": "Every weaver who owns a loom oils it.",
+    "key": "467b33871e"
+  }
+}

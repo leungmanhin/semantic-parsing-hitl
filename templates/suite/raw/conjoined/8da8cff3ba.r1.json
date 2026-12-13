@@ -1,0 +1,104 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s8da8cff3ba",
+    "text": "Teodor and Yusra laughed."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156703,
+    "output": 171,
+    "thinking": 316,
+    "total": 157190,
+    "cached": 154652,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156703,
+    "candidatesTokenCount": 171,
+    "totalTokenCount": 157190,
+    "cachedContentTokenCount": 154652,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156703
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154652
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 171
+      }
+    ],
+    "thoughtsTokenCount": 316,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s8da8cff3ba\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"laugh\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": [\"Teodor\", \"laughed\"]}, {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"laugh\", \"actor\": \"@n2\", \"tense\": \"past\", \"span\": \"Yusra laughed\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s8da8cff3ba",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "laugh",
+        "actor": "@n1",
+        "tense": "past",
+        "span": [
+          "Teodor",
+          "laughed"
+        ]
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "laugh",
+        "actor": "@n2",
+        "tense": "past",
+        "span": "Yusra laughed"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "conjoined",
+    "section": "held_out",
+    "index": 11,
+    "category": "abstain",
+    "text": "Teodor and Yusra laughed.",
+    "key": "8da8cff3ba"
+  }
+}

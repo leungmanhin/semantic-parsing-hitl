@@ -1,0 +1,102 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sf4647f7836",
+    "text": "Ilse did not sneeze again."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156439,
+    "output": 185,
+    "thinking": 314,
+    "total": 156938,
+    "cached": 154388,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156439,
+    "candidatesTokenCount": 185,
+    "totalTokenCount": 156938,
+    "cachedContentTokenCount": 154388,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156439
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154388
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 185
+      }
+    ],
+    "thoughtsTokenCount": 314,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sf4647f7836\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"sneeze\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Ilse did not sneeze\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"did not\"},\n    {\"t\": \"particle\", \"id\": \"p1\", \"event\": \"@v1\", \"head\": \"Again\", \"span\": \"again\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sf4647f7836",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "sneeze",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Ilse did not sneeze"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "particle",
+        "id": "p1",
+        "event": "@v1",
+        "head": "Again",
+        "span": "again"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "particle",
+    "section": "held_out",
+    "index": 6,
+    "category": "scoped",
+    "text": "Ilse did not sneeze again.",
+    "key": "f4647f7836"
+  }
+}

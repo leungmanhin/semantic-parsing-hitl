@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "b97641834ac85a974ffc64530f6dddebca20f68cc2629df7b23c58b5cc54f45b",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s57cea213f2",
     "text": "According to Teodor, the old mill is safer."
   },
+  "mode": "default",
   "usage": {
-    "input": 123368,
-    "output": 144,
-    "thinking": null,
-    "total": 123512,
-    "cached": 121318,
+    "input": 156709,
+    "output": 207,
+    "thinking": 684,
+    "total": 157600,
+    "cached": 153600,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -22,34 +23,35 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    },
-    "service_tier": "flex"
+    }
   },
   "raw_usage": {
-    "promptTokenCount": 123368,
-    "candidatesTokenCount": 144,
-    "totalTokenCount": 123512,
-    "cachedContentTokenCount": 121318,
+    "promptTokenCount": 156709,
+    "candidatesTokenCount": 207,
+    "totalTokenCount": 157600,
+    "cachedContentTokenCount": 153600,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 123368
+        "tokenCount": 156709
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 121318
+        "tokenCount": 153600
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 144
+        "tokenCount": 207
       }
-    ]
+    ],
+    "thoughtsTokenCount": 684,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s57cea213f2\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"according_to\", \"holder\": \"@n1\", \"factive\": false, \"tense\": \"present\", \"span\": \"According to Teodor\"}], \"unmapped\": [{\"span\": \"the old mill is safer\", \"code\": \"G01\", \"construction\": \"A predicative comparative with no stated standard inside an attributed clause.\"}], \"issues\": []}",
+  "raw_text": "{\"id\": \"s57cea213f2\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"mill\", \"definite\": true, \"props\": [\"old\"], \"span\": \"the old mill\"}, {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@x1\", \"scale\": \"safe\", \"relation\": \"more\", \"tense\": \"present\", \"span\": \"the old mill is safer\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"according_to\", \"holder\": \"@n1\", \"content\": [\"@c1\"], \"factive\": false, \"tense\": \"present\", \"span\": \"According to Teodor, the old mill is safer\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "s57cea213f2",
     "instances": [
@@ -60,31 +62,47 @@
         "span": "Teodor"
       },
       {
+        "t": "witness",
+        "id": "x1",
+        "class": "mill",
+        "definite": true,
+        "props": [
+          "old"
+        ],
+        "span": "the old mill"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@x1",
+        "scale": "safe",
+        "relation": "more",
+        "tense": "present",
+        "span": "the old mill is safer"
+      },
+      {
         "t": "attitude",
         "id": "a1",
         "verb": "according_to",
         "holder": "@n1",
+        "content": [
+          "@c1"
+        ],
         "factive": false,
         "tense": "present",
-        "span": "According to Teodor"
+        "span": "According to Teodor, the old mill is safer"
       }
     ],
-    "unmapped": [
-      {
-        "span": "the old mill is safer",
-        "code": "G01",
-        "construction": "A predicative comparative with no stated standard inside an attributed clause."
-      }
-    ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "0129bee729f0d2f81e29b6accfef9b0214884ca2d65381fd88cea9bdc596d7b8",
-  "manifest_id": "9b468a2f6140",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 1,
   "case": {
     "template": "attitude",
     "section": "held_out",
-    "index": 37,
+    "index": 57,
     "category": "positive",
     "text": "According to Teodor, the old mill is safer.",
     "key": "57cea213f2"

@@ -1,0 +1,97 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sd4db0bdf19",
+    "text": "They scattered.",
+    "context_sha256": "1beb724db81b7437bb90db77fee88a59270496be0929dd3685dac98dd5cebbfc"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156566,
+    "output": 135,
+    "thinking": 470,
+    "total": 157171,
+    "cached": 154341,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156566,
+    "candidatesTokenCount": 135,
+    "totalTokenCount": 157171,
+    "cachedContentTokenCount": 154341,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156566
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154341
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 135
+      }
+    ],
+    "thoughtsTokenCount": 470,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sd4db0bdf19\", \"instances\": [{\"t\": \"mention\", \"id\": \"m1\", \"word\": \"they\", \"span\": \"They\"}, {\"t\": \"motion\", \"id\": \"e1\", \"verb\": \"scatter\", \"mover\": \"@m1\", \"tense\": \"past\", \"span\": \"They scattered\"}, {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@s1.g1\", \"certainty\": \"certain\", \"span\": \"They\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sd4db0bdf19",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "they",
+        "span": "They"
+      },
+      {
+        "t": "motion",
+        "id": "e1",
+        "verb": "scatter",
+        "mover": "@m1",
+        "tense": "past",
+        "span": "They scattered"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@s1.g1",
+        "certainty": "certain",
+        "span": "They"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "distribution",
+    "section": "held_out",
+    "index": 17,
+    "category": "abstain",
+    "text": "They scattered.",
+    "key": "d4db0bdf19"
+  }
+}

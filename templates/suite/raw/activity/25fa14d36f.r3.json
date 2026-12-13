@@ -1,0 +1,94 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s25fa14d36f",
+    "text": "Lamine paid Yusra a visit."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156707,
+    "output": 164,
+    "thinking": 483,
+    "total": 157354,
+    "cached": 154658,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156707,
+    "candidatesTokenCount": 164,
+    "totalTokenCount": 157354,
+    "cachedContentTokenCount": 154658,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156707
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154658
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 164
+      }
+    ],
+    "thoughtsTokenCount": 483,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s25fa14d36f\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"pay_a_visit\", \"actor\": \"@n1\", \"patient\": \"@n2\", \"tense\": \"past\", \"span\": \"Lamine paid Yusra a visit\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s25fa14d36f",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "pay_a_visit",
+        "actor": "@n1",
+        "patient": "@n2",
+        "tense": "past",
+        "span": "Lamine paid Yusra a visit"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 3,
+  "case": {
+    "template": "activity",
+    "section": "held_out",
+    "index": 22,
+    "category": "positive",
+    "text": "Lamine paid Yusra a visit.",
+    "key": "25fa14d36f"
+  }
+}

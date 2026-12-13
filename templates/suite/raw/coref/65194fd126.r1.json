@@ -1,0 +1,106 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s65194fd126",
+    "text": "They left.",
+    "context_sha256": "c0d5f5f1385824768a81b79641d04069d3f70672c8684e8e2538237300c5c097"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156595,
+    "output": 195,
+    "thinking": 522,
+    "total": 157312,
+    "cached": 154394,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156595,
+    "candidatesTokenCount": 195,
+    "totalTokenCount": 157312,
+    "cachedContentTokenCount": 154394,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156595
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154394
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 195
+      }
+    ],
+    "thoughtsTokenCount": 522,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s65194fd126\",\n  \"instances\": [\n    {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"they\", \"span\": \"They\"},\n    {\"t\": \"motion\", \"id\": \"e1\", \"verb\": \"leave\", \"mover\": \"@m1\", \"tense\": \"past\", \"span\": \"They left\"},\n    {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@m1\", \"over\": [\"@e1\"], \"span\": \"They left\"},\n    {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@s1.j1\", \"certainty\": \"certain\", \"span\": \"They\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s65194fd126",
+    "instances": [
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "they",
+        "span": "They"
+      },
+      {
+        "t": "motion",
+        "id": "e1",
+        "verb": "leave",
+        "mover": "@m1",
+        "tense": "past",
+        "span": "They left"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@m1",
+        "over": [
+          "@e1"
+        ],
+        "span": "They left"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@s1.j1",
+        "certainty": "certain",
+        "span": "They"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "coref",
+    "section": "held_out",
+    "index": 16,
+    "category": "positive",
+    "text": "They left.",
+    "key": "65194fd126"
+  }
+}

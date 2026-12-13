@@ -1,0 +1,122 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s3ccd559204",
+    "text": "If a heron does not eat, Ines feeds it."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156443,
+    "output": 246,
+    "thinking": 495,
+    "total": 157184,
+    "cached": 154393,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156443,
+    "candidatesTokenCount": 246,
+    "totalTokenCount": 157184,
+    "cachedContentTokenCount": 154393,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156443
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154393
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 246
+      }
+    ],
+    "thoughtsTokenCount": 495,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s3ccd559204\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"heron\", \"span\": \"a heron\"}, {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"eat\", \"actor\": \"@x1\", \"tense\": \"present\", \"span\": \"a heron does not eat\"}, {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"feed\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"present\", \"span\": \"Ines feeds it\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e1\"], \"span\": \"does not\"}, {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@s1\"], \"over\": [\"@e2\"], \"span\": \"If a heron does not eat, Ines feeds it\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s3ccd559204",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "heron",
+        "span": "a heron"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "eat",
+        "actor": "@x1",
+        "tense": "present",
+        "span": "a heron does not eat"
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "feed",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "present",
+        "span": "Ines feeds it"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@e1"
+        ],
+        "span": "does not"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@s1"
+        ],
+        "over": [
+          "@e2"
+        ],
+        "span": "If a heron does not eat, Ines feeds it"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "conditional",
+    "section": "held_out",
+    "index": 17,
+    "category": "positive",
+    "text": "If a heron does not eat, Ines feeds it.",
+    "key": "3ccd559204"
+  }
+}

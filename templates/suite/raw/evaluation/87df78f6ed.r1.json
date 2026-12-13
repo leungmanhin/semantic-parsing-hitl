@@ -1,0 +1,107 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s87df78f6ed",
+    "text": "Luckily, Corvin can juggle."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156438,
+    "output": 193,
+    "thinking": 332,
+    "total": 156963,
+    "cached": 154389,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156438,
+    "candidatesTokenCount": 193,
+    "totalTokenCount": 156963,
+    "cachedContentTokenCount": 154389,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156438
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154389
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 193
+      }
+    ],
+    "thoughtsTokenCount": 332,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s87df78f6ed\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"juggle\", \"actor\": \"@n1\", \"tense\": \"present\", \"span\": \"Corvin can juggle\"},\n    {\"t\": \"modal\", \"id\": \"s1\", \"over\": [\"@v1\"], \"head\": \"Can\", \"surface\": \"can\", \"span\": \"can\"},\n    {\"t\": \"evaluation\", \"id\": \"y1\", \"over\": [\"@s1\"], \"word\": \"luckily\", \"span\": \"Luckily\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s87df78f6ed",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "juggle",
+        "actor": "@n1",
+        "tense": "present",
+        "span": "Corvin can juggle"
+      },
+      {
+        "t": "modal",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "head": "Can",
+        "surface": "can",
+        "span": "can"
+      },
+      {
+        "t": "evaluation",
+        "id": "y1",
+        "over": [
+          "@s1"
+        ],
+        "word": "luckily",
+        "span": "Luckily"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "evaluation",
+    "section": "held_out",
+    "index": 4,
+    "category": "scoped",
+    "text": "Luckily, Corvin can juggle.",
+    "key": "87df78f6ed"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s561d5a7d69",
+    "text": "Frankly, Bram overslept."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156706,
+    "output": 188,
+    "thinking": 371,
+    "total": 157265,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156706,
+    "candidatesTokenCount": 188,
+    "totalTokenCount": 157265,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156706
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 188
+      }
+    ],
+    "thoughtsTokenCount": 371,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s561d5a7d69\",\n  \"instances\": [\n    {\n      \"t\": \"named-entity\",\n      \"id\": \"n1\",\n      \"name\": \"Bram\",\n      \"span\": \"Bram\"\n    },\n    {\n      \"t\": \"activity\",\n      \"id\": \"v1\",\n      \"verb\": \"oversleep\",\n      \"actor\": \"@n1\",\n      \"tense\": \"past\",\n      \"span\": \"Bram overslept\"\n    }\n  ],\n  \"unmapped\": [\n    {\n      \"span\": \"Frankly\",\n      \"code\": \"G02\",\n      \"construction\": \"An adverb about the saying.\"\n    }\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s561d5a7d69",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "oversleep",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Bram overslept"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "Frankly",
+        "code": "G02",
+        "construction": "An adverb about the saying."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "evaluation",
+    "section": "held_out",
+    "index": 6,
+    "category": "abstain",
+    "text": "Frankly, Bram overslept.",
+    "key": "561d5a7d69"
+  }
+}

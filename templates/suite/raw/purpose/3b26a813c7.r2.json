@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "282ecb7055f19a6ab9bcdeea5210dce3b02264a4dec67f4e321fa68d84ad557c",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s3b26a813c7",
     "text": "Teodor woke to find the gate open."
   },
+  "mode": "default",
   "usage": {
-    "input": 56510,
-    "output": 139,
-    "thinking": null,
-    "total": 56649,
-    "cached": 54461,
+    "input": 156709,
+    "output": 315,
+    "thinking": 709,
+    "total": 157733,
+    "cached": 154660,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,30 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 56510,
-    "candidatesTokenCount": 139,
-    "totalTokenCount": 56649,
-    "cachedContentTokenCount": 54461,
+    "promptTokenCount": 156709,
+    "candidatesTokenCount": 315,
+    "totalTokenCount": 157733,
+    "cachedContentTokenCount": 154660,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 56510
+        "tokenCount": 156709
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 54461
+        "tokenCount": 154660
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 139
+        "tokenCount": 315
       }
-    ]
+    ],
+    "thoughtsTokenCount": 709,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s3b26a813c7\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"wake\", \"undergoer\": \"@n1\", \"tense\": \"past\", \"span\": \"Teodor woke\"}], \"unmapped\": [{\"span\": \"to find the gate open\", \"code\": \"G06\", \"construction\": \"A result or outcome infinitive clause.\"}], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"s3b26a813c7\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"gate\", \"definite\": true, \"span\": \"the gate\"},\n    {\"t\": \"change-of-state\", \"id\": \"e1\", \"verb\": \"wake\", \"undergoer\": \"@n1\", \"tense\": \"past\", \"span\": \"Teodor woke\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"open\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"the gate open\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"find\", \"holder\": \"@n1\", \"content\": [\"@c1\"], \"factive\": true, \"tense\": \"past\", \"span\": \"to find the gate open\"},\n    {\"t\": \"time-relation\", \"id\": \"r1\", \"event\": \"@a1\", \"reference\": \"@e1\", \"head\": \"After\", \"word\": \"to\", \"span\": \"to\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "s3b26a813c7",
     "instances": [
@@ -59,24 +62,56 @@
         "span": "Teodor"
       },
       {
+        "t": "witness",
+        "id": "x1",
+        "class": "gate",
+        "definite": true,
+        "span": "the gate"
+      },
+      {
         "t": "change-of-state",
-        "id": "c1",
+        "id": "e1",
         "verb": "wake",
         "undergoer": "@n1",
         "tense": "past",
         "span": "Teodor woke"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "to find the gate open",
-        "code": "G06",
-        "construction": "A result or outcome infinitive clause."
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "open",
+        "form": "adjective",
+        "tense": "past",
+        "span": "the gate open"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "find",
+        "holder": "@n1",
+        "content": [
+          "@c1"
+        ],
+        "factive": true,
+        "tense": "past",
+        "span": "to find the gate open"
+      },
+      {
+        "t": "time-relation",
+        "id": "r1",
+        "event": "@a1",
+        "reference": "@e1",
+        "head": "After",
+        "word": "to",
+        "span": "to"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "79893629ea5a1b2bda824f8f3750fda661e2a6b859302cbecd5389a48d33a9ea",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 2,
   "case": {
     "template": "purpose",

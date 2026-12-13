@@ -1,0 +1,103 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s0c576f348d",
+    "text": "Yusra and Teodor hugged each other."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156709,
+    "output": 220,
+    "thinking": 370,
+    "total": 157299,
+    "cached": 154654,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156709,
+    "candidatesTokenCount": 220,
+    "totalTokenCount": 157299,
+    "cachedContentTokenCount": 154654,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156709
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154654
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 220
+      }
+    ],
+    "thoughtsTokenCount": 370,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s0c576f348d\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"hug\", \"actor\": \"@n1\", \"patient\": \"@n2\", \"tense\": \"past\", \"span\": \"Yusra and Teodor hugged each other\"},\n    {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"hug\", \"actor\": \"@n2\", \"patient\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra and Teodor hugged each other\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s0c576f348d",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "hug",
+        "actor": "@n1",
+        "patient": "@n2",
+        "tense": "past",
+        "span": "Yusra and Teodor hugged each other"
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "hug",
+        "actor": "@n2",
+        "patient": "@n1",
+        "tense": "past",
+        "span": "Yusra and Teodor hugged each other"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "conjoined",
+    "section": "held_out",
+    "index": 12,
+    "category": "abstain",
+    "text": "Yusra and Teodor hugged each other.",
+    "key": "0c576f348d"
+  }
+}

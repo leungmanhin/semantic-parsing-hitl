@@ -1,0 +1,93 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sd7173923fb",
+    "text": "The spindle is rustier.",
+    "context_sha256": "4befe63f7ed25b46055b18778d248d0a8bf67ecf7cb632f7c81325b4db1feb9f"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156541,
+    "output": 131,
+    "thinking": 432,
+    "total": 157104,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156541,
+    "candidatesTokenCount": 131,
+    "totalTokenCount": 157104,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156541
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 131
+      }
+    ],
+    "thoughtsTokenCount": 432,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sd7173923fb\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"spindle\", \"definite\": true, \"span\": \"The spindle\"}, {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@x1\", \"scale\": \"rusty\", \"relation\": \"more\", \"tense\": \"present\", \"standard_understood\": \"@s1.x1\", \"standard_certainty\": \"certain\", \"span\": \"The spindle is rustier\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sd7173923fb",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "spindle",
+        "definite": true,
+        "span": "The spindle"
+      },
+      {
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@x1",
+        "scale": "rusty",
+        "relation": "more",
+        "tense": "present",
+        "standard_understood": "@s1.x1",
+        "standard_certainty": "certain",
+        "span": "The spindle is rustier"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "comparative",
+    "section": "held_out",
+    "index": 33,
+    "category": "positive",
+    "text": "The spindle is rustier.",
+    "key": "d7173923fb"
+  }
+}

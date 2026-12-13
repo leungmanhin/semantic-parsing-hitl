@@ -1,0 +1,160 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s9fc779d115",
+    "text": "Yusra and Lamine waited. They did not sleep."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156444,
+    "output": 443,
+    "thinking": 717,
+    "total": 157604,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156444,
+    "candidatesTokenCount": 443,
+    "totalTokenCount": 157604,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156444
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 443
+      }
+    ],
+    "thoughtsTokenCount": 717,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s9fc779d115\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"they\", \"span\": \"They\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"wait\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": [\"Yusra\", \"waited\"]},\n    {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"wait\", \"actor\": \"@n2\", \"tense\": \"past\", \"span\": \"Lamine waited\"},\n    {\"t\": \"activity\", \"id\": \"e3\", \"verb\": \"sleep\", \"actor\": \"@m1\", \"tense\": \"past\", \"span\": \"They did not sleep\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e3\"], \"span\": \"did not\"},\n    {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@m1\", \"over\": [\"@s1\"], \"span\": \"They did not sleep\"},\n    {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@n1\", \"certainty\": \"certain\", \"part\": true, \"span\": [\"Yusra\", \"They\"]},\n    {\"t\": \"coref\", \"id\": \"c2\", \"mention\": \"@m1\", \"antecedent\": \"@n2\", \"certainty\": \"certain\", \"part\": true, \"span\": [\"Lamine\", \"They\"]}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s9fc779d115",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "they",
+        "span": "They"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "wait",
+        "actor": "@n1",
+        "tense": "past",
+        "span": [
+          "Yusra",
+          "waited"
+        ]
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "wait",
+        "actor": "@n2",
+        "tense": "past",
+        "span": "Lamine waited"
+      },
+      {
+        "t": "activity",
+        "id": "e3",
+        "verb": "sleep",
+        "actor": "@m1",
+        "tense": "past",
+        "span": "They did not sleep"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@e3"
+        ],
+        "span": "did not"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@m1",
+        "over": [
+          "@s1"
+        ],
+        "span": "They did not sleep"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@n1",
+        "certainty": "certain",
+        "part": true,
+        "span": [
+          "Yusra",
+          "They"
+        ]
+      },
+      {
+        "t": "coref",
+        "id": "c2",
+        "mention": "@m1",
+        "antecedent": "@n2",
+        "certainty": "certain",
+        "part": true,
+        "span": [
+          "Lamine",
+          "They"
+        ]
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "distribution",
+    "section": "held_out",
+    "index": 14,
+    "category": "scoped",
+    "text": "Yusra and Lamine waited. They did not sleep.",
+    "key": "9fc779d115"
+  }
+}

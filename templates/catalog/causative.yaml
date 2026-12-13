@@ -58,8 +58,8 @@ trigger:
     - >-
       a hortative — let's go to the bazaar: the speaker is included; report it as unmapped
     - >-
-      light-verb constructions — made a decision, made a trip, had a rest: the noun carries the
-      event
+      light-verb constructions — made a decision, made a start, had a nap: the noun carries the
+      event; one surface symbol (make_a_decision), the activity template
     - >-
       a causal connective between two clauses — Pieter left because Marisol laughed: a link
       between the two events, not a causative verb
@@ -251,7 +251,7 @@ examples:
       expected: {abstain: true, template: change-of-state}            # make with a predicate: a result
     - category: abstain
       text: "Teodor made a trip."
-      expected: {abstain: true, gap: G00, span: "made a trip"}        # light-verb construction
+      expected: {abstain: true, template: activity}                   # a light verb: one surface symbol, make_a_trip
     - category: abstain
       text: "Yusra stopped working."
       expected: {abstain: true, template: aspectual}                  # a phase of the subject's own action

@@ -1,0 +1,99 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s849bd7a95b",
+    "text": "Does the keg hold 30?",
+    "context_sha256": "eb03155278fd37f4ec0f3ca3277416e1606792ee63ba4fd6766f58173f5492ee"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156561,
+    "output": 167,
+    "thinking": 387,
+    "total": 157115,
+    "cached": 154396,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156561,
+    "candidatesTokenCount": 167,
+    "totalTokenCount": 157115,
+    "cachedContentTokenCount": 154396,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156561
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154396
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 167
+      }
+    ],
+    "thoughtsTokenCount": 387,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s849bd7a95b\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"keg\", \"definite\": true, \"span\": \"the keg\"}, {\"t\": \"measure\", \"id\": \"m1\", \"bearer\": \"@x1\", \"head\": \"Measure\", \"dimension\": \"capacity\", \"magnitude\": 30, \"unit\": \"unspecified\", \"unit_understood\": \"gallon\", \"unit_certainty\": \"certain\", \"tense\": \"present\", \"span\": \"Does the keg hold 30\"}, {\"t\": \"question\", \"id\": \"a1\", \"span\": \"Does the keg hold 30?\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s849bd7a95b",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "keg",
+        "definite": true,
+        "span": "the keg"
+      },
+      {
+        "t": "measure",
+        "id": "m1",
+        "bearer": "@x1",
+        "head": "Measure",
+        "dimension": "capacity",
+        "magnitude": 30,
+        "unit": "unspecified",
+        "unit_understood": "gallon",
+        "unit_certainty": "certain",
+        "tense": "present",
+        "span": "Does the keg hold 30"
+      },
+      {
+        "t": "question",
+        "id": "a1",
+        "span": "Does the keg hold 30?"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "measure",
+    "section": "held_out",
+    "index": 35,
+    "category": "positive",
+    "text": "Does the keg hold 30?",
+    "key": "849bd7a95b"
+  }
+}

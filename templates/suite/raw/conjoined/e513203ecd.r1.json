@@ -1,0 +1,111 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "se513203ecd",
+    "text": "Ines mixed the flour and the water."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156706,
+    "output": 230,
+    "thinking": 437,
+    "total": 157373,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156706,
+    "candidatesTokenCount": 230,
+    "totalTokenCount": 157373,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156706
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 230
+      }
+    ],
+    "thoughtsTokenCount": 437,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"se513203ecd\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ines\", \"span\": \"Ines\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"flour\", \"definite\": true, \"span\": \"the flour\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"water\", \"definite\": true, \"span\": \"the water\"},\n    {\"t\": \"conjoined\", \"id\": \"j1\", \"members\": [\"@x1\", \"@x2\"], \"span\": \"the flour and the water\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"mix\", \"actor\": \"@n1\", \"patient\": \"@j1\", \"tense\": \"past\", \"span\": \"Ines mixed the flour and the water\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "se513203ecd",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "flour",
+        "definite": true,
+        "span": "the flour"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "water",
+        "definite": true,
+        "span": "the water"
+      },
+      {
+        "t": "conjoined",
+        "id": "j1",
+        "members": [
+          "@x1",
+          "@x2"
+        ],
+        "span": "the flour and the water"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "mix",
+        "actor": "@n1",
+        "patient": "@j1",
+        "tense": "past",
+        "span": "Ines mixed the flour and the water"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "conjoined",
+    "section": "held_out",
+    "index": 7,
+    "category": "positive",
+    "text": "Ines mixed the flour and the water.",
+    "key": "e513203ecd"
+  }
+}

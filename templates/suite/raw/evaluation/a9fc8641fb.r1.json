@@ -1,0 +1,98 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sa9fc8641fb",
+    "text": "The ferret, surprisingly, purred."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156438,
+    "output": 159,
+    "thinking": 267,
+    "total": 156864,
+    "cached": 154388,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156438,
+    "candidatesTokenCount": 159,
+    "totalTokenCount": 156864,
+    "cachedContentTokenCount": 154388,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156438
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154388
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 159
+      }
+    ],
+    "thoughtsTokenCount": 267,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sa9fc8641fb\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"The ferret\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"purr\", \"actor\": \"@x1\", \"tense\": \"past\", \"span\": \"The ferret, surprisingly, purred\"},\n    {\"t\": \"evaluation\", \"id\": \"y1\", \"over\": [\"@v1\"], \"word\": \"surprisingly\", \"span\": \"surprisingly\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sa9fc8641fb",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "definite": true,
+        "span": "The ferret"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "purr",
+        "actor": "@x1",
+        "tense": "past",
+        "span": "The ferret, surprisingly, purred"
+      },
+      {
+        "t": "evaluation",
+        "id": "y1",
+        "over": [
+          "@v1"
+        ],
+        "word": "surprisingly",
+        "span": "surprisingly"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "evaluation",
+    "section": "held_out",
+    "index": 2,
+    "category": "positive",
+    "text": "The ferret, surprisingly, purred.",
+    "key": "a9fc8641fb"
+  }
+}

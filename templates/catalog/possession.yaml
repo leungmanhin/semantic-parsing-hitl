@@ -16,8 +16,9 @@ trigger:
   construction: >
     A verbal clause whose verb denotes a state of having: the subject holds, owns or keeps a
     thing. With "belong to" the subject is the thing held and the to-phrase is the holder; the
-    roles do not change. "lack" is the state of not having, recorded with its own lemma. The
-    thing held is a thing or a named individual.
+    roles do not change. "lack" is the state of not having, recorded with its own lemma: what is
+    lacked is not said to exist, so it is a bare lemma unless it is a particular thing (Identifiers and
+    fillers). The thing held is a thing or a named individual.
   verbs: [have, own, possess, keep, belong, lack]
   verbs_note: >
     The list anchors the class; an unlisted verb that denotes a state of having belongs here.
@@ -36,7 +37,7 @@ trigger:
       "have to" — has to send the blanket: an obligation; a modal over the clause
     - >-
       "have" with an event noun or in a light-verb use — had lunch, had a word, had a look: the
-      noun carries the event
+      noun carries the event; one surface symbol (have_lunch, have_a_look), the activity template
     - >-
       "have" or "bear" with a state noun that has its own prepositional object — has access to
       the vault, has an effect on the tide, bears responsibility for the flood: one stative
@@ -128,9 +129,6 @@ examples:
     - category: abstain
       text: "Marisol received a flask."
       expected: {abstain: true, template: acquisition}                # coming to have
-    - category: abstain
-      text: "Odile had lunch."
-      expected: {abstain: true, gap: G00, span: "had lunch"}          # light-verb use of have
 
   held_out:                  # tests; never rendered into the prompt
     - category: positive
@@ -160,12 +158,11 @@ examples:
         - {t: witness, id: x1, class: ladder}
         - {t: possession, id: p1, verb: have, holder: "@n1", possessed: "@x1", tense: past}
     - category: positive
-      note: lack keeps its lemma
+      note: lack keeps its lemma; what is lacked is not said to exist — a bare lemma, no witness
       text: "Teodor lacks a trowel."
       instances:
         - {t: named-entity, id: n1, name: "Teodor"}
-        - {t: witness, id: x1, class: trowel}
-        - {t: possession, id: p1, verb: lack, holder: "@n1", possessed: "@x1", tense: present}
+        - {t: possession, id: p1, verb: lack, holder: "@n1", possessed: trowel, tense: present}
     - category: scoped
       note: under clausal negation
       text: "Ottoline does not own the quilt."

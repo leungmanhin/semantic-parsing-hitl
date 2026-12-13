@@ -4,18 +4,18 @@
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "3cd6f9208655c113af4b80476401209861cdb8df993ce60584a9051c6a76994a",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "se68604e6a0",
     "text": "Teodor swam farther."
   },
   "mode": "default",
   "usage": {
-    "input": 139421,
-    "output": 150,
-    "thinking": 604,
-    "total": 140175,
-    "cached": 131072,
+    "input": 156704,
+    "output": 159,
+    "thinking": 614,
+    "total": 157477,
+    "cached": 153600,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -23,36 +23,35 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    },
-    "service_tier": "flex"
+    }
   },
   "raw_usage": {
-    "promptTokenCount": 139421,
-    "candidatesTokenCount": 150,
-    "totalTokenCount": 140175,
-    "cachedContentTokenCount": 131072,
+    "promptTokenCount": 156704,
+    "candidatesTokenCount": 159,
+    "totalTokenCount": 157477,
+    "cachedContentTokenCount": 153600,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 139421
+        "tokenCount": 156704
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 131072
+        "tokenCount": 153600
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 150
+        "tokenCount": 159
       }
     ],
-    "thoughtsTokenCount": 604,
-    "serviceTier": "flex"
+    "thoughtsTokenCount": 614,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\n  \"id\": \"se68604e6a0\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"swim\", \"mover\": \"@n1\", \"tense\": \"past\", \"span\": \"Teodor swam\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"farther\", \"code\": \"G01\", \"construction\": \"An adverbial comparative with no stated standard.\"}\n  ],\n  \"issues\": []\n}",
+  "raw_text": "{\n  \"id\": \"se68604e6a0\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"swim\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Teodor swam\"},\n    {\"t\": \"comparative\", \"id\": \"c1\", \"subject\": \"@v1\", \"scale\": \"far\", \"relation\": \"more\", \"span\": \"farther\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "se68604e6a0",
     "instances": [
@@ -63,31 +62,33 @@
         "span": "Teodor"
       },
       {
-        "t": "motion",
-        "id": "m1",
+        "t": "activity",
+        "id": "v1",
         "verb": "swim",
-        "mover": "@n1",
+        "actor": "@n1",
         "tense": "past",
         "span": "Teodor swam"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "farther",
-        "code": "G01",
-        "construction": "An adverbial comparative with no stated standard."
+        "t": "comparative",
+        "id": "c1",
+        "subject": "@v1",
+        "scale": "far",
+        "relation": "more",
+        "span": "farther"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "5cd54481939f50deb09dc5cbb9b5940a5c3f3e94674748c55a558f7ad070cfe4",
-  "manifest_id": "643d39211bdb",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 1,
   "case": {
     "template": "comparative",
     "section": "held_out",
     "index": 26,
-    "category": "abstain",
+    "category": "positive",
     "text": "Teodor swam farther.",
     "key": "e68604e6a0"
   }

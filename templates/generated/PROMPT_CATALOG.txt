@@ -1,6 +1,6 @@
 # Template parser — instruction set (generated from the catalog; never edited by hand)
 
-catalog sha256 03f0b634cfe16a64 · 72 templates
+catalog sha256 433031f64e1751c7 · 72 templates
 
 You are a semantic parser. You read an English TEXT and describe what it states as TEMPLATE
 INSTANCES: small JSON records, one per thing the text states, each an instance of one of the
@@ -80,12 +80,12 @@ fences.
   Reserve the bare lemma for a non-specific filler; a specific definite or indefinite thing is
   always an instance.
 - A THING NOT SAID TO EXIST is not a particular one, even after a or an. What somebody wants,
-  needs or deserves, seeks or asks for, plans, proposes or considers, expects or predicts,
-  prevents or avoids — wants a barrow, needs a permit, is seeking a pilot, asked for a receipt,
-  considered a truce, expects a flood, prevented a fire — is a bare lemma (barrow, permit,
-  pilot, truce, flood): never a witness or a group, for the sentence does not say that there is
-  one. A particular one stays an instance (wants the barrow, considered Marisol's plan, is
-  seeking her brother).
+  needs, lacks or deserves, seeks or asks for, plans, proposes or considers, expects or
+  predicts, prevents or avoids — wants a barrow, needs a permit, is seeking a pilot, asked for a
+  receipt, considered a truce, expects a flood, prevented a fire — is a bare lemma (barrow,
+  permit, pilot, truce, flood): never a witness or a group, for the sentence does not say that
+  there is one. A particular one stays an instance (wants the barrow, considered Marisol's plan,
+  is seeking her brother).
 - A QUANTITY WORD WITH NO NOUN — some left, many stayed, several others, most agreed, each was
   mended, both slept — names no class of its own. Never supply one (person, thing, other): no
   group, portion or range is introduced for it. Report the phrase as unmapped (G00), and the
@@ -189,7 +189,8 @@ fences.
 
 - Lemmatize every class, property and verb to its dictionary base form: verbs to the base (ran,
   running → run), nouns to the singular (ravens, mice → raven, mouse), adjectives to the base
-  (taller → tall). All lemmas are lowercase snake_case.
+  (taller → tall). All lemmas are lowercase snake_case: a hyphen inside a word is written as an
+  underscore (sky-blue: `sky_blue`).
 - Inflection only, never derivation: a word derived into another part of speech is a different
   word and keeps its own form (`coastal` is not `coast`, `tidal` is not `tide`). A participle
   used as a modifier is an adjective, not the verb ("a laminated worktop" has the property
@@ -213,10 +214,12 @@ fences.
 - A LIGHT VERB with an event noun — took a nap, take a look, had a swim, made a face — is such a
   fixed phrase: one surface symbol keeping its words (`take_a_nap`, `make_a_face`), the activity
   template with the subject as its actor; never the noun's own verb in its place (took a nap is
-  not napped: whether the two are one event is for the normalization downstream). An adjective
-  on the noun (took a short nap) is reported as unmapped (G02). With a STATE noun and its own
-  prepositional object — bears responsibility for the flood, has access to the vault — the
-  phrase is one relation of the stative-relation template.
+  not napped: whether the two are one event is for the normalization downstream). The party the
+  act is done to, when it stands between the verb and the noun (gave Henrike a nudge, gave the
+  kettle a wipe), is the patient. An adjective on the noun (took a short nap) is reported as
+  unmapped (G02). With a STATE noun and its own prepositional object — bears responsibility for
+  the flood, has access to the vault — the phrase is one relation of the stative-relation
+  template.
 - Names: you give the surface string; the program derives the symbol.
 
 ## Relative clauses and participles
@@ -577,6 +580,9 @@ Not this template:
   stative-relation template's coordinated form, the first conjunct its subject and the second
   its object
 - a plural noun phrase — the storks met, two weavers argued: a group
+- coordinated bare nouns for no particular things — blended oats and barley, combines sand and
+  gravel: a bare lemma is no referent to list; the clause is reported as unmapped (G00), never
+  one predication per noun
 
 Slots:
 
@@ -1419,12 +1425,12 @@ The program renders these instances as:
 ### acquisition — Acquisition of an object by the party who comes to have it
 
 When: A verbal clause whose verb denotes that its subject comes to have an object: by acting
-(take, buy, borrow, grab, seize, fetch, collect, pick up) or by receiving (receive, get, obtain,
-accept, inherit, win, earn, gain). The party the object comes from may be stated in a
+(take, buy, borrow, grab, seize, catch, fetch, collect, pick up) or by receiving (receive, get,
+obtain, accept, inherit, win, earn, gain). The party the object comes from may be stated in a
 from-phrase. The object is a thing, unchanged by the acquisition.
 
 Verbs that anchor the class: take, receive, get, obtain, accept, buy, borrow, inherit, win,
-earn, gain, collect, grab, seize, fetch, pick_up.
+earn, gain, collect, grab, seize, catch, fetch, pick_up.
 The list anchors the class; an unlisted verb that clearly denotes coming to have an object
 belongs here (record its lemma as usual; a particle verb keeps its particle, pick_up). The class
 is semantic, the list is guidance.
@@ -1441,6 +1447,8 @@ Not this template:
 - a state of having — owns the blanket, has a trowel: no event of coming to have it
 - light-verb constructions — took a walk, took a look, had a word: the noun carries the event;
   nothing is acquired: one surface symbol (take_a_walk), the activity template
+- a verb idiom on one of these verbs — gained ground, took root, took shape: nothing comes to be
+  had; one surface symbol keeping every word (gain_ground, take_root), the activity template
 - get as become — got tired, got wet: a change of state; get with a verb phrase on its object —
   got Odile to send the blanket: a causative; nothing is acquired either way
 - win or earn with a contest or an activity as the object — won the regatta, won the vote:
@@ -1547,8 +1555,6 @@ Not this template:
 - creation — built a hut, baked a bun, wrote a postcard: the object comes into being
 - a transfer, an acquisition, a state of having, a perception, a feeling or a communication —
   gave, took, owns, saw, fears, told: each has its own class
-- light-verb constructions — had a rest, took a walk, gave a speech, made a call: the noun
-  carries the event
 - an infinitival or gerund complement — tried to sleep, stopped working, made Pieter laugh: a
   control, aspectual or causative verb; the action is parsed as its complement
 - a companion, an instrument, a beneficiary or a manner phrase — danced with Marisol, cut it
@@ -2352,8 +2358,8 @@ Not this template:
   communication whose content is an imperative
 - an action of the subject itself — tried to sleep, managed to open the hut: a control verb
 - a hortative — let's go to the bazaar: the speaker is included; report it as unmapped
-- light-verb constructions — made a decision, made a trip, had a rest: the noun carries the
-  event
+- light-verb constructions — made a decision, made a start, had a nap: the noun carries the
+  event; one surface symbol (make_a_decision), the activity template
 - a causal connective between two clauses — Pieter left because Marisol laughed: a link between
   the two events, not a causative verb
 
@@ -2484,7 +2490,8 @@ Not this template:
   aspectual over the action
 - get or come with a clause or an infinitive — got Odile to send the blanket: a causative; came
   to like the blanket: an aspectual (the inchoative come_to)
-- light-verb constructions — made a change, took a turn: the noun carries the event
+- light-verb constructions — made a change, took a turn: the noun carries the event; one surface
+  symbol (make_a_change), the activity template
 - a state the subject or the object is in while the event takes place — arrived tired, ate the
   bun cold: no result; the clause's own template with a depictive on it
 - someone keeping, holding or leaving a thing in the state it is in — kept the barrow dry, held
@@ -2849,8 +2856,8 @@ Not this template:
   speaker; the hedge template over the clause
 - an object that changes hands rather than a message — handed Henrike the postcard, sent Marisol
   a parcel: a transfer
-- light-verb constructions — gave Henrike a call, had a word with Marisol: the noun carries the
-  event
+- light-verb constructions — had a word with Marisol, had a chat with Henrike: the noun carries
+  the event; one surface symbol (have_a_word), the activity template
 - a thing written, drawn or composed with no addressee — wrote a postcard, wrote a song, drew a
   map: a creation; write belongs here only with an addressee (wrote to Marisol, wrote Marisol a
   postcard)
@@ -3513,8 +3520,9 @@ Not this template:
   in
 - a message reaching an addressee — wrote to Marisol, wrote Marisol a postcard, told Henrike the
   news: a communication
-- light-verb constructions — made a decision, made a trip, made a call, made a change: the noun
-  carries the event (gave birth to is not one of them: the verb give_birth, here)
+- light-verb constructions — made a decision, made a start, made a change: the noun carries the
+  event; one surface symbol (make_a_decision), the activity template (gave birth to is not one
+  of them: the verb give_birth, here)
 - make with a clause — made Pieter laugh, made Marisol send the blanket: a causative over a
   clause, a different construction
 - a state of composition or existence — the hut is made of planks: a part-whole relation (the
@@ -3603,9 +3611,6 @@ The program renders these instances as:
     (Agent sk_found_1 sk_marisol_1)
     (Patient sk_found_1 sk_school_1)
     (Past sk_found_1)
-
-Not this template. TEXT: Odile made a decision. — report it as unmapped: {"span": "made a
-decision", "code": "G00"}.
 
 Not this template. TEXT: Marisol broke the barrow. — use `change-of-state`.
 
@@ -4192,7 +4197,8 @@ Not this template:
 - a figurative fall or rise — the fare fell, hopes rose: a change in a value or a state, not of
   place
 - go, come, turn as become — went bad, came true, turned red: a change of state
-- light-verb constructions — made a trip, took a walk, had a run: the noun carries the event
+- light-verb constructions — made a detour, took a walk, had a run: the noun carries the event;
+  one surface symbol (have_a_run), the activity template
 - come with an infinitive — came to like the blanket: an aspectual (the inchoative come_to); go
   with a purpose infinitive — went to buy a flask: the motion is parsed, the purpose is a
   purpose link
@@ -4569,8 +4575,9 @@ Not this template. TEXT: The badger looks tired. — use `evidential`.
 
 When: A verbal clause whose verb denotes a state of having: the subject holds, owns or keeps a
 thing. With "belong to" the subject is the thing held and the to-phrase is the holder; the roles
-do not change. "lack" is the state of not having, recorded with its own lemma. The thing held is
-a thing or a named individual.
+do not change. "lack" is the state of not having, recorded with its own lemma: what is lacked is
+not said to exist, so it is a bare lemma unless it is a particular thing (Identifiers and
+fillers). The thing held is a thing or a named individual.
 
 Verbs that anchor the class: have, own, possess, keep, belong, lack.
 The list anchors the class; an unlisted verb that denotes a state of having belongs here. "have"
@@ -4587,7 +4594,7 @@ Not this template:
   the other verb; no state of having
 - "have to" — has to send the blanket: an obligation; a modal over the clause
 - "have" with an event noun or in a light-verb use — had lunch, had a word, had a look: the noun
-  carries the event
+  carries the event; one surface symbol (have_lunch, have_a_look), the activity template
 - "have" or "bear" with a state noun that has its own prepositional object — has access to the
   vault, has an effect on the tide, bears responsibility for the flood: one stative relation
   (have_access, have_an_effect, bear_responsibility), not the holding of a thing
@@ -4663,9 +4670,6 @@ The program renders these instances as:
     (Theme sk_belong_1 sk_barrow_1)
 
 Not this template. TEXT: Marisol received a flask. — use `acquisition`.
-
-Not this template. TEXT: Odile had lunch. — report it as unmapped: {"span": "had lunch", "code":
-"G00"}.
 
 ### psych — An emotional or evaluative state towards a stimulus
 
@@ -4954,7 +4958,7 @@ Not this template:
   the theft, was a waste of slate: what KIND of thing the subject is, the class narrowed by the
   phrase; the copular's `phrase`
 - an appearance or a sensation with a property — looks tired, sounds odd, tastes salty: the
-  evidential template; look like / sound like with a noun phrase — looks like a prison — is a
+  evidential template; look like / sound like with a noun phrase — looks like a granary — is a
   resemblance, here (look_like, sound_like)
 - a state of having — owns, has, keeps, lacks, belongs to: a possession
 - a psych or a perceptual state — likes, fears, admires, wants, distrusts Odile; sees, hears: a
@@ -5000,9 +5004,10 @@ Slots:
   the other relatum: the object, the prepositional object (depends on the pump, married to
   Odile, a cousin of Odile), the possessor of a relational noun (Odile's cousin: Odile), the
   surface subject of a passive or participial form, or the second conjunct of a coordinated
-  subject; a referent id, or a bare lemma for a class-level one (needs water) and for a thing
-  needed, required or deserved that is not a particular one (needs a barrow); absent when the
-  relatum is a clause.
+  subject; a referent id, or a bare lemma for a class-level one (needs water), for a thing
+  needed, required or deserved that is not a particular one (needs a barrow), and for a thing
+  only likened to, which names a kind (resembles a stork: stork); absent when the relatum is a
+  clause.
 - `object_props` (optional; a list of lemmas): with a bare-lemma object, the adjectives on it
   (requires seasoned timber: seasoned).
 - `object_mods` (optional; a list of lemmas, or "@id" of a named-entity or a time instance):
@@ -5265,8 +5270,9 @@ Forms:
 Not this template:
 - particle verbs — give up, give in, give way, hand over (idiomatic), pass out: the particle is
   part of the lemma and the verb no longer denotes a transfer
-- light-verb constructions — give a speech, give a hand, give a call, pay a visit: the noun
-  carries the event; nothing is transferred
+- light-verb constructions — give a speech, give a hand, give a shove, pay a compliment: the
+  noun carries the event; nothing is transferred: one surface symbol (give_a_speech), the
+  activity template
 - communication verbs — tell, say, write to, text, phone: a message has an addressee, not a
   recipient of an object
 - acquisition verbs — take, receive, get, obtain, accept, buy: the subject is the party who
@@ -5361,9 +5367,6 @@ The program renders these instances as:
     (Agent sk_sell_1 sk_marisol_1)
     (Theme sk_sell_1 sk_bobbin_1)
     (Past sk_sell_1)
-
-Not this template. TEXT: Pieter gave a speech. — report it as unmapped: {"span": "gave a
-speech", "code": "G00"}.
 
 Not this template. TEXT: Henrike took the envelope from Odile. — use `acquisition`.
 
@@ -5559,7 +5562,7 @@ Forms:
 - It seems / appears that <clause>; it looks like <clause>
 
 Not this template:
-- a resemblance with like and a noun phrase — looks like a prison, sounds like a plan, smells
+- a resemblance with like and a noun phrase — looks like a granary, sounds like a plan, smells
   like a locker room: a stative relation (look_like, sound_like, smell_like), not an appearance
   claim
 - a perception with a perceiver — Pieter saw the badger, Marisol heard the news: a perception
@@ -5799,7 +5802,7 @@ and wait) is one imperative instance over both predications. A command or reques
 communication verb (asked Henrike to send the blanket, told Odile to lock the hut) is an
 imperative instance too — over the requested clause, whose actor is the addressee — filling the
 communication's content. A REQUEST worded as a question — could / would / can / will you V …?
-asking the hearer to act (could you close the hatch, would you send Marisol the blanket) — is
+asking the hearer to act (could you open the hatch, would you send Marisol the blanket) — is
 this template as well: the question words, like please, are the request's form and are not
 recorded; no question instance.
 
@@ -5938,7 +5941,10 @@ Not this template:
 - would for a past habit — at night she would wander the halls: the habitual template with word
   would and the clause past; with a frequency word (would often walk, every winter would close
   the shutters) the frequency template
-- would you …? — a question or a request: report it as unmapped (G00), as every question
+- would you …? asking the hearer to act — would you fetch the barrow?: a request worded as a
+  question, the imperative template over the requested clause; the would is the request's form,
+  no modal (a would-question ABOUT someone — would you regret it? — is a question: the question
+  template, with this instance over its clause as in the statement)
 
 Slots:
 
@@ -9372,7 +9378,8 @@ one revised, as for a coref — where the text leaves two claims open, one insta
 A bare denial or withdrawal has no clause of its own: the revision instance is all it writes —
 no mention for "that", no copular, no negation — and that instance is what a later sentence
 names when it revises the denial or withdrawal in its turn (forget that, after that is not
-true).
+true); a correction that states a clause is named by that clause (scratch that, after in fact it
+was in the shed).
 
 Forms:
 - <claim>. That is not true / That is wrong.

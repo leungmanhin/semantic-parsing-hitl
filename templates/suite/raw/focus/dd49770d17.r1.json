@@ -1,0 +1,108 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sdd49770d17",
+    "text": "Only the four herons flew."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156439,
+    "output": 216,
+    "thinking": 601,
+    "total": 157256,
+    "cached": 154388,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156439,
+    "candidatesTokenCount": 216,
+    "totalTokenCount": 157256,
+    "cachedContentTokenCount": 154388,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156439
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154388
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 216
+      }
+    ],
+    "thoughtsTokenCount": 601,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sdd49770d17\",\n  \"instances\": [\n    {\"t\": \"group\", \"id\": \"g1\", \"class\": \"heron\", \"definite\": true, \"count\": 4, \"span\": \"the four herons\"},\n    {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"fly\", \"mover\": \"@g1\", \"tense\": \"past\", \"span\": \"the four herons flew\"},\n    {\"t\": \"focus\", \"id\": \"f1\", \"head\": \"Only\", \"filler\": \"@g1\", \"event\": \"@m1\", \"surface\": \"only\", \"span\": \"Only\"},\n    {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@g1\", \"over\": [\"@m1\"], \"span\": \"the four herons flew\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sdd49770d17",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "heron",
+        "definite": true,
+        "count": 4,
+        "span": "the four herons"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "fly",
+        "mover": "@g1",
+        "tense": "past",
+        "span": "the four herons flew"
+      },
+      {
+        "t": "focus",
+        "id": "f1",
+        "head": "Only",
+        "filler": "@g1",
+        "event": "@m1",
+        "surface": "only",
+        "span": "Only"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@g1",
+        "over": [
+          "@m1"
+        ],
+        "span": "the four herons flew"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "focus",
+    "section": "held_out",
+    "index": 27,
+    "category": "positive",
+    "text": "Only the four herons flew.",
+    "key": "dd49770d17"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "sed129281ac",
+    "text": "If a farmer and a glazier quarrel, Ilse whistles."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156710,
+    "output": 306,
+    "thinking": 442,
+    "total": 157458,
+    "cached": 154657,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156710,
+    "candidatesTokenCount": 306,
+    "totalTokenCount": 157458,
+    "cachedContentTokenCount": 154657,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156710
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154657
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 306
+      }
+    ],
+    "thoughtsTokenCount": 442,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"sed129281ac\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"farmer\", \"span\": \"a farmer\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"glazier\", \"span\": \"a glazier\"},\n    {\"t\": \"conjoined\", \"id\": \"j1\", \"members\": [\"@x1\", \"@x2\"], \"span\": \"a farmer and a glazier\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ilse\", \"span\": \"Ilse\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"quarrel\", \"actor\": \"@j1\", \"tense\": \"present\", \"span\": \"a farmer and a glazier quarrel\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"whistle\", \"actor\": \"@n1\", \"tense\": \"present\", \"span\": \"Ilse whistles\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@v1\"], \"over\": [\"@v2\"], \"span\": \"If a farmer and a glazier quarrel, Ilse whistles\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sed129281ac",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "farmer",
+        "span": "a farmer"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "glazier",
+        "span": "a glazier"
+      },
+      {
+        "t": "conjoined",
+        "id": "j1",
+        "members": [
+          "@x1",
+          "@x2"
+        ],
+        "span": "a farmer and a glazier"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "quarrel",
+        "actor": "@j1",
+        "tense": "present",
+        "span": "a farmer and a glazier quarrel"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "whistle",
+        "actor": "@n1",
+        "tense": "present",
+        "span": "Ilse whistles"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@v1"
+        ],
+        "over": [
+          "@v2"
+        ],
+        "span": "If a farmer and a glazier quarrel, Ilse whistles"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "conjoined",
+    "section": "held_out",
+    "index": 8,
+    "category": "scoped",
+    "text": "If a farmer and a glazier quarrel, Ilse whistles.",
+    "key": "ed129281ac"
+  }
+}

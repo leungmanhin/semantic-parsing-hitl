@@ -1,0 +1,140 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sb017397c0d",
+    "text": "Wren said that unless Lamine rests, Ines departs."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156444,
+    "output": 333,
+    "thinking": 565,
+    "total": 157342,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156444,
+    "candidatesTokenCount": 333,
+    "totalTokenCount": 157342,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156444
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 333
+      }
+    ],
+    "thoughtsTokenCount": 565,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"sb017397c0d\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Wren\", \"span\": \"Wren\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"named-entity\", \"id\": \"n3\", \"name\": \"Ines\", \"span\": \"Ines\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"rest\", \"actor\": \"@n2\", \"tense\": \"present\", \"span\": \"Lamine rests\"}, {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"depart\", \"mover\": \"@n3\", \"tense\": \"present\", \"span\": \"Ines departs\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"unless\"}, {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"say\", \"holder\": \"@n1\", \"content\": [\"@r1\"], \"factive\": false, \"tense\": \"past\", \"span\": \"Wren said that unless Lamine rests, Ines departs\"}, {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@s1\"], \"over\": [\"@m1\"], \"word\": \"unless\", \"span\": \"unless Lamine rests, Ines departs\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sb017397c0d",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Wren",
+        "span": "Wren"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "named-entity",
+        "id": "n3",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "rest",
+        "actor": "@n2",
+        "tense": "present",
+        "span": "Lamine rests"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "depart",
+        "mover": "@n3",
+        "tense": "present",
+        "span": "Ines departs"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "unless"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "say",
+        "holder": "@n1",
+        "content": [
+          "@r1"
+        ],
+        "factive": false,
+        "tense": "past",
+        "span": "Wren said that unless Lamine rests, Ines departs"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@s1"
+        ],
+        "over": [
+          "@m1"
+        ],
+        "word": "unless",
+        "span": "unless Lamine rests, Ines departs"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "conditional",
+    "section": "held_out",
+    "index": 21,
+    "category": "scoped",
+    "text": "Wren said that unless Lamine rests, Ines departs.",
+    "key": "b017397c0d"
+  }
+}

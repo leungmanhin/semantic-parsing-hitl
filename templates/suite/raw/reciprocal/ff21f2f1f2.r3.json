@@ -4,18 +4,18 @@
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "e0dd2b29192cc0b2817e128b33d74c4dcad9c4146600ad1371c33609269e9af8",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "sff21f2f1f2",
     "text": "Yusra and Teodor quarrelled."
   },
   "mode": "default",
   "usage": {
-    "input": 139709,
-    "output": 145,
-    "thinking": 457,
-    "total": 140311,
-    "cached": 137660,
+    "input": 156707,
+    "output": 171,
+    "thinking": 288,
+    "total": 157166,
+    "cached": 154658,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -26,32 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 139709,
-    "candidatesTokenCount": 145,
-    "totalTokenCount": 140311,
-    "cachedContentTokenCount": 137660,
+    "promptTokenCount": 156707,
+    "candidatesTokenCount": 171,
+    "totalTokenCount": 157166,
+    "cachedContentTokenCount": 154658,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 139709
+        "tokenCount": 156707
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 137660
+        "tokenCount": 154658
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 145
+        "tokenCount": 171
       }
     ],
-    "thoughtsTokenCount": 457,
+    "thoughtsTokenCount": 288,
     "serviceTier": "standard"
   },
-  "raw_text": "{\n  \"id\": \"sff21f2f1f2\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Teodor\", \"span\": \"Teodor\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"Yusra and Teodor quarrelled.\", \"code\": \"G00\", \"construction\": \"A collective predicate over a coordinated subject.\"}\n  ],\n  \"issues\": []\n}",
+  "raw_text": "{\"id\": \"sff21f2f1f2\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Teodor\", \"span\": \"Teodor\"}, {\"t\": \"conjoined\", \"id\": \"j1\", \"members\": [\"@n1\", \"@n2\"], \"span\": \"Yusra and Teodor\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"quarrel\", \"actor\": \"@j1\", \"tense\": \"past\", \"span\": \"Yusra and Teodor quarrelled\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "sff21f2f1f2",
     "instances": [
@@ -66,19 +66,30 @@
         "id": "n2",
         "name": "Teodor",
         "span": "Teodor"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "Yusra and Teodor quarrelled.",
-        "code": "G00",
-        "construction": "A collective predicate over a coordinated subject."
+        "t": "conjoined",
+        "id": "j1",
+        "members": [
+          "@n1",
+          "@n2"
+        ],
+        "span": "Yusra and Teodor"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "quarrel",
+        "actor": "@j1",
+        "tense": "past",
+        "span": "Yusra and Teodor quarrelled"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "7348677b19b813082064bc2b344a734d13a3c8a167c2b0f3c500793ae7f65a70",
-  "manifest_id": "90f9daeb5ebb",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 3,
   "case": {
     "template": "reciprocal",

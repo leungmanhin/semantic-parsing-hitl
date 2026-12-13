@@ -1,0 +1,108 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s5a5846ef6b",
+    "text": "Corvin found the ferret asleep."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156439,
+    "output": 218,
+    "thinking": 463,
+    "total": 157120,
+    "cached": 154387,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156439,
+    "candidatesTokenCount": 218,
+    "totalTokenCount": 157120,
+    "cachedContentTokenCount": 154387,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156439
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154387
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 218
+      }
+    ],
+    "thoughtsTokenCount": 463,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s5a5846ef6b\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"the ferret\"},\n    {\"t\": \"copular\", \"id\": \"c1\", \"subject\": \"@x1\", \"predicate\": \"asleep\", \"form\": \"adjective\", \"tense\": \"past\", \"span\": \"the ferret asleep\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"find\", \"holder\": \"@n1\", \"content\": [\"@c1\"], \"factive\": true, \"tense\": \"past\", \"span\": \"Corvin found the ferret asleep\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s5a5846ef6b",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "definite": true,
+        "span": "the ferret"
+      },
+      {
+        "t": "copular",
+        "id": "c1",
+        "subject": "@x1",
+        "predicate": "asleep",
+        "form": "adjective",
+        "tense": "past",
+        "span": "the ferret asleep"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "find",
+        "holder": "@n1",
+        "content": [
+          "@c1"
+        ],
+        "factive": true,
+        "tense": "past",
+        "span": "Corvin found the ferret asleep"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "depictive",
+    "section": "held_out",
+    "index": 13,
+    "category": "abstain",
+    "text": "Corvin found the ferret asleep.",
+    "key": "5a5846ef6b"
+  }
+}

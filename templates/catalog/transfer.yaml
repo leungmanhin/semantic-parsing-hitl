@@ -42,8 +42,9 @@ trigger:
       particle verbs — give up, give in, give way, hand over (idiomatic), pass out: the particle
       is part of the lemma and the verb no longer denotes a transfer
     - >-
-      light-verb constructions — give a speech, give a hand, give a call, pay a visit: the noun
-      carries the event; nothing is transferred
+      light-verb constructions — give a speech, give a hand, give a shove, pay a compliment: the
+      noun carries the event; nothing is transferred: one surface symbol (give_a_speech), the
+      activity template
     - >-
       communication verbs — tell, say, write to, text, phone: a message has an addressee, not a
       recipient of an object
@@ -142,9 +143,6 @@ examples:
         - {t: witness, id: x1, class: bobbin, definite: true, span: "the bobbin"}
         - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@x1", tense: past, span: "Marisol sold the bobbin"}
     - category: abstain
-      text: "Pieter gave a speech."
-      expected: {abstain: true, gap: G00, span: "gave a speech"}      # light-verb construction
-    - category: abstain
       text: "Henrike took the envelope from Odile."
       expected: {abstain: true, template: acquisition}               # the mirror class
 
@@ -224,7 +222,7 @@ examples:
       expected: {abstain: true, template: activity, lemma: give_up}   # particle verb
     - category: abstain
       text: "Lamine paid Yusra a visit."
-      expected: {abstain: true, gap: G00, span: "paid a visit"}       # light-verb construction
+      expected: {abstain: true, template: activity}                   # a light verb: one surface symbol, pay_a_visit
     - category: abstain
       text: "Teodor told Ottoline the news."
       expected: {abstain: true, template: communication}

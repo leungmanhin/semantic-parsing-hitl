@@ -77,7 +77,7 @@ identifiers:
   or class-level filler ("pays tax", "cooked dinner" gives `"Patient": "dinner"`). Reserve the bare lemma
   for a non-specific filler; a specific definite or indefinite thing is always an instance.
 - >-
-  A THING NOT SAID TO EXIST is not a particular one, even after a or an. What somebody wants, needs or deserves,
+  A THING NOT SAID TO EXIST is not a particular one, even after a or an. What somebody wants, needs, lacks or deserves,
   seeks or asks for, plans, proposes or considers, expects or predicts, prevents or avoids — wants a barrow,
   needs a permit, is seeking a pilot, asked for a receipt, considered a truce, expects a flood, prevented a
   fire — is a bare lemma (barrow, permit, pilot, truce, flood): never a witness or a group, for the sentence
@@ -186,7 +186,8 @@ lemmas:
 - >-
   Lemmatize every class, property and verb to its dictionary base form: verbs to the base (ran, running
   → run), nouns to the singular (ravens, mice → raven, mouse), adjectives to the base (taller → tall).
-  All lemmas are lowercase snake_case.
+  All lemmas are lowercase snake_case: a hyphen inside a word is written as an underscore (sky-blue:
+  `sky_blue`).
 - >-
   Inflection only, never derivation: a word derived into another part of speech is a different word and
   keeps its own form (`coastal` is not `coast`, `tidal` is not `tide`). A participle used as a modifier
@@ -211,8 +212,9 @@ lemmas:
   A LIGHT VERB with an event noun — took a nap, take a look, had a swim, made a face — is such a fixed
   phrase: one surface symbol keeping its words (`take_a_nap`, `make_a_face`), the activity template with
   the subject as its actor; never the noun's own verb in its place (took a nap is not napped: whether the
-  two are one event is for the normalization downstream). An adjective on the noun (took a short nap)
-  is reported as unmapped (G02). With a STATE noun and its own prepositional object — bears responsibility
+  two are one event is for the normalization downstream). The party the act is done to, when it stands between the
+  verb and the noun (gave Henrike a nudge, gave the kettle a wipe), is the patient. An adjective on the noun
+  (took a short nap) is reported as unmapped (G02). With a STATE noun and its own prepositional object — bears responsibility
   for the flood, has access to the vault — the phrase is one relation of the stative-relation template.
 - 'Names: you give the surface string; the program derives the symbol.'
 relatives:

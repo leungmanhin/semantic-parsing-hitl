@@ -1,0 +1,102 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s9db35b3359",
+    "text": "On Friday, Teodor said that the mill may open only if the weir is low."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156450,
+    "output": 200,
+    "thinking": 764,
+    "total": 157414,
+    "cached": 154396,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156450,
+    "candidatesTokenCount": 200,
+    "totalTokenCount": 157414,
+    "cachedContentTokenCount": 154396,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156450
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154396
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 200
+      }
+    ],
+    "thoughtsTokenCount": 764,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s9db35b3359\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"attitude\", \"id\": \"a1\", \"verb\": \"say\", \"holder\": \"@n1\", \"factive\": false, \"tense\": \"past\", \"span\": \"Teodor said\"},\n    {\"t\": \"time\", \"id\": \"t1\", \"event\": \"@a1\", \"weekday\": \"friday\", \"span\": \"On Friday\"}\n  ],\n  \"unmapped\": [\n    {\"span\": \"the mill may open only if the weir is low\", \"code\": \"G08\", \"construction\": \"a permission limited by an only-if condition\"}\n  ],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s9db35b3359",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "attitude",
+        "id": "a1",
+        "verb": "say",
+        "holder": "@n1",
+        "factive": false,
+        "tense": "past",
+        "span": "Teodor said"
+      },
+      {
+        "t": "time",
+        "id": "t1",
+        "event": "@a1",
+        "weekday": "friday",
+        "span": "On Friday"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "the mill may open only if the weir is low",
+        "code": "G08",
+        "construction": "a permission limited by an only-if condition"
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "attitude",
+    "section": "held_out",
+    "index": 51,
+    "category": "positive",
+    "text": "On Friday, Teodor said that the mill may open only if the weir is low.",
+    "key": "9db35b3359"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s2f66f2f95d",
+    "text": "Wren nodded sadly."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156437,
+    "output": 154,
+    "thinking": 362,
+    "total": 156953,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156437,
+    "candidatesTokenCount": 154,
+    "totalTokenCount": 156953,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156437
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154
+      }
+    ],
+    "thoughtsTokenCount": 362,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s2f66f2f95d\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Wren\", \"span\": \"Wren\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"nod\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Wren nodded\"},\n    {\"t\": \"manner\", \"id\": \"a1\", \"event\": \"@v1\", \"manner\": \"sadly\", \"span\": \"sadly\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s2f66f2f95d",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Wren",
+        "span": "Wren"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "nod",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Wren nodded"
+      },
+      {
+        "t": "manner",
+        "id": "a1",
+        "event": "@v1",
+        "manner": "sadly",
+        "span": "sadly"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "evaluation",
+    "section": "held_out",
+    "index": 5,
+    "category": "abstain",
+    "text": "Wren nodded sadly.",
+    "key": "2f66f2f95d"
+  }
+}

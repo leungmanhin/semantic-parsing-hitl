@@ -97,7 +97,7 @@ trigger:
       phrase; the copular's `phrase`
     - >-
       an appearance or a sensation with a property — looks tired, sounds odd, tastes salty: the
-      evidential template; look like / sound like with a noun phrase — looks like a prison — is
+      evidential template; look like / sound like with a noun phrase — looks like a granary — is
       a resemblance, here (look_like, sound_like)
     - >-
       a state of having — owns, has, keeps, lacks, belongs to: a possession
@@ -146,7 +146,7 @@ slots:
   subject:     {type: filler, class: Entity, role: Bearer, required: false,
                 doc: "the bearer of the state: the subject; the by- or with-phrase of a passive or participial form (is surrounded by a hedge: the hedge); the first conjunct of a coordinated subject (Marisol and Odile are cousins: Marisol); a referent id, or a bare lemma for a class-level one (covered with snow); absent in an agentless passive"}
   object:      {type: filler, class: Entity, role: Theme, required: false, narrowed_by: [object_props, object_mods],
-                doc: "the other relatum: the object, the prepositional object (depends on the pump, married to Odile, a cousin of Odile), the possessor of a relational noun (Odile's cousin: Odile), the surface subject of a passive or participial form, or the second conjunct of a coordinated subject; a referent id, or a bare lemma for a class-level one (needs water) and for a thing needed, required or deserved that is not a particular one (needs a barrow); absent when the relatum is a clause"}
+                doc: "the other relatum: the object, the prepositional object (depends on the pump, married to Odile, a cousin of Odile), the possessor of a relational noun (Odile's cousin: Odile), the surface subject of a passive or participial form, or the second conjunct of a coordinated subject; a referent id, or a bare lemma for a class-level one (needs water), for a thing needed, required or deserved that is not a particular one (needs a barrow), and for a thing only likened to, which names a kind (resembles a stork: stork); absent when the relatum is a clause"}
   object_props: {type: list, class: Class, restriction: Member, required: false,
                 doc: "with a bare-lemma object, the adjectives on it (requires seasoned timber: seasoned)"}
   object_mods: {type: list, class: Class, ids: [named-entity, time], required: false,
@@ -212,7 +212,8 @@ notes:
     An indefinite relatum is a witness, asserted at the top level, as the catalog reads an indefinite
     (the meadow borders a marsh: there is a marsh). A thing needed, required or deserved is the
     exception: the sentence does not say there is one, so it is a bare lemma, like a thing wanted
-    (Identifiers and fillers).
+    (Identifiers and fillers). So is a thing only likened to (resembles a stork, looks like a granary):
+    the sentence names a kind, not a particular one, as an oblique's like a bird does.
 
 depends_on: [named-entity, witness]
 composes_with: [negation, modal, norm, generic, time, coref]
@@ -355,12 +356,11 @@ examples:
         - {t: named-entity, id: n2, name: "Yusra"}
         - {t: stative-relation, id: p1, relation: cousin, subject: "@n1", object: "@n2", preposition: "of", tense: present}
     - category: positive
-      note: a resemblance with look like — the verb and its preposition one lemma
+      note: a resemblance with look like — the verb and its preposition one lemma; the thing likened to names a kind — a bare lemma, no witness
       text: "The school looks like a prison."
       instances:
         - {t: witness, id: x1, class: school, definite: true}
-        - {t: witness, id: x2, class: prison}
-        - {t: stative-relation, id: p1, relation: look_like, subject: "@x1", object: "@x2", tense: present}
+        - {t: stative-relation, id: p1, relation: look_like, subject: "@x1", object: prison, tense: present}
     - category: positive
       note: a possessive relatum — the possessor is the object, no witness for the noun
       text: "Ottoline is Teodor's cousin."

@@ -1,0 +1,113 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s65bd9d2fd6",
+    "text": "Yusra sold only two spindles."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156705,
+    "output": 228,
+    "thinking": 684,
+    "total": 157617,
+    "cached": 154656,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156705,
+    "candidatesTokenCount": 228,
+    "totalTokenCount": 157617,
+    "cachedContentTokenCount": 154656,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156705
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154656
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 228
+      }
+    ],
+    "thoughtsTokenCount": 684,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s65bd9d2fd6\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"group\", \"id\": \"g1\", \"class\": \"spindle\", \"count\": 2, \"span\": \"two spindles\"}, {\"t\": \"transfer\", \"id\": \"e1\", \"verb\": \"sell\", \"giver\": \"@n1\", \"object\": \"@g1\", \"tense\": \"past\", \"span\": \"Yusra sold only two spindles\"}, {\"t\": \"focus\", \"id\": \"f1\", \"head\": \"OnlyCount\", \"filler\": \"@g1\", \"event\": \"@e1\", \"surface\": \"only\", \"span\": \"only\"}, {\"t\": \"distribution\", \"id\": \"d1\", \"group\": \"@g1\", \"over\": [\"@e1\"], \"span\": \"Yusra sold only two spindles\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s65bd9d2fd6",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "spindle",
+        "count": 2,
+        "span": "two spindles"
+      },
+      {
+        "t": "transfer",
+        "id": "e1",
+        "verb": "sell",
+        "giver": "@n1",
+        "object": "@g1",
+        "tense": "past",
+        "span": "Yusra sold only two spindles"
+      },
+      {
+        "t": "focus",
+        "id": "f1",
+        "head": "OnlyCount",
+        "filler": "@g1",
+        "event": "@e1",
+        "surface": "only",
+        "span": "only"
+      },
+      {
+        "t": "distribution",
+        "id": "d1",
+        "group": "@g1",
+        "over": [
+          "@e1"
+        ],
+        "span": "Yusra sold only two spindles"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 2,
+  "case": {
+    "template": "focus",
+    "section": "held_out",
+    "index": 28,
+    "category": "positive",
+    "text": "Yusra sold only two spindles.",
+    "key": "65bd9d2fd6"
+  }
+}

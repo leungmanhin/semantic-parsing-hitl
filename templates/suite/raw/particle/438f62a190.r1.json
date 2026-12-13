@@ -1,0 +1,105 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s438f62a190",
+    "text": "Ottoline has not replied yet."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156440,
+    "output": 167,
+    "thinking": 573,
+    "total": 157180,
+    "cached": 154388,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156440,
+    "candidatesTokenCount": 167,
+    "totalTokenCount": 157180,
+    "cachedContentTokenCount": 154388,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156440
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154388
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 167
+      }
+    ],
+    "thoughtsTokenCount": 573,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s438f62a190\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"}, {\"t\": \"communication\", \"id\": \"e1\", \"verb\": \"reply\", \"speaker\": \"@n1\", \"tense\": \"present\", \"aspect\": \"perfect\", \"span\": \"Ottoline has not replied\"}, {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@e1\"], \"span\": \"has not\"}, {\"t\": \"particle\", \"id\": \"p1\", \"over\": [\"@s1\"], \"head\": \"Still\", \"span\": \"yet\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s438f62a190",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "communication",
+        "id": "e1",
+        "verb": "reply",
+        "speaker": "@n1",
+        "tense": "present",
+        "aspect": "perfect",
+        "span": "Ottoline has not replied"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@e1"
+        ],
+        "span": "has not"
+      },
+      {
+        "t": "particle",
+        "id": "p1",
+        "over": [
+          "@s1"
+        ],
+        "head": "Still",
+        "span": "yet"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "particle",
+    "section": "held_out",
+    "index": 3,
+    "category": "scoped",
+    "text": "Ottoline has not replied yet.",
+    "key": "438f62a190"
+  }
+}

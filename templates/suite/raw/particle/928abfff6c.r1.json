@@ -1,0 +1,99 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s928abfff6c",
+    "text": "Has Wren unpacked yet?"
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156702,
+    "output": 160,
+    "thinking": 491,
+    "total": 157353,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156702,
+    "candidatesTokenCount": 160,
+    "totalTokenCount": 157353,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156702
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 160
+      }
+    ],
+    "thoughtsTokenCount": 491,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"s928abfff6c\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Wren\", \"span\": \"Wren\"}, {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"unpack\", \"actor\": \"@n1\", \"tense\": \"present\", \"aspect\": \"perfect\", \"span\": \"Has Wren unpacked\"}, {\"t\": \"question\", \"id\": \"a1\", \"span\": \"Has Wren unpacked yet?\"}], \"unmapped\": [{\"span\": \"yet\", \"code\": \"G02\", \"construction\": \"Aspectual particle 'yet' in a non-negated question has no slot.\"}], \"issues\": []}",
+  "response": {
+    "id": "s928abfff6c",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Wren",
+        "span": "Wren"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "unpack",
+        "actor": "@n1",
+        "tense": "present",
+        "aspect": "perfect",
+        "span": "Has Wren unpacked"
+      },
+      {
+        "t": "question",
+        "id": "a1",
+        "span": "Has Wren unpacked yet?"
+      }
+    ],
+    "unmapped": [
+      {
+        "span": "yet",
+        "code": "G02",
+        "construction": "Aspectual particle 'yet' in a non-negated question has no slot."
+      }
+    ],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "particle",
+    "section": "held_out",
+    "index": 7,
+    "category": "abstain",
+    "text": "Has Wren unpacked yet?",
+    "key": "928abfff6c"
+  }
+}

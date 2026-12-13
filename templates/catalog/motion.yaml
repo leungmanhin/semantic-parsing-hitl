@@ -57,8 +57,8 @@ trigger:
     - >-
       go, come, turn as become — went bad, came true, turned red: a change of state
     - >-
-      light-verb constructions — made a trip, took a walk, had a run: the noun carries the
-      event
+      light-verb constructions — made a detour, took a walk, had a run: the noun carries the
+      event; one surface symbol (have_a_run), the activity template
     - >-
       come with an infinitive — came to like the blanket: an aspectual (the inchoative come_to);
       go with a purpose infinitive — went to buy a flask: the motion is parsed, the purpose is
@@ -262,7 +262,7 @@ examples:
       expected: {abstain: true, template: change-of-state}            # a figurative fall
     - category: abstain
       text: "Teodor made a trip."
-      expected: {abstain: true, gap: G00, span: "made a trip"}        # light-verb construction
+      expected: {abstain: true, template: activity}                   # a light verb: one surface symbol, make_a_trip
     - category: abstain
       text: "Lamine handed Teodor an envelope."
       expected: {abstain: true, template: transfer}                   # a change of hands

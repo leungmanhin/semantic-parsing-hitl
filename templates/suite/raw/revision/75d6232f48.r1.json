@@ -4,7 +4,7 @@
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "8e5e62b98279699a0b74dd323f24e5224de5123c95678eadb60464b5b7e2653f",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s75d6232f48",
     "text": "Cancel my previous remark.",
@@ -12,11 +12,11 @@
   },
   "mode": "default",
   "usage": {
-    "input": 137750,
-    "output": 108,
-    "thinking": 497,
-    "total": 138355,
-    "cached": 135513,
+    "input": 157076,
+    "output": 75,
+    "thinking": 503,
+    "total": 157654,
+    "cached": 154839,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -24,36 +24,35 @@
     "responseMimeType": "application/json",
     "thinkingConfig": {
       "thinkingLevel": "LOW"
-    },
-    "service_tier": "flex"
+    }
   },
   "raw_usage": {
-    "promptTokenCount": 137750,
-    "candidatesTokenCount": 108,
-    "totalTokenCount": 138355,
-    "cachedContentTokenCount": 135513,
+    "promptTokenCount": 157076,
+    "candidatesTokenCount": 75,
+    "totalTokenCount": 157654,
+    "cachedContentTokenCount": 154839,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 137750
+        "tokenCount": 157076
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 135513
+        "tokenCount": 154839
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 108
+        "tokenCount": 75
       }
     ],
-    "thoughtsTokenCount": 497,
-    "serviceTier": "flex"
+    "thoughtsTokenCount": 503,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\n  \"id\": \"s75d6232f48\",\n  \"instances\": [\n    {\n      \"t\": \"revision\",\n      \"id\": \"v1\",\n      \"kind\": \"withdraws\",\n      \"target\": [\"@s2.v1\"],\n      \"certainty\": \"certain\",\n      \"span\": \"Cancel my previous remark\"\n    }\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "raw_text": "{\"id\": \"s75d6232f48\", \"instances\": [{\"t\": \"revision\", \"id\": \"v1\", \"kind\": \"withdraws\", \"target\": [\"@s2.l1\"], \"certainty\": \"certain\", \"span\": \"Cancel my previous remark\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "s75d6232f48",
     "instances": [
@@ -62,7 +61,7 @@
         "id": "v1",
         "kind": "withdraws",
         "target": [
-          "@s2.v1"
+          "@s2.l1"
         ],
         "certainty": "certain",
         "span": "Cancel my previous remark"
@@ -71,8 +70,8 @@
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "1435cf36243056a0a113e2933eb2ab6416997c06ace8b93da02e38ea00247230",
-  "manifest_id": "a58690a98beb",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 1,
   "case": {
     "template": "revision",

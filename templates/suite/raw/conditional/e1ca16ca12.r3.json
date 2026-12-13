@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "0f5c78c3edeb6928c0c0773d62ad354f653de35e630fd30c3fab377604d30403",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "se1ca16ca12",
     "text": "Unless Yusra sings, Lamine leaves."
   },
+  "mode": "default",
   "usage": {
-    "input": 70921,
-    "output": 125,
-    "thinking": null,
-    "total": 71046,
-    "cached": 68872,
+    "input": 156706,
+    "output": 269,
+    "thinking": 420,
+    "total": 157395,
+    "cached": 154657,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,30 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 70921,
-    "candidatesTokenCount": 125,
-    "totalTokenCount": 71046,
-    "cachedContentTokenCount": 68872,
+    "promptTokenCount": 156706,
+    "candidatesTokenCount": 269,
+    "totalTokenCount": 157395,
+    "cachedContentTokenCount": 154657,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 70921
+        "tokenCount": 156706
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 68872
+        "tokenCount": 154657
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 125
+        "tokenCount": 269
       }
-    ]
+    ],
+    "thoughtsTokenCount": 420,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"se1ca16ca12\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"}], \"unmapped\": [{\"span\": \"Unless Yusra sings, Lamine leaves\", \"code\": \"G08\", \"construction\": \"An 'unless' conditional clause restricting the main clause.\"}], \"issues\": []}",
+  "raw_text": "{\n  \"id\": \"se1ca16ca12\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Lamine\", \"span\": \"Lamine\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"sing\", \"actor\": \"@n1\", \"tense\": \"present\", \"span\": \"Yusra sings\"},\n    {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"leave\", \"mover\": \"@n2\", \"tense\": \"present\", \"span\": \"Lamine leaves\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"Unless\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@s1\"], \"over\": [\"@m1\"], \"word\": \"unless\", \"span\": \"Unless Yusra sings, Lamine leaves\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
   "response": {
     "id": "se1ca16ca12",
     "instances": [
@@ -63,24 +66,55 @@
         "id": "n2",
         "name": "Lamine",
         "span": "Lamine"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "Unless Yusra sings, Lamine leaves",
-        "code": "G08",
-        "construction": "An 'unless' conditional clause restricting the main clause."
+        "t": "activity",
+        "id": "v1",
+        "verb": "sing",
+        "actor": "@n1",
+        "tense": "present",
+        "span": "Yusra sings"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "leave",
+        "mover": "@n2",
+        "tense": "present",
+        "span": "Lamine leaves"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "Unless"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@s1"
+        ],
+        "over": [
+          "@m1"
+        ],
+        "word": "unless",
+        "span": "Unless Yusra sings, Lamine leaves"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "214cffae01faae1eb1ee844ca5f812b5698e08abff9e2d6daa703d5373c09a78",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 3,
   "case": {
     "template": "conditional",
     "section": "held_out",
     "index": 12,
-    "category": "abstain",
+    "category": "positive",
     "text": "Unless Yusra sings, Lamine leaves.",
     "key": "e1ca16ca12"
   }

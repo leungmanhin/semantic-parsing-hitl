@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "282ecb7055f19a6ab9bcdeea5210dce3b02264a4dec67f4e321fa68d84ad557c",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s7ba43c7edc",
     "text": "Yusra had a rest."
   },
+  "mode": "default",
   "usage": {
-    "input": 56504,
-    "output": 92,
-    "thinking": null,
-    "total": 56596,
-    "cached": 54455,
+    "input": 156703,
+    "output": 105,
+    "thinking": 265,
+    "total": 157073,
+    "cached": 153600,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,30 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 56504,
-    "candidatesTokenCount": 92,
-    "totalTokenCount": 56596,
-    "cachedContentTokenCount": 54455,
+    "promptTokenCount": 156703,
+    "candidatesTokenCount": 105,
+    "totalTokenCount": 157073,
+    "cachedContentTokenCount": 153600,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 56504
+        "tokenCount": 156703
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 54455
+        "tokenCount": 153600
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 92
+        "tokenCount": 105
       }
-    ]
+    ],
+    "thoughtsTokenCount": 265,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s7ba43c7edc\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}], \"unmapped\": [{\"span\": \"had a rest\", \"code\": \"G00\", \"construction\": \"A light-verb construction where the noun carries the event.\"}], \"issues\": []}",
+  "raw_text": "{\"id\": \"s7ba43c7edc\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"have_a_rest\", \"actor\": \"@n1\", \"tense\": \"past\", \"span\": \"Yusra had a rest\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "s7ba43c7edc",
     "instances": [
@@ -57,24 +60,27 @@
         "id": "n1",
         "name": "Yusra",
         "span": "Yusra"
-      }
-    ],
-    "unmapped": [
+      },
       {
-        "span": "had a rest",
-        "code": "G00",
-        "construction": "A light-verb construction where the noun carries the event."
+        "t": "activity",
+        "id": "v1",
+        "verb": "have_a_rest",
+        "actor": "@n1",
+        "tense": "past",
+        "span": "Yusra had a rest"
       }
     ],
+    "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "79893629ea5a1b2bda824f8f3750fda661e2a6b859302cbecd5389a48d33a9ea",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 1,
   "case": {
     "template": "activity",
     "section": "held_out",
-    "index": 16,
-    "category": "abstain",
+    "index": 19,
+    "category": "positive",
     "text": "Yusra had a rest.",
     "key": "7ba43c7edc"
   }

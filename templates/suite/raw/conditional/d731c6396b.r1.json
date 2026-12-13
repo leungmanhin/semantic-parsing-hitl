@@ -1,0 +1,115 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sd731c6396b",
+    "text": "If a glazier buys a kiln, he fires it."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156444,
+    "output": 251,
+    "thinking": 397,
+    "total": 157092,
+    "cached": 154395,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156444,
+    "candidatesTokenCount": 251,
+    "totalTokenCount": 157092,
+    "cachedContentTokenCount": 154395,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156444
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154395
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 251
+      }
+    ],
+    "thoughtsTokenCount": 397,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"sd731c6396b\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"glazier\", \"span\": \"a glazier\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"kiln\", \"span\": \"a kiln\"},\n    {\"t\": \"acquisition\", \"id\": \"e1\", \"verb\": \"buy\", \"acquirer\": \"@x1\", \"object\": \"@x2\", \"tense\": \"present\", \"span\": \"a glazier buys a kiln\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"fire\", \"actor\": \"@x1\", \"patient\": \"@x2\", \"tense\": \"present\", \"span\": \"he fires it\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@e1\"], \"over\": [\"@v1\"], \"span\": \"If a glazier buys a kiln, he fires it.\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "sd731c6396b",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "glazier",
+        "span": "a glazier"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "kiln",
+        "span": "a kiln"
+      },
+      {
+        "t": "acquisition",
+        "id": "e1",
+        "verb": "buy",
+        "acquirer": "@x1",
+        "object": "@x2",
+        "tense": "present",
+        "span": "a glazier buys a kiln"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "fire",
+        "actor": "@x1",
+        "patient": "@x2",
+        "tense": "present",
+        "span": "he fires it"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@e1"
+        ],
+        "over": [
+          "@v1"
+        ],
+        "span": "If a glazier buys a kiln, he fires it."
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "conditional",
+    "section": "held_out",
+    "index": 31,
+    "category": "positive",
+    "text": "If a glazier buys a kiln, he fires it.",
+    "key": "d731c6396b"
+  }
+}

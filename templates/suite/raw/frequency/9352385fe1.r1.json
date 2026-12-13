@@ -1,0 +1,115 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s9352385fe1",
+    "text": "Whenever a heron squawks, Corvin photographs it."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156443,
+    "output": 247,
+    "thinking": 689,
+    "total": 157379,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156443,
+    "candidatesTokenCount": 247,
+    "totalTokenCount": 157379,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156443
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 247
+      }
+    ],
+    "thoughtsTokenCount": 689,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s9352385fe1\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"heron\", \"span\": \"a heron\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"squawk\", \"actor\": \"@x1\", \"tense\": \"present\", \"span\": \"a heron squawks\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"photograph\", \"actor\": \"@n1\", \"patient\": \"@x1\", \"tense\": \"present\", \"span\": \"Corvin photographs it\"},\n    {\"t\": \"frequency\", \"id\": \"f1\", \"restrictor\": [\"@v1\"], \"over\": [\"@v2\"], \"every\": 1, \"word\": \"whenever\", \"span\": \"Whenever\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s9352385fe1",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "heron",
+        "span": "a heron"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "squawk",
+        "actor": "@x1",
+        "tense": "present",
+        "span": "a heron squawks"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "photograph",
+        "actor": "@n1",
+        "patient": "@x1",
+        "tense": "present",
+        "span": "Corvin photographs it"
+      },
+      {
+        "t": "frequency",
+        "id": "f1",
+        "restrictor": [
+          "@v1"
+        ],
+        "over": [
+          "@v2"
+        ],
+        "every": 1,
+        "word": "whenever",
+        "span": "Whenever"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "frequency",
+    "section": "held_out",
+    "index": 32,
+    "category": "positive",
+    "text": "Whenever a heron squawks, Corvin photographs it.",
+    "key": "9352385fe1"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s19bf19d4dc",
+    "text": "The ferrets surrounded the barn. Yusra counted them."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156443,
+    "output": 296,
+    "thinking": 357,
+    "total": 157096,
+    "cached": null,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156443,
+    "candidatesTokenCount": 296,
+    "totalTokenCount": 157096,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156443
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 296
+      }
+    ],
+    "thoughtsTokenCount": 357,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\"id\": \"s19bf19d4dc\", \"instances\": [{\"t\": \"group\", \"id\": \"g1\", \"class\": \"ferret\", \"definite\": true, \"span\": \"The ferrets\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"barn\", \"definite\": true, \"span\": \"the barn\"}, {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"}, {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"them\", \"span\": \"them\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"surround\", \"actor\": \"@g1\", \"patient\": \"@x1\", \"tense\": \"past\", \"span\": \"The ferrets surrounded the barn\"}, {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"count\", \"actor\": \"@n1\", \"patient\": \"@m1\", \"tense\": \"past\", \"span\": \"Yusra counted them\"}, {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@g1\", \"certainty\": \"certain\", \"span\": [\"The ferrets\", \"them\"]}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "s19bf19d4dc",
+    "instances": [
+      {
+        "t": "group",
+        "id": "g1",
+        "class": "ferret",
+        "definite": true,
+        "span": "The ferrets"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "barn",
+        "definite": true,
+        "span": "the barn"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "them",
+        "span": "them"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "surround",
+        "actor": "@g1",
+        "patient": "@x1",
+        "tense": "past",
+        "span": "The ferrets surrounded the barn"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "count",
+        "actor": "@n1",
+        "patient": "@m1",
+        "tense": "past",
+        "span": "Yusra counted them"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@g1",
+        "certainty": "certain",
+        "span": [
+          "The ferrets",
+          "them"
+        ]
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "distribution",
+    "section": "held_out",
+    "index": 16,
+    "category": "abstain",
+    "text": "The ferrets surrounded the barn. Yusra counted them.",
+    "key": "19bf19d4dc"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s6889c5f926",
+    "text": "Corvin and Ines got married."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156708,
+    "output": 203,
+    "thinking": 574,
+    "total": 157485,
+    "cached": 154658,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156708,
+    "candidatesTokenCount": 203,
+    "totalTokenCount": 157485,
+    "cachedContentTokenCount": 154658,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156708
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154658
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 203
+      }
+    ],
+    "thoughtsTokenCount": 574,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s6889c5f926\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Ines\", \"span\": \"Ines\"},\n    {\"t\": \"conjoined\", \"id\": \"j1\", \"members\": [\"@n1\", \"@n2\"], \"span\": \"Corvin and Ines\"},\n    {\"t\": \"change-of-state\", \"id\": \"c1\", \"verb\": \"get\", \"undergoer\": \"@j1\", \"result\": \"married\", \"tense\": \"past\", \"span\": \"Corvin and Ines got married\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s6889c5f926",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Ines",
+        "span": "Ines"
+      },
+      {
+        "t": "conjoined",
+        "id": "j1",
+        "members": [
+          "@n1",
+          "@n2"
+        ],
+        "span": "Corvin and Ines"
+      },
+      {
+        "t": "change-of-state",
+        "id": "c1",
+        "verb": "get",
+        "undergoer": "@j1",
+        "result": "married",
+        "tense": "past",
+        "span": "Corvin and Ines got married"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "conjoined",
+    "section": "held_out",
+    "index": 2,
+    "category": "positive",
+    "text": "Corvin and Ines got married.",
+    "key": "6889c5f926"
+  }
+}

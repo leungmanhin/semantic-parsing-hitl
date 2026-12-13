@@ -1,0 +1,113 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s4af5e3b8fc",
+    "text": "A glazier coughed. They shrugged."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156441,
+    "output": 236,
+    "thinking": 637,
+    "total": 157314,
+    "cached": 153600,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156441,
+    "candidatesTokenCount": 236,
+    "totalTokenCount": 157314,
+    "cachedContentTokenCount": 153600,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156441
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 153600
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 236
+      }
+    ],
+    "thoughtsTokenCount": 637,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s4af5e3b8fc\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"glazier\", \"span\": \"A glazier\"},\n    {\"t\": \"mention\", \"id\": \"m1\", \"word\": \"they\", \"span\": \"They\"},\n    {\"t\": \"activity\", \"id\": \"e1\", \"verb\": \"cough\", \"actor\": \"@x1\", \"tense\": \"past\", \"span\": \"A glazier coughed\"},\n    {\"t\": \"activity\", \"id\": \"e2\", \"verb\": \"shrug\", \"actor\": \"@m1\", \"tense\": \"past\", \"span\": \"They shrugged\"},\n    {\"t\": \"coref\", \"id\": \"c1\", \"mention\": \"@m1\", \"antecedent\": \"@x1\", \"certainty\": \"certain\", \"span\": [\"A glazier\", \"They\"]}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s4af5e3b8fc",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "glazier",
+        "span": "A glazier"
+      },
+      {
+        "t": "mention",
+        "id": "m1",
+        "word": "they",
+        "span": "They"
+      },
+      {
+        "t": "activity",
+        "id": "e1",
+        "verb": "cough",
+        "actor": "@x1",
+        "tense": "past",
+        "span": "A glazier coughed"
+      },
+      {
+        "t": "activity",
+        "id": "e2",
+        "verb": "shrug",
+        "actor": "@m1",
+        "tense": "past",
+        "span": "They shrugged"
+      },
+      {
+        "t": "coref",
+        "id": "c1",
+        "mention": "@m1",
+        "antecedent": "@x1",
+        "certainty": "certain",
+        "span": [
+          "A glazier",
+          "They"
+        ]
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "coref",
+    "section": "held_out",
+    "index": 18,
+    "category": "positive",
+    "text": "A glazier coughed. They shrugged.",
+    "key": "4af5e3b8fc"
+  }
+}

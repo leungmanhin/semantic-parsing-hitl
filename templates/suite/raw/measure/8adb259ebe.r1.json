@@ -1,0 +1,121 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s8adb259ebe",
+    "text": "The stable holds 12 horses and the paddock might hold 20."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156445,
+    "output": 296,
+    "thinking": 642,
+    "total": 157383,
+    "cached": 154386,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156445,
+    "candidatesTokenCount": 296,
+    "totalTokenCount": 157383,
+    "cachedContentTokenCount": 154386,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156445
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154386
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 296
+      }
+    ],
+    "thoughtsTokenCount": 642,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s8adb259ebe\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"stable\", \"definite\": true, \"span\": \"The stable\"},\n    {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"paddock\", \"definite\": true, \"span\": \"the paddock\"},\n    {\"t\": \"measure\", \"id\": \"m1\", \"bearer\": \"@x1\", \"head\": \"Measure\", \"dimension\": \"capacity\", \"magnitude\": 12, \"unit\": \"horse\", \"tense\": \"present\", \"span\": \"The stable holds 12 horses\"},\n    {\"t\": \"measure\", \"id\": \"m2\", \"bearer\": \"@x2\", \"head\": \"Measure\", \"dimension\": \"capacity\", \"magnitude\": 20, \"unit\": \"unspecified\", \"unit_understood\": \"horse\", \"unit_certainty\": \"certain\", \"tense\": \"present\", \"span\": \"the paddock might hold 20\"},\n    {\"t\": \"modal\", \"id\": \"s1\", \"over\": [\"@m2\"], \"head\": \"Might\", \"surface\": \"might\", \"span\": \"might\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s8adb259ebe",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "stable",
+        "definite": true,
+        "span": "The stable"
+      },
+      {
+        "t": "witness",
+        "id": "x2",
+        "class": "paddock",
+        "definite": true,
+        "span": "the paddock"
+      },
+      {
+        "t": "measure",
+        "id": "m1",
+        "bearer": "@x1",
+        "head": "Measure",
+        "dimension": "capacity",
+        "magnitude": 12,
+        "unit": "horse",
+        "tense": "present",
+        "span": "The stable holds 12 horses"
+      },
+      {
+        "t": "measure",
+        "id": "m2",
+        "bearer": "@x2",
+        "head": "Measure",
+        "dimension": "capacity",
+        "magnitude": 20,
+        "unit": "unspecified",
+        "unit_understood": "horse",
+        "unit_certainty": "certain",
+        "tense": "present",
+        "span": "the paddock might hold 20"
+      },
+      {
+        "t": "modal",
+        "id": "s1",
+        "over": [
+          "@m2"
+        ],
+        "head": "Might",
+        "surface": "might",
+        "span": "might"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "measure",
+    "section": "held_out",
+    "index": 34,
+    "category": "scoped",
+    "text": "The stable holds 12 horses and the paddock might hold 20.",
+    "key": "8adb259ebe"
+  }
+}

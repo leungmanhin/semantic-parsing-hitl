@@ -1,0 +1,136 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s0c0f2f91d1",
+    "text": "If Corvin whistles and Bram does not hum, Ottoline dances."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156447,
+    "output": 350,
+    "thinking": 361,
+    "total": 157158,
+    "cached": 154394,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    },
+    "service_tier": "flex"
+  },
+  "raw_usage": {
+    "promptTokenCount": 156447,
+    "candidatesTokenCount": 350,
+    "totalTokenCount": 157158,
+    "cachedContentTokenCount": 154394,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156447
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154394
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 350
+      }
+    ],
+    "thoughtsTokenCount": 361,
+    "serviceTier": "flex"
+  },
+  "raw_text": "{\n  \"id\": \"s0c0f2f91d1\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Corvin\", \"span\": \"Corvin\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Bram\", \"span\": \"Bram\"},\n    {\"t\": \"named-entity\", \"id\": \"n3\", \"name\": \"Ottoline\", \"span\": \"Ottoline\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"whistle\", \"actor\": \"@n1\", \"tense\": \"present\", \"span\": \"Corvin whistles\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"hum\", \"actor\": \"@n2\", \"tense\": \"present\", \"span\": \"Bram does not hum\"},\n    {\"t\": \"activity\", \"id\": \"v3\", \"verb\": \"dance\", \"actor\": \"@n3\", \"tense\": \"present\", \"span\": \"Ottoline dances\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v2\"], \"span\": \"does not\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@v1\", \"@s1\"], \"over\": [\"@v3\"], \"span\": \"If Corvin whistles and Bram does not hum, Ottoline dances\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s0c0f2f91d1",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Bram",
+        "span": "Bram"
+      },
+      {
+        "t": "named-entity",
+        "id": "n3",
+        "name": "Ottoline",
+        "span": "Ottoline"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "whistle",
+        "actor": "@n1",
+        "tense": "present",
+        "span": "Corvin whistles"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "hum",
+        "actor": "@n2",
+        "tense": "present",
+        "span": "Bram does not hum"
+      },
+      {
+        "t": "activity",
+        "id": "v3",
+        "verb": "dance",
+        "actor": "@n3",
+        "tense": "present",
+        "span": "Ottoline dances"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v2"
+        ],
+        "span": "does not"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@v1",
+          "@s1"
+        ],
+        "over": [
+          "@v3"
+        ],
+        "span": "If Corvin whistles and Bram does not hum, Ottoline dances"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "conditional",
+    "section": "held_out",
+    "index": 19,
+    "category": "positive",
+    "text": "If Corvin whistles and Bram does not hum, Ottoline dances.",
+    "key": "0c0f2f91d1"
+  }
+}

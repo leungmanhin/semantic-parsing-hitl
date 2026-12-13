@@ -1,0 +1,113 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s40039cc889",
+    "text": "If a ferret escapes, Wren catches it."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156708,
+    "output": 240,
+    "thinking": 675,
+    "total": 157623,
+    "cached": 154657,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156708,
+    "candidatesTokenCount": 240,
+    "totalTokenCount": 157623,
+    "cachedContentTokenCount": 154657,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156708
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154657
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 240
+      }
+    ],
+    "thoughtsTokenCount": 675,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s40039cc889\",\n  \"instances\": [\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"ferret\", \"span\": \"a ferret\"},\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Wren\", \"span\": \"Wren\"},\n    {\"t\": \"motion\", \"id\": \"m1\", \"verb\": \"escape\", \"mover\": \"@x1\", \"tense\": \"present\", \"span\": \"a ferret escapes\"},\n    {\"t\": \"acquisition\", \"id\": \"q1\", \"verb\": \"catch\", \"acquirer\": \"@n1\", \"object\": \"@x1\", \"tense\": \"present\", \"span\": \"Wren catches it\"},\n    {\"t\": \"conditional\", \"id\": \"r1\", \"condition\": [\"@m1\"], \"over\": [\"@q1\"], \"span\": \"If a ferret escapes, Wren catches it\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s40039cc889",
+    "instances": [
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "ferret",
+        "span": "a ferret"
+      },
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Wren",
+        "span": "Wren"
+      },
+      {
+        "t": "motion",
+        "id": "m1",
+        "verb": "escape",
+        "mover": "@x1",
+        "tense": "present",
+        "span": "a ferret escapes"
+      },
+      {
+        "t": "acquisition",
+        "id": "q1",
+        "verb": "catch",
+        "acquirer": "@n1",
+        "object": "@x1",
+        "tense": "present",
+        "span": "Wren catches it"
+      },
+      {
+        "t": "conditional",
+        "id": "r1",
+        "condition": [
+          "@m1"
+        ],
+        "over": [
+          "@q1"
+        ],
+        "span": "If a ferret escapes, Wren catches it"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "conditional",
+    "section": "held_out",
+    "index": 30,
+    "category": "positive",
+    "text": "If a ferret escapes, Wren catches it.",
+    "key": "40039cc889"
+  }
+}

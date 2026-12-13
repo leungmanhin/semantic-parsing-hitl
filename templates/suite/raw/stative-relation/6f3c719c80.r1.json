@@ -1,20 +1,21 @@
 {
   "provider": "google",
-  "model": "gemini-4-argon",
+  "model": "gemini-4-hydrogen",
   "effort": "low",
   "temperature": null,
   "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
-  "prompt_sha256": "cc2343623446a0d902038d7ba03e6a938d3e014467560f3e9119255cf7019f68",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
   "item": {
     "id": "s6f3c719c80",
     "text": "The school looks like a prison."
   },
+  "mode": "default",
   "usage": {
-    "input": 83694,
-    "output": 145,
-    "thinking": null,
-    "total": 83839,
-    "cached": 81644,
+    "input": 156707,
+    "output": 115,
+    "thinking": 420,
+    "total": 157242,
+    "cached": 154655,
     "finish": "STOP",
     "thought_parts": 0
   },
@@ -25,30 +26,32 @@
     }
   },
   "raw_usage": {
-    "promptTokenCount": 83694,
-    "candidatesTokenCount": 145,
-    "totalTokenCount": 83839,
-    "cachedContentTokenCount": 81644,
+    "promptTokenCount": 156707,
+    "candidatesTokenCount": 115,
+    "totalTokenCount": 157242,
+    "cachedContentTokenCount": 154655,
     "promptTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 83694
+        "tokenCount": 156707
       }
     ],
     "cacheTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 81644
+        "tokenCount": 154655
       }
     ],
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 145
+        "tokenCount": 115
       }
-    ]
+    ],
+    "thoughtsTokenCount": 420,
+    "serviceTier": "standard"
   },
-  "raw_text": "{\"id\": \"s6f3c719c80\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"school\", \"definite\": true, \"span\": \"The school\"}, {\"t\": \"witness\", \"id\": \"x2\", \"class\": \"prison\", \"span\": \"a prison\"}, {\"t\": \"stative-relation\", \"id\": \"p1\", \"relation\": \"look_like\", \"subject\": \"@x1\", \"object\": \"@x2\", \"tense\": \"present\", \"span\": \"The school looks like a prison\"}], \"unmapped\": [], \"issues\": []}",
+  "raw_text": "{\"id\": \"s6f3c719c80\", \"instances\": [{\"t\": \"witness\", \"id\": \"x1\", \"class\": \"school\", \"definite\": true, \"span\": \"The school\"}, {\"t\": \"stative-relation\", \"id\": \"p1\", \"relation\": \"look_like\", \"subject\": \"@x1\", \"object\": \"prison\", \"tense\": \"present\", \"span\": \"The school looks like a prison\"}], \"unmapped\": [], \"issues\": []}",
   "response": {
     "id": "s6f3c719c80",
     "instances": [
@@ -60,17 +63,11 @@
         "span": "The school"
       },
       {
-        "t": "witness",
-        "id": "x2",
-        "class": "prison",
-        "span": "a prison"
-      },
-      {
         "t": "stative-relation",
         "id": "p1",
         "relation": "look_like",
         "subject": "@x1",
-        "object": "@x2",
+        "object": "prison",
         "tense": "present",
         "span": "The school looks like a prison"
       }
@@ -78,12 +75,13 @@
     "unmapped": [],
     "issues": []
   },
-  "prompt_body_sha256": "836be316c0dc010abb33ece1e7393b405787e6eff5e1f562de8572a841c364a6",
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
   "run": 1,
   "case": {
     "template": "stative-relation",
     "section": "held_out",
-    "index": 13,
+    "index": 14,
     "category": "positive",
     "text": "The school looks like a prison.",
     "key": "6f3c719c80"

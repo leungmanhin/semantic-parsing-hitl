@@ -340,13 +340,14 @@ examples:
         - {t: distribution, id: d1, group: "@g1", over: ["@m1"]}
         - {t: focus, id: f1, head: Only, filler: "@g1", event: "@m1", surface: only}
     - category: positive
-      note: the particle before the count of an object
+      note: the particle before the count of an object — each spindle was sold, so the group has its per-member rule as any counted object of an action
       text: "Yusra sold only two spindles."
       instances:
         - {t: named-entity, id: n1, name: "Yusra"}
         - {t: group, id: g1, class: spindle, count: 2}
         - {t: transfer, id: e1, verb: sell, giver: "@n1", object: "@g1", tense: past}
         - {t: focus, id: f1, head: OnlyCount, filler: "@g1", event: "@e1", surface: only}
+        - {t: distribution, id: d1, group: "@g1", over: ["@e1"]}
     - category: positive
       note: just before a vague count
       text: "Just a couple of farmers waited."

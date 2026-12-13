@@ -199,7 +199,9 @@ class CheckTests(unittest.TestCase):
 class ScoreTests(unittest.TestCase):
     def setUp(self):
         self.pos = case("transfer", "held_out", "Lamine handed Teodor an envelope.")
-        self.abst_gap = case("transfer", "held_out", "Lamine paid Yusra a visit.")
+        # a case that expects a gap code, whatever the catalog comes to say of its sentence
+        self.abst_gap = dict(case("transfer", "held_out", "Lamine paid Yusra a visit."),
+                             expected={"abstain": True, "gap": "G00", "span": "paid a visit"})
         # a case whose target no template covers, whatever the catalog grows into
         self.abst_pending = dict(case("transfer", "held_out", "Yusra gave up."),
                                  expected={"abstain": True, "template": "never-written"})

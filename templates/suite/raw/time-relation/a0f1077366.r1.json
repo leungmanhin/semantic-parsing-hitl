@@ -1,0 +1,119 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "sa0f1077366",
+    "text": "Lamine beat Corvin to win the cup."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156442,
+    "output": 264,
+    "thinking": 895,
+    "total": 157601,
+    "cached": 154391,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156442,
+    "candidatesTokenCount": 264,
+    "totalTokenCount": 157601,
+    "cachedContentTokenCount": 154391,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156442
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154391
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 264
+      }
+    ],
+    "thoughtsTokenCount": 895,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\"id\": \"sa0f1077366\", \"instances\": [{\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Lamine\", \"span\": \"Lamine\"}, {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Corvin\", \"span\": \"Corvin\"}, {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"cup\", \"definite\": true, \"span\": \"the cup\"}, {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"beat\", \"actor\": \"@n1\", \"patient\": \"@n2\", \"tense\": \"past\", \"span\": \"Lamine beat Corvin\"}, {\"t\": \"acquisition\", \"id\": \"q1\", \"verb\": \"win\", \"acquirer\": \"@n1\", \"object\": \"@x1\", \"tense\": \"past\", \"span\": \"to win the cup\"}, {\"t\": \"time-relation\", \"id\": \"r1\", \"event\": \"@q1\", \"reference\": \"@v1\", \"head\": \"After\", \"word\": \"to\", \"span\": \"to\"}], \"unmapped\": [], \"issues\": []}",
+  "response": {
+    "id": "sa0f1077366",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Lamine",
+        "span": "Lamine"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Corvin",
+        "span": "Corvin"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "cup",
+        "definite": true,
+        "span": "the cup"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "beat",
+        "actor": "@n1",
+        "patient": "@n2",
+        "tense": "past",
+        "span": "Lamine beat Corvin"
+      },
+      {
+        "t": "acquisition",
+        "id": "q1",
+        "verb": "win",
+        "acquirer": "@n1",
+        "object": "@x1",
+        "tense": "past",
+        "span": "to win the cup"
+      },
+      {
+        "t": "time-relation",
+        "id": "r1",
+        "event": "@q1",
+        "reference": "@v1",
+        "head": "After",
+        "word": "to",
+        "span": "to"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "time-relation",
+    "section": "held_out",
+    "index": 48,
+    "category": "positive",
+    "text": "Lamine beat Corvin to win the cup.",
+    "key": "a0f1077366"
+  }
+}

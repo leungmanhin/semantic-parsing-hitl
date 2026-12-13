@@ -1,0 +1,109 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "e183effe7fd49d1761d73076fbfaeb685a13bbc315f16ae4d0bb79ace8096290",
+  "item": {
+    "id": "s8344cb0815",
+    "text": "Yusra, Teodor and Ilse quarrelled."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156710,
+    "output": 235,
+    "thinking": 511,
+    "total": 157456,
+    "cached": 154661,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156710,
+    "candidatesTokenCount": 235,
+    "totalTokenCount": 157456,
+    "cachedContentTokenCount": 154661,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156710
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154661
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 235
+      }
+    ],
+    "thoughtsTokenCount": 511,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s8344cb0815\",\n  \"instances\": [\n    {\"t\": \"named-entity\", \"id\": \"n1\", \"name\": \"Yusra\", \"span\": \"Yusra\"},\n    {\"t\": \"named-entity\", \"id\": \"n2\", \"name\": \"Teodor\", \"span\": \"Teodor\"},\n    {\"t\": \"named-entity\", \"id\": \"n3\", \"name\": \"Ilse\", \"span\": \"Ilse\"},\n    {\"t\": \"conjoined\", \"id\": \"j1\", \"members\": [\"@n1\", \"@n2\", \"@n3\"], \"span\": \"Yusra, Teodor and Ilse\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"quarrel\", \"actor\": \"@j1\", \"tense\": \"past\", \"span\": \"Yusra, Teodor and Ilse quarrelled\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s8344cb0815",
+    "instances": [
+      {
+        "t": "named-entity",
+        "id": "n1",
+        "name": "Yusra",
+        "span": "Yusra"
+      },
+      {
+        "t": "named-entity",
+        "id": "n2",
+        "name": "Teodor",
+        "span": "Teodor"
+      },
+      {
+        "t": "named-entity",
+        "id": "n3",
+        "name": "Ilse",
+        "span": "Ilse"
+      },
+      {
+        "t": "conjoined",
+        "id": "j1",
+        "members": [
+          "@n1",
+          "@n2",
+          "@n3"
+        ],
+        "span": "Yusra, Teodor and Ilse"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "quarrel",
+        "actor": "@j1",
+        "tense": "past",
+        "span": "Yusra, Teodor and Ilse quarrelled"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "c433a64f5e572310a6400079235a4ab9b7387263bf0b31a7e37f5d2c7ad98983",
+  "manifest_id": "889fc757e700",
+  "run": 1,
+  "case": {
+    "template": "conjoined",
+    "section": "held_out",
+    "index": 5,
+    "category": "positive",
+    "text": "Yusra, Teodor and Ilse quarrelled.",
+    "key": "8344cb0815"
+  }
+}

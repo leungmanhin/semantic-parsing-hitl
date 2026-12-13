@@ -1,0 +1,126 @@
+{
+  "provider": "google",
+  "model": "gemini-4-hydrogen",
+  "effort": "low",
+  "temperature": null,
+  "prompt_path": "templates/generated/PROMPT_CATALOG.txt",
+  "prompt_sha256": "d24b4d8ba279fd1585e34814684cc536e95f78e80a760af54f385a0915ec0dda",
+  "item": {
+    "id": "s69af518fc6",
+    "text": "Every farmer who does not mend a fence loses sheep."
+  },
+  "mode": "default",
+  "usage": {
+    "input": 156442,
+    "output": 287,
+    "thinking": 834,
+    "total": 157563,
+    "cached": 154392,
+    "finish": "STOP",
+    "thought_parts": 0
+  },
+  "request_config": {
+    "responseMimeType": "application/json",
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "raw_usage": {
+    "promptTokenCount": 156442,
+    "candidatesTokenCount": 287,
+    "totalTokenCount": 157563,
+    "cachedContentTokenCount": 154392,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 156442
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 154392
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 287
+      }
+    ],
+    "thoughtsTokenCount": 834,
+    "serviceTier": "standard"
+  },
+  "raw_text": "{\n  \"id\": \"s69af518fc6\",\n  \"instances\": [\n    {\"t\": \"range\", \"id\": \"q1\", \"class\": \"farmer\", \"quantifier\": \"every\", \"span\": \"Every farmer\"},\n    {\"t\": \"witness\", \"id\": \"x1\", \"class\": \"fence\", \"span\": \"a fence\"},\n    {\"t\": \"activity\", \"id\": \"v1\", \"verb\": \"mend\", \"actor\": \"@q1\", \"patient\": \"@x1\", \"tense\": \"present\", \"span\": \"does not mend a fence\"},\n    {\"t\": \"activity\", \"id\": \"v2\", \"verb\": \"lose\", \"actor\": \"@q1\", \"patient\": \"sheep\", \"tense\": \"present\", \"span\": \"loses sheep\"},\n    {\"t\": \"negation\", \"id\": \"s1\", \"over\": [\"@v1\"], \"span\": \"does not\"},\n    {\"t\": \"generic\", \"id\": \"r1\", \"ranges\": [\"@q1\"], \"condition\": [\"@s1\"], \"over\": [\"@v2\"], \"span\": \"Every farmer who does not mend a fence loses sheep\"}\n  ],\n  \"unmapped\": [],\n  \"issues\": []\n}",
+  "response": {
+    "id": "s69af518fc6",
+    "instances": [
+      {
+        "t": "range",
+        "id": "q1",
+        "class": "farmer",
+        "quantifier": "every",
+        "span": "Every farmer"
+      },
+      {
+        "t": "witness",
+        "id": "x1",
+        "class": "fence",
+        "span": "a fence"
+      },
+      {
+        "t": "activity",
+        "id": "v1",
+        "verb": "mend",
+        "actor": "@q1",
+        "patient": "@x1",
+        "tense": "present",
+        "span": "does not mend a fence"
+      },
+      {
+        "t": "activity",
+        "id": "v2",
+        "verb": "lose",
+        "actor": "@q1",
+        "patient": "sheep",
+        "tense": "present",
+        "span": "loses sheep"
+      },
+      {
+        "t": "negation",
+        "id": "s1",
+        "over": [
+          "@v1"
+        ],
+        "span": "does not"
+      },
+      {
+        "t": "generic",
+        "id": "r1",
+        "ranges": [
+          "@q1"
+        ],
+        "condition": [
+          "@s1"
+        ],
+        "over": [
+          "@v2"
+        ],
+        "span": "Every farmer who does not mend a fence loses sheep"
+      }
+    ],
+    "unmapped": [],
+    "issues": []
+  },
+  "prompt_body_sha256": "13b4eb8fb8511f329a6f6263b2d406d64971bca91e618fb44e76053e831dc40b",
+  "manifest_id": "1033676590bd",
+  "run": 1,
+  "case": {
+    "template": "generic",
+    "section": "held_out",
+    "index": 43,
+    "category": "positive",
+    "text": "Every farmer who does not mend a fence loses sheep.",
+    "key": "69af518fc6"
+  }
+}

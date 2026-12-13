@@ -15,7 +15,9 @@ shape, as one atom or an ``(And …)`` bundle, and are not emitted on their own.
 
 A ``refs`` slot may carry ``consumes: false`` (the referenced instances' atoms are ALSO emitted
 on their own: a rule that restates a predication per member), ``bind: <filler slot>`` (inside
-this slot's bundle the symbol of the instance that filler names becomes the variable ``$x``)
+this slot's bundle the symbol of the instance that filler names becomes the variable ``$x``, which the
+template's own shapes write for it — the next free name, in the bundle and in those shapes, when the
+bundle stands inside another such bundle: ``member_variables``)
 and ``skolemize: true`` (inside the bundle every event symbol minted by a rendered instance
 becomes the skolem function ``(sk_<stem> $x)``: each member has its own event). A template with
 ``distributed: members_only`` (a measure) is the exception to ``consumes: false``: named by such a
@@ -192,7 +194,8 @@ a fact: the unit a measure is understood in).
 
 Variables.  ``mints: {variable: true}`` mints ``$x``, ``$y``, ``$z`` … in instance order: the
 range of a quantified rule (from ``$y`` when the reply holds a distribution, whose member is ``$x``; a rule
-nested with a distribution leaves ``$x`` to it in the same way: ``member_variable``).  ``skolemize: true`` on a ``refs`` slot replaces, inside that slot's
+nested with a distribution leaves ``$x`` to it in the same way: ``member_variable``; a distribution rendered inside
+another's bundle takes the first name that no range and no distribution around it has: ``member_variables``).  ``skolemize: true`` on a ``refs`` slot replaces, inside that slot's
 bundle, every non-rigid minted symbol (an event, an indefinite witness or group) by a skolem
 function of the variables in scope — the bound variable of ``bind`` and the variables of the
 ranges the instance references — so each instance of the range gets its own event and its own
@@ -488,6 +491,7 @@ class _Emitter:
         self.state_mode = 0                             # > 0 while a `states: true` shape renders: on-demand predications are state binders / state functions
         self.retensed: dict[str, str] = {}              # while a rule is written once more in a tense (denied_tenses): a denied clause -> that tense
         self._denied_flat: set | None = None            # the flat predications a rule's through_denial slot denies (denied_flat)
+        self._member_variables: dict | None = None      # each distribution's member variable (member_variables)
         self.item, self.cat = item, catalog
         self.insts = [dict(r) if isinstance(r, dict) else r for r in (item.get("instances") or [])]   # never mutate the caller's records
         self.by_id = {r["id"]: r for r in self.insts if "id" in r}
@@ -1881,6 +1885,8 @@ class _Emitter:
         if m:
             s = m.group(1)
             return self.fill(inst, s, slots[s], element if s == element_slot else None, within, m.group(2))
+        if tok == "$x" and inst.get("id") in self.member_variables():
+            return self.member_variables()[inst["id"]]   # the member a shape writes $x for: named apart inside another's bundle
         return tok
 
     def atoms_of(self, iid: str, projecting: bool = False) -> list:
@@ -2123,23 +2129,43 @@ class _Emitter:
             todo.extend(atts)
         return out
 
+    def reach(self, iid: str) -> set:
+        """Every instance rendered within the bundles of an instance's refs slots."""
+        r = self.by_id[iid]
+        refs = [x for s, sp in (self.cat[r["t"]].get("slots") or {}).items() if sp["type"] == "refs"
+                for x in (r.get(s) or []) if is_ref(x) and x[1:] in self.by_id]
+        return set(self.inside(refs, iid))
+
+    def member_variables(self) -> dict:
+        """Each distribution's member variable, by instance id. A distribution's shape names each member ``$x``. One
+        rendered INSIDE another's bundle (the wardens said they will sing: each warden said it, and what each said
+        holds of each of them) takes the next name that no range of the reply and no distribution around it has: with
+        one name for both, the outer member would be read as the inner one too — each warden saying that HE, if one
+        of them, will sing. An instance keeps its name wherever it is rendered. Taken once, from the reply's own
+        symbols (``run``), before any bundle overlays them."""
+        if self._member_variables is None:
+            binders = [r["id"] for r in self.insts if any(sp.get("bind") for sp in (self.cat[r["t"]].get("slots") or {}).values())]
+            reach = {b: self.reach(b) for b in binders}
+            taken = {str(s) for s in self.sym.values() if isinstance(s, str) and s.startswith("$")}
+            names = ["$x"] + [v for v in VARIABLES[1:] if v not in taken]
+            self._member_variables = {}
+            for b in binders:
+                depth = sum(1 for o in binders if o != b and b in reach[o])
+                self._member_variables[b] = names[depth] if depth < len(names) else f"$m{depth + 1}"
+        return self._member_variables
+
     def member_variable(self, scope_iid: str) -> set:
-        """``{"$x"}`` when this scope's rule and a distribution's rule are NESTED — the distribution is rendered inside
-        the scope (if a ferret escapes, the wardens leave: the per-member rule is part of the consequence) or the
-        scope inside the distribution's bundle (each warden leaves if a ferret escapes) — and the empty set otherwise.
-        A distribution's shape names each member ``$x``; a rule nested with one takes its own variables from the names
-        after it, or the two would be read as one: (PartOf $x <group>) said of the ferret."""
-        def reach(iid: str) -> set:
-            r = self.by_id[iid]
-            refs = [x for s, sp in (self.cat[r["t"]].get("slots") or {}).items() if sp["type"] == "refs"
-                    for x in (r.get(s) or []) if is_ref(x) and x[1:] in self.by_id]
-            return set(self.inside(refs, iid))
-        binders = [r["id"] for r in self.insts if r["id"] != scope_iid
-                   and any(sp.get("bind") for sp in (self.cat[r["t"]].get("slots") or {}).values())]
+        """The member variables of the distributions whose rule and this scope's rule are NESTED — the distribution is
+        rendered inside the scope (if a ferret escapes, the wardens leave: the per-member rule is part of the
+        consequence) or the scope inside the distribution's bundle (each warden leaves if a ferret escapes) — and the
+        empty set when there is none. A rule nested with a distribution takes its own variables from the names its
+        member does not have, or the two would be read as one: (PartOf $x <group>) said of the ferret."""
+        names = self.member_variables()
+        binders = [b for b in names if b != scope_iid]
         if not binders:
             return set()
-        mine = reach(scope_iid)
-        return {"$x"} if any(b in mine or scope_iid in reach(b) for b in binders) else set()
+        mine = self.reach(scope_iid)
+        return {names[b] for b in binders if b in mine or scope_iid in self.reach(b)}
 
     def event_variables(self, scope_iid: str) -> tuple[dict, list]:
         """The scope instance's ``as_variable`` predications mapped to the event variables ``$e``,
@@ -2298,11 +2324,11 @@ class _Emitter:
             if spec.get("bind"):
                 target = inst.get(spec["bind"])
                 if is_ref(target):
-                    overlay[target[1:]] = "$x"
+                    overlay[target[1:]] = self.member_variables()[scope_iid]
             if skolemize:
                 variables = []
                 if spec and spec.get("bind") and is_ref(inst.get(spec["bind"])):
-                    variables.append("$x")
+                    variables.append(self.member_variables()[scope_iid])
                 slots = self.cat[inst["t"]].get("slots") or {}
                 all_refs = [x for s2, sp2 in slots.items() if sp2["type"] == "refs" for x in (inst.get(s2) or []) if is_ref(x)]
                 reached = set(self.inside(all_refs, scope_iid))
@@ -2790,6 +2816,8 @@ class _Emitter:
             raise EmitError(problems, [{**self.problem_pieces.get(p, {}), "detail": p} for p in problems])
         self.assign_symbols()
         self.compute_homes()
+        self._member_variables = None
+        self.member_variables()                             # from the reply's own symbols, before a bundle overlays them
         self.compute_description_only()
         self.compute_antecedents()
         self.compute_narrowing()
