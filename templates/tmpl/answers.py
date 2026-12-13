@@ -25,8 +25,12 @@ builds such an engine, and ``run_job`` then loads in that engine's order: the ru
 statements. THE CLOSURE STAGE'S ENGINE is built without the heads its own rules conclude (``stage_specializing``):
 that engine grounds every premise on a specializing head by the STORED facts, so a head the stage derives itself
 (kinship's ``Kin``) would leave the rules that compose it without an instance. Such a head is specializing only in
-the engine that asks the question, where what the stage derived is stored. A job that names none of them is loaded in
-the same order, with nothing declared.
+the engine that asks the question, where what the stage derived is stored. OF WHAT THAT FORWARD RUN RETURNS, ONLY THE
+ATOMS ITS RULES CAN CONCLUDE ARE HANDED ON (``concluded_atoms``, ``derived_statements``). That engine holds the
+text's own rules too, so its run also returns what THEY conclude — which the asking engine, holding the same rules,
+derives again: stored beside its rule a conclusion is counted twice — and what the engine works out about the
+statements themselves: each part of a denied clause at almost no confidence, which costs a rule that reads the
+denial its confidence. A job that names none of them is loaded in the same order, with nothing declared.
 """
 from __future__ import annotations
 
@@ -227,12 +231,20 @@ def _expand(items: list) -> list[str]:
     return out
 
 
-def derived_statements(lines: list[str], stored: set) -> list[str]:
+def derived_statements(lines: list[str], stored: set, concluded: set | None = None) -> list[str]:
     """What a forward-chaining run returns — ``(<term> <context> <proof> (STV s c))`` per changed fact — as statements to
-    load: one per atom, an atom already stored left as stored. A derived COMPOUND is no fact of its own — a
-    conjunction, and a disjunction: for one stored denial the engine returns every ordered sub-list of the clause's
-    parts as both (123 lines for four parts), and the sixty ``Or`` statements among them, stored beside the denial,
-    keep a question about the clause from returning."""
+    load: one per atom the stage's rules can conclude (``concluded``: ``concluded_atoms``; None — any atom), an atom
+    already stored left as stored (the engine prints a class atom ``(Member x c)`` as ``(c x)``). The run returns more
+    than its rules conclude, and none of that is a fact to load. WHAT A RULE OF THE TEXT CONCLUDES: the stage's engine
+    holds the text's rules, its run fires them, and the asking engine, which holds them too, derives the conclusion
+    again — stored beside its rule it is counted twice ("If Yusra does not sing, Lamine leaves. Yusra did not sing.":
+    the leaving at (1.0 0.97) with its atoms stored, (1.0 0.91) without, the engine's own answer). A derived COMPOUND
+    is no fact of its own — a conjunction, and a disjunction: for one stored denial the engine returns every ordered
+    sub-list of the clause's parts as both (123 lines for four parts), and the sixty ``Or`` statements among them,
+    stored beside the denial, keep a question about the clause from returning. Nor is a PART of a denied clause: the
+    run returns each at a counted strength and almost no confidence ((0.43 0.0014) for one of three parts), and stored
+    beside the denial the parts cost a rule that reads the denial its confidence ("… Lamine does not leave. Yusra did
+    not sing.": that Lamine does not leave at (0.96 0.006) with them, (1.0 0.91) without)."""
     out, seen = [], set(stored)
     for line in lines:
         try:
@@ -241,8 +253,10 @@ def derived_statements(lines: list[str], stored: set) -> list[str]:
             continue
         if not (isinstance(t, list) and len(t) == 4 and isinstance(t[0], list) and t[0][:1] not in (["And"], ["Or"])):
             continue
+        if concluded is not None and not (t[0] and isinstance(t[0][0], str) and t[0][0] in concluded):
+            continue
         key = render(t[0])
-        if key in seen:
+        if key in seen or (len(t[0]) == 2 and render(["Member", t[0][1], t[0][0]]) in seen):
             continue
         seen.add(key)
         out.append(f"(: derived_{len(out) + 1} {key} {render(t[3])})")
@@ -314,6 +328,54 @@ def concluded_heads(rules: list[str]) -> set:
     return out
 
 
+def concluded_atoms(rules: list, facts: list = ()) -> set | None:
+    """What the rules of a stage can conclude, as the engine names it — the atoms a forward run of that stage hands on
+    (``derived_statements``): the heads of ``concluded_heads``, and in place of ``Member`` the classes themselves (on
+    that engine a class atom ``(Member x c)`` is ``(c x)``) — the class a conclusion names or, where it is a variable,
+    each class the stage's own ``facts`` give that variable through a premise of the same rule (kinship's gender:
+    ``(KinGender $w $g)`` → female, male). None when a rule concludes a class that no fact of the stage decides — a
+    class of the text: any atom the run returns may then be such a conclusion. ``rules`` and ``facts`` are statement
+    texts, or files of them."""
+    ground: dict = {}
+    for st in _expand(list(facts)):
+        term = parse(st)[2]
+        if isinstance(term, list) and term and all(isinstance(x, str) and not x.startswith("$") for x in term):
+            ground.setdefault((term[0], len(term)), []).append(term)
+
+    def atoms(term):                                       # a side's atoms: a conjunction, a denial, a tense looked through
+        if isinstance(term, list) and term[:1] == ["And"]:
+            for part in term[1:]:
+                yield from atoms(part)
+        elif isinstance(term, list) and len(term) == 2 and term[0] in ("Not", "Past", "Future"):
+            yield from atoms(term[1])
+        elif isinstance(term, list) and term and isinstance(term[0], str) and not term[0].startswith("$"):
+            yield term
+
+    out: set = set()
+    for st in _expand(list(rules)):
+        term = parse(st)[2]
+        if not (isinstance(term, list) and len(term) == 3 and term[0] in ("Implication", "BiImplication", "Equivalence")):
+            continue
+        for premise, conclusion in [(term[1], term[2])] + ([] if term[0] == "Implication" else [(term[2], term[1])]):
+            for atom in atoms(conclusion):
+                if not (atom[0] == "Member" and len(atom) == 3):
+                    out.add(atom[0])
+                    continue
+                cls = atom[2]
+                if not (isinstance(cls, str) and cls.startswith("$")):
+                    out.add(render(cls))
+                    continue
+                decided = False                             # a variable class: what the stage's facts give it
+                for p in atoms(premise):
+                    for fact in ground.get((p[0], len(p)), ()) if cls in p else ():
+                        decided = True
+                        if all(a == b or (isinstance(a, str) and a.startswith("$")) for a, b in zip(p, fact)):
+                            out.update(b for a, b in zip(p, fact) if a == cls)
+                if not decided:
+                    return None
+    return out
+
+
 def stage_specializing(specializing, rules: list[str]) -> list[str]:
     """The specializing heads of an engine that FORWARD-CHAINS the rules (the closure stage): the job's heads without
     the ones those rules conclude (the module doc)."""
@@ -326,7 +388,8 @@ def run_job(job: dict) -> dict:
     query], "refused": [statements the engine refused], "derived": [what saturation added]}``. With ``saturate``
     (``{"facts", "rules", "steps"}``: the closure stage, ``tmpl.reason``) those rules are first forward-chained over the
     statements in an engine of their own (built without the specializing heads those rules conclude), and what they
-    derive is loaded beside the statements of the asking engine, which holds the job's other rules only. Each engine
+    derive — of what that run returns, the atoms those rules can conclude: ``concluded_atoms`` — is loaded beside the
+    statements of the asking engine, which holds the job's other rules only. Each engine
     is built by ``chainer`` and loaded in that engine's order (the module doc). Needs the engine's environment."""
     refused = []
 
@@ -349,11 +412,11 @@ def run_job(job: dict) -> dict:
     derived: list[str] = []
     sat = job.get("saturate") or {}
     if sat.get("rules"):
-        closure = _expand(sat["rules"])
-        h0 = build(_expand(sat.get("facts")) + closure, statements, stage_specializing(job.get("specializing"), closure))
+        closure, facts = _expand(sat["rules"]), _expand(sat.get("facts"))
+        h0 = build(facts + closure, statements, stage_specializing(job.get("specializing"), closure))
         lines = h0.forward_chain(h0.all_facts(), steps=int(sat.get("steps") or 2000))
         stored = {render(p[1]) for p in (statement_parts(s) for s in statements) if p}
-        derived = derived_statements(list(lines), stored)
+        derived = derived_statements(list(lines), stored, concluded_atoms(closure, facts))
     h = build(_expand(job.get("rules")), statements + derived)
     steps = int(job.get("steps") or 2000)
     results = []

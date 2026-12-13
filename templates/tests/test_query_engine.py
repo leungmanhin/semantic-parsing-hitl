@@ -438,6 +438,33 @@ NAMING_QUESTIONS = [
 ]
 KIN_STORIES = [(KIN_SENTENCES, KIN_STATEMENTS, KIN_QUESTIONS), (NAMING_SENTENCES, NAMING_STATEMENTS, NAMING_QUESTIONS)]
 
+# Two texts with a rule of their own over a denial, the denial stated, and no kinship: the closure stage has nothing
+# to conclude from them. Each query is written by hand (what the rule concludes, asked as the rule states it).
+def _denied_story(consequence, leaving, query):
+    said = [N("n1", "Yusra"), N("n2", "Lamine"), {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "present"},
+            {"t": "negation", "id": "s1", "over": ["@v1"]}, {"t": "motion", "id": "m1", "verb": "leave", "mover": "@n2", "tense": "present"}]
+    denied = [{"t": "negation", "id": "s2", "over": ["@m1"]}] if consequence.startswith("(Not") else []
+    rule = {"t": "conditional", "id": "r1", "condition": ["@s1"], "over": ["@s2" if denied else "@m1"]}
+    sentences = [
+        (f"If Yusra does not sing, Lamine {leaving}.", said + denied + [rule]),
+        ("Yusra did not sing.",
+         [N("n1", "Yusra"), C("c1", "@n1", "@s1.n1"), {"t": "activity", "id": "v1", "verb": "sing", "actor": "@n1", "tense": "past"},
+          {"t": "negation", "id": "s1", "over": ["@v1"]}]),
+    ]
+    statements = ['(: s1_n1_name (Name sk_yusra_1 "Yusra") (STV 1.0 0.99))', '(: s1_n2_name (Name sk_lamine_1 "Lamine") (STV 1.0 0.99))']
+    for name, tense in (("s1_r1_implication", ""), ("s1_r1_implication_2", " (Past $e)"), ("s1_r1_implication_3", " (Future $e)")):
+        statements.append(f"(: {name} (Implication (Not (And (Member $e sing) (Agent $e sk_yusra_1){tense})) {consequence}) (STV 1.0 0.9))")
+    statements += ['(: s2_n1_name (Name sk_yusra_2 "Yusra") (STV 1.0 0.99))', "(: s2_c1_coref (Coref sk_yusra_2 sk_yusra_1) (STV 0.99 0.9))",
+                   "(: s2_s1_not (Not (And (Member sk_sing_2 sing) (Agent sk_sing_2 sk_yusra_2) (Past sk_sing_2))) (STV 1.0 0.99))"]
+    return sentences, statements, f"(: $prf {query} $tv)"
+
+
+_LEAVES = "(And (Member (sk_leave $e) leave) (Agent (sk_leave $e) sk_lamine_1))"
+DENIED_STORIES = [
+    _denied_story(_LEAVES, "leaves", "(And (Member $l leave) (Agent $l sk_lamine_1))"),
+    _denied_story(f"(Not {_LEAVES})", "does not leave", "(Not (And (Member $l leave) (Agent $l sk_lamine_1)))"),
+]
+
 
 def pattern_of(query: str):
     """The pattern of ``(: $prf <pattern> $tv)``."""
@@ -508,6 +535,24 @@ class QuestionsOnTheEngine(unittest.TestCase):
                     self.assertEqual(got["unread"], 0)
                     words |= {ans["bindings"]["$how"].get("value") for ans in got["answers"]}
                 self.assertEqual(words, q.get("master", q["expect"]))
+
+    def test_the_closure_stage_hands_on_nothing_but_what_its_rules_conclude(self):
+        """Two texts with a rule of their own and no kinship: the stage concludes nothing, loads nothing, and each
+        question reads as it does with no stage at all. Its forward run returns more, since the text's rule fires in
+        that engine too. "If Yusra does not sing, Lamine leaves. Yusra did not sing." — the leaving, which the asking
+        engine derives again: its atoms stored beside the rule were counted twice ((1.0 0.97) for (1.0 0.91)).
+        "… Lamine does not leave. …" — each part of a denied clause at almost no confidence: stored beside the denial
+        they cost the rule's conclusion its confidence ((0.96 0.006))."""
+        for sentences, statements, query in DENIED_STORIES:
+            with self.subTest(text=sentences[0][0]):
+                job = R.question_job(statements, [query], self.sets)
+                out = A.run_job(job)
+                self.assertEqual((out["refused"], out["derived"]), ([], []))
+                strength, confidence = A.statement_parts(out["results"][0][0])[2]
+                self.assertGreater(strength, 0.99)
+                self.assertTrue(0.85 < confidence < 0.95, confidence)
+                alone = A.run_job({k: v for k, v in job.items() if k != "saturate"})
+                self.assertEqual(A.statement_parts(alone["results"][0][0])[2], (strength, confidence))
 
 
 if __name__ == "__main__":

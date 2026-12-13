@@ -95,6 +95,9 @@ class Stages(unittest.TestCase):
         self.assertFalse({"Theme", "Look", "KinGeneral", "And", "Not"} & derived, derived)
         self.assertEqual(A.stage_specializing(job["specializing"], job["saturate"]["rules"]), [h for h in job["specializing"] if h != "Kin"])
         self.assertEqual(A.stage_specializing(None, job["saturate"]["rules"]), [])              # nothing declared: nothing to leave out
+        # … and of what that stage's forward run returns, the runner hands on the atoms its rules can conclude: the
+        # kinship heads, and the two genders its lexicon gives a gendered word's bearer
+        self.assertEqual(A.concluded_atoms(job["saturate"]["rules"], job["saturate"]["facts"]), {"Kin", "KinWord", "female", "male"})
         two_way = ["(: r (BiImplication (And (P $x) (Q $x)) (Not (R $x))) (CTV (STV 1.0 0.99) (STV 0.0 1.0)))"]
         self.assertEqual(A.concluded_heads(two_way), {"P", "Q", "R"})                          # a two-way rule: both sides
         self.assertTrue({c for st in STATEMENTS for c in re.findall(r"\(Member \S+ ([a-z_]+)\)", st)} <= set(job["classes"]))

@@ -13,7 +13,9 @@ told before it loads them (``tmpl.answers``, "the engine's protocol").
    probes on the CLUTRR trial). The question's query is read on the same view (its symbols merged the same way).
 
 2. SATURATION (a runner step). The rules of the CLOSURE stage (rules.yaml `stage: closure`: the kinship layers) are
-   forward-chained once over the view, before the question is asked; what they derive is loaded beside the statements,
+   forward-chained once over the view, before the question is asked; what they derive is loaded beside the statements
+   (the atoms those rules can conclude, and nothing else that run returns — a rule of the text fires there too, and
+   its conclusion is left for the asking engine to derive: ``tmpl.answers.derived_statements``),
    and the question is asked with the other rules only — a closure rule left beside its own conclusions would count them
    twice. Why: as the source states it — recursive — the engine answers none of the kinship questions, backward or
    forward. The closure is acyclic by construction (each layer reads only the layers below it): forward chaining

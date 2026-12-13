@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(HERE, os.pardir))
 sys.path.insert(0, HERE)
 
 from tmpl import answers as A, blocks as B, catalog as CAT, emit as E, lower as L, query as Q, suite as S, validate as V  # noqa: E402
-from test_query_engine import CASES, KIN_STORIES  # noqa: E402
+from test_query_engine import CASES, DENIED_STORIES, KIN_STORIES  # noqa: E402
 
 CATALOG = CAT.load()
 
@@ -44,6 +44,12 @@ class TheEngineCases(unittest.TestCase):
                 self.assertEqual(L.question(asked)["queries"], case["queries"])
                 self.assertEqual([a["var"] for a in asked["asked"]], case["asked"])
                 self.assertEqual(asked["findings"], [])
+
+    def test_the_texts_with_a_rule_over_a_denial_are_what_the_program_writes(self):
+        for sentences, statements, _query in DENIED_STORIES:
+            with self.subTest(text=sentences[0][0]):
+                records = B.block_records(context(sentences), CATALOG)
+                self.assertEqual([s for r in records for s in r["statements"]], statements)
 
     def test_the_kinship_cases_are_what_the_program_writes(self):
         for sentences, statements, questions in KIN_STORIES:
@@ -430,8 +436,8 @@ class WhatTheClosureStageLoads(unittest.TestCase):
     def test_a_derived_compound_is_no_fact_of_its_own(self):
         """For a stored denial the forward chainer returns the clause's parts singly and every ordered sub-list of
         them as an And and as an Or. None of the compounds is loaded into the engine that answers (sixty Or
-        statements over four atoms kept a question from returning); a single part is, at its truth value, and so is
-        what a closure rule concluded; an atom the text states stays as stored."""
+        statements over four atoms kept a question from returning), whatever the stage concludes; with no stage
+        named a single atom is, at its truth value; an atom the text states stays as stored."""
         ctx, proof = "(kb1 MAIN Nil)", "(node (conjunction (fact-source (ev-set 2) s1_not)))"
         lines = [f"((And (Past sk_laugh_1) (laugh sk_laugh_1)) {ctx} {proof} (STV 0.14 0.0016))",
                  f"((Or (laugh sk_laugh_1) (Agent sk_laugh_1 sk_yusra_1) (Past sk_laugh_1)) {ctx} {proof} (STV 0.86 0.002))",
@@ -442,6 +448,47 @@ class WhatTheClosureStageLoads(unittest.TestCase):
         self.assertEqual(A.derived_statements(lines, {'(Name sk_yusra_1 "Yusra")'}),
                          ["(: derived_1 (Agent sk_laugh_1 sk_yusra_1) (STV 0.43 0.0014))",
                           "(: derived_2 (KinWord brother sk_brother_1 sk_ottoline_1) (STV 1.0 0.95))"])
+        self.assertEqual(A.derived_statements(lines, {'(Name sk_yusra_1 "Yusra")'}, {"KinWord", "And", "Or"}),
+                         ["(: derived_1 (KinWord brother sk_brother_1 sk_ottoline_1) (STV 1.0 0.95))"])
+
+    def test_only_what_the_stages_rules_conclude_is_handed_on(self):
+        """The forward run also returns what a rule of the text concludes — at full confidence, or for a denied
+        conclusion each of its parts at almost none — and each part of a stated denial: no conclusion of the closure
+        stage, so none is loaded. A class the stage concludes (a gender) is — the engine prints ``(Member x c)`` as
+        ``(c x)`` — unless the text states it."""
+        ctx = "(kb1 MAIN Nil)"
+        lines = [f"((Past sk_sing_2) {ctx} (proof-ref 3) (STV 0.428572459271872 0.0014089416463714823))",
+                 f"((sing sk_sing_2) {ctx} (proof-ref 1) (STV 0.428572459271872 0.0014089416463714823))",
+                 f"((Agent sk_sing_2 sk_yusra_1) {ctx} (proof-ref 2) (STV 0.428572459271872 0.0014089416463714823))",
+                 f"((leave (sk_leave sk_sing_2)) {ctx} (proof-ref 145) (STV 0.33340135606961246 0.0021208622682628384))",
+                 f"((Agent (sk_leave sk_sing_3) sk_lamine_1) {ctx} (proof-ref 150) (STV 0.9998171073417094 0.9603855231738196))",
+                 f"((Kin 0 child sk_ines_1 sk_corvin_1) {ctx} (proof-ref 9) (STV 1.0 0.94))",
+                 f"((female sk_ines_1) {ctx} (proof-ref 12) (STV 1.0 0.93))",
+                 f"((male sk_corvin_1) {ctx} (factored-revision (proof-ref 4) (proof-ref 5)) (STV 1.0 0.99))"]
+        stored = {"(Member sk_corvin_1 male)"}
+        self.assertEqual(A.derived_statements(lines, stored, {"Kin", "KinWord", "female", "male"}),
+                         ["(: derived_1 (Kin 0 child sk_ines_1 sk_corvin_1) (STV 1.0 0.94))",
+                          "(: derived_2 (female sk_ines_1) (STV 1.0 0.93))"])
+        self.assertEqual(len(A.derived_statements(lines, stored)), 7)            # no stage named: every atom not stored
+        self.assertEqual(A.derived_statements(lines, stored, set()), [])         # a stage that concludes nothing
+
+    def test_what_a_stage_can_conclude(self):
+        """The heads of a stage's conclusions, a class atom by its class: the class the rule names, or each class the
+        stage's own facts give the rule's variable; a class that only the text decides leaves every atom possible."""
+        ct = "(CTV (STV 1.0 0.99) (STV 0.0 0.001))"
+        facts = ["(: f1 (KinGender daughter female) (STV 1.0 0.99))", "(: f2 (KinGender son male) (STV 1.0 0.99))",
+                 "(: f3 (KinGeneral daughter child) (STV 1.0 0.99))"]
+        rules = [f"(: kin_gender (Implication (And (KinGender $w $g) (KinWord $w $x $y)) (Member $x $g)) {ct})",
+                 f"(: kin_stated (Implication (And (KinGeneral $w $n) (KinWord $w $x $y)) (Kin 0 $n $x $y)) {ct})"]
+        self.assertEqual(A.concluded_atoms(rules, facts), {"female", "male", "Kin"})
+        self.assertEqual(A.concluded_atoms(rules[:1], facts[:1]), {"female"})
+        named = [f"(: r (Implication (P $x $y) (And (Member $x q) (Not (Past (R $x))))) {ct})"]
+        self.assertEqual(A.concluded_atoms(named), {"q", "R"})                   # a class the rule names; a denial, a tense looked through
+        of_the_text = [f"(: r (Implication (And (Member $s $w) (P $s $x)) (Member $x $w)) {ct})"]
+        self.assertIsNone(A.concluded_atoms(of_the_text, facts))                 # the class is the text's: any atom may be one
+        two_way = ["(: r (BiImplication (P $x $y) (And (Q $y $x) (Member $y s))) (CTV (STV 1.0 0.99) (STV 0.0 1.0)))"]
+        self.assertEqual(A.concluded_atoms(two_way), {"P", "Q", "s"})            # a two-way rule: both sides
+        self.assertEqual(A.concluded_atoms([]), set())
 
 
 if __name__ == "__main__":
