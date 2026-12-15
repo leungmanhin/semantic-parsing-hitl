@@ -11,7 +11,7 @@
              the key dials are those of the run's lift)
 
     paraphrase --run NAME [--step align|engine1|classify|engine2|admit|engine3|engine4|engine5|evaluate|all]
-             [--parsed FILE …] [--engine-python PY] [--workers 4] [--beam 64] [--steps 400] [--min-sole-families 2]
+             [--parsed FILE …] [--engine-python PY] [--workers 4] [--chunk N] [--beam 64] [--steps 400] [--min-sole-families 2]
              [--limit N]
              → fusenf/runs/NAME/paraphrase/ (pairs, sentences, each engine round's jobs and results, candidates.jsonl
                = the two-way rewrites, one_way.jsonl = the one-way findings), fusenf/runs/NAME/paraphrase.md,
@@ -147,6 +147,8 @@ def main(argv=None) -> int:
     r.add_argument("--parsed", nargs="+", default=None, help="parsed files (default: the inputs of the run's lift)")
     r.add_argument("--engine-python", default=os.environ.get("PETTACHAINER_PYTHON"), help="the chainer environment's python")
     r.add_argument("--workers", type=int, default=4)
+    r.add_argument("--chunk", type=int, default=None,
+                   help="the jobs one engine worker process runs before the next starts (default: the runner's, fusenf.mine.chainer)")
     r.add_argument("--beam", type=int, default=None, help="the alignment search's width (default 64)")
     r.add_argument("--steps", type=int, default=None, help="the engine's steps per query (default 400)")
     r.add_argument("--min-sole-families", type=int, default=None,

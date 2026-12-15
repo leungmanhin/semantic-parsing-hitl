@@ -23,6 +23,7 @@ looser standard than equivalence (MRPC: "at a high level, mean the same thing") 
     (engine) round 3, and the measurement rounds 4 and 5 where they apply
     python -m fusenf.mine paraphrase --run NAME --step evaluate   (the evaluation, the summary)
     python -m fusenf.mine paraphrase --run NAME --step all --engine-python <the chainer env's python>
+    (``--workers``, ``--chunk``: the engine rounds' worker processes and the jobs each one runs)
 
 THE STEPS
   1. ALIGN every pair (``fusenf.mine.align``): the correspondence of the two sentences' individuals, the core, the
@@ -40,7 +41,9 @@ THE STEPS
      rule per position it was seen at, a SUBSTITUTION with its rule; drops, flips and band differences propose
      nothing. A rewrite and its reverse are one TWO-WAY UNIT (kid ↔ child): the candidate proper.
   4. ROUND 2 — every mining direction that FAILS is asked again with its own residual's rewrites as rules: does it
-     hold UNDER its residual?
+     hold UNDER its residual? A rule is written once, in the emitter's notation, and the engine's runner puts it into
+     the engine's spelling for each job (``fusenf.mine.chainer.handed_on``): a rewrite at a position inside a narrowed
+     class — "little" whatever the noun — reaches the engine as its instances for the classes the job names.
   5. ADMIT (``admission``). THE BASELINE, on the yes / no label alone: a mining pair BECOMES EQUIVALENT under a unit
      when both its directions hold (in round 1, or under the residual) and the rewrites used are that unit's alone.
      Such a pair labelled yes SUPPORTS the unit (a loose yes is recorded apart and not counted); labelled no it is a
@@ -349,15 +352,16 @@ def step_align(run: str, parsed: list[str], params: dict, limit: int | None = No
     used = sorted({pr["x"] for pr in out_pairs} | {pr["y"] for pr in out_pairs})
     _write_jsonl(os.path.join(out, "sentences.jsonl"),
                  ({"id": s, "text": sides[s].text, "statements": sides[s].statements, "canon": sides[s].canon} for s in used))
-    # The background names its engine, upstream PeTTaChainer master (fusenf.mine.chainer). NOT YET MEASURED THERE: the
-    # stored run of this pipeline (fusenf/runs/first) was computed on the engine line this repository ran before, and
-    # the verdicts and their thresholds have to be read again once the rounds have run on this engine. Two things are
-    # known from samples of the stored jobs (2026-12-04). Round 1 answers as before but for a negated conjunction,
-    # which that engine does derive from its conjuncts (pair_verdict). ROUNDS 2 TO 5 ARE NOT READY: that engine
-    # refuses a candidate rule over a narrowed class with a variable inside — (Member $v1 (Narrow $k1 (Member
-    # little))): a Member class must be a symbol there — 15 of 54 rules in the sample; such a rule has to be written
-    # for it through the class's definitions first (as tmpl.lower_pettachainer.query asks such a class). A refused
-    # rule is reported, never hidden: each result's `refused`, and the admit step's `refused_rules`.
+    # The background names its engine, upstream PeTTaChainer master (fusenf.mine.chainer). The stored run of this
+    # pipeline (fusenf/runs/first) was computed on the engine line this repository ran before. MEASURED ON THIS ENGINE
+    # SO FAR (2026-12-15, over the same stored parses): round 1 gives that run's pair verdict in 8,382 of 8,389 pairs
+    # — what moves is a negated conjunction, which this engine derives from its conjuncts (pair_verdict) —, and a
+    # sample of 450 round-2 jobs gives its polarity in 1,467 of 1,472 questions. That engine refuses a candidate rule
+    # over a narrowed class with a variable inside — (Member $v1 (Narrow $k1 (Member little))): a Member class must
+    # be a symbol there, 666 of the 3,296 round-2 rules — so such a rule reaches it as its instances in each job
+    # (fusenf.mine.chainer.handed_on). ROUNDS 2 TO 5 HAVE NOT RUN WHOLE THERE YET: the verdicts and their thresholds
+    # are to be read again once they have. A rule that is refused, by the engine or where it is handed on, is
+    # reported, never hidden: each result's `refused`, and the admit step's `refused_rules`.
     sets = R.rule_sets()
     background = {"target": sets["target"], "statements": sets["facts"] + sets["query"]}
     with open(os.path.join(out, "background.json"), "w", encoding="utf-8") as fh:
@@ -438,9 +442,10 @@ def pair_verdict(d: dict, core_atoms: int, exact: int, flip: bool = False) -> st
     """The pair's verdict from its two directions; ``flip``: the aligned core flips polarity (``align.core_flip``), the
     second criterion of a contradiction beside the chainer's — on the engine line this repository ran before, a
     negated conjunction was never derived from its conjuncts, so "not watching" / "watching" reached the chainer as two
-    directions that fail. Upstream master DOES answer a negated conjunction from its stated conjuncts (a sample of
-    2026-12-04: (0.0 0.96) where all four hold), so there the chainer's own criterion may reach such a pair as well: to
-    be read again once the rounds have run on that engine."""
+    directions that fail. Upstream master DOES answer a negated conjunction from its stated conjuncts ((0.0 0.96) where
+    all four hold), so there the chainer's own criterion reaches such a pair as well: in round 1 over the stored
+    parses (2026-12-15) it finds 334 of the 336 pairs whose core flips, and the flip alone decides two — one with a
+    statement that engine refuses, one whose two quantity phrases differ."""
     a, b = d["x>y"]["verdict"], d["y>x"]["verdict"]
     if "contradicts" in (a, b) or flip:
         return "contradiction"
@@ -782,11 +787,16 @@ def step_admit(run: str, params: dict) -> dict:
     units = adm["units"]
     CD.write([_unit_record(run, units[uid], adm, cands, pairs, params) for uid in units], os.path.join(out, "candidates.jsonl"))
     CD.write([_one_way_record(run, cands[cid], adm, cands, pairs, params) for cid in adm["one_way"]], os.path.join(out, "one_way.jsonl"))
-    refused = {x["statement"] for r in _jsonl(r2) for x in r.get("refused") or []} if os.path.exists(r2) else set()
+    # what round 2 refused: a statement as it was loaded, or — a rule handed on as its instances — the rule itself
+    why: dict = {}
+    for r in _jsonl(r2) if os.path.exists(r2) else []:
+        for x in r.get("refused") or []:
+            why.setdefault(x.get("rule") or x["statement"], x.get("error") or "")
+    refused = {r for c in cands.values() for r in c["rules"]} & set(why)     # (a sentence's own statement is no candidate rule)
 
     def rules_of(cids) -> list:
-        return [r for cid in cids for r in cands[cid]["rules"] if r not in refused]     # (each was loaded with the
-    #                                                              engine's check in round 2: a refused one stays out)
+        return [r for cid in cids for r in cands[cid]["rules"] if r not in refused]     # (a rule refused in round 2,
+    #                         by the engine or where it is handed on, stays out; each round loads its rules checked again)
     admitted = [uid for uid in units if adm["status"][uid] == "admitted"]
     side = [uid for uid in units if adm["side_status"][uid] == "admitted"]
     sets = {"after": rules_of(m for uid in admitted for m in units[uid]["members"]),
@@ -810,7 +820,7 @@ def step_admit(run: str, params: dict) -> dict:
         bg = os.path.join(out, f"round{rnd}.background.json")  # background file is the sign
         if sets[view]:
             with open(bg, "w", encoding="utf-8") as fh:
-                json.dump({**background, "statements": background["statements"] + sets[view]}, fh, ensure_ascii=False, indent=0)
+                json.dump({**background, "rules": sets[view]}, fh, ensure_ascii=False, indent=0)   # (handed on in every job)
         else:
             for stale in (bg, os.path.join(out, f"round{rnd}.results.jsonl")):
                 if os.path.exists(stale):
@@ -818,13 +828,15 @@ def step_admit(run: str, params: dict) -> dict:
     with open(os.path.join(out, "admitted.json"), "w", encoding="utf-8") as fh:
         json.dump({"admitted": admitted, "rules": sets["after"], "one_way": adm["one_way"], "one_way_rules": rules_of(adm["one_way"]),
                    "side": {"loose_yes_counted": {"admitted": side, "rules": rules_of(m for uid in side for m in units[uid]["members"])}},
+                   "refused_rules": [{"rule": r, "error": why[r]} for r in sorted(refused)],
                    "rounds": {view: bool(sets[view]) for view in ROUNDS}}, fh, ensure_ascii=False, indent=1)
     tally = collections.Counter((units[uid]["kind"], adm["status"][uid]) for uid in units)
     return {"units": len(units), "status": {f"{k}/{s}": n_ for (k, s), n_ in sorted(tally.items())}, "admitted": len(admitted),
             "rules": len(sets["after"]), "one_way": len(adm["one_way"]), "side_admitted": len(side), "round3_jobs": n,
             "rounds_to_ask": [rnd for view, rnd in ROUNDS.items() if sets[view]],
             "round2_directions": len(under), "round2_hold": sum(1 for v in under.values() if v[0]),
-            "refused_rules": len(refused)}                 # candidate rules the engine refused in round 2: not tested
+            "refused_rules": len(refused)}                 # candidate rules refused in round 2 (by the engine, or where the
+    #                                                        runner hands them on): never loaded, so not tested
 
 
 # ---------------------------------------------------------------------------------------------- step 7: evaluate
@@ -882,7 +894,8 @@ def step_evaluate(run: str, params: dict) -> dict:
     report["candidates"] = {"by_status": dict(collections.Counter(f"{c['pattern']['kind']}/{c['status']}" for c in cands)),
                             "admitted": [c["id"] for c in cands if c["status"] == "admitted"],
                             "one_way": [c["id"] for c in one_way],
-                            "side": {"loose_yes_counted": [c["id"] for c in cands if c["side"]["loose_yes_counted"] == "admitted"]}}
+                            "side": {"loose_yes_counted": [c["id"] for c in cands if c["side"]["loose_yes_counted"] == "admitted"]},
+                            "refused_rules": adm.get("refused_rules") or []}
     # what each view changed on the evaluation share: every direction whose verdict moved, with the rules its proofs
     # used and its label (a direction labelled neutral or contradiction that comes to hold breaks do-no-harm)
     names = {}
@@ -903,7 +916,7 @@ def step_evaluate(run: str, params: dict) -> dict:
                 used = set()
                 for q in p["queries"][dr]:
                     for line in answers[view].get("r3:" + q["id"]) or []:
-                        used |= {names[t] for t in ANS._TOKEN.findall(line) if t in names}
+                        used |= {names[n] for n in map(CH.rule_name, ANS._TOKEN.findall(line)) if n in names}   # (an instance: its rule)
                 changes.append({"pair": p["pair"], "dataset": p["dataset"], "dir": dr, "label": label_of(p, dr), "before": before, "after": now,
                                 "texts": p["texts"], "rules": sorted(used)})
         report["changes"][view] = {"directions": len(changes), "by_label": dict(collections.Counter(f"{c['label']} / {c['after']}" for c in changes)),
@@ -1034,6 +1047,14 @@ def summary_md(run: str, report: dict, pairs: list[dict], verdicts: dict, cands:
             L.append(f"| {c['id']} | `{what(c)}` | {c['support']['sole']['families']} | {c['support']['loose']['families']} | "
                      f"{b['n_violations']} | {b['n_directional']} | {b['n_contacts']} | {example(c)} |")
         L += [""]
+    refused = report["candidates"].get("refused_rules") or []
+    if refused:
+        L += [f"### rules never tested: refused in round 2 ({len(refused)})", "",
+              "A candidate rule that the engine refused, or that the runner could not write for it (`fusenf.mine.chainer`: a class"
+              " that no symbol can name), was never loaded: round 2 says nothing about it, and it stays out of the later rounds.", "",
+              "| rule | why |", "|---|---|"] + [f"| `{_cell(r['rule'], 400)}` | {_cell(r['error'])} |" for r in refused[:20]] + [""]
+        if len(refused) > 20:
+            L += ["(the first 20; all of them in `paraphrase/admitted.json`, `refused_rules`)", ""]
     L += ["## One-way findings (labels with a direction only; not admitted, not loaded as rules)", "",
           f"A rewrite in ONE direction that alone carries directions labelled entailing in {need} families or more, with no direction"
           " the label denies, and whose two-way rewrite is no admitted equivalence. It says what follows, not what is the same:"
@@ -1072,9 +1093,10 @@ def summary_md(run: str, report: dict, pairs: list[dict], verdicts: dict, cands:
 
 # ------------------------------------------------------------------------------------------------- driver
 
-def engine(run: str, rnd: int, python: str, workers: int, steps: int) -> int:
+def engine(run: str, rnd: int, python: str, workers: int, steps: int, chunk: int | None = None) -> int:
     """One engine round. Rounds 1 and 2 ask their own jobs over the background; rounds 3, 4 and 5 ask the evaluation's
-    jobs (round 3's file), each over its own background — written by the admit step only when the round applies."""
+    jobs (round 3's file), each over its own background — written by the admit step only when the round applies.
+    ``chunk``: the jobs one worker process runs (the runner's own number when None)."""
     out = _out(run)
     jobs = os.path.join(out, f"round{min(rnd, 3)}.jobs.jsonl")
     bg = os.path.join(out, f"round{rnd}.background.json" if rnd >= 3 else "background.json")
@@ -1087,7 +1109,7 @@ def engine(run: str, rnd: int, python: str, workers: int, steps: int) -> int:
     env = dict(os.environ)
     env["PYTHONPATH"] = REPO + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     cmd = [python, "-m", "fusenf.mine.chainer", "run", jobs, os.path.join(out, f"round{rnd}.results.jsonl"),
-           "--background", bg, "--workers", str(workers), "--steps", str(steps)]
+           "--background", bg, "--workers", str(workers), "--steps", str(steps)] + (["--chunk", str(chunk)] if chunk else [])
     print("engine:", " ".join(os.path.relpath(c, os.getcwd()) if os.path.isabs(c) and c.startswith(REPO) else c for c in cmd), flush=True)
     return subprocess.call(cmd, env=env)
 
@@ -1108,7 +1130,7 @@ def main(args) -> int:
             if not args.engine_python:
                 print(f"the engine step {st[-1]} needs --engine-python (the chainer environment's python)", file=sys.stderr)
                 return 2
-            rc = engine(args.run, int(st[-1]), args.engine_python, args.workers, params["steps"])
+            rc = engine(args.run, int(st[-1]), args.engine_python, args.workers, params["steps"], args.chunk)
             if rc:
                 return rc
             continue

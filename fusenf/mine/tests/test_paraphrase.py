@@ -467,14 +467,14 @@ class RunTests(unittest.TestCase):
             with open(os.path.join(self.out, name), "w", encoding="utf-8") as fh:
                 json.dump(obj, fh)
 
-    def answer(self, rnd: int, holding: set):
+    def answer(self, rnd: int, holding: set, proof: str = "p"):
         """The round's results as the runner writes them: each job's fingerprint, and a proof for the questions of
         ``holding`` (pair, direction)."""
         background = PA._json(os.path.join(self.out, f"round{rnd}.background.json"))
         bg = CH.background_fingerprint(background)
         rows = []
         for job in PA._jsonl(os.path.join(self.out, "round3.jobs.jsonl")):
-            res = {q["id"]: (["(: p (Member a b) (STV 1.0 0.98))"] if tuple(q["id"][3:].split("|")[:2]) in holding else []) for q in job["queries"]}
+            res = {q["id"]: ([f"(: {proof} (Member a b) (STV 1.0 0.98))"] if tuple(q["id"][3:].split("|")[:2]) in holding else []) for q in job["queries"]}
             rows.append({"id": job["id"], "job": CH.fingerprint(job, bg, PARAMS["steps"]), "results": res, "refused": []})
         PA._write_jsonl(os.path.join(self.out, f"round{rnd}.results.jsonl"), rows)
 
@@ -494,7 +494,9 @@ class RunTests(unittest.TestCase):
         adm = PA._json(os.path.join(self.out, "admitted.json"))
         self.assertEqual((len(adm["rules"]), len(adm["one_way_rules"]), len(adm["side"]["loose_yes_counted"]["rules"])), (2, 1, 4))
         rounds = {rnd: PA._json(os.path.join(self.out, f"round{rnd}.background.json")) for rnd in (3, 4, 5)}
-        self.assertEqual({rnd: len(bg["statements"]) for rnd, bg in rounds.items()}, {3: 3, 4: 4, 5: 5})   # the background + each view's rules
+        self.assertEqual({rnd: (len(bg["statements"]), len(bg["rules"])) for rnd, bg in rounds.items()},
+                         {3: (1, 2), 4: (1, 3), 5: (1, 4)})         # the background's statements, and beside them each view's rules
+        self.assertEqual(rounds[3]["rules"], adm["rules"])          # as written: the runner hands them on in every job
         self.assertEqual({bg["target"] for bg in rounds.values()}, {"pettachainer-master"})                 # each names its engine
         with open(os.path.join(self.out, "background.json"), "w", encoding="utf-8") as fh:                  # a run folder written before:
             json.dump(["(: bg (Member a b) (STV 1.0 0.99))"], fh)                                           # the retired line's form
@@ -508,12 +510,39 @@ class RunTests(unittest.TestCase):
         PA.step_admit("t", {**PARAMS, "loose_yes": []})                         # nothing loose: the side view is the main one
         self.assertFalse(os.path.exists(os.path.join(self.out, "round5.background.json")))
 
+    def test_a_rule_refused_in_round_2_stays_out_of_the_later_rounds(self):
+        """Refused by the engine as it is written, or through one of the instances it was handed on as (the result
+        names the rule then); a statement of a sentence that the engine refused is no candidate rule."""
+        path = os.path.join(self.out, "round2.results.jsonl")
+        rows = PA._jsonl(path)
+        kid_child, child_kid = _world()[C[1]]["rules"][0], _world()[C[2]]["rules"][0]
+        rows[0]["refused"] = [{"statement": "(: p54_0001__i1 (Implication (Member $v1 kid__member_tall) (Member $v1 child__member_tall)) "
+                                            "(CTV (STV 1.0 0.99) (STV 0.0 0.001)))", "rule": kid_child, "error": "member_class"},
+                              {"statement": "(: f (Between a_x b) (STV 1.0 0.99))", "error": "predicate_arity"}]
+        PA._write_jsonl(path, rows)
+        info = PA.step_admit("t", PARAMS)
+        self.assertEqual((info["admitted"], info["refused_rules"], info["rules"]), (1, 1, 1))
+        self.assertEqual(PA._json(os.path.join(self.out, "round3.background.json"))["rules"], [child_kid])
+        self.assertEqual(PA._json(os.path.join(self.out, "admitted.json"))["refused_rules"], [{"rule": kid_child, "error": "member_class"}])
+        for rnd in (3, 4, 5):
+            self.answer(rnd, set())
+        PA.step_evaluate("t", PARAMS)                                           # the page says which rules were never tested
+        with open(os.path.join(self.tmp.name, "t", "paraphrase.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("### rules never tested: refused in round 2 (1)", text)
+        self.assertIn("| member_class |", text)
+        rows[0]["refused"] = [{"statement": child_kid, "error": "refused as it is written"}]
+        PA._write_jsonl(path, rows)
+        self.assertEqual(PA._json(os.path.join(self.out, "admitted.json"))["rules"], [child_kid])
+        PA.step_admit("t", PARAMS)
+        self.assertEqual(PA._json(os.path.join(self.out, "admitted.json"))["rules"], [kid_child])
+
     def test_the_evaluation_reads_each_view_from_its_own_round(self):
         PA.step_admit("t", PARAMS)
         with self.assertRaises(RuntimeError):                                   # no round asked yet: no numbers
             PA.step_evaluate("t", PARAMS)
         kid = {("x", "x>y"), ("x", "y>x")}
-        self.answer(3, kid)
+        self.answer(3, kid, "(by p54_0001__i2 x1_member_2)")                    # a proof through an instance of kid → child
         self.answer(4, kid | {("y", "x>y")})
         self.answer(5, kid | {("z", "x>y"), ("z", "y>x")})
         scores = PA.step_evaluate("t", PARAMS)["sick/evaluate"]
@@ -522,12 +551,15 @@ class RunTests(unittest.TestCase):
         self.assertEqual(scores["after"]["equivalence_recall"], 0.5)            # x of the two yes pairs x and z
         report = PA._json(os.path.join(self.tmp.name, "t", "paraphrase.report.json"))
         self.assertEqual({v: c["directions"] for v, c in report["changes"].items()}, {"after": 2, "with_one_way": 3, "loose_yes": 4})
+        self.assertEqual({v: c["by_rule"] for v, c in report["changes"].items()},       # an instance is its rule's
+                         {"after": {"kid → child": 2}, "with_one_way": {}, "loose_yes": {}})
         self.assertEqual(report["candidates"]["one_way"], [C[3]])
         with open(os.path.join(self.tmp.name, "t", "paraphrase.md"), encoding="utf-8") as fh:
             text = fh.read()
         for line in ("## The candidates: two-way rewrites", "## One-way findings", "`dog → animal`", "## Side view: a loose yes counted as support",
                      "candidate → admitted"):
             self.assertIn(line, text)
+        self.assertNotIn("rules never tested", text)                            # no rule was refused
         PA.step_admit("t", {**PARAMS, "min_sole_families": 1})                  # the rules changed: the stored rounds are stale
         with self.assertRaises(RuntimeError):
             PA.step_evaluate("t", {**PARAMS, "min_sole_families": 1})
