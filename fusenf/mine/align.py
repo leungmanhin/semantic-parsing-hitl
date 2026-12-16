@@ -592,13 +592,17 @@ def _term(t, mapping: dict):
 MAX_SIDE = 4      # a substitution with more atoms on a side gets no rule: too specific to recur, costly to search
 
 
+def _made(t) -> bool:
+    """Is the term an individual that a candidate rule makes (``_rule_of``): its name alone, or over variables?"""
+    name = t[0] if isinstance(t, list) and t else t
+    return isinstance(name, str) and name.startswith("sk_p54_")
+
+
 def _compatible(a, b) -> bool:
-    """Can the two terms unify, a variable or a skolem term of a candidate rule matching anything?"""
+    """Can the two terms unify, a variable or an individual that a candidate rule makes matching anything?"""
     if isinstance(a, str) and (A.is_variable(a)) or isinstance(b, str) and A.is_variable(b):
         return True
-    if isinstance(a, list) and a and isinstance(a[0], str) and a[0].startswith("sk_p54_"):
-        return True
-    if isinstance(b, list) and b and isinstance(b[0], str) and b[0].startswith("sk_p54_"):
+    if _made(a) or _made(b):
         return True
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(_compatible(x, y) for x, y in zip(a, b))
@@ -614,10 +618,22 @@ def self_feeding(premise: list, consequent: list) -> bool:
 
 def _rule_of(lhs: list[tuple[dict, Side, dict]], rhs: list[tuple[dict, Side, dict]], salt: str) -> str | None:
     """An executable rule for a substitution: the left side's atoms as the premise, the right side's as the
-    consequent; the corresponding individuals and the left side's own as the rule's variables, the right side's own
-    as skolem terms of those (an individual only the consequent names is a new one). ``None`` unless every atom is a
-    sentence-level, asserted predication, each side holds at most ``MAX_SIDE`` atoms, and the rule cannot feed
-    itself (``self_feeding``)."""
+    consequent; the corresponding individuals and the left side's own as the rule's variables. An individual only the
+    consequent names is one the rule MAKES: its name over the variables that the consequent says something of it
+    with — those of the atoms that name it, and of the atoms that name a made individual sharing an atom with it (a
+    hat said of a clown the rule makes is that clown's). That is how far its "there is" reaches, so the rule states
+    what it would over every variable of the premise, with one individual where that made one for each binding of
+    the others. ``(Agent $v1 $v2) (Location $v1 $v3) (Member $v3 fence) → (Agent $v1 M) (Member M painter) (Patient
+    $v1 $v2)`` writes ``M`` as ``(sk_p54_… $v1)``: the painter of that painting, whoever ``$v2`` is. Written over
+    ``$v1 $v2 $v3``, the conclusion ``(Agent $v1 M)`` met the premise ``(Agent $v1 $v2)`` again and made a painter of
+    the painter, and of that one, without end; over ``$v1`` it concludes the same painter. Measured on the stored
+    parses, round 2 on upstream PeTTaChainer master (2026-12-15): 299 of the 3,300 rules are written differently, in
+    364 of the 4,222 jobs; the 14 questions that ended in the engine's memory error are answered, the one answer
+    that such an error had spoiled in the question asked after it is whole, and no other answer changes side. A
+    rule that says something of the made individual and of the variable it comes back as, together, still chains:
+    the chain is then what the rule states. A made individual whose atoms hold no variable is its bare name.
+    ``None`` unless every atom is a sentence-level, asserted predication, each side holds at most ``MAX_SIDE`` atoms,
+    and the rule cannot feed itself (``self_feeding``)."""
     if len(lhs) > MAX_SIDE or len(rhs) > MAX_SIDE:
         return None
     var: dict = {}
@@ -629,7 +645,6 @@ def _rule_of(lhs: list[tuple[dict, Side, dict]], rhs: list[tuple[dict, Side, dic
             n = node.get(s)
             if n is not None and n not in var:
                 var[n] = f"$v{len(var) + 1}"
-    left_vars = sorted(var.values(), key=lambda v: int(v[2:]))
     new: dict = {}
     for atom, side, node in rhs:
         ga = side.graph["atoms"][atom["i"]]
@@ -639,6 +654,17 @@ def _rule_of(lhs: list[tuple[dict, Side, dict]], rhs: list[tuple[dict, Side, dic
             n = node.get(s)
             if n is not None and n not in var and n not in new:
                 new[n] = f"sk_p54_{salt}_{len(new) + 1}"
+    together = {n: {n} for n in new}                               # the made individuals that share an atom, in a chain
+    said = []                                                      # (the made individuals an atom names, its variables)
+    for atom, side, node in rhs:
+        nodes = [node.get(s) for s in _symbols(side.graph["atoms"][atom["i"]]["args"])]
+        made = {n for n in nodes if n in new}
+        if made:
+            joined = set().union(*(together[n] for n in made))
+            for n in joined:
+                together[n] = joined
+            said.append((made, {var[n] for n in nodes if n in var}))
+    over = {n: sorted({v for made, vs in said if made & together[n] for v in vs}, key=lambda v: int(v[2:])) for n in new}
 
     def terms(group):
         out = []
@@ -650,7 +676,7 @@ def _rule_of(lhs: list[tuple[dict, Side, dict]], rhs: list[tuple[dict, Side, dic
                 if n in var:
                     m[s] = var[n]
                 elif n in new:
-                    m[s] = [new[n]] + left_vars if left_vars else new[n]
+                    m[s] = [new[n]] + over[n] if over[n] else new[n]
             out.append([ga["head"]] + _term(ga["args"], m))
         return out
     premise, consequent = terms(lhs), terms(rhs)

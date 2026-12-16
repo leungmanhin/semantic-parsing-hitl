@@ -1,0 +1,135 @@
+{
+ "params": {
+  "min_atoms": 2,
+  "max_atoms": 5,
+  "min_families": 3,
+  "support_role": "mine",
+  "max_variables": null,
+  "exclude_heads": [],
+  "max_embeddings": 200000,
+  "derived_rule_templates": [
+   "distribution"
+  ]
+ },
+ "key": {
+  "polarity": "three",
+  "tense": "evidence",
+  "habitual": "evidence",
+  "shape": "lexicalized"
+ },
+ "views": {
+  "lexicalized": {
+   "sentences": 6388,
+   "units": 8661,
+   "frequent_units": 938,
+   "levels": [
+    {
+     "size": 2,
+     "embeddings": 78861,
+     "patterns": 9820,
+     "frequent": 2085,
+     "embeddings_kept": 60982,
+     "largest_sentence": 294,
+     "capped_sentences": []
+    },
+    {
+     "size": 3,
+     "embeddings": 129307,
+     "patterns": 29614,
+     "frequent": 3418,
+     "embeddings_kept": 71558,
+     "largest_sentence": 1822,
+     "capped_sentences": []
+    },
+    {
+     "size": 4,
+     "embeddings": 184188,
+     "patterns": 52848,
+     "frequent": 4097,
+     "embeddings_kept": 69730,
+     "largest_sentence": 4994,
+     "capped_sentences": []
+    },
+    {
+     "size": 5,
+     "embeddings": 194170,
+     "patterns": 57975,
+     "frequent": 3755,
+     "embeddings_kept": 57804,
+     "largest_sentence": 6404,
+     "capped_sentences": []
+    }
+   ]
+  },
+  "shape": {
+   "sentences": 6388,
+   "units": 1947,
+   "frequent_units": 464,
+   "levels": [
+    {
+     "size": 2,
+     "embeddings": 145118,
+     "patterns": 8255,
+     "frequent": 2477,
+     "embeddings_kept": 131999,
+     "largest_sentence": 622,
+     "capped_sentences": []
+    },
+    {
+     "size": 3,
+     "embeddings": 343581,
+     "patterns": 52995,
+     "frequent": 7506,
+     "embeddings_kept": 243751,
+     "largest_sentence": 5119,
+     "capped_sentences": []
+    },
+    {
+     "size": 4,
+     "embeddings": 734446,
+     "patterns": 169582,
+     "frequent": 15760,
+     "embeddings_kept": 386031,
+     "largest_sentence": 23659,
+     "capped_sentences": []
+    },
+    {
+     "size": 5,
+     "embeddings": 1336953,
+     "patterns": 363361,
+     "frequent": 25644,
+     "embeddings_kept": 537236,
+     "largest_sentence": 66265,
+     "capped_sentences": []
+    }
+   ]
+  }
+ },
+ "seconds": {
+  "lexicalized": 31.5,
+  "shape": 174.7,
+  "tests": 179.8,
+  "renamed_corpus": 244.6,
+  "total": 634.3
+ },
+ "tests": "full",
+ "corpus": {
+  "sentences": 6388,
+  "families": {
+   "evaluate": 586,
+   "mine": 760
+  }
+ },
+ "renamed_corpus": {
+  "lexicalized": {
+   "patterns": 13355,
+   "identical": true,
+   "differing": 0
+  },
+  "shape": {
+   "patterns": 51387,
+   "identical": true,
+   "differing": 0
+  }
+ }
+}

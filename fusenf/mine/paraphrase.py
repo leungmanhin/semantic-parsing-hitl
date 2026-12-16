@@ -352,16 +352,16 @@ def step_align(run: str, parsed: list[str], params: dict, limit: int | None = No
     used = sorted({pr["x"] for pr in out_pairs} | {pr["y"] for pr in out_pairs})
     _write_jsonl(os.path.join(out, "sentences.jsonl"),
                  ({"id": s, "text": sides[s].text, "statements": sides[s].statements, "canon": sides[s].canon} for s in used))
-    # The background names its engine, upstream PeTTaChainer master (fusenf.mine.chainer). The stored run of this
-    # pipeline (fusenf/runs/first) was computed on the engine line this repository ran before. MEASURED ON THIS ENGINE
-    # SO FAR (2026-12-15, over the same stored parses): round 1 gives that run's pair verdict in 8,382 of 8,389 pairs
-    # — what moves is a negated conjunction, which this engine derives from its conjuncts (pair_verdict) —, and a
-    # sample of 450 round-2 jobs gives its polarity in 1,467 of 1,472 questions. That engine refuses a candidate rule
-    # over a narrowed class with a variable inside — (Member $v1 (Narrow $k1 (Member little))): a Member class must
-    # be a symbol there, 666 of the 3,296 round-2 rules — so such a rule reaches it as its instances in each job
-    # (fusenf.mine.chainer.handed_on). ROUNDS 2 TO 5 HAVE NOT RUN WHOLE THERE YET: the verdicts and their thresholds
-    # are to be read again once they have. A rule that is refused, by the engine or where it is handed on, is
-    # reported, never hidden: each result's `refused`, and the admit step's `refused_rules`.
+    # The background names its engine, upstream PeTTaChainer master (fusenf.mine.chainer). The first stored run of
+    # this pipeline (fusenf/runs/first) was computed on the engine line this repository ran before. MEASURED ON THIS
+    # ENGINE (fusenf/runs/second, 2026-12-15 and 16, over the same stored parses): round 1 gives that run's pair
+    # verdict in 8,382 of 8,389 pairs — what moves is a negated conjunction, which this engine derives from its
+    # conjuncts (pair_verdict) —, round 2 its polarity in 12,752 of 12,780 questions; with the same thresholds the
+    # same rewrites are admitted, and the later rounds change the same directions on the evaluation share. That
+    # engine refuses a candidate rule over a narrowed class with a variable inside — (Member $v1 (Narrow $k1 (Member
+    # little))): a Member class must be a symbol there, 666 of the 3,296 round-2 rules — so such a rule reaches it as
+    # its instances in each job (fusenf.mine.chainer.handed_on). A rule that is refused, by the engine or where it is
+    # handed on, is reported, never hidden: each result's `refused`, and the admit step's `refused_rules`.
     sets = R.rule_sets()
     background = {"target": sets["target"], "statements": sets["facts"] + sets["query"]}
     with open(os.path.join(out, "background.json"), "w", encoding="utf-8") as fh:

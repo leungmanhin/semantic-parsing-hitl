@@ -1,12 +1,14 @@
 """§5.4 on our side: the pair aligner (typed correspondences, the guards, the core, the residual edits and their rules),
 the questions a direction asks of the other sentence's space, the reading of the engine's answers, the admission of
 two-way rewrites on the pairs' yes / no label (with what the labels of a direction add), and the admit and evaluate
-steps on a small run. No engine here. Run from the repo root: ``python -m unittest discover -s fusenf/mine/tests``."""
+steps on a small run. No engine here but in the last class, which runs where upstream PeTTaChainer master is installed.
+Run from the repo root: ``python -m unittest discover -s fusenf/mine/tests``."""
 from __future__ import annotations
 
 import collections
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -58,6 +60,17 @@ TOFU = side("A woman cut tofu.", [W("x1", "woman"), V("v1", "cut", "@x1", patien
 NOT_TOFU = side("A woman did not cut tofu.", [W("x1", "woman"), V("v1", "cut", "@x1", patient="tofu"),
                                              {"t": "negation", "id": "s1", "over": ["@v1"]}], "m")
 AN_ONION = side("A woman cut an onion.", [W("x1", "woman"), W("x2", "onion"), V("v1", "cut", "@x1", patient="@x2")], "n")
+AT_CLOWN = side("A man laughed at a clown.", [W("x1", "man"), W("x2", "clown"), V("v1", "laugh", "@x1", patient="@x2")], "o")
+CLOWN_HAT = side("A man laughed at a clown with a hat.", [W("x1", "man"), W("x2", "clown"), W("x3", "hat"), V("v1", "laugh", "@x1", patient="@x2"),
+                                                           {"t": "postmodifier", "id": "a1", "noun": "@x2", "head": "With", "object": "@x3"}], "p")
+BY_FENCE = side("A girl painted by a fence.", [W("x1", "girl"), W("x2", "fence"), V("v1", "paint", "@x1"),
+                                                {"t": "location", "id": "l1", "event": "@v1", "place": "@x2", "head": "Location", "preposition": "by"}], "q")
+PAINTED_GIRL = side("A painter painted a girl.", [W("x1", "painter"), W("x2", "girl"), V("v1", "paint", "@x1", patient="@x2")], "r")
+
+
+def made(rule: str) -> list[str]:
+    """The individuals a rule makes, as it writes them (each once, in the order of their names)."""
+    return sorted(set(re.findall(r"\(sk_p54_\w+(?: \$v\d+)*\)|(?<=[ (])sk_p54_\w+(?=[ )])", rule)))
 
 
 class AlignTests(unittest.TestCase):
@@ -111,6 +124,45 @@ class AlignTests(unittest.TestCase):
         self.assertTrue(sub["executable"])
         self.assertIn("(Implication (With $v1 $v2) (And", sub["rule"])  # the wearing is a new event: a skolem term
         self.assertIn("(sk_p54_", sub["rule"])
+        self.assertRegex(made(sub["rule"])[0], r"^\(sk_p54_\w+_1 \$v1 \$v2\)$")   # worn by $v1, the hat $v2: over both
+
+    def test_an_individual_the_rule_makes_is_named_by_the_variables_of_its_own_atoms(self):
+        """The park is the left side's own and the clown the right side's: the rule makes a clown for the laughing
+        ``$v1``, whatever the park ``$v2`` is — and the other way round a park for the laughing, whoever the clown."""
+        sub = aligned(MAN_PARK, AT_CLOWN)[2]["substitutions"][0]
+        clown, = made(sub["rule"])
+        self.assertRegex(clown, r"^\(sk_p54_\w+_1 \$v1\)$")
+        self.assertIn(f"(Implication (And (Location $v1 $v2) (Member $v2 park)) (And (Member {clown} clown) (Patient $v1 {clown})))", sub["rule"])
+        park, = made(sub["reverse_rule"])
+        self.assertIn(f"(Implication (And (Member $v1 clown) (Patient $v2 $v1)) (And (Location $v2 {park}) (Member {park} park)))", sub["reverse_rule"])
+        self.assertRegex(park, r"^\(sk_p54_\w+_1 \$v2\)$")
+
+    def test_made_individuals_that_share_an_atom_share_their_variables(self):
+        """The hat is said of the clown and the clown of the laughing: no atom holds the hat and a variable, and the
+        hat is still the hat of that laughing's clown."""
+        sub = aligned(MAN_PARK, CLOWN_HAT)[2]["substitutions"][0]
+        clown, hat = made(sub["rule"])
+        self.assertRegex(clown, r"^\(sk_p54_\w+_1 \$v1\)$")
+        self.assertRegex(hat, r"^\(sk_p54_\w+_2 \$v1\)$")
+        for atom in (f"(Member {clown} clown)", f"(Member {hat} hat)", f"(Patient $v1 {clown})", f"(With {clown} {hat})"):
+            self.assertIn(atom, sub["rule"])
+
+    def test_a_rule_that_meets_its_own_conclusion_makes_the_same_individual_again(self):
+        """``(Agent $v1 $v2)`` is a premise and ``(Agent $v1 <the painter>)`` a conclusion, so the rule applies to what
+        it concluded, ``$v2`` the painter it made. Named by the painting alone, that concludes the same painter; named
+        by ``$v2`` as well, it would make a painter of the painter, and of that one, without end."""
+        sub = aligned(BY_FENCE, PAINTED_GIRL)[2]["substitutions"][0]
+        painter, = made(sub["rule"])
+        self.assertRegex(painter, r"^\(sk_p54_\w+_1 \$v1\)$")
+        self.assertIn(f"(Implication (And (Agent $v1 $v2) (Location $v1 $v3) (Member $v3 fence)) "
+                      f"(And (Agent $v1 {painter}) (Member {painter} painter) (Patient $v1 $v2)))", sub["rule"])
+
+    def test_a_made_individual_is_matched_alike_alone_and_over_variables(self):
+        for individual in ("sk_p54_ab12cd34_1", ["sk_p54_ab12cd34_1", "$v1"]):
+            self.assertTrue(AL._compatible(individual, "egg"))
+            self.assertTrue(AL._compatible(["Narrow", "cap", ["Mod", "plastic"]], individual))
+            self.assertTrue(AL.self_feeding([["Patient", "$v1", "egg"]], [["Patient", "$v1", individual]]))
+        self.assertFalse(AL._compatible("sk_cap_1", "egg"))                # a sentence's own individual is a constant
 
     def test_coreference_is_resolved_before_aligning(self):
         s = side("Odile baked a bun and she ate it.",
@@ -563,6 +615,34 @@ class RunTests(unittest.TestCase):
         PA.step_admit("t", {**PARAMS, "min_sole_families": 1})                  # the rules changed: the stored rounds are stale
         with self.assertRaises(RuntimeError):
             PA.step_evaluate("t", {**PARAMS, "min_sole_families": 1})
+
+
+@unittest.skipUnless(CH.available(), "needs the chainer's own environment")
+class OnTheEngine(unittest.TestCase):
+    """On upstream PeTTaChainer master: what the engine answers over a rule as the aligner writes it."""
+
+    @classmethod
+    def setUpClass(cls):
+        if ANS.installed_target() != CH.MASTER:
+            raise unittest.SkipTest("the chainer installed here is no upstream master")
+
+    def test_a_rule_that_meets_its_own_conclusion_gives_one_painter(self):
+        """"Is a painter painting?" over "A girl painted by a fence." and the rule of that pair: one answer, the
+        painter of the painting. With the painter named by every variable of the premise there were six within the
+        step budget — the painter, the painter made from that one, and so on."""
+        sub = aligned(BY_FENCE, PAINTED_GIRL)[2]["substitutions"][0]
+        painter, = made(sub["rule"])
+        job = {"id": "j", "statements": BY_FENCE.statements, "extra": [sub["rule"].replace("(: RULE ", "(: r_painter ", 1)],
+               "queries": [{"id": "painted", "q": "(: $prf (Patient sk_paint_1 sk_girl_1) $tv)"},
+                           {"id": "who", "q": "(: $prf (And (Member $u1 painter) (Agent sk_paint_1 $u1)) $tv)"}]}
+        res = CH.run_job(job, None)
+        self.assertEqual(res["refused"], [])
+        who = res["results"]["who"]
+        self.assertEqual(len(who), 1, who)
+        self.assertIn(f"(Agent sk_paint_1 {painter.replace('$v1', 'sk_paint_1')})", who[0])
+        strength, confidence = CH.tv(who)
+        self.assertGreater(strength, 0.99)
+        self.assertGreater(confidence, 0.9)
 
 
 if __name__ == "__main__":

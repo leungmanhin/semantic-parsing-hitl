@@ -15,5 +15,6 @@ A candidate record is described in `fusenf/mine/candidates.py` and, for §5.1, i
 THE ENGINE OF A STORED RUN. `first/paraphrase.md` and `first/paraphrase.report.json` (§5.4) were computed on 2026-11-12
 on the engine line this repository ran before it moved to upstream PeTTaChainer master — the report says so in its
 first lines. The code now asks its engine rounds on upstream master (a background names its engine, and a round stored
-under the old form is refused); those rounds have not been run there, so the two files are a record of that run, not
-what the code produces today.
+under the old form is refused), so the two files are a record of that run, not what the code produces today. `second/`
+holds the same step over the same parsed records on upstream master, run on 2026-12-15 and 16: it admits the same
+rewrites and the same directions change on the evaluation share.
