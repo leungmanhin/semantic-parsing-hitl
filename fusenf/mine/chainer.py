@@ -73,6 +73,18 @@ process starts (``--chunk``): on this engine a job costs more with every knowled
 it (measured on 97 jobs of the stored parses, 2026-12-15: the first job of a process 16 s for the start, then 2.6 s
 rising by about a second a job to 24 s at the 25th; every answer the same either way), so a mean job took 13.7 s in
 chunks of 25 and 18.6 s alone — and 7.5 s in chunks of 5, over the 6,354 jobs of that round.
+
+An ENGINE ERROR on a question — the engine raising while it answers; under the address-space limit a runaway query
+ends as "Stack limit … exceeded" — is trusted only from a process that was asked nothing else, and nothing is trusted
+from a process after one. Measured on the 4,222 jobs of round 2 of the stored parses (2026-12-15, while the align step
+named an individual that a rule makes by every variable of the premise; with the names it writes now, no question of
+that round ends so): 14 questions ended in that error after their job's earlier questions; asked ONE QUESTION A
+PROCESS, 10 of them are answered and 4 keep the error; and the job asked next in the process of five such errors came
+back with one more error and with a right proof at confidence 0.0, where alone it answers both. So a worker stops at a
+job's first engine error and writes nothing for that job: the job is asked again one question a process (its result
+carries ``"split"``, like a stalled job's), the rest of its chunk goes to a fresh process, and a stored result that
+holds an engine error without having been asked that way is run again. An error that stays is the question's own: the
+result keeps it, and the run's summary counts those questions over the whole results file (``"query_errors"``).
 """
 from __future__ import annotations
 
@@ -99,6 +111,9 @@ RULE_FORM = "instances-1"
 #: three none, and the fourth concludes no new class in any job: this is twice what they need.
 CHAIN = 8
 CHUNK = 5                             # the jobs of one worker process (the module doc: the measurement)
+#: A worker's exit codes when an engine error ends its process (``_worker``): the job that hit it was written (a single
+#: question, asked first in its process), or was not and is asked again one question a process.
+ERROR_WRITTEN, ERROR_AGAIN = 75, 76
 _TV = re.compile(r"\(STV ([0-9.e-]+) ([0-9.e-]+)\)\)$")
 _ID = re.compile(r'^\{"id": "((?:[^"\\]|\\.)*)"')
 _INSTANCE = re.compile(r"__i[0-9]+$")
@@ -381,8 +396,26 @@ def fingerprint(job: dict, background: str, steps: int = 400) -> str:
     return hashlib.md5(json.dumps(body, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
 
 
-def run_job(job: dict, background, steps: int = 400, background_fp: str | None = None) -> dict:
-    """One job in a fresh space (see the module doc)."""
+def is_engine_error(answer) -> bool:
+    """Whether a question's answer is an engine error (a stalled question's ``"ERROR timeout"`` is the runner's own
+    mark, not the engine's)."""
+    return bool(answer) and str(answer[0]).startswith("ERROR ") and list(answer) != ["ERROR timeout"]
+
+
+def engine_error(result: dict) -> bool:
+    """Whether a job's result holds an engine error on a question."""
+    return any(is_engine_error(a) for a in (result.get("results") or {}).values())
+
+
+def asked_alone(result: dict) -> bool:
+    """Whether a job's result can be read as it is stored: it holds no engine error, or its questions were each asked
+    in a process of their own (``"split"``) — see the module doc."""
+    return bool(result.get("split")) or not engine_error(result)
+
+
+def run_job(job: dict, background, steps: int = 400, background_fp: str | None = None, first_error_ends: bool = False) -> dict:
+    """One job in a fresh space (see the module doc). ``first_error_ends``: nothing more is asked after a question's
+    engine error (a worker's way: its process is not trusted any further, and the job is asked again)."""
     t0 = time.time()
     stored = background_statements(background)                    # refuses a background that names no engine
     own = list(job.get("statements") or [])
@@ -411,6 +444,8 @@ def run_job(job: dict, background, steps: int = 400, background_fp: str | None =
             results[q["id"]] = [str(x) for x in h.query(text, steps=n, timeout_sec=0)]
         except Exception as exc:
             results[q["id"]] = [f"ERROR {str(exc).splitlines()[0][:200] if str(exc) else type(exc).__name__}"]
+            if first_error_ends:
+                break
     fp = fingerprint(job, background_fingerprint(background) if background_fp is None else background_fp, steps)
     out = {"id": job["id"], "job": fp, "results": results, "refused": refused}
     if handed["instances"]:
@@ -433,7 +468,9 @@ def _done_ids(path: str) -> set:
 
 
 def _worker(argv) -> int:
-    """``worker JOBS IDS OUT BACKGROUND STEPS MEMORY_MB``: run the listed jobs, one result line each."""
+    """``worker JOBS IDS OUT BACKGROUND STEPS MEMORY_MB``: run the listed jobs, one result line each. An engine error on
+    a question ends the process (see the module doc): its job is written only when it is a single question that was
+    asked first here — the error is then the question's own, ``"split": 1`` — and the exit code says which."""
     jobs_path, ids_path, out_path, bg_path, steps, mem = argv
     try:
         import resource
@@ -441,7 +478,8 @@ def _worker(argv) -> int:
         resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
     except (ImportError, ValueError, OSError):
         pass
-    want = [l.strip() for l in open(ids_path, encoding="utf-8") if l.strip()]
+    with open(ids_path, encoding="utf-8") as fh:
+        want = [l.strip() for l in fh if l.strip()]
     wanted = set(want)
     jobs = {}
     with open(jobs_path, encoding="utf-8") as fh:
@@ -450,13 +488,23 @@ def _worker(argv) -> int:
             if m and json.loads(f'"{m.group(1)}"') in wanted:
                 j = json.loads(line)
                 jobs[j["id"]] = j
-    background = json.load(open(bg_path, encoding="utf-8")) if bg_path != "-" else None
+    background = None
+    if bg_path != "-":
+        with open(bg_path, encoding="utf-8") as fh:
+            background = json.load(fh)
     bg_fp = background_fingerprint(background)
     with open(out_path, "a", encoding="utf-8") as out:
-        for jid in want:
-            res = run_job(jobs[jid], background, int(steps), bg_fp)
+        for n, jid in enumerate(want):
+            res = run_job(jobs[jid], background, int(steps), bg_fp, first_error_ends=True)
+            failed = engine_error(res)
+            if failed:
+                if n or len(jobs[jid].get("queries") or []) != 1:
+                    return ERROR_AGAIN                             # asked after something else: not this question's own yet
+                res["split"] = 1
             out.write(json.dumps(res, ensure_ascii=False) + "\n")
             out.flush()
+            if failed:
+                return ERROR_WRITTEN
     return 0
 
 
@@ -477,9 +525,10 @@ def _job(path: str, jid: str) -> dict | None:
 
 def settle(jobs_path: str, out_path: str, background_path: str | None, steps: int = 400, dry: bool = False) -> tuple:
     """The jobs of a file against the results stored for them: ``(ids in order, fingerprint per id, the ids whose
-    stored result was computed from the job as it stands now, how many stored results were stale)``. Unless ``dry``,
-    the results file is left holding exactly the valid results — those in the part files of an interrupted run folded
-    in, the stale ones dropped — and that run's leftovers are removed."""
+    stored result was computed from the job as it stands now, how many stored results were stale)``. A stored result
+    that holds an engine error which was not asked one question a process is stale too (``asked_alone``). Unless
+    ``dry``, the results file is left holding exactly the valid results — those in the part files of an interrupted
+    run folded in, the stale ones dropped — and that run's leftovers are removed."""
     background = None
     if background_path and background_path != "-":
         with open(background_path, encoding="utf-8") as fh:
@@ -502,7 +551,7 @@ def settle(jobs_path: str, out_path: str, background_path: str | None, steps: in
                     jid = j["id"]
                 except (ValueError, KeyError, TypeError):
                     continue                                       # a line cut by a crash
-                if jid in fp_of and j.get("job") == fp_of[jid]:
+                if jid in fp_of and j.get("job") == fp_of[jid] and asked_alone(j):
                     valid.setdefault(jid, line if line.endswith("\n") else line + "\n")
                 elif "#" not in jid:                               # (a part of a split job is no job of the file)
                     stale.add(jid)
@@ -529,7 +578,9 @@ def run(jobs_path: str, out_path: str, background_path: str | None, workers: int
 
     A worker that writes no result for ``job_seconds`` is stopped: its job is split into one job per query (written
     beside the results, run like the others), so that one slow query costs only itself; a single-query job that
-    stalls gets ``"ERROR timeout"`` for its query. A worker that dies twice on the same job gives that job an error."""
+    stalls gets ``"ERROR timeout"`` for its query. A worker that stops at an engine error (``_worker``) leaves its job
+    to be asked again, split the same way with each part in a process of its own, and the rest of its chunk to a
+    fresh process. A worker that dies twice on the same job gives that job an error."""
     ids, fp_of, done, stale = settle(jobs_path, out_path, background_path, steps)
     work = os.path.dirname(os.path.abspath(out_path))
     split_path = out_path + ".split.jobs"
@@ -591,7 +642,11 @@ def run(jobs_path: str, out_path: str, background_path: str | None, workers: int
             if not left:
                 continue
             bad, rest = left[0], left[1:]                          # the job that was running when the worker stopped
-            if stalled:
+            again = not stalled and code == ERROR_AGAIN            # an engine error in `bad`: asked again, a question a process
+            if not stalled and code == ERROR_WRITTEN:              # an engine error in the job before `bad`, which is written
+                queue[:0] = [(r["jobs"], left)]
+                continue
+            if stalled or again:
                 job = _job(r["jobs"], bad) or {"id": bad, "queries": []}
                 if r["jobs"] == jobs_path and len(job.get("queries") or []) > 1:
                     subs = []
@@ -602,10 +657,16 @@ def run(jobs_path: str, out_path: str, background_path: str | None, workers: int
                             fh.write(json.dumps(sub, ensure_ascii=False) + "\n")
                             subs.append(sub["id"])
                     split_of[bad] = subs
-                    queue[:0] = [(split_path, subs[k:k + chunk]) for k in range(0, len(subs), chunk)]
+                    size = 1 if again else chunk
+                    queue[:0] = [(split_path, subs[k:k + size]) for k in range(0, len(subs), size)]
+                elif again:
+                    queue[:0] = [(r["jobs"], [bad])]               # a single question: alone in its next process
                 else:
                     failed.append({"id": bad, "results": {q["id"]: ["ERROR timeout"] for q in job.get("queries") or []}, "refused": [],
                                    "error": f"timeout after {job_seconds} s", "seconds": None})
+                if again and rest:
+                    queue[:0] = [(r["jobs"], rest)]
+                    continue
             else:
                 attempts[bad] = attempts.get(bad, 0) + 1
                 if attempts[bad] < 2:
@@ -662,9 +723,14 @@ def run(jobs_path: str, out_path: str, background_path: str | None, workers: int
         os.unlink(p)
     if os.path.exists(split_path):
         os.unlink(split_path)
+    query_errors = 0                                               # over the whole file, the results kept from before too:
+    with open(out_path, encoding="utf-8") as fh:                   # the questions that end in an engine error asked alone
+        for line in fh:
+            query_errors += sum(1 for a in (json.loads(line).get("results") or {}).values() if is_engine_error(a))
     return {"jobs": len(ids), "kept": len(done), "stale": stale, "ran": total,
             "errors": len([f for f in failed if "#" not in f["id"]]), "split": len(split_of),
-            "query_timeouts": len([f for f in failed if "#" in f["id"]]), "minutes": round((time.time() - t0) / 60, 1)}
+            "query_timeouts": len([f for f in failed if "#" in f["id"]]), "query_errors": query_errors,
+            "minutes": round((time.time() - t0) / 60, 1)}
 
 
 def main(argv=None) -> int:

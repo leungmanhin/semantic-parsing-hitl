@@ -1,11 +1,14 @@
-"""The engine runner with no engine — its bookkeeping (a stored result is kept only for the job it was computed from)
-and what it hands the engine for a mined rule (as written, as a statement of the job, or as its instances in the
-job) — and, where upstream PeTTaChainer master is installed, a class family firing through its instance.
+"""The engine runner with no engine — its bookkeeping (a stored result is kept only for the job it was computed from),
+what it does at an engine error on a question (the job is asked again one question a process) and what it hands the
+engine for a mined rule (as written, as a statement of the job, or as its instances in the job) — and, where upstream
+PeTTaChainer master is installed, a class family firing through its instance.
 Run from the repo root: ``python -m unittest discover -s fusenf/mine/tests``; the engine's part in the chainer's own
 environment: ``cd <the PeTTaChainer checkout> && .venv/bin/python <this file>`` (skipped elsewhere)."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 import sys
@@ -150,6 +153,117 @@ class SettleTests(unittest.TestCase):
         with open(self.bg, "w", encoding="utf-8") as fh:
             json.dump(MORE, fh)
         self.assertEqual(CH.settle(self.jobs, self.out, self.bg, 400, dry=True)[2:], (set(), 3))
+
+
+class _Process:
+    """A worker process that runs inside the test's own: the real ``_worker`` over an engine that is a table. A
+    question errors when it is listed ``after`` and something was asked before it in its process, or listed ``alone``
+    (always); whatever is asked after an error in the same process errors too, which a correct runner never sees."""
+    started: list = []                                                # one entry a process: the job ids it was handed
+    asked: list = []                                                  # one entry a process: the questions it was asked
+    after: set = set()
+    alone: set = set()
+
+    def __init__(self, cmd, **_kw):
+        argv = cmd[cmd.index("worker") + 1:]
+        with open(argv[1], encoding="utf-8") as fh:
+            type(self).started.append([l.strip() for l in fh if l.strip()])
+        type(self).asked.append([])
+        self.code = CH._worker(argv)
+
+    def poll(self):
+        return self.code
+
+    @classmethod
+    def run_job(cls, job, background, steps=400, background_fp=None, first_error_ends=False):
+        mine, results = cls.asked[-1], {}
+        for q in job["queries"]:
+            poisoned = any(a in cls.after | cls.alone for a in mine)
+            failed = q["id"] in cls.alone or (q["id"] in cls.after and mine) or poisoned
+            mine.append(q["id"])
+            results[q["id"]] = ["ERROR Stack limit (7.5Gb) exceeded"] if failed else [f"answer to {q['id']}" + (" (poisoned)" if poisoned else "")]
+            if failed and first_error_ends:
+                break
+        return {"id": job["id"], "job": "set by the runner", "results": results, "refused": [], "seconds": 0.0}
+
+
+def _job(name, questions):
+    return {"id": name, "statements": [], "queries": [{"id": f"{name}|{k}", "q": f"(: $prf (Member sk_{name}_{k} cat) $tv)"} for k in range(questions)]}
+
+
+class EngineErrorTests(unittest.TestCase):
+    """An engine error on a question is trusted only from a process that was asked nothing else, and nothing is
+    trusted from that process after it: the job is asked again one question a process."""
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        d = self.dir.name
+        self.jobs, self.out = os.path.join(d, "jobs.jsonl"), os.path.join(d, "results.jsonl")
+        _Process.started, _Process.asked, _Process.after, _Process.alone = [], [], set(), set()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def run_all(self, jobs, **errors):
+        _write(self.jobs, jobs)
+        _Process.after, _Process.alone = set(errors.get("after", ())), set(errors.get("alone", ()))
+        with mock.patch.object(CH.subprocess, "Popen", _Process), mock.patch.object(CH, "run_job", _Process.run_job), \
+                mock.patch.object(CH.time, "sleep"), mock.patch("resource.setrlimit"), contextlib.redirect_stdout(io.StringIO()):
+            summary = CH.run(self.jobs, self.out, None, workers=1, chunk=5)
+        with open(self.out, encoding="utf-8") as fh:
+            return summary, {r["id"]: r for r in map(json.loads, fh)}
+
+    def test_the_helper_tells_an_engines_error_from_the_runners_own_marks(self):
+        self.assertTrue(CH.engine_error({"results": {"a": ["fine"], "b": ["ERROR Stack limit (7.5Gb) exceeded"]}}))
+        for other in ({"results": {"a": ["fine"], "b": []}}, {"results": {"a": ["ERROR timeout"]}}, {"results": {}, "error": "exit -9"}, {}):
+            self.assertFalse(CH.engine_error(other))
+
+    def test_a_job_that_meets_an_engine_error_is_asked_again_one_question_a_process(self):
+        """The third question of ``b`` errors after the two before it and answers alone: the process stops there, ``b``
+        is asked again a question a process, and ``c`` — next in the chunk — goes to a fresh process."""
+        summary, res = self.run_all([_job("a", 2), _job("b", 3), _job("c", 1)], after=["b|2"])
+        self.assertEqual(_Process.started, [["a", "b", "c"], ["c"], ["b#0"], ["b#1"], ["b#2"]])
+        self.assertEqual(_Process.asked, [["a|0", "a|1", "b|0", "b|1", "b|2"], ["c|0"], ["b|0"], ["b|1"], ["b|2"]])
+        self.assertEqual(res["b"]["results"], {"b|0": ["answer to b|0"], "b|1": ["answer to b|1"], "b|2": ["answer to b|2"]})
+        self.assertEqual((res["b"]["split"], res["a"].get("split"), res["c"]["results"]), (3, None, {"c|0": ["answer to c|0"]}))
+        self.assertEqual({k: summary[k] for k in ("ran", "errors", "split", "query_errors")}, {"ran": 3, "errors": 0, "split": 1, "query_errors": 0})
+        self.assertEqual(sorted(os.listdir(self.dir.name)), ["jobs.jsonl", "results.jsonl"])
+
+    def test_an_error_that_a_question_has_alone_is_its_own(self):
+        """``b|1`` errors whatever was asked before: alone too. Its error is kept, the questions around it are
+        answered in processes of their own, and the stored result stands at the next run."""
+        summary, res = self.run_all([_job("a", 1), _job("b", 3)], alone=["b|1"])
+        self.assertEqual(_Process.started, [["a", "b"], ["b#0"], ["b#1"], ["b#2"]])
+        self.assertEqual(res["b"]["results"], {"b|0": ["answer to b|0"], "b|1": ["ERROR Stack limit (7.5Gb) exceeded"], "b|2": ["answer to b|2"]})
+        self.assertEqual((res["b"]["split"], summary["query_errors"], summary["split"]), (3, 1, 1))
+        self.assertFalse(any("poisoned" in a for r in res.values() for answers in r["results"].values() for a in answers))
+        _Process.started = []
+        again, _res = self.run_all([_job("a", 1), _job("b", 3)], alone=["b|1"])
+        self.assertEqual((_Process.started, again["kept"], again["ran"], again["query_errors"]), ([], 2, 0, 1))
+
+    def test_a_single_question_is_asked_first_in_a_process_before_its_error_counts(self):
+        summary, res = self.run_all([_job("a", 1), _job("b", 1), _job("c", 1)], alone=["b|0"])
+        self.assertEqual(_Process.started, [["a", "b", "c"], ["c"], ["b"]])
+        self.assertEqual((res["b"]["results"], res["b"]["split"]), ({"b|0": ["ERROR Stack limit (7.5Gb) exceeded"]}, 1))
+        self.assertEqual((res["c"]["results"], summary["query_errors"], summary["split"]), ({"c|0": ["answer to c|0"]}, 1, 0))
+
+    def test_an_error_first_in_its_process_still_ends_the_process(self):
+        """``a`` is one question, asked first, and errors: it is written as it is, and ``b`` is not asked after it."""
+        _summary, res = self.run_all([_job("a", 1), _job("b", 2)], alone=["a|0"])
+        self.assertEqual((_Process.started, _Process.asked), ([["a", "b"], ["b"]], [["a|0"], ["b|0", "b|1"]]))
+        self.assertEqual((res["a"]["split"], res["b"]["results"]), (1, {"b|0": ["answer to b|0"], "b|1": ["answer to b|1"]}))
+
+    def test_a_stored_engine_error_that_was_not_asked_alone_is_run_again(self):
+        """A result stored by a runner that kept asking after an engine error: the job runs again, and what it was
+        asked after the error is asked again with it."""
+        jobs = [_job("a", 2), _job("b", 1)]
+        _write(self.jobs, jobs)
+        fp = {j["id"]: CH.fingerprint(j, CH.background_fingerprint(None), 400) for j in jobs}
+        _write(self.out, [{"id": "a", "job": fp["a"], "results": {"a|0": ["ERROR Stack limit (7.5Gb) exceeded"], "a|1": ["a right proof at confidence 0.0"]}},
+                          {"id": "b", "job": fp["b"], "results": {"b|0": ["kept"]}}])
+        self.assertEqual(CH.settle(self.jobs, self.out, None, 400, dry=True)[2:], ({"b"}, 1))
+        _write(self.out, [{"id": "a", "job": fp["a"], "split": 2, "results": {"a|0": ["ERROR Stack limit (7.5Gb) exceeded"], "a|1": ["fine"]}},
+                          {"id": "b", "job": fp["b"], "results": {"b|0": ["kept"]}}])
+        self.assertEqual(CH.settle(self.jobs, self.out, None, 400, dry=True)[2:], ({"a", "b"}, 0))
 
 
 class MinedRuleTests(unittest.TestCase):

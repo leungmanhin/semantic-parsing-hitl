@@ -589,6 +589,37 @@ class RunTests(unittest.TestCase):
         PA.step_admit("t", PARAMS)
         self.assertEqual(PA._json(os.path.join(self.out, "admitted.json"))["rules"], [kid_child])
 
+    def test_the_questions_the_engine_did_not_answer_are_counted(self):
+        """An engine error on a question leaves it unanswered — its direction fails: the report and the page say how
+        many by round. An error stored without having been asked in a process of its own is no current result."""
+        self.assertEqual(PA.step_admit("t", PARAMS)["unanswered_questions"], 0)
+        for rnd in (3, 4, 5):
+            self.answer(rnd, set())
+        path = os.path.join(self.out, "round3.results.jsonl")
+        rows = PA._jsonl(path)
+        first = sorted(rows[0]["results"])[0]
+        rows[0]["results"][first] = ["ERROR Stack limit (7.5Gb) exceeded"]
+        PA._write_jsonl(path, rows)
+        with self.assertRaisesRegex(RuntimeError, "engine3"):                  # asked after something else: the runner asks it again
+            PA.step_evaluate("t", PARAMS)
+        rows[0]["split"] = len(rows[0]["results"])                              # as the runner stores it once asked alone
+        PA._write_jsonl(path, rows)
+        PA.step_evaluate("t", PARAMS)
+        found = PA._json(os.path.join(self.tmp.name, "t", "paraphrase.report.json"))["engine_errors"]
+        self.assertEqual(found["round3"], {"questions": 1, "jobs": 1, "not_asked_alone": 0,
+                                           "list": [{"question": first, "error": "ERROR Stack limit (7.5Gb) exceeded"}]})
+        self.assertEqual({k: v["questions"] for k, v in found.items()}, {"round2": 0, "round3": 1, "round4": 0, "round5": 0})
+        with open(os.path.join(self.tmp.name, "t", "paraphrase.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("## Questions the engine did not answer (1)", text)
+        self.assertIn("| 3 | 1 | 1 | 0 |", text)
+        self.assertIn(f"| 3 | `{first.replace('|', '¦')}` | ERROR Stack limit (7.5Gb) exceeded |", text)
+        path = os.path.join(self.out, "round2.results.jsonl")                   # an error stored in round 2 before the runner
+        rows = PA._jsonl(path)                                                  # asked such a question alone: said as such
+        rows[0]["results"][sorted(rows[0]["results"])[0]] = ["ERROR Stack limit (7.5Gb) exceeded"]
+        PA._write_jsonl(path, rows)
+        self.assertEqual(PA.engine_errors(self.out)["round2"]["not_asked_alone"], 1)
+
     def test_the_evaluation_reads_each_view_from_its_own_round(self):
         PA.step_admit("t", PARAMS)
         with self.assertRaises(RuntimeError):                                   # no round asked yet: no numbers
@@ -612,6 +643,7 @@ class RunTests(unittest.TestCase):
                      "candidate → admitted"):
             self.assertIn(line, text)
         self.assertNotIn("rules never tested", text)                            # no rule was refused
+        self.assertNotIn("the engine did not answer", text)                     # and every question was answered or not, none in error
         PA.step_admit("t", {**PARAMS, "min_sole_families": 1})                  # the rules changed: the stored rounds are stale
         with self.assertRaises(RuntimeError):
             PA.step_evaluate("t", {**PARAMS, "min_sole_families": 1})

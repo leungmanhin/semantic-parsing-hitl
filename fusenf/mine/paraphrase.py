@@ -468,6 +468,25 @@ def _results(path: str) -> dict:
     return out
 
 
+def engine_errors(out: str) -> dict:
+    """The questions of each round asked so far that the engine did not answer — ``{"round<k>": {"questions": n,
+    "jobs": m, "not_asked_alone": u, "list": [{"question", "error"}]}}``: an engine error or a stall. ``polarity``
+    reads such a question as unanswered, so its direction fails — for the engine's reasons, not the text's: the page
+    counts them. ``not_asked_alone``: the errors stored before the runner asked such a question again in a process of
+    its own (``fusenf.mine.chainer``: the round's engine step runs their jobs again) — not yet the questions' own."""
+    found = {}
+    for rnd in (1, 2, 3, 4, 5):
+        path = os.path.join(out, f"round{rnd}.results.jsonl")
+        if not os.path.exists(path):
+            continue
+        rows = [(r["id"], q, str(a[0]), CH.is_engine_error(a) and not CH.asked_alone(r))
+                for r in _jsonl(path) for q, a in (r.get("results") or {}).items() if a and str(a[0]).startswith("ERROR")]
+        found[f"round{rnd}"] = {"questions": len(rows), "jobs": len({i for i, _q, _a, _u in rows}),
+                                "not_asked_alone": sum(1 for _i, _q, _a, u in rows if u),
+                                "list": [{"question": q, "error": a} for _i, q, a, _u in rows]}
+    return found
+
+
 # ---------------------------------------------------------------------------------------------- step 3: classify
 
 def _cid(kind: str, n: int) -> str:
@@ -561,7 +580,8 @@ def step_classify(run: str, params: dict) -> dict:
     n = _write_jsonl(os.path.join(out, "round2.jobs.jsonl"), jobs)
     tally = collections.Counter((pr["dataset"], pr["role"], verdicts[pr["pair"]]["verdict"]) for pr in pairs)
     return {"verdicts": {f"{d}/{r}/{v}": k for (d, r, v), k in sorted(tally.items())}, "proposed": dict(counts), "round2_jobs": n,
-            "errors": sum(1 for k in answers if k.startswith("__error__"))}
+            "errors": sum(1 for k in answers if k.startswith("__error__")),
+            "unanswered_questions": engine_errors(out).get("round1", {}).get("questions", 0)}
 
 
 # ---------------------------------------------------------------------------------------------- step 5: admit
@@ -835,8 +855,9 @@ def step_admit(run: str, params: dict) -> dict:
             "rules": len(sets["after"]), "one_way": len(adm["one_way"]), "side_admitted": len(side), "round3_jobs": n,
             "rounds_to_ask": [rnd for view, rnd in ROUNDS.items() if sets[view]],
             "round2_directions": len(under), "round2_hold": sum(1 for v in under.values() if v[0]),
-            "refused_rules": len(refused)}                 # candidate rules refused in round 2 (by the engine, or where the
-    #                                                        runner hands them on): never loaded, so not tested
+            "refused_rules": len(refused),                 # candidate rules refused in round 2 (by the engine, or where the
+            #                                                runner hands them on): never loaded, so not tested
+            "unanswered_questions": engine_errors(out).get("round2", {}).get("questions", 0)}
 
 
 # ---------------------------------------------------------------------------------------------- step 7: evaluate
@@ -896,6 +917,7 @@ def step_evaluate(run: str, params: dict) -> dict:
                             "one_way": [c["id"] for c in one_way],
                             "side": {"loose_yes_counted": [c["id"] for c in cands if c["side"]["loose_yes_counted"] == "admitted"]},
                             "refused_rules": adm.get("refused_rules") or []}
+    report["engine_errors"] = engine_errors(out)
     # what each view changed on the evaluation share: every direction whose verdict moved, with the rules its proofs
     # used and its label (a direction labelled neutral or contradiction that comes to hold breaks do-no-harm)
     names = {}
@@ -1013,6 +1035,19 @@ def summary_md(run: str, report: dict, pairs: list[dict], verdicts: dict, cands:
             L.append(f"| {c['pair']} | {c['dir']} | {c['label']} | {c['before']} → {c['after']} | {_cell(', '.join(c['rules']), 90)} | "
                      f"{_cell(c['texts'][0] + ' ‖ ' + c['texts'][1], 400)} |")
         L += [""]
+    errors = {k: v for k, v in (report.get("engine_errors") or {}).items() if v["questions"]}
+    if errors:
+        rows = [(k, x) for k, v in sorted(errors.items()) for x in v["list"]]
+        L += [f"## Questions the engine did not answer ({len(rows)})", "",
+              "A question that ended in an engine error — asked again in a process of its own before the error counts"
+              " (`fusenf.mine.chainer`) — or that stalled. It is read as unanswered, so its direction fails: for the engine's"
+              " reasons, not the text's. NOT YET ASKED ALONE: an error stored before the runner asked it that way; the"
+              " round's engine step runs its job again.", "",
+              "| round | questions | jobs | not yet asked alone |", "|---|---|---|---|"]
+        L += [f"| {k[5:]} | {v['questions']} | {v['jobs']} | {v['not_asked_alone']} |" for k, v in sorted(errors.items())] + [""]
+        L += ["| round | question | error |", "|---|---|---|"] + [f"| {k[5:]} | `{_cell(x['question'])}` | {_cell(x['error'])} |" for k, x in rows[:20]] + [""]
+        if len(rows) > 20:
+            L += ["(the first 20; all of them in `paraphrase.report.json`, `engine_errors`)", ""]
     L += ["## Examples of the verdicts (evaluation share)", ""]
     for verdict in ("equivalence", "one-way x>y", "contradiction", "relatedness", "unrelated"):
         ex = [p for p in pairs if p["role"] == "evaluate" and verdicts[p["pair"]]["verdict"] == verdict][:4]
