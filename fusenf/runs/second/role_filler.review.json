@@ -1,0 +1,429 @@
+{
+ "date": "2026-12-18",
+ "read": "Every sentence of the run — mining share, evaluation share and check set, 7,077 sentences — whose stated facts meet a rule's premise: 439 conclusions in 353 sentences. Each was asked of the engine with the rules of its direction alone, and each is concluded. Read beside them: what follows from a conclusion one step on, through the sentence's own rules and the background's; for a place, the preposition before its noun in the sentence; for every conclusion, the type the catalog declares for the relation; and which directions of the evaluation hold with the rule in a proof. Not read: the correspondences that are not admitted, and §5.4's rewrites.",
+ "judged": "A conclusion is right where it names the same participant by a relation that the parser itself uses for that participant with this word, fits the type the catalog declares for the relation, and nothing false follows from it. It is not held to the catalog's description of the relation: by that a bike that is ridden is no Patient, since nothing changes it — and neither are the parses that say so, from which the rules were learned.",
+ "verdicts": [
+  {
+   "correspondence": "add: Patient ⇄ Theme",
+   "direction": "Patient → Theme",
+   "rules": [
+    "p52_c63cbb57c0e7"
+   ],
+   "verdict": "remove",
+   "conclusions": 18,
+   "wrong": 4,
+   "reason": "It also applies to \"the index added 11.98 points\", where the parser's `Patient` is the one that gains: the rule calls it the `Theme`, which with this verb is what is added, and no parse of the run does. The weakest of the removals: not supported there, and not shown false",
+   "comes_back_with": "a premise that tells the senses of the word apart",
+   "examples": [
+    {
+     "sentence": "The technology-laced Nasdaq Composite Index added 11.98 points, or 0.72 percent, to 1,680.42.",
+     "concludes": "(Theme sk_add_1 sk_nasdaq_composite_index_1)"
+    },
+    {
+     "sentence": "Gemstar's shares gathered up 2.6 percent, adding 14 cents to $5.49 at the close.",
+     "concludes": "(Theme sk_add_1 sk_group_1)"
+    }
+   ]
+  },
+  {
+   "correspondence": "add: Patient ⇄ Theme",
+   "direction": "Theme → Patient",
+   "rules": [
+    "p52_1c697f7b151c"
+   ],
+   "verdict": "remove",
+   "conclusions": 11,
+   "wrong": 7,
+   "reason": "Learned from butter added to a mixer, the rule also applies to \"he added, …\": there what was said, a clause, becomes a `Patient`, which the catalog declares for an entity or a class",
+   "comes_back_with": "a premise that tells the senses of the word apart",
+   "examples": [
+    {
+     "sentence": "\"Your withdrawal from our country is inevitable, whether it happens today or tomorrow,\" added the voice, which signed off giving the date as \"mid-September.\"",
+     "concludes": "(Patient sk_add_1 (Member sk_withdrawal_1 inevitable))"
+    },
+    {
+     "sentence": "\"These despicable acts were committed by killers whose only faith is hate,\" Bush said, adding that the United States will find the killers.",
+     "concludes": "(Patient sk_add_1 (And (Member sk_find_1 find) (Agent sk_find_1 sk_united_states_1) (Patient sk_find_1 sk_group_2) (Future sk_find_1)))"
+    }
+   ]
+  },
+  {
+   "correspondence": "boil: In ⇄ Location",
+   "direction": "In → Location",
+   "rules": [
+    "p52_d20c16b24d9a"
+   ],
+   "verdict": "keep",
+   "conclusions": 2,
+   "wrong": 0
+  },
+  {
+   "correspondence": "boil: In ⇄ Location",
+   "direction": "Location → In",
+   "rules": [
+    "p52_2dca00e29591"
+   ],
+   "verdict": "remove",
+   "conclusions": 4,
+   "wrong": 0,
+   "reason": "The step of ride's rule: a role does not say which preposition it came from. No conclusion of the run is wrong, because every sentence it applies to says \"in\"; it is removed for the reasoning, not for a sentence",
+   "comes_back_with": "nothing, since a role does not say which preposition it came from; the cure is in the parses, where the same \"in …\" phrase after one verb is `In` in one sentence and `Location` in another"
+  },
+  {
+   "correspondence": "catch: Agent ⇄ Recipient, Patient ⇄ Theme",
+   "direction": "Agent → Recipient, Patient → Theme",
+   "rules": [
+    "p52_3b78914011e8"
+   ],
+   "verdict": "keep",
+   "conclusions": 8,
+   "wrong": 0
+  },
+  {
+   "correspondence": "catch: Agent ⇄ Recipient, Patient ⇄ Theme",
+   "direction": "Recipient → Agent, Theme → Patient",
+   "rules": [
+    "p52_422e7119715f"
+   ],
+   "verdict": "keep",
+   "conclusions": 40,
+   "wrong": 0
+  },
+  {
+   "correspondence": "catch: In ⇄ Location",
+   "direction": "In → Location",
+   "rules": [
+    "p52_2f30f3ecd6a3"
+   ],
+   "verdict": "keep",
+   "conclusions": 1,
+   "wrong": 0
+  },
+  {
+   "correspondence": "catch: In ⇄ Location",
+   "direction": "Location → In",
+   "rules": [
+    "p52_a48da6c475fc"
+   ],
+   "verdict": "remove",
+   "conclusions": 6,
+   "wrong": 0,
+   "reason": "The step of ride's rule: a role does not say which preposition it came from. No conclusion of the run is wrong, because every sentence it applies to says \"in\"; it is removed for the reasoning, not for a sentence",
+   "comes_back_with": "nothing, since a role does not say which preposition it came from; the cure is in the parses, where the same \"in …\" phrase after one verb is `In` in one sentence and `Location` in another"
+  },
+  {
+   "correspondence": "drive: Patient ⇄ Theme",
+   "direction": "Patient → Theme",
+   "rules": [
+    "p52_26751b1c27e7"
+   ],
+   "verdict": "keep",
+   "conclusions": 4,
+   "wrong": 0
+  },
+  {
+   "correspondence": "drive: Patient ⇄ Theme",
+   "direction": "Theme → Patient",
+   "rules": [
+    "p52_c5b9374196c6"
+   ],
+   "verdict": "keep",
+   "conclusions": 16,
+   "wrong": 0
+  },
+  {
+   "correspondence": "escort: Patient ⇄ Theme",
+   "direction": "Patient → Theme",
+   "rules": [
+    "p52_2ef7c79e40d4"
+   ],
+   "verdict": "keep",
+   "conclusions": 1,
+   "wrong": 0
+  },
+  {
+   "correspondence": "escort: Patient ⇄ Theme",
+   "direction": "Theme → Patient",
+   "rules": [
+    "p52_e1f67ef56a9e"
+   ],
+   "verdict": "keep",
+   "conclusions": 3,
+   "wrong": 0
+  },
+  {
+   "correspondence": "hand: PartOf ⇄ Possession",
+   "direction": "PartOf → Possession",
+   "rules": [
+    "p52_882b7934acc7",
+    "p52_ab04531edab5"
+   ],
+   "verdict": "keep",
+   "conclusions": 23,
+   "wrong": 0,
+   "remark": "One loose conclusion: in \"It features clasped hands …\" the hands are a design's"
+  },
+  {
+   "correspondence": "hand: PartOf ⇄ Possession",
+   "direction": "Possession → PartOf",
+   "rules": [
+    "p52_2c9244aa654b",
+    "p52_98befd068ee5"
+   ],
+   "verdict": "remove",
+   "conclusions": 13,
+   "wrong": 2,
+   "reason": "Where the owner is several people, what they own is taken for one of them: `PartOf` is also the atom for a member of a group, so the sentence's own rule over the members applies to the hands — they hold beers and sit around a table",
+   "comes_back_with": "a premise that the owner is one individual, or a catalog that tells a member of a group from a part of a whole",
+   "examples": [
+    {
+     "sentence": "Two blokes are sitting around a table and holding beers in their hands",
+     "concludes": "(PartOf sk_group_2 sk_group_1)",
+     "then": "(Agent (sk_hold sk_group_2) sk_group_2)"
+    },
+    {
+     "sentence": "Two guys are sitting around a table and holding beers in their hands",
+     "concludes": "(PartOf sk_group_3 sk_group_1)",
+     "then": "(Agent (sk_sit sk_group_3) sk_group_3)"
+    }
+   ]
+  },
+  {
+   "correspondence": "launch: Goal ⇄ Location",
+   "direction": "Goal → Location",
+   "rules": [
+    "p52_4c6083133b54"
+   ],
+   "verdict": "keep",
+   "conclusions": 1,
+   "wrong": 0,
+   "remark": "A destination (\"into …\", \"onto …\") becomes the place where the event holds; with this verb the parser itself writes either for \"in / on …\""
+  },
+  {
+   "correspondence": "launch: Goal ⇄ Location",
+   "direction": "Location → Goal",
+   "rules": [
+    "p52_b71c1d4d62a6"
+   ],
+   "verdict": "keep",
+   "conclusions": 1,
+   "wrong": 0,
+   "remark": "Would be wrong for a place that is no destination; the run has no such sentence with this verb"
+  },
+  {
+   "correspondence": "place: Patient ⇄ Theme",
+   "direction": "Patient → Theme",
+   "rules": [
+    "p52_16bd5bf7443d"
+   ],
+   "verdict": "keep",
+   "conclusions": 3,
+   "wrong": 0
+  },
+  {
+   "correspondence": "place: Patient ⇄ Theme",
+   "direction": "Theme → Patient",
+   "rules": [
+    "p52_4cddd5428bdb"
+   ],
+   "verdict": "keep",
+   "conclusions": 11,
+   "wrong": 0
+  },
+  {
+   "correspondence": "pour: Goal ⇄ Location",
+   "direction": "Goal → Location",
+   "rules": [
+    "p52_6ab325408609"
+   ],
+   "verdict": "keep",
+   "conclusions": 30,
+   "wrong": 0,
+   "remark": "A destination (\"into …\", \"onto …\") becomes the place where the event holds; with this verb the parser itself writes either for \"in / on …\""
+  },
+  {
+   "correspondence": "pour: Goal ⇄ Location",
+   "direction": "Location → Goal",
+   "rules": [
+    "p52_4c883e7352b3"
+   ],
+   "verdict": "keep",
+   "conclusions": 1,
+   "wrong": 0,
+   "remark": "Would be wrong for a place that is no destination; the run has no such sentence with this verb"
+  },
+  {
+   "correspondence": "put: Goal ⇄ Location",
+   "direction": "Goal → Location",
+   "rules": [
+    "p52_35f2c91c68d1"
+   ],
+   "verdict": "keep",
+   "conclusions": 23,
+   "wrong": 0,
+   "remark": "A destination (\"into …\", \"onto …\") becomes the place where the event holds; with this verb the parser itself writes either for \"in / on …\""
+  },
+  {
+   "correspondence": "put: Goal ⇄ Location",
+   "direction": "Location → Goal",
+   "rules": [
+    "p52_9a1b521d73ca"
+   ],
+   "verdict": "keep",
+   "conclusions": 1,
+   "wrong": 0,
+   "remark": "Would be wrong for a place that is no destination; the run has no such sentence with this verb"
+  },
+  {
+   "correspondence": "ride: In ⇄ Location",
+   "direction": "In → Location",
+   "rules": [
+    "p52_e8473f6a4ca7"
+   ],
+   "verdict": "keep",
+   "conclusions": 3,
+   "wrong": 0,
+   "remark": "\"In a race\" and \"in the event\" are no places; the parser itself writes `Location` for the same phrase in the paired sentence"
+  },
+  {
+   "correspondence": "ride: In ⇄ Location",
+   "direction": "Location → In",
+   "rules": [
+    "p52_865a8e6f85f9"
+   ],
+   "verdict": "remove",
+   "conclusions": 53,
+   "wrong": 37,
+   "reason": "`Location` is the role of an \"in\", an \"on\" and an \"at\" phrase alike, so the rule writes \"in\" where the sentence has another preposition: 36 times \"on\", once \"at\"",
+   "comes_back_with": "nothing, since a role does not say which preposition it came from; the cure is in the parses, where the same \"in …\" phrase after one verb is `In` in one sentence and `Location` in another",
+   "examples": [
+    {
+     "sentence": "A woman is riding on an elephant",
+     "concludes": "(In sk_ride_1 sk_elephant_1)"
+    },
+    {
+     "sentence": "People are riding two camels at the beach",
+     "concludes": "(In sk_ride_1 sk_beach_1)"
+    },
+    {
+     "sentence": "A man on a motorcycle is riding on a track and waving",
+     "concludes": "(In sk_ride_1 sk_track_1)"
+    },
+    {
+     "sentence": "A young man and a woman are riding bikes on the boardwalk near the ocean",
+     "concludes": "(In sk_ride_1 sk_boardwalk_1)"
+    }
+   ]
+  },
+  {
+   "correspondence": "ride: Patient ⇄ Theme",
+   "direction": "Patient → Theme",
+   "rules": [
+    "p52_9975323d11d5"
+   ],
+   "verdict": "keep",
+   "conclusions": 7,
+   "wrong": 0,
+   "remark": "Three pairs of the evaluation share come to hold with ride's two rules, both ways: the only rules here with which a direction does"
+  },
+  {
+   "correspondence": "ride: Patient ⇄ Theme",
+   "direction": "Theme → Patient",
+   "rules": [
+    "p52_a469fd26e338"
+   ],
+   "verdict": "keep",
+   "conclusions": 138,
+   "wrong": 0,
+   "remark": "Three pairs of the evaluation share come to hold with ride's two rules, both ways: the only rules here with which a direction does"
+  },
+  {
+   "correspondence": "sprinkle: Goal ⇄ Location",
+   "direction": "Goal → Location",
+   "rules": [
+    "p52_bb37410f19ef"
+   ],
+   "verdict": "keep",
+   "conclusions": 2,
+   "wrong": 0,
+   "remark": "A destination (\"into …\", \"onto …\") becomes the place where the event holds; with this verb the parser itself writes either for \"in / on …\""
+  },
+  {
+   "correspondence": "sprinkle: Goal ⇄ Location",
+   "direction": "Location → Goal",
+   "rules": [
+    "p52_44aa60905aed"
+   ],
+   "verdict": "keep",
+   "conclusions": 3,
+   "wrong": 0,
+   "remark": "Would be wrong for a place that is no destination; the run has no such sentence with this verb"
+  },
+  {
+   "correspondence": "stir_up: Patient ⇄ Theme",
+   "direction": "Patient → Theme",
+   "rules": [
+    "p52_ae838d92e5fd"
+   ],
+   "verdict": "keep",
+   "conclusions": 1,
+   "wrong": 0
+  },
+  {
+   "correspondence": "stir_up: Patient ⇄ Theme",
+   "direction": "Theme → Patient",
+   "rules": [
+    "p52_cfb422805f26"
+   ],
+   "verdict": "keep",
+   "conclusions": 2,
+   "wrong": 0
+  },
+  {
+   "correspondence": "tongue: PartOf ⇄ Possession",
+   "direction": "PartOf → Possession",
+   "rules": [
+    "p52_ad3dfd728cbf",
+    "p52_c1019a4487ac"
+   ],
+   "verdict": "keep",
+   "conclusions": 3,
+   "wrong": 0
+  },
+  {
+   "correspondence": "tongue: PartOf ⇄ Possession",
+   "direction": "Possession → PartOf",
+   "rules": [
+    "p52_edbe264e6257",
+    "p52_c4582ec6de96"
+   ],
+   "verdict": "remove",
+   "conclusions": 6,
+   "wrong": 4,
+   "reason": "As for hand: the tongues of two boys wear hats. And where the owner is one of a group, the background's transitivity of `PartOf` makes the tongue a member of that group too: it looks up at the camera",
+   "comes_back_with": "a premise that the owner is one individual, or a catalog that tells a member of a group from a part of a whole",
+   "examples": [
+    {
+     "sentence": "Two young boys are wearing hats and sticking their colored tongues out",
+     "concludes": "(PartOf sk_group_2 sk_group_1)",
+     "then": "(Agent (sk_wear sk_group_2) sk_group_2)"
+    },
+    {
+     "sentence": "Two young girls are wearing hats and sticking their colored tongues out",
+     "concludes": "(PartOf sk_group_3 sk_group_1)",
+     "then": "(Agent (sk_wear sk_group_3) sk_group_3)"
+    },
+    {
+     "sentence": "Two young boys are looking up at the camera and one is sticking out his tongue",
+     "concludes": "(PartOf sk_tongue_1 sk_boy_1)",
+     "then": "(Experiencer (sk_look sk_tongue_1) sk_tongue_1)"
+    },
+    {
+     "sentence": "Two young girl are looking up at the camera and one is sticking out his tongue",
+     "concludes": "(PartOf sk_tongue_1 sk_girl_1)",
+     "then": "(Experiencer (sk_look_up sk_tongue_1) sk_tongue_1)"
+    }
+   ]
+  }
+ ]
+}

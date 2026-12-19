@@ -21,6 +21,17 @@
              findings — and the evaluation share's verdicts before and after; engine4 and engine5 are measurements
              (the one-way findings added; a loose yes counted) and run only when they apply; the engine steps run with
              the chainer environment's python, ``--engine-python`` or the variable PETTACHAINER_PYTHON)
+
+    role_filler --run NAME [--step propose|engine1|support|engine2|admit|engine3|settle|engine4|evaluate|all]
+             [--engine-python PY] [--workers 4] [--chunk N] [--steps 1600] [--min-own-families 1]
+             [--min-change-families 2] [--min-two-class-families 2]
+             → fusenf/runs/NAME/role_filler/ (slots.jsonl = the profile, proposed.jsonl, each engine round's jobs and
+               results, candidates.jsonl), fusenf/runs/NAME/role_filler.md, role_filler.report.json
+             (§5.2: role correspondences — "ride: Patient ⇄ Theme" — as directed rules, proposed from the pairs §5.4
+             aligned in the same run, which must be finished; tested by contrast questions and the clash test,
+             admitted on the pairs' labels, and evaluated in place of §5.4's rewrites that name no word; a manual
+             evaluation of the admitted rules, fusenf/runs/NAME/role_filler.review.json, is written by hand afterwards
+             and printed on the page by ``--step evaluate``: fusenf/runs/README.md)
 """
 from __future__ import annotations
 
@@ -117,6 +128,11 @@ def cmd_paraphrase(args) -> int:
     return PA.main(args)
 
 
+def cmd_role_filler(args) -> int:
+    from . import role_filler as RF
+    return RF.main(args)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m fusenf.mine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -154,8 +170,23 @@ def main(argv=None) -> int:
     r.add_argument("--min-sole-families", type=int, default=None,
                    help="admission: a rewrite alone makes yes pairs of this many families equivalent (default 2)")
     r.add_argument("--limit", type=int, default=None, help="the first N pairs only (a trial)")
+    s = sub.add_parser("role_filler", help="§5.2: role correspondences as directed rules, from the pairs §5.4 aligned, tested and admitted")
+    s.add_argument("--run", required=True, help="the run's folder name under fusenf/runs/ (its paraphrase step must be finished)")
+    s.add_argument("--step", default="all",
+                   choices=("propose", "engine1", "support", "engine2", "admit", "engine3", "settle", "engine4", "evaluate", "all"))
+    s.add_argument("--engine-python", default=os.environ.get("PETTACHAINER_PYTHON"), help="the chainer environment's python")
+    s.add_argument("--workers", type=int, default=4)
+    s.add_argument("--chunk", type=int, default=None,
+                   help="the jobs one engine worker process runs before the next starts (default: the runner's, fusenf.mine.chainer)")
+    s.add_argument("--steps", type=int, default=None, help="the engine's steps per query (default 1600)")
+    s.add_argument("--min-own-families", type=int, default=None,
+                   help="admission within one class: yes pairs of this many families of the class itself (default 1)")
+    s.add_argument("--min-change-families", type=int, default=None,
+                   help="… and of this many families for its change of relations, over every class (default 2)")
+    s.add_argument("--min-two-class-families", type=int, default=None,
+                   help="admission between two classes: yes pairs of this many families (default 2)")
     args = ap.parse_args(argv)
-    return {"lift": cmd_lift, "patterns": cmd_patterns, "paraphrase": cmd_paraphrase}[args.cmd](args)
+    return {"lift": cmd_lift, "patterns": cmd_patterns, "paraphrase": cmd_paraphrase, "role_filler": cmd_role_filler}[args.cmd](args)
 
 
 if __name__ == "__main__":

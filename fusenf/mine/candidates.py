@@ -1,7 +1,7 @@
 """THE CANDIDATE RECORD shared by the five methods (§5 intro: candidates carrying different kinds of evidence,
 never certificates). One JSON object per candidate::
 
-    {"id": "freq-pattern-L000123", "method": "freq-pattern" | "generalizer" | "correspondence" | "mi" | "paraphrase" | "ae",
+    {"id": "freq-pattern-L000123", "method": "freq-pattern" | "generalizer" | "role-filler" | "mi" | "paraphrase" | "ae",
      "pattern": {"atoms": [...lifted atom strings...], "level": "lexicalized" | "shape", "variables": {...}},
      "key": {the key dials the run used}, "support": {"families": n, "sentences": n, "datasets": {}, "roles": {}},
      "matches": [{"id": sentence id, "family": ..., "bindings": {variable: symbol}}, ...],
@@ -14,7 +14,9 @@ never certificates). One JSON object per candidate::
 
 A method adds its own fields. §5.1 (``fusenf.mine.freq_pattern``) counts ``support`` on the mining share and puts the
 other shares beside it — ``"held_out": {"families": n, "sentences": n, "embeddings": n}`` — and gives every record
-a ``generalization`` with its own ``held_out`` check.
+a ``generalization`` with its own ``held_out`` check. §5.2 (``fusenf.mine.role_filler``) keeps a unit's two directions in
+one record: ``pattern`` holds the mapping and the rules of each direction, ``tests`` the outcomes of each, and
+``pattern.admitted`` the directions admitted (one of them alone: ``split``).
 """
 from __future__ import annotations
 

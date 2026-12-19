@@ -1,5 +1,5 @@
 """THE ENGINE RUNNER: statements, background rules and candidate rules in a PeTTaChainer space, asked "does this
-space derive that pattern?" (§5: evidence by execution; §5.4's pair classification; §5.2's contrast tests later).
+space derive that pattern?" (§5: evidence by execution; §5.4's pair classification; §5.2's contrast tests).
 Pure Python apart from the engine itself, so it runs in the chainer's own environment, with this repository's root
 on the path::
 

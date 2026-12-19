@@ -7,7 +7,9 @@ typed variables under the key dials), ``tables`` (family-level presence), ``cand
 record), ``chainer`` (the engine runner); §5.1: ``patterns`` (the binding-aware miner: connected patterns with
 shared typed variables, counted by family, in the lexicalized and the shape view), ``generalize`` (typed
 anti-unification and its renaming / broken-link tests), ``freq_pattern`` (the two together: candidate records and the
-summary of a run). Run from the repo root: ``python -m fusenf.mine …``."""
+summary of a run); §5.2: ``role_filler`` (role correspondences, from the pairs §5.4 aligned); §5.4: ``align`` (the
+individuals of two sentences paired), ``paraphrase`` (what the pairs' differences say, as rewrites).
+Run from the repo root: ``python -m fusenf.mine …``."""
 from __future__ import annotations
 
 import os

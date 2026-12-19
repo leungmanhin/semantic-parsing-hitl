@@ -1,16 +1,47 @@
 # fusenf/runs
 
 Outputs of the mining runs, one folder per run. Everything here is regenerable from the parsed records in
-`datasets/sample/` with `python -m fusenf.mine …` (run from the repo root).
+`datasets/sample/` with `python -m fusenf.mine …` (run from the repo root) — but for a run's manual evaluation,
+`role_filler.review.json`, which is written by hand.
 
 | file | written by | what |
 |---|---|---|
 | `graphs.jsonl`, `lifted.jsonl`, `presence.jsonl` | `lift` | each sentence as a graph of atoms; the atoms lifted to typed variables under the key dials; family-level presence of single atoms (not versioned: large) |
 | `summary.md` | `lift` | the lift run's counts |
 | `patterns.lexicalized.jsonl`, `patterns.shape.jsonl` | `patterns` | §5.1's candidate records, one JSON object a line (not versioned: large) |
+| `paraphrase.md`, `paraphrase.report.json` | `paraphrase` | §5.4's summary and its numbers (the pairs, the engine rounds and the candidates are in `paraphrase/`, not versioned: large) |
+| `role_filler.md`, `role_filler.report.json` | `role_filler` | §5.2's summary and its numbers: the role correspondences, their tests, the evaluation with them in place of §5.4's general rewrites (the working files are in `role_filler/`, not versioned: large) |
+| `role_filler.review.json` | by hand, after `role_filler` | the manual evaluation of the rules §5.2 admitted: for the rules of a direction a verdict, keep or remove, with its reason (below) |
 | `patterns.md` | `patterns` | §5.1's summary: the parameters, the counts per view and size with what each column means, the held-out checks and the two tests, the tables to read |
 
 A candidate record is described in `fusenf/mine/candidates.py` and, for §5.1, in `fusenf/mine/freq_pattern.py`.
+
+THE MANUAL EVALUATION OF A RUN. `role_filler` admits a rule by its own tests, on the sentences the rule was proposed from.
+Whether the rule is also right in every sentence it applies to is a reading by a person, and it comes after the mining.
+It is recorded in `<run>/role_filler.review.json`:
+
+    {"date": "2026-12-18", "read": "how the rules were read", "judged": "what counted as right",
+     "verdicts": [{"correspondence": "…", "direction": "…", "rules": ["p52_…"], "verdict": "keep", "remark": "…",
+                   "conclusions": 23, "wrong": 0},
+                  {"correspondence": "…", "direction": "…", "rules": ["p52_…", "p52_…"], "verdict": "remove",
+                   "reason": "…", "comes_back_with": "…", "conclusions": 13, "wrong": 2,
+                   "examples": [{"sentence": "…", "concludes": "(…)", "then": "(…)"}]}]}
+
+A verdict has `rules` — the names of all the rules of one admitted direction — and `verdict`, and a `remove` has its
+`reason`. The rest may be left out: `remark` is said of a keep, `comes_back_with` and `examples` of a remove; `wrong`
+goes with `conclusions`, and an example with its `sentence` and what the rule `concludes` there (`then`: what follows
+from that through another rule). `correspondence` and `direction` say in the page's own words which direction is meant:
+the rules bind the verdict, and where the words are given and are not those of the direction that the rules are, the
+verdict binds nothing — a rule's name is not read by eye, and one pasted under the wrong words would remove another rule
+than the one that was read. Every text is one line and is printed as the page prints its own text; the date is a day.
+
+The page's section "Manual evaluation" lists every admitted direction in these words with the names of its rules, which
+is what a verdict is written with, and beside each the verdict of the review, or that nobody has reviewed it; then what
+is to be removed, with its reason and its examples; then the verdicts that bind nothing. Without the file the section
+says that there is none. `python -m fusenf.mine role_filler --run <run> --step evaluate` writes the page anew and asks
+the engine nothing; a file that is not of this form is refused, and the step then writes nothing. A rule's name is made
+from its text, so a verdict stays with a rule for as long as the run admits it unchanged. The review is no step of the
+method: no status, no rule that is handed on and no score changes with it.
 
 THE ENGINE OF A STORED RUN. `first/paraphrase.md` and `first/paraphrase.report.json` (§5.4) were computed on 2026-11-12
 on the engine line this repository ran before it moved to upstream PeTTaChainer master — the report says so in its

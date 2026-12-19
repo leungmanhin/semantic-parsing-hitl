@@ -1,0 +1,4000 @@
+{
+ "run": "second",
+ "params": {
+  "min_confidence": 0.1,
+  "polarity_cut": 0.5,
+  "coref_threshold": 0.99,
+  "beam": 64,
+  "loose_yes": [
+   "mrpc"
+  ],
+  "steps": 1600,
+  "min_own_families": 1,
+  "min_change_families": 2,
+  "min_two_class_families": 2
+ },
+ "propose": {
+  "pairs": 4088,
+  "sentences": 3272,
+  "slots": 2803,
+  "units": 421,
+  "one_class": 151,
+  "second_event": 58,
+  "occurrences": 619,
+  "unpaired_relations": 2,
+  "tested": 84,
+  "clashing_units": 67,
+  "clashing_tested": 5,
+  "test_jobs": 488,
+  "test_questions": 2012,
+  "check": {
+   "pairs": 438,
+   "a sentence was not parsed or gives no statements": 112,
+   "jobs": 671
+  },
+  "most_alike": {
+   "slots": 152,
+   "families": 5,
+   "one_class": [
+    [
+     0.61,
+     "catch.Recipient",
+     "catch.Theme",
+     [
+      "fish",
+      "dog",
+      "man"
+     ]
+    ],
+    [
+     0.43,
+     "talk.Agent",
+     "talk.To",
+     [
+      "recruit",
+      "officer",
+      "boy",
+      "woman"
+     ]
+    ],
+    [
+     0.4,
+     "jump.Location",
+     "jump.Source",
+     [
+      "pyramid",
+      "ramp",
+      "side",
+      "wall"
+     ]
+    ],
+    [
+     0.39,
+     "run.Location",
+     "run.Through",
+     [
+      "path",
+      "wave",
+      "grass",
+      "field"
+     ]
+    ],
+    [
+     0.3,
+     "jump.Goal",
+     "jump.Location",
+     [
+      "air",
+      "ground",
+      "wall",
+      "car"
+     ]
+    ],
+    [
+     0.25,
+     "jump.Goal",
+     "jump.Source",
+     [
+      "pool",
+      "wall"
+     ]
+    ],
+    [
+     0.24,
+     "play.Agent",
+     "play.CoAgent",
+     [
+      "mother",
+      "cat",
+      "boy",
+      "dog"
+     ]
+    ],
+    [
+     0.22,
+     "look.Agent",
+     "look.Experiencer",
+     [
+      "cat",
+      "kid",
+      "boy",
+      "woman"
+     ]
+    ]
+   ],
+   "two_classes": [
+    [
+     0.62,
+     "put_away.Agent",
+     "remove.Agent",
+     [
+      "person",
+      "woman",
+      "man"
+     ]
+    ],
+    [
+     0.61,
+     "drop.Agent",
+     "remove.Agent",
+     [
+      "man",
+      "person",
+      "woman"
+     ]
+    ],
+    [
+     0.58,
+     "put_away.Agent",
+     "watch.Experiencer",
+     [
+      "girl",
+      "woman",
+      "person"
+     ]
+    ],
+    [
+     0.57,
+     "cut.Agent",
+     "remove.Agent",
+     [
+      "man",
+      "person",
+      "woman"
+     ]
+    ],
+    [
+     0.56,
+     "do.Agent",
+     "get.Agent",
+     [
+      "biker",
+      "man"
+     ]
+    ],
+    [
+     0.52,
+     "arrive.Agent",
+     "leave.Agent",
+     [
+      "bride",
+      "groom",
+      "person"
+     ]
+    ],
+    [
+     0.52,
+     "pose.Agent",
+     "wear.Agent",
+     [
+      "model",
+      "kid",
+      "girl",
+      "boy"
+     ]
+    ],
+    [
+     0.5,
+     "draw.Agent",
+     "put_away.Agent",
+     [
+      "girl",
+      "woman",
+      "person",
+      "man"
+     ]
+    ]
+   ]
+  },
+  "over_every_class": [
+   {
+    "map": [
+     [
+      "Goal",
+      "To"
+     ]
+    ],
+    "classes": [
+     "add"
+    ],
+    "forward": {
+     "sources": 149,
+     "n": 0,
+     "example": null
+    },
+    "back": {
+     "sources": 82,
+     "n": 0,
+     "example": null
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "Patient",
+      "Theme"
+     ]
+    ],
+    "classes": [
+     "add",
+     "drive",
+     "escort",
+     "place",
+     "ride",
+     "stir_up"
+    ],
+    "forward": {
+     "sources": 1704,
+     "n": 0,
+     "example": null
+    },
+    "back": {
+     "sources": 576,
+     "n": 0,
+     "example": null
+    },
+    "stated_together": []
+   },
+   {
+    "map": [
+     [
+      "In",
+      "Location"
+     ]
+    ],
+    "classes": [
+     "boil",
+     "catch",
+     "ride"
+    ],
+    "forward": {
+     "sources": 292,
+     "n": 3,
+     "example": {
+      "sentence": "sick-all-e85c88e0cf-000",
+      "anchor": "sk_look_1",
+      "relation": "Location",
+      "gives": [
+       "sk_direction_1"
+      ],
+      "holds": [
+       "sk_structure_1"
+      ],
+      "text": "A classroom full of students is looking attentively in the same direction inside a bamboo structure"
+     }
+    },
+    "back": {
+     "sources": 883,
+     "n": 3,
+     "example": {
+      "sentence": "sick-all-e85c88e0cf-000",
+      "anchor": "sk_look_1",
+      "relation": "In",
+      "gives": [
+       "sk_structure_1"
+      ],
+      "holds": [
+       "sk_direction_1"
+      ],
+      "text": "A classroom full of students is looking attentively in the same direction inside a bamboo structure"
+     }
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "Agent",
+      "Recipient"
+     ],
+     [
+      "Patient",
+      "Theme"
+     ]
+    ],
+    "classes": [
+     "catch"
+    ],
+    "forward": {
+     "sources": 1332,
+     "n": 0,
+     "example": null
+    },
+    "back": {
+     "sources": 85,
+     "n": 32,
+     "example": {
+      "sentence": "mrpc-train-2479132-000",
+      "anchor": "sk_deliver_1",
+      "relation": "Agent",
+      "gives": [
+       "consumer"
+      ],
+      "holds": [
+       "sk_aol_1"
+      ],
+      "text": "In a separate complaint, the FTC alleged that AOL and CompuServe failed to deliver timely $400 rebates to consumers."
+     }
+    },
+    "stated_together": [
+     "communication",
+     "transfer"
+    ]
+   },
+   {
+    "map": [
+     [
+      "Location",
+      "Path"
+     ]
+    ],
+    "classes": [
+     "climb"
+    ],
+    "forward": {
+     "sources": 883,
+     "n": 5,
+     "example": {
+      "sentence": "mrpc-train-3386414-000",
+      "anchor": "sk_cross_1",
+      "relation": "Path",
+      "gives": [
+       "sk_lytle_creek_canyon_1"
+      ],
+      "holds": [
+       "sk_road_1"
+      ],
+      "text": "In Lytle Creek Canyon, a 4-foot-high mud flow crossed a road, trapping a car."
+     }
+    },
+    "back": {
+     "sources": 41,
+     "n": 5,
+     "example": {
+      "sentence": "mrpc-train-3386414-000",
+      "anchor": "sk_cross_1",
+      "relation": "Location",
+      "gives": [
+       "sk_road_1"
+      ],
+      "holds": [
+       "sk_lytle_creek_canyon_1"
+      ],
+      "text": "In Lytle Creek Canyon, a 4-foot-high mud flow crossed a road, trapping a car."
+     }
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "Path",
+      "Up"
+     ]
+    ],
+    "classes": [
+     "climb"
+    ],
+    "forward": {
+     "sources": 41,
+     "n": 0,
+     "example": null
+    },
+    "back": {
+     "sources": 14,
+     "n": 0,
+     "example": null
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "PartOf",
+      "Possession"
+     ]
+    ],
+    "classes": [
+     "hand",
+     "tongue"
+    ],
+    "forward": {
+     "sources": 222,
+     "n": 2,
+     "example": {
+      "sentence": "mrpc-train-113543-000",
+      "anchor": "sk_loss_1",
+      "relation": "Possession",
+      "gives": [
+       "sk_group_1"
+      ],
+      "holds": [
+       "sk_dolphins_1"
+      ],
+      "text": "He played four seasons in Miami, including the Dolphins' 27-17 loss to Washington in the Super Bowl."
+     }
+    },
+    "back": {
+     "sources": 342,
+     "n": 2,
+     "example": {
+      "sentence": "mrpc-train-113543-000",
+      "anchor": "sk_loss_1",
+      "relation": "PartOf",
+      "gives": [
+       "sk_dolphins_1"
+      ],
+      "holds": [
+       "sk_group_1"
+      ],
+      "text": "He played four seasons in Miami, including the Dolphins' 27-17 loss to Washington in the Super Bowl."
+     }
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "Goal",
+      "Location"
+     ]
+    ],
+    "classes": [
+     "jump",
+     "launch",
+     "pour",
+     "put",
+     "sprinkle"
+    ],
+    "forward": {
+     "sources": 149,
+     "n": 10,
+     "example": {
+      "sentence": "mrpc-train-2348550-000",
+      "anchor": "sk_walk_1",
+      "relation": "Location",
+      "gives": [
+       "sk_area_1"
+      ],
+      "holds": [
+       "sk_park_1"
+      ],
+      "text": "Teams of inspectors walked into a restricted area at one park without being stopped; others took pictures of sensitive areas without being challenged."
+     }
+    },
+    "back": {
+     "sources": 883,
+     "n": 10,
+     "example": {
+      "sentence": "mrpc-train-2348550-000",
+      "anchor": "sk_walk_1",
+      "relation": "Goal",
+      "gives": [
+       "sk_park_1"
+      ],
+      "holds": [
+       "sk_area_1"
+      ],
+      "text": "Teams of inspectors walked into a restricted area at one park without being stopped; others took pictures of sensitive areas without being challenged."
+     }
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "In",
+      "With"
+     ]
+    ],
+    "classes": [
+     "man"
+    ],
+    "forward": {
+     "sources": 292,
+     "n": 4,
+     "example": {
+      "sentence": "mrpc-train-3023229-000",
+      "anchor": "sk_charge_1",
+      "relation": "With",
+      "gives": [
+       "sk_group_2"
+      ],
+      "holds": [
+       "sk_group_1"
+      ],
+      "text": "Peterson, 31, is charged with two counts of first-degree murder in the slayings of his wife, Laci, and their unborn son, Conner."
+     }
+    },
+    "back": {
+     "sources": 198,
+     "n": 4,
+     "example": {
+      "sentence": "mrpc-train-3023229-000",
+      "anchor": "sk_charge_1",
+      "relation": "In",
+      "gives": [
+       "sk_group_1"
+      ],
+      "holds": [
+       "sk_group_2"
+      ],
+      "text": "Peterson, 31, is charged with two counts of first-degree murder in the slayings of his wife, Laci, and their unborn son, Conner."
+     }
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "Across",
+      "Location"
+     ]
+    ],
+    "classes": [
+     "run"
+    ],
+    "forward": {
+     "sources": 18,
+     "n": 0,
+     "example": null
+    },
+    "back": {
+     "sources": 883,
+     "n": 0,
+     "example": null
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "Of",
+      "PartOf"
+     ]
+    ],
+    "classes": [
+     "snow"
+    ],
+    "forward": {
+     "sources": 219,
+     "n": 2,
+     "example": {
+      "sentence": "mrpc-train-1220233-000",
+      "anchor": "sk_frenzy_1",
+      "relation": "PartOf",
+      "gives": [
+       "sk_group_1"
+      ],
+      "holds": [
+       "sk_process_1"
+      ],
+      "text": "Jones' decision Friday ended an 18-month process that included a frenzy of last-minute negotiations between bidders and creditors."
+     }
+    },
+    "back": {
+     "sources": 222,
+     "n": 2,
+     "example": {
+      "sentence": "mrpc-train-1220233-000",
+      "anchor": "sk_frenzy_1",
+      "relation": "Of",
+      "gives": [
+       "sk_process_1"
+      ],
+      "holds": [
+       "sk_group_1"
+      ],
+      "text": "Jones' decision Friday ended an 18-month process that included a frenzy of last-minute negotiations between bidders and creditors."
+     }
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "Goal",
+      "Into"
+     ]
+    ],
+    "classes": [
+     "stir_up"
+    ],
+    "forward": {
+     "sources": 149,
+     "n": 0,
+     "example": null
+    },
+    "back": {
+     "sources": 32,
+     "n": 0,
+     "example": null
+    },
+    "stated_together": null
+   },
+   {
+    "map": [
+     [
+      "Location",
+      "On"
+     ]
+    ],
+    "classes": [
+     "type"
+    ],
+    "forward": {
+     "sources": 883,
+     "n": 1,
+     "example": {
+      "sentence": "mrpc-train-29363-000",
+      "anchor": "sk_fight_1",
+      "relation": "On",
+      "gives": [
+       "sk_los_angeles_1"
+      ],
+      "holds": [
+       "sk_hbo_1"
+      ],
+      "text": "\"I am excited to be fighting in Los Angeles and on HBO,\" Klitschko said."
+     }
+    },
+    "back": {
+     "sources": 163,
+     "n": 1,
+     "example": {
+      "sentence": "mrpc-train-29363-000",
+      "anchor": "sk_fight_1",
+      "relation": "Location",
+      "gives": [
+       "sk_hbo_1"
+      ],
+      "holds": [
+       "sk_los_angeles_1"
+      ],
+      "text": "\"I am excited to be fighting in Los Angeles and on HBO,\" Klitschko said."
+     }
+    },
+    "stated_together": null
+   }
+  ],
+  "seconds": 10.0,
+  "params": {
+   "min_confidence": 0.1,
+   "polarity_cut": 0.5,
+   "coref_threshold": 0.99,
+   "beam": 64,
+   "loose_yes": [
+    "mrpc"
+   ],
+   "steps": 1600,
+   "min_own_families": 1,
+   "min_change_families": 2,
+   "min_two_class_families": 2
+  }
+ },
+ "shares": {
+  "sick": {
+   "pairs": 4039,
+   "missed_questions": 19390,
+   "before": {
+    "directions": {
+     "contradicts / contradicts": 356,
+     "contradicts / fails": 1079,
+     "contradicts / holds": 5,
+     "entails / fails": 1233,
+     "entails / holds": 492,
+     "neutral / contradicts": 19,
+     "neutral / fails": 4889,
+     "neutral / holds": 5
+    },
+    "scores": {
+     "equivalence_precision": 0.981,
+     "equivalence_recall": 0.277,
+     "equivalent": 154,
+     "paraphrases": 546,
+     "non_paraphrase_equivalent": 3,
+     "holds_precision": 0.98,
+     "holds_recall": 0.285,
+     "holds": 502,
+     "entails": 1725,
+     "contradiction_precision": 0.941,
+     "contradiction_recall": 0.599,
+     "neutral_or_contradicts_holding": 10
+    }
+   },
+   "general": {
+    "directions": {
+     "contradicts / contradicts": 356,
+     "contradicts / fails": 1079,
+     "contradicts / holds": 5,
+     "entails / fails": 1182,
+     "entails / holds": 543,
+     "neutral / contradicts": 19,
+     "neutral / fails": 4889,
+     "neutral / holds": 5
+    },
+    "scores": {
+     "equivalence_precision": 0.983,
+     "equivalence_recall": 0.321,
+     "equivalent": 178,
+     "paraphrases": 546,
+     "non_paraphrase_equivalent": 3,
+     "holds_precision": 0.982,
+     "holds_recall": 0.315,
+     "holds": 553,
+     "entails": 1725,
+     "contradiction_precision": 0.941,
+     "contradiction_recall": 0.599,
+     "neutral_or_contradicts_holding": 10
+    },
+    "relation_rules_answer": {
+     "neutral": {
+      "questions": 88,
+      "directions": 88
+     },
+     "entails": {
+      "questions": 26,
+      "directions": 24
+     },
+     "contradicts": {
+      "questions": 19,
+      "directions": 19
+     }
+    }
+   },
+   "in_place": {
+    "directions": {
+     "contradicts / contradicts": 356,
+     "contradicts / fails": 1079,
+     "contradicts / holds": 5,
+     "entails / fails": 1185,
+     "entails / holds": 540,
+     "neutral / contradicts": 19,
+     "neutral / fails": 4889,
+     "neutral / holds": 5
+    },
+    "scores": {
+     "equivalence_precision": 0.983,
+     "equivalence_recall": 0.319,
+     "equivalent": 177,
+     "paraphrases": 546,
+     "non_paraphrase_equivalent": 3,
+     "holds_precision": 0.982,
+     "holds_recall": 0.313,
+     "holds": 550,
+     "entails": 1725,
+     "contradiction_precision": 0.941,
+     "contradiction_recall": 0.599,
+     "neutral_or_contradicts_holding": 10
+    },
+    "relation_rules_answer": {
+     "entails": {
+      "questions": 12,
+      "directions": 12
+     },
+     "contradicts": {
+      "questions": 3,
+      "directions": 3
+     },
+     "neutral": {
+      "questions": 35,
+      "directions": 29
+     }
+    }
+   },
+   "whole": {
+    "pairs": 3879,
+    "before": {
+     "directions": {
+      "contradicts / contradicts": 355,
+      "contradicts / fails": 1057,
+      "entails / fails": 1172,
+      "entails / holds": 481,
+      "neutral / contradicts": 19,
+      "neutral / fails": 4674
+     },
+     "scores": {
+      "equivalence_precision": 1.0,
+      "equivalence_recall": 0.288,
+      "equivalent": 151,
+      "paraphrases": 525,
+      "non_paraphrase_equivalent": 0,
+      "holds_precision": 1.0,
+      "holds_recall": 0.291,
+      "holds": 481,
+      "entails": 1653,
+      "contradiction_precision": 0.941,
+      "contradiction_recall": 0.604,
+      "neutral_or_contradicts_holding": 0
+     }
+    },
+    "general": {
+     "directions": {
+      "contradicts / contradicts": 355,
+      "contradicts / fails": 1057,
+      "entails / fails": 1121,
+      "entails / holds": 532,
+      "neutral / contradicts": 19,
+      "neutral / fails": 4674
+     },
+     "scores": {
+      "equivalence_precision": 1.0,
+      "equivalence_recall": 0.333,
+      "equivalent": 175,
+      "paraphrases": 525,
+      "non_paraphrase_equivalent": 0,
+      "holds_precision": 1.0,
+      "holds_recall": 0.322,
+      "holds": 532,
+      "entails": 1653,
+      "contradiction_precision": 0.941,
+      "contradiction_recall": 0.604,
+      "neutral_or_contradicts_holding": 0
+     }
+    },
+    "in_place": {
+     "directions": {
+      "contradicts / contradicts": 355,
+      "contradicts / fails": 1057,
+      "entails / fails": 1124,
+      "entails / holds": 529,
+      "neutral / contradicts": 19,
+      "neutral / fails": 4674
+     },
+     "scores": {
+      "equivalence_precision": 1.0,
+      "equivalence_recall": 0.331,
+      "equivalent": 174,
+      "paraphrases": 525,
+      "non_paraphrase_equivalent": 0,
+      "holds_precision": 1.0,
+      "holds_recall": 0.32,
+      "holds": 529,
+      "entails": 1653,
+      "contradiction_precision": 0.941,
+      "contradiction_recall": 0.604,
+      "neutral_or_contradicts_holding": 0
+     }
+    }
+   },
+   "in_part": {
+    "pairs": 160,
+    "before": {
+     "directions": {
+      "contradicts / contradicts": 1,
+      "contradicts / fails": 22,
+      "contradicts / holds": 5,
+      "entails / fails": 61,
+      "entails / holds": 11,
+      "neutral / fails": 215,
+      "neutral / holds": 5
+     },
+     "scores": {
+      "equivalence_precision": 0.0,
+      "equivalence_recall": 0.0,
+      "equivalent": 3,
+      "paraphrases": 21,
+      "non_paraphrase_equivalent": 3,
+      "holds_precision": 0.524,
+      "holds_recall": 0.153,
+      "holds": 21,
+      "entails": 72,
+      "contradiction_precision": 1.0,
+      "contradiction_recall": 0.167,
+      "neutral_or_contradicts_holding": 10
+     }
+    },
+    "general": {
+     "directions": {
+      "contradicts / contradicts": 1,
+      "contradicts / fails": 22,
+      "contradicts / holds": 5,
+      "entails / fails": 61,
+      "entails / holds": 11,
+      "neutral / fails": 215,
+      "neutral / holds": 5
+     },
+     "scores": {
+      "equivalence_precision": 0.0,
+      "equivalence_recall": 0.0,
+      "equivalent": 3,
+      "paraphrases": 21,
+      "non_paraphrase_equivalent": 3,
+      "holds_precision": 0.524,
+      "holds_recall": 0.153,
+      "holds": 21,
+      "entails": 72,
+      "contradiction_precision": 1.0,
+      "contradiction_recall": 0.167,
+      "neutral_or_contradicts_holding": 10
+     }
+    },
+    "in_place": {
+     "directions": {
+      "contradicts / contradicts": 1,
+      "contradicts / fails": 22,
+      "contradicts / holds": 5,
+      "entails / fails": 61,
+      "entails / holds": 11,
+      "neutral / fails": 215,
+      "neutral / holds": 5
+     },
+     "scores": {
+      "equivalence_precision": 0.0,
+      "equivalence_recall": 0.0,
+      "equivalent": 3,
+      "paraphrases": 21,
+      "non_paraphrase_equivalent": 3,
+      "holds_precision": 0.524,
+      "holds_recall": 0.153,
+      "holds": 21,
+      "entails": 72,
+      "contradiction_precision": 1.0,
+      "contradiction_recall": 0.167,
+      "neutral_or_contradicts_holding": 10
+     }
+    }
+   }
+  },
+  "mrpc": {
+   "pairs": 262,
+   "missed_questions": 1623,
+   "before": {
+    "directions": {
+     "non-paraphrase / fails": 176,
+     "non-paraphrase / holds": 8,
+     "paraphrase / fails": 315,
+     "paraphrase / holds": 25
+    },
+    "scores": {
+     "equivalence_precision": 0.833,
+     "equivalence_recall": 0.029,
+     "equivalent": 6,
+     "paraphrases": 170,
+     "non_paraphrase_equivalent": 1
+    }
+   },
+   "general": {
+    "directions": {
+     "non-paraphrase / fails": 176,
+     "non-paraphrase / holds": 8,
+     "paraphrase / fails": 314,
+     "paraphrase / holds": 26
+    },
+    "scores": {
+     "equivalence_precision": 0.833,
+     "equivalence_recall": 0.029,
+     "equivalent": 6,
+     "paraphrases": 170,
+     "non_paraphrase_equivalent": 1
+    },
+    "relation_rules_answer": {
+     "paraphrase": {
+      "questions": 1,
+      "directions": 1
+     },
+     "non-paraphrase": {
+      "questions": 1,
+      "directions": 1
+     }
+    }
+   },
+   "in_place": {
+    "directions": {
+     "non-paraphrase / fails": 176,
+     "non-paraphrase / holds": 8,
+     "paraphrase / fails": 315,
+     "paraphrase / holds": 25
+    },
+    "scores": {
+     "equivalence_precision": 0.833,
+     "equivalence_recall": 0.029,
+     "equivalent": 6,
+     "paraphrases": 170,
+     "non_paraphrase_equivalent": 1
+    },
+    "relation_rules_answer": {}
+   },
+   "whole": {
+    "pairs": 55,
+    "before": {
+     "directions": {
+      "non-paraphrase / fails": 40,
+      "paraphrase / fails": 70
+     },
+     "scores": {
+      "equivalence_precision": null,
+      "equivalence_recall": 0.0,
+      "equivalent": 0,
+      "paraphrases": 35,
+      "non_paraphrase_equivalent": 0
+     }
+    },
+    "general": {
+     "directions": {
+      "non-paraphrase / fails": 40,
+      "paraphrase / fails": 69,
+      "paraphrase / holds": 1
+     },
+     "scores": {
+      "equivalence_precision": null,
+      "equivalence_recall": 0.0,
+      "equivalent": 0,
+      "paraphrases": 35,
+      "non_paraphrase_equivalent": 0
+     }
+    },
+    "in_place": {
+     "directions": {
+      "non-paraphrase / fails": 40,
+      "paraphrase / fails": 70
+     },
+     "scores": {
+      "equivalence_precision": null,
+      "equivalence_recall": 0.0,
+      "equivalent": 0,
+      "paraphrases": 35,
+      "non_paraphrase_equivalent": 0
+     }
+    }
+   },
+   "in_part": {
+    "pairs": 207,
+    "before": {
+     "directions": {
+      "non-paraphrase / fails": 136,
+      "non-paraphrase / holds": 8,
+      "paraphrase / fails": 245,
+      "paraphrase / holds": 25
+     },
+     "scores": {
+      "equivalence_precision": 0.833,
+      "equivalence_recall": 0.037,
+      "equivalent": 6,
+      "paraphrases": 135,
+      "non_paraphrase_equivalent": 1
+     }
+    },
+    "general": {
+     "directions": {
+      "non-paraphrase / fails": 136,
+      "non-paraphrase / holds": 8,
+      "paraphrase / fails": 245,
+      "paraphrase / holds": 25
+     },
+     "scores": {
+      "equivalence_precision": 0.833,
+      "equivalence_recall": 0.037,
+      "equivalent": 6,
+      "paraphrases": 135,
+      "non_paraphrase_equivalent": 1
+     }
+    },
+    "in_place": {
+     "directions": {
+      "non-paraphrase / fails": 136,
+      "non-paraphrase / holds": 8,
+      "paraphrase / fails": 245,
+      "paraphrase / holds": 25
+     },
+     "scores": {
+      "equivalence_precision": 0.833,
+      "equivalence_recall": 0.037,
+      "equivalent": 6,
+      "paraphrases": 135,
+      "non_paraphrase_equivalent": 1
+     }
+    }
+   }
+  },
+  "gluediag": {
+   "pairs": 438,
+   "missed_questions": 1287,
+   "before": {
+    "directions": {
+     "contradicts / contradicts": 5,
+     "contradicts / fails": 166,
+     "contradicts / holds": 31,
+     "entails / fails": 264,
+     "entails / holds": 100,
+     "neutral / fails": 258,
+     "neutral / holds": 52
+    },
+    "scores": {
+     "equivalence_precision": 0.408,
+     "equivalence_recall": 0.171,
+     "equivalent": 49,
+     "paraphrases": 117,
+     "non_paraphrase_equivalent": 29,
+     "holds_precision": 0.546,
+     "holds_recall": 0.275,
+     "holds": 183,
+     "entails": 364,
+     "contradiction_precision": 1.0,
+     "contradiction_recall": 0.059,
+     "neutral_or_contradicts_holding": 83
+    }
+   },
+   "general": {
+    "directions": {
+     "contradicts / contradicts": 5,
+     "contradicts / fails": 165,
+     "contradicts / holds": 32,
+     "entails / fails": 261,
+     "entails / holds": 103,
+     "neutral / fails": 257,
+     "neutral / holds": 53
+    },
+    "scores": {
+     "equivalence_precision": 0.4,
+     "equivalence_recall": 0.171,
+     "equivalent": 50,
+     "paraphrases": 117,
+     "non_paraphrase_equivalent": 30,
+     "holds_precision": 0.548,
+     "holds_recall": 0.283,
+     "holds": 188,
+     "entails": 364,
+     "contradiction_precision": 1.0,
+     "contradiction_recall": 0.059,
+     "neutral_or_contradicts_holding": 85
+    },
+    "relation_rules_answer": {
+     "entails": {
+      "questions": 8,
+      "directions": 8
+     },
+     "neutral": {
+      "questions": 10,
+      "directions": 10
+     },
+     "contradicts": {
+      "questions": 2,
+      "directions": 2
+     }
+    }
+   },
+   "in_place": {
+    "directions": {
+     "contradicts / contradicts": 5,
+     "contradicts / fails": 166,
+     "contradicts / holds": 31,
+     "entails / fails": 264,
+     "entails / holds": 100,
+     "neutral / fails": 258,
+     "neutral / holds": 52
+    },
+    "scores": {
+     "equivalence_precision": 0.408,
+     "equivalence_recall": 0.171,
+     "equivalent": 49,
+     "paraphrases": 117,
+     "non_paraphrase_equivalent": 29,
+     "holds_precision": 0.546,
+     "holds_recall": 0.275,
+     "holds": 183,
+     "entails": 364,
+     "contradiction_precision": 1.0,
+     "contradiction_recall": 0.059,
+     "neutral_or_contradicts_holding": 83
+    },
+    "relation_rules_answer": {}
+   },
+   "whole": {
+    "pairs": 130,
+    "before": {
+     "directions": {
+      "contradicts / contradicts": 3,
+      "contradicts / fails": 35,
+      "entails / fails": 81,
+      "entails / holds": 28,
+      "neutral / fails": 110,
+      "neutral / holds": 3
+     },
+     "scores": {
+      "equivalence_precision": 1.0,
+      "equivalence_recall": 0.206,
+      "equivalent": 7,
+      "paraphrases": 34,
+      "non_paraphrase_equivalent": 0,
+      "holds_precision": 0.903,
+      "holds_recall": 0.257,
+      "holds": 31,
+      "entails": 109,
+      "contradiction_precision": 1.0,
+      "contradiction_recall": 0.158,
+      "neutral_or_contradicts_holding": 3
+     }
+    },
+    "general": {
+     "directions": {
+      "contradicts / contradicts": 3,
+      "contradicts / fails": 35,
+      "entails / fails": 79,
+      "entails / holds": 30,
+      "neutral / fails": 110,
+      "neutral / holds": 3
+     },
+     "scores": {
+      "equivalence_precision": 1.0,
+      "equivalence_recall": 0.206,
+      "equivalent": 7,
+      "paraphrases": 34,
+      "non_paraphrase_equivalent": 0,
+      "holds_precision": 0.909,
+      "holds_recall": 0.275,
+      "holds": 33,
+      "entails": 109,
+      "contradiction_precision": 1.0,
+      "contradiction_recall": 0.158,
+      "neutral_or_contradicts_holding": 3
+     }
+    },
+    "in_place": {
+     "directions": {
+      "contradicts / contradicts": 3,
+      "contradicts / fails": 35,
+      "entails / fails": 81,
+      "entails / holds": 28,
+      "neutral / fails": 110,
+      "neutral / holds": 3
+     },
+     "scores": {
+      "equivalence_precision": 1.0,
+      "equivalence_recall": 0.206,
+      "equivalent": 7,
+      "paraphrases": 34,
+      "non_paraphrase_equivalent": 0,
+      "holds_precision": 0.903,
+      "holds_recall": 0.257,
+      "holds": 31,
+      "entails": 109,
+      "contradiction_precision": 1.0,
+      "contradiction_recall": 0.158,
+      "neutral_or_contradicts_holding": 3
+     }
+    }
+   },
+   "in_part": {
+    "pairs": 308,
+    "before": {
+     "directions": {
+      "contradicts / contradicts": 2,
+      "contradicts / fails": 131,
+      "contradicts / holds": 31,
+      "entails / fails": 183,
+      "entails / holds": 72,
+      "neutral / fails": 148,
+      "neutral / holds": 49
+     },
+     "scores": {
+      "equivalence_precision": 0.31,
+      "equivalence_recall": 0.157,
+      "equivalent": 42,
+      "paraphrases": 83,
+      "non_paraphrase_equivalent": 29,
+      "holds_precision": 0.474,
+      "holds_recall": 0.282,
+      "holds": 152,
+      "entails": 255,
+      "contradiction_precision": 1.0,
+      "contradiction_recall": 0.037,
+      "neutral_or_contradicts_holding": 80
+     }
+    },
+    "general": {
+     "directions": {
+      "contradicts / contradicts": 2,
+      "contradicts / fails": 130,
+      "contradicts / holds": 32,
+      "entails / fails": 182,
+      "entails / holds": 73,
+      "neutral / fails": 147,
+      "neutral / holds": 50
+     },
+     "scores": {
+      "equivalence_precision": 0.302,
+      "equivalence_recall": 0.157,
+      "equivalent": 43,
+      "paraphrases": 83,
+      "non_paraphrase_equivalent": 30,
+      "holds_precision": 0.471,
+      "holds_recall": 0.286,
+      "holds": 155,
+      "entails": 255,
+      "contradiction_precision": 1.0,
+      "contradiction_recall": 0.037,
+      "neutral_or_contradicts_holding": 82
+     }
+    },
+    "in_place": {
+     "directions": {
+      "contradicts / contradicts": 2,
+      "contradicts / fails": 131,
+      "contradicts / holds": 31,
+      "entails / fails": 183,
+      "entails / holds": 72,
+      "neutral / fails": 148,
+      "neutral / holds": 49
+     },
+     "scores": {
+      "equivalence_precision": 0.31,
+      "equivalence_recall": 0.157,
+      "equivalent": 42,
+      "paraphrases": 83,
+      "non_paraphrase_equivalent": 29,
+      "holds_precision": 0.474,
+      "holds_recall": 0.282,
+      "holds": 152,
+      "entails": 255,
+      "contradiction_precision": 1.0,
+      "contradiction_recall": 0.037,
+      "neutral_or_contradicts_holding": 80
+     }
+    }
+   }
+  }
+ },
+ "moves": {
+  "sick": [
+   {
+    "pair": "sick-52",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "kid → child"
+     ],
+     "in_place": [
+      "kid → child"
+     ]
+    },
+    "texts": [
+     "Kids in red shirts are playing in the leaves",
+     "Children in red shirts are playing in the leaves"
+    ]
+   },
+   {
+    "pair": "sick-52",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "child → kid"
+     ],
+     "in_place": [
+      "child → kid"
+     ]
+    },
+    "texts": [
+     "Kids in red shirts are playing in the leaves",
+     "Children in red shirts are playing in the leaves"
+    ]
+   },
+   {
+    "pair": "sick-98",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "kid → child"
+     ],
+     "in_place": [
+      "kid → child"
+     ]
+    },
+    "texts": [
+     "Four kids are doing backbends in the park",
+     "Four children are doing backbends in the park"
+    ]
+   },
+   {
+    "pair": "sick-98",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "child → kid"
+     ],
+     "in_place": [
+      "child → kid"
+     ]
+    },
+    "texts": [
+     "Four kids are doing backbends in the park",
+     "Four children are doing backbends in the park"
+    ]
+   },
+   {
+    "pair": "sick-912",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "A woman is being kissed by a man",
+     "A lady is being kissed by a man"
+    ]
+   },
+   {
+    "pair": "sick-912",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "A woman is being kissed by a man",
+     "A lady is being kissed by a man"
+    ]
+   },
+   {
+    "pair": "sick-2349",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "The woman is adding cheese to the sauce",
+     "The lady is adding cheese to the sauce"
+    ]
+   },
+   {
+    "pair": "sick-2349",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "The woman is adding cheese to the sauce",
+     "The lady is adding cheese to the sauce"
+    ]
+   },
+   {
+    "pair": "sick-2584",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A person is slicing some mushrooms",
+     "A person is cutting some mushrooms"
+    ]
+   },
+   {
+    "pair": "sick-2584",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A person is slicing some mushrooms",
+     "A person is cutting some mushrooms"
+    ]
+   },
+   {
+    "pair": "sick-2829",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "The lady is penciling on eyeshadow",
+     "The woman is penciling on eyeshadow"
+    ]
+   },
+   {
+    "pair": "sick-2829",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "The lady is penciling on eyeshadow",
+     "The woman is penciling on eyeshadow"
+    ]
+   },
+   {
+    "pair": "sick-4172",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A woman is cutting a vegetable",
+     "A woman is slicing a vegetable"
+    ]
+   },
+   {
+    "pair": "sick-4172",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A woman is cutting a vegetable",
+     "A woman is slicing a vegetable"
+    ]
+   },
+   {
+    "pair": "sick-4591",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "Some onions are being cut by a person",
+     "A person is slicing some onions"
+    ]
+   },
+   {
+    "pair": "sick-4591",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "Some onions are being cut by a person",
+     "A person is slicing some onions"
+    ]
+   },
+   {
+    "pair": "sick-4777",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "little → young"
+     ],
+     "in_place": [
+      "little → young"
+     ]
+    },
+    "texts": [
+     "A little boy is playing a guitar",
+     "A young boy is playing a guitar"
+    ]
+   },
+   {
+    "pair": "sick-4777",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "young → little"
+     ],
+     "in_place": [
+      "young → little"
+     ]
+    },
+    "texts": [
+     "A little boy is playing a guitar",
+     "A young boy is playing a guitar"
+    ]
+   },
+   {
+    "pair": "sick-4869",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A woman is cutting potatoes",
+     "A woman is slicing potatoes"
+    ]
+   },
+   {
+    "pair": "sick-4869",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A woman is cutting potatoes",
+     "A woman is slicing potatoes"
+    ]
+   },
+   {
+    "pair": "sick-4923",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A person is cutting garlic into pieces with a knife",
+     "A person is slicing garlic into pieces with a knife"
+    ]
+   },
+   {
+    "pair": "sick-4923",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A person is cutting garlic into pieces with a knife",
+     "A person is slicing garlic into pieces with a knife"
+    ]
+   },
+   {
+    "pair": "sick-5527",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A woman is slicing tofu",
+     "A woman is cutting tofu"
+    ]
+   },
+   {
+    "pair": "sick-5527",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A woman is slicing tofu",
+     "A woman is cutting tofu"
+    ]
+   },
+   {
+    "pair": "sick-5678",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A woman is cutting butter",
+     "A woman is slicing butter"
+    ]
+   },
+   {
+    "pair": "sick-5678",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "cut → slice",
+      "slice → cut"
+     ],
+     "in_place": [
+      "cut → slice",
+      "slice → cut"
+     ]
+    },
+    "texts": [
+     "A woman is cutting butter",
+     "A woman is slicing butter"
+    ]
+   },
+   {
+    "pair": "sick-5914",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "(Patient $v1 $v2) → (Theme $v1 $v2)"
+     ],
+     "in_place": [
+      "ride: Patient ⇄ Theme (forward)"
+     ]
+    },
+    "texts": [
+     "A horse is being ridden by a person",
+     "A person is riding a horse"
+    ]
+   },
+   {
+    "pair": "sick-5914",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "(Theme $v1 $v2) → (Patient $v1 $v2)"
+     ],
+     "in_place": [
+      "ride: Patient ⇄ Theme (back)"
+     ]
+    },
+    "texts": [
+     "A horse is being ridden by a person",
+     "A person is riding a horse"
+    ]
+   },
+   {
+    "pair": "sick-6054",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "fails",
+    "rules": {
+     "general": [
+      "(PartOf $v1 $v2) → (Possession $v1 $v2)"
+     ],
+     "in_place": []
+    },
+    "texts": [
+     "The little dog is grabbing the bedroom slipper with its mouth funnily",
+     "The little dog is grabbing the bedroom slipper with its mouth"
+    ]
+   },
+   {
+    "pair": "sick-6415",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "(Patient $v1 $v2) → (Theme $v1 $v2)"
+     ],
+     "in_place": [
+      "ride: Patient ⇄ Theme (forward)"
+     ]
+    },
+    "texts": [
+     "A bike is being ridden by a person",
+     "A person is riding a bike"
+    ]
+   },
+   {
+    "pair": "sick-6415",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "(Theme $v1 $v2) → (Patient $v1 $v2)"
+     ],
+     "in_place": [
+      "ride: Patient ⇄ Theme (back)"
+     ]
+    },
+    "texts": [
+     "A bike is being ridden by a person",
+     "A person is riding a bike"
+    ]
+   },
+   {
+    "pair": "sick-6832",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "kid → child"
+     ],
+     "in_place": [
+      "kid → child"
+     ]
+    },
+    "texts": [
+     "The kids are chasing each other in the sand",
+     "The children are chasing each other in the sand"
+    ]
+   },
+   {
+    "pair": "sick-6832",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "child → kid"
+     ],
+     "in_place": [
+      "child → kid"
+     ]
+    },
+    "texts": [
+     "The kids are chasing each other in the sand",
+     "The children are chasing each other in the sand"
+    ]
+   },
+   {
+    "pair": "sick-7028",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "child → kid"
+     ],
+     "in_place": [
+      "child → kid"
+     ]
+    },
+    "texts": [
+     "Some children are playing on a playground",
+     "Some kids are playing on a playground"
+    ]
+   },
+   {
+    "pair": "sick-7028",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "kid → child"
+     ],
+     "in_place": [
+      "kid → child"
+     ]
+    },
+    "texts": [
+     "Some children are playing on a playground",
+     "Some kids are playing on a playground"
+    ]
+   },
+   {
+    "pair": "sick-7284",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "A woman in a fur hat and fur coat is standing outside a building",
+     "A lady in a fur hat and fur coat is standing outside a building"
+    ]
+   },
+   {
+    "pair": "sick-7284",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "A woman in a fur hat and fur coat is standing outside a building",
+     "A lady in a fur hat and fur coat is standing outside a building"
+    ]
+   },
+   {
+    "pair": "sick-7433",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "fails",
+    "rules": {
+     "general": [
+      "(Possession $v1 $v2) → (PartOf $v1 $v2)"
+     ],
+     "in_place": []
+    },
+    "texts": [
+     "A man is sitting on a train and resting his hand against his face",
+     "The man is sitting on the train and resting his hand against his face"
+    ]
+   },
+   {
+    "pair": "sick-7433",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "fails",
+    "rules": {
+     "general": [
+      "(PartOf $v1 $v2) → (Possession $v1 $v2)"
+     ],
+     "in_place": []
+    },
+    "texts": [
+     "A man is sitting on a train and resting his hand against his face",
+     "The man is sitting on the train and resting his hand against his face"
+    ]
+   },
+   {
+    "pair": "sick-7692",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "little → young"
+     ],
+     "in_place": [
+      "little → young"
+     ]
+    },
+    "texts": [
+     "One little boy with brown hair is jumping off of the brown chair onto the floor",
+     "A young boy is jumping off a chair"
+    ]
+   },
+   {
+    "pair": "sick-7694",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "little → young"
+     ],
+     "in_place": [
+      "little → young"
+     ]
+    },
+    "texts": [
+     "A little boy with brown hair is jumping off of a brown chair onto the floor",
+     "A young boy is jumping off a chair"
+    ]
+   },
+   {
+    "pair": "sick-8030",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "little → young"
+     ],
+     "in_place": [
+      "little → young"
+     ]
+    },
+    "texts": [
+     "A little boy with a bib is watching the camera",
+     "A young boy with a bib is watching the camera"
+    ]
+   },
+   {
+    "pair": "sick-8030",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "young → little"
+     ],
+     "in_place": [
+      "young → little"
+     ]
+    },
+    "texts": [
+     "A little boy with a bib is watching the camera",
+     "A young boy with a bib is watching the camera"
+    ]
+   },
+   {
+    "pair": "sick-8307",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "child → kid"
+     ],
+     "in_place": [
+      "child → kid"
+     ]
+    },
+    "texts": [
+     "Children are being dressed in costumes and playing a game",
+     "Kids are being dressed in costumes and playing a game"
+    ]
+   },
+   {
+    "pair": "sick-8307",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "kid → child"
+     ],
+     "in_place": [
+      "kid → child"
+     ]
+    },
+    "texts": [
+     "Children are being dressed in costumes and playing a game",
+     "Kids are being dressed in costumes and playing a game"
+    ]
+   },
+   {
+    "pair": "sick-8435",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "kid → child"
+     ],
+     "in_place": [
+      "kid → child"
+     ]
+    },
+    "texts": [
+     "A child is splashing in a pool for children and other kids are playing in the background",
+     "A child is splashing in a pool for children and other children are playing in the background"
+    ]
+   },
+   {
+    "pair": "sick-8435",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "child → kid"
+     ],
+     "in_place": [
+      "child → kid"
+     ]
+    },
+    "texts": [
+     "A child is splashing in a pool for children and other kids are playing in the background",
+     "A child is splashing in a pool for children and other children are playing in the background"
+    ]
+   },
+   {
+    "pair": "sick-8894",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "(Patient $v1 $v2) → (Theme $v1 $v2)"
+     ],
+     "in_place": [
+      "ride: Patient ⇄ Theme (forward)"
+     ]
+    },
+    "texts": [
+     "Two people are riding motorbikes",
+     "Motorbikes are being ridden by two people"
+    ]
+   },
+   {
+    "pair": "sick-8894",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "(Theme $v1 $v2) → (Patient $v1 $v2)"
+     ],
+     "in_place": [
+      "ride: Patient ⇄ Theme (back)"
+     ]
+    },
+    "texts": [
+     "Two people are riding motorbikes",
+     "Motorbikes are being ridden by two people"
+    ]
+   },
+   {
+    "pair": "sick-9584",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "The woman is holding the paintbrush next to the artist's easel",
+     "The lady is holding the paintbrush next to the artist's easel"
+    ]
+   },
+   {
+    "pair": "sick-9584",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "holds",
+    "rules": {
+     "general": [
+      "lady → woman",
+      "woman → lady"
+     ],
+     "in_place": [
+      "lady → woman",
+      "woman → lady"
+     ]
+    },
+    "texts": [
+     "The woman is holding the paintbrush next to the artist's easel",
+     "The lady is holding the paintbrush next to the artist's easel"
+    ]
+   }
+  ],
+  "mrpc": [
+   {
+    "pair": "mrpc-test-0744",
+    "dir": "x>y",
+    "label": "paraphrase",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "fails",
+    "rules": {
+     "general": [
+      "(PartOf $v1 $v2) → (Possession $v1 $v2)"
+     ],
+     "in_place": []
+    },
+    "texts": [
+     "Mr. Bremer said Iran continued to interfere in fledgling political reconstruction, including Tehran s intelligence service.",
+     "Mr. Bremer said that Iran, including its intelligence service, continued to interfere in fledgling political reconstruction."
+    ]
+   }
+  ],
+  "gluediag": [
+   {
+    "pair": "gluediag-133",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "fails",
+    "rules": {
+     "general": [
+      "(Patient $v1 $v2) → (Theme $v1 $v2)"
+     ],
+     "in_place": []
+    },
+    "texts": [
+     "We propose models of the probability distribution from which the attested vowel inventories have been drawn.",
+     "We propose models of the probability distribution."
+    ]
+   },
+   {
+    "pair": "gluediag-135",
+    "dir": "x>y",
+    "label": "entails",
+    "denied": false,
+    "whole": true,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "fails",
+    "rules": {
+     "general": [
+      "(Patient $v1 $v2) → (Theme $v1 $v2)"
+     ],
+     "in_place": []
+    },
+    "texts": [
+     "We propose models of the probability distribution from a restricted space of linear functions.",
+     "We propose models of the probability distribution."
+    ]
+   },
+   {
+    "pair": "gluediag-244",
+    "dir": "x>y",
+    "label": "neutral",
+    "denied": true,
+    "whole": false,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "fails",
+    "rules": {
+     "general": [
+      "(Theme $v1 $v2) → (Patient $v1 $v2)"
+     ],
+     "in_place": []
+    },
+    "texts": [
+     "Russia vowed Tuesday to retaliate if Britain imposes sanctions in response to a suspected chemical attack on British soil and demanded access to samples of a nerve agent that British investigators say they have identified as Russian.",
+     "Russia vowed Tuesday to retaliate if Britain imposes sanctions in response to a chemical attack on British soil and demanded access to samples of a nerve agent that British investigators say they have identified as Russian."
+    ]
+   },
+   {
+    "pair": "gluediag-244",
+    "dir": "y>x",
+    "label": "entails",
+    "denied": false,
+    "whole": false,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "fails",
+    "rules": {
+     "general": [
+      "(Patient $v1 $v2) → (Theme $v1 $v2)"
+     ],
+     "in_place": []
+    },
+    "texts": [
+     "Russia vowed Tuesday to retaliate if Britain imposes sanctions in response to a suspected chemical attack on British soil and demanded access to samples of a nerve agent that British investigators say they have identified as Russian.",
+     "Russia vowed Tuesday to retaliate if Britain imposes sanctions in response to a chemical attack on British soil and demanded access to samples of a nerve agent that British investigators say they have identified as Russian."
+    ]
+   },
+   {
+    "pair": "gluediag-425",
+    "dir": "y>x",
+    "label": "contradicts",
+    "denied": true,
+    "whole": false,
+    "before": "fails",
+    "general": "holds",
+    "in_place": "fails",
+    "rules": {
+     "general": [
+      "(Theme $v1 $v2) → (Patient $v1 $v2)"
+     ],
+     "in_place": []
+    },
+    "texts": [
+     "The topic for the current sentence is drawn based on the topic of the preceding sentence (or word) rather than on the global document-level topic distribution in vanilla LDA.",
+     "The topic for the current sentence is drawn based on the global document-level topic distribution in vanilla LDA."
+    ]
+   }
+  ]
+ },
+ "apart_from_5.4": [],
+ "unanswered": {
+  "round1": 2,
+  "round2": 0,
+  "round3": 0,
+  "round4": 0
+ },
+ "status": {
+  "note": 379,
+  "candidate": 24,
+  "admitted": 16,
+  "rejected": 2
+ },
+ "loose_yes_counted": {
+  "note": 337,
+  "candidate": 56,
+  "admitted": 25,
+  "rejected": 3
+ },
+ "general_of_5.4": [
+  {
+   "id": "paraphrase-E003233",
+   "atoms": [
+    "L:|PartOf($x1,$x2)|asserted",
+    "R:|Possession($x1,$x2)|asserted"
+   ],
+   "rules": [
+    "(: p54_fe7a42816401 (Implication (PartOf $v1 $v2) (Possession $v1 $v2)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+    "(: p54_d666fc14c9e2 (Implication (Possession $v1 $v2) (PartOf $v1 $v2)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+   ]
+  },
+  {
+   "id": "paraphrase-E003237",
+   "atoms": [
+    "L:|Patient($e1,$x1)|asserted",
+    "R:|Theme($e1,$x1)|asserted"
+   ],
+   "rules": [
+    "(: p54_1d236b93073f (Implication (Patient $v1 $v2) (Theme $v1 $v2)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+    "(: p54_2a4140bc9066 (Implication (Theme $v1 $v2) (Patient $v1 $v2)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+   ]
+  }
+ ],
+ "final_rules": [
+  "(: p52_c63cbb57c0e7 (Implication (And (Member $e add) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_1c697f7b151c (Implication (And (Member $e add) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_d20c16b24d9a (Implication (And (Member $e boil) (In $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_2dca00e29591 (Implication (And (Member $e boil) (Location $e $p1)) (In $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_3b78914011e8 (Implication (And (Member $e catch) (Agent $e $p1) (Patient $e $p2)) (And (Recipient $e $p1) (Theme $e $p2))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_422e7119715f (Implication (And (Member $e catch) (Recipient $e $p1) (Theme $e $p2)) (And (Agent $e $p1) (Patient $e $p2))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_2f30f3ecd6a3 (Implication (And (Member $e catch) (In $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_a48da6c475fc (Implication (And (Member $e catch) (Location $e $p1)) (In $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_26751b1c27e7 (Implication (And (Member $e drive) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_c5b9374196c6 (Implication (And (Member $e drive) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_2ef7c79e40d4 (Implication (And (Member $e escort) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_e1f67ef56a9e (Implication (And (Member $e escort) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_882b7934acc7 (Implication (And (Member $x hand) (PartOf $x $p1)) (Possession $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_ab04531edab5 (Implication (And (GroupOf $x hand) (PartOf $x $p1)) (Possession $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_2c9244aa654b (Implication (And (Member $x hand) (Possession $x $p1)) (PartOf $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_98befd068ee5 (Implication (And (GroupOf $x hand) (Possession $x $p1)) (PartOf $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_4c6083133b54 (Implication (And (Member $e launch) (Goal $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_b71c1d4d62a6 (Implication (And (Member $e launch) (Location $e $p1)) (Goal $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_16bd5bf7443d (Implication (And (Member $e place) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_4cddd5428bdb (Implication (And (Member $e place) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_6ab325408609 (Implication (And (Member $e pour) (Goal $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_4c883e7352b3 (Implication (And (Member $e pour) (Location $e $p1)) (Goal $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_35f2c91c68d1 (Implication (And (Member $e put) (Goal $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_9a1b521d73ca (Implication (And (Member $e put) (Location $e $p1)) (Goal $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_e8473f6a4ca7 (Implication (And (Member $e ride) (In $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_865a8e6f85f9 (Implication (And (Member $e ride) (Location $e $p1)) (In $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_9975323d11d5 (Implication (And (Member $e ride) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_a469fd26e338 (Implication (And (Member $e ride) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_bb37410f19ef (Implication (And (Member $e sprinkle) (Goal $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_44aa60905aed (Implication (And (Member $e sprinkle) (Location $e $p1)) (Goal $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_ae838d92e5fd (Implication (And (Member $e stir_up) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_cfb422805f26 (Implication (And (Member $e stir_up) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_ad3dfd728cbf (Implication (And (Member $x tongue) (PartOf $x $p1)) (Possession $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_c1019a4487ac (Implication (And (GroupOf $x tongue) (PartOf $x $p1)) (Possession $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_edbe264e6257 (Implication (And (Member $x tongue) (Possession $x $p1)) (PartOf $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+  "(: p52_c4582ec6de96 (Implication (And (GroupOf $x tongue) (Possession $x $p1)) (PartOf $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+ ],
+ "check_changes": [
+  {
+   "change": "acquire: From ⇄ Source",
+   "pair": "gluediag-115",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "In this paper, we present an approach to acquire trivial physical knowledge from unstructured natural language text.",
+    "We present in this paper an approach to acquire trivial physical knowledge from unstructured natural language text."
+   ]
+  },
+  {
+   "change": "ask: Agent ⇄ Recipient",
+   "pair": "gluediag-59",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [
+    "clash"
+   ],
+   "undecided": false,
+   "texts": [
+    "Mueller’s team asked former senior Justice Department officials for information.",
+    "Mueller’s team was asked for information."
+   ]
+  },
+  {
+   "change": "ask: Agent ⇄ Recipient",
+   "pair": "gluediag-62",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [
+    "clash"
+   ],
+   "undecided": false,
+   "texts": [
+    "Everyone should be afraid of the part when he asked Congress to allow his cabinet secretaries to terminate whoever they want.",
+    "Everyone should be afraid of the part when he was asked to allow his cabinet secretaries to terminate whoever they want."
+   ]
+  },
+  {
+   "change": "ask: Agent ⇄ Recipient, Recipient ⇄ Agent",
+   "pair": "gluediag-58",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [
+    "swap",
+    "clash"
+   ],
+   "undecided": false,
+   "texts": [
+    "Mueller’s team asked former senior Justice Department officials for information.",
+    "Mueller’s team was asked for information by former senior Justice Department officials."
+   ]
+  },
+  {
+   "change": "ask: Agent ⇄ Recipient, Recipient ⇄ Agent",
+   "pair": "gluediag-95",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [
+    "swap",
+    "clash"
+   ],
+   "undecided": false,
+   "texts": [
+    "President Trump will ask Republican lawmakers to use a controversial White House framework as the baseline for a coming Senate debate on immigration policy.",
+    "Republican lawmakers will ask President Trump to use a controversial White House framework as the baseline for a coming Senate debate on immigration policy."
+   ]
+  },
+  {
+   "change": "assign ⇄ distinguish: Patient, To ⇄ From",
+   "pair": "gluediag-397",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "All of these are today seen as younger synonyms of other species or as nomina dubia, and are not assigned to Albertosaurus.",
+    "All of these are today seen as younger synonyms of other species or as nomina dubia, and are distinguished from Albertosaurus."
+   ]
+  },
+  {
+   "change": "attach: Theme ⇄ To",
+   "pair": "gluediag-125",
+   "labels": [
+    "entails",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "They should be attached to the lifting mechanism in the faucet.",
+    "They should be attached to the lifting mechanism."
+   ]
+  },
+  {
+   "change": "bake: Beneficiary ⇄ Patient",
+   "pair": "gluediag-496",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "I baked him a cake.",
+    "I baked him."
+   ]
+  },
+  {
+   "change": "betroth ⇄ betrothed: Patient ⇄ Bearer, To ⇄ Theme",
+   "pair": "gluediag-392",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "At the age of 24, she was betrothed to Prince Albert Victor, Duke of Clarence and Avondale, the eldest son of the Prince of Wales, but six weeks after the announcement of the engagement, he died unexpectedly of pneumonia.",
+    "At the age of 24, she was betrothed to Prince Albert Victor, Duke of Clarence and Avondale, the eldest able-bodied son of the Prince of Wales, but six weeks after the announcement of the engagement, he died unexpectedly of pneumonia."
+   ]
+  },
+  {
+   "change": "change ⇄ hardening: In ⇄ Of",
+   "pair": "gluediag-227",
+   "labels": [
+    "neutral",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "The announcement represents a significant hardening of Britain's posture toward Russia, with which it has had a valuable intelligence-sharing relationship.",
+    "The announcement represents a significant change in Britain's posture toward Russia, with which it has had a valuable intelligence-sharing relationship."
+   ]
+  },
+  {
+   "change": "compute: For ⇄ Over",
+   "pair": "gluediag-452",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "A distribution is then computed over these actions using a softmax function and particular actions are chosen accordingly during training and decoding.",
+    "Logits are then computed for these actions and particular actions are chosen according to a softmax over these logits during training and decoding."
+   ]
+  },
+  {
+   "change": "content: Of ⇄ PartOf",
+   "pair": "gluediag-79",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "This paper presents an approach for understanding the contents of these message vectors by translating them into natural language.",
+    "This paper presents an approach for understanding the contents of these message vectors by translating them into foreign language."
+   ]
+  },
+  {
+   "change": "content: Of ⇄ Possession",
+   "pair": "gluediag-78",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "This paper presents an approach for understanding the contents of these message vectors by translating them into natural language.",
+    "This paper presents an approach for understanding these message vectors' content by translating them into natural language."
+   ]
+  },
+  {
+   "change": "demand: Patient ⇄ Theme",
+   "pair": "gluediag-244",
+   "labels": [
+    "entails",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "Russia vowed Tuesday to retaliate if Britain imposes sanctions in response to a suspected chemical attack on British soil and demanded access to samples of a nerve agent that British investigators say they have identified as Russian.",
+    "Russia vowed Tuesday to retaliate if Britain imposes sanctions in response to a chemical attack on British soil and demanded access to samples of a nerve agent that British investigators say they have identified as Russian."
+   ]
+  },
+  {
+   "change": "deny: Patient ⇄ Recipient",
+   "pair": "gluediag-235",
+   "labels": [
+    "neutral",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "After being denied, he grew angry and ignored the police officer's warnings to relax, so he was handcuffed and taken to the station.",
+    "After being denied, he grew angry and ignored the police officer's warnings to relax, so he was arrested."
+   ]
+  },
+  {
+   "change": "deny: Patient ⇄ Recipient",
+   "pair": "gluediag-236",
+   "labels": [
+    "contradicts",
+    "contradicts"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "After being denied, he grew angry and ignored the police officer's warnings to relax, so he was handcuffed and taken to the station.",
+    "After being denied, he grew angry and ignored the police officer's warnings to relax, so he was escorted home."
+   ]
+  },
+  {
+   "change": "drag: Goal ⇄ Source",
+   "pair": "gluediag-526",
+   "labels": [
+    "contradicts",
+    "contradicts"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "We were dragging the bin into the garage when she had an unfortunate realization.",
+    "We were dragging the bin out of the garage when she had an unfortunate realization."
+   ]
+  },
+  {
+   "change": "draw: Patient ⇄ Theme",
+   "pair": "gluediag-425",
+   "labels": [
+    "contradicts",
+    "contradicts"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "The topic for the current sentence is drawn based on the topic of the preceding sentence (or word) rather than on the global document-level topic distribution in vanilla LDA.",
+    "The topic for the current sentence is drawn based on the global document-level topic distribution in vanilla LDA."
+   ]
+  },
+  {
+   "change": "eat: CoAgent ⇄ Patient",
+   "pair": "gluediag-118",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "I ate pizza with some friends.",
+    "I ate some friends."
+   ]
+  },
+  {
+   "change": "end: PartOf ⇄ Patient",
+   "pair": "gluediag-216",
+   "labels": [
+    "entails",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "It is the clearest evidence yet that Xi plans to rule beyond the end of this second term, in 2023, taking China back to the era of one-man rule just as it steps up its role in global politics.",
+    "Xi's second term ends in 2023."
+   ]
+  },
+  {
+   "change": "find: Experiencer ⇄ Recipient, Stimulus ⇄ Theme",
+   "pair": "gluediag-298",
+   "labels": [
+    "contradicts",
+    "contradicts"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "Last time I visited was nearly 6 months ago and I am still finding husky fur on my socks.",
+    "Last time I visited was more than 6 months ago and I am still finding husky fur on my socks."
+   ]
+  },
+  {
+   "change": "find: Patient ⇄ Stimulus",
+   "pair": "gluediag-297",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "Last time I visited was nearly 6 months ago and I am still finding husky fur on my socks.",
+    "Last time I visited my friend was nearly 6 months ago and I am still finding husky fur on my socks."
+   ]
+  },
+  {
+   "change": "get_down: Location ⇄ On",
+   "pair": "gluediag-75",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "The man gets down on one knee and inspects the bottom of the elephant's foot only to find a large thorn deeply embedded.",
+    "The man gets down on one knee and inspects the bottom of the foot of the elephant only to find a large thorn deeply embedded."
+   ]
+  },
+  {
+   "change": "give: Recipient ⇄ Theme, Theme ⇄ Recipient",
+   "pair": "gluediag-430",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [
+    "swap",
+    "clash"
+   ],
+   "undecided": false,
+   "texts": [
+    "This gives the model a sense of the implied action dynamics of the verb between the agent and the world.",
+    "This gives the model to a sense of the implied action dynamics of the verb between the agent and the world."
+   ]
+  },
+  {
+   "change": "have ⇄ say: Holder ⇄ Experiencer",
+   "pair": "gluediag-490",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "Temple said that the business was facing difficulties, but didn't have a chance of going into the red.",
+    "Temple didn't have a chance of going into the red."
+   ]
+  },
+  {
+   "change": "important ⇄ straightforward: In ⇄ Location",
+   "pair": "gluediag-24",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "In example (1) it is quite straightforward to see the exaggerated positive sentiment used in order to convey strong negative feelings.",
+    "In example (1) it is quite important to see the exaggerated positive sentiment used in order to convey strong negative feelings."
+   ]
+  },
+  {
+   "change": "invade ⇄ invasion: Patient ⇄ Of",
+   "pair": "gluediag-90",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "During World War II, the five remaining Greek boats were sunk by Axis aircraft during the German invasion of Greece in April 1941.",
+    "During World War II, the five remaining Greek boats were sunk by Axis aircraft when the Germans invaded Greece in April 1941."
+   ]
+  },
+  {
+   "change": "measure: Agent ⇄ Bearer, Patient ⇄ Theme",
+   "pair": "gluediag-461",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "To assess the reliability of ratings, we calculated the intra-class correlation coefficient (ICC), which measures inter-observer reliability on ordinal data for more than two raters (Landis and Koch, 1977).",
+    "To assess the unreliability of ratings, we calculated the intra-class correlation coefficient (ICC), which measures inter-observer reliability on ordinal data for more than two raters (Landis and Koch, 1977)."
+   ]
+  },
+  {
+   "change": "meet: Agent ⇄ CoAgent",
+   "pair": "gluediag-99",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [
+    "clash"
+   ],
+   "undecided": false,
+   "texts": [
+    "The head of Russia's foreign spy service met with top U.S. intelligence officials, despite existing sanctions.",
+    "Top U.S. intelligence officials met with the head of Russia's foreign spy service, despite existing sanctions."
+   ]
+  },
+  {
+   "change": "meet: Agent ⇄ CoAgent",
+   "pair": "gluediag-99",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [
+    "clash"
+   ],
+   "undecided": false,
+   "texts": [
+    "The head of Russia's foreign spy service met with top U.S. intelligence officials, despite existing sanctions.",
+    "Top U.S. intelligence officials met with the head of Russia's foreign spy service, despite existing sanctions."
+   ]
+  },
+  {
+   "change": "move: By ⇄ Possession",
+   "pair": "gluediag-73",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "Wal-Mart's recent move is tied to its continuing efforts to beat back competition against retailers like Amazon.",
+    "The recent move by Wal-Mart is tied to its continuing efforts to beat back competition against retailers like Amazon."
+   ]
+  },
+  {
+   "change": "occupy: Before ⇄ During",
+   "pair": "gluediag-360",
+   "labels": [
+    "contradicts",
+    "contradicts"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "The regiment returned to Baltimore on May 13, when Major General Benjamin F. Butler occupied the city with several Union regiments in anticipation of a Confederate attack on Baltimore which never developed.",
+    "Long before May 13, Major General Benjamin F. Butler occupied the city with several Union regiments in anticipation of a Confederate attack on Baltimore which never developed."
+   ]
+  },
+  {
+   "change": "offer_up: Patient ⇄ Theme",
+   "pair": "gluediag-151",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "Musk decided to offer up his personal Tesla roadster.",
+    "Musk decided to offer up his personal yacht."
+   ]
+  },
+  {
+   "change": "overshadow: Agent ⇄ Bearer, Patient ⇄ Theme",
+   "pair": "gluediag-141",
+   "labels": [
+    "entails",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "The climbing beans choked the corn, and the squash grew so big that it overshadowed several adjacent rows of beans.",
+    "The squash overshadowed several adjacent rows of beans."
+   ]
+  },
+  {
+   "change": "overshadow: Patient ⇄ Theme",
+   "pair": "gluediag-142",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "The climbing beans choked the corn, and the squash grew so big that it overshadowed several adjacent rows of beans.",
+    "The corn overshadowed several adjacent rows of beans."
+   ]
+  },
+  {
+   "change": "pay ⇄ see: Agent ⇄ Experiencer",
+   "pair": "gluediag-343",
+   "labels": [
+    "neutral",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "There was a book I was trying to import and I saw that it was finally available with Amazon Prime shipping and I ended up paying like double the other prices to have it in 2 days vs. 2 weeks.",
+    "I waited until Prime availability and paid a higher sticker price for a book so I could get free 2-day shipping."
+   ]
+  },
+  {
+   "change": "pay ⇄ see: Agent ⇄ Experiencer",
+   "pair": "gluediag-344",
+   "labels": [
+    "contradicts",
+    "contradicts"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "There was a book I was trying to import and I saw that it was finally available with Amazon Prime shipping and I ended up paying like double the other prices to have it in 2 days vs. 2 weeks.",
+    "I waited until Prime availability and paid a higher Shipping & Handling fee to have a book in 2 days vs. 2 weeks."
+   ]
+  },
+  {
+   "change": "propose: Patient ⇄ Theme",
+   "pair": "gluediag-133",
+   "labels": [
+    "entails",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "We propose models of the probability distribution from which the attested vowel inventories have been drawn.",
+    "We propose models of the probability distribution."
+   ]
+  },
+  {
+   "change": "propose: Patient ⇄ Theme",
+   "pair": "gluediag-135",
+   "labels": [
+    "entails",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "We propose models of the probability distribution from a restricted space of linear functions.",
+    "We propose models of the probability distribution."
+   ]
+  },
+  {
+   "change": "sample: From ⇄ Source",
+   "pair": "gluediag-29",
+   "labels": [
+    "entails",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "We consider some context words as positive examples and sample negatives at random from the dictionary.",
+    "We consider some words as positive examples and sample negatives at random from the dictionary."
+   ]
+  },
+  {
+   "change": "sample: From ⇄ Source",
+   "pair": "gluediag-30",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "We consider some context words as positive examples and sample negatives at random from the dictionary.",
+    "We consider all context words as positive examples and sample many negatives at random from the dictionary."
+   ]
+  },
+  {
+   "change": "sample: From ⇄ Source",
+   "pair": "gluediag-31",
+   "labels": [
+    "neutral",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "We consider some context words as positive examples and sample negatives at random from the dictionary.",
+    "We consider many context words as positive examples and sample negatives at random from the dictionary."
+   ]
+  },
+  {
+   "change": "sample: From ⇄ Source",
+   "pair": "gluediag-32",
+   "labels": [
+    "neutral",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "We consider all context words as positive examples and sample negatives at random from the dictionary.",
+    "We consider all words as positive examples and sample negatives at random from the dictionary."
+   ]
+  },
+  {
+   "change": "sample: Patient ⇄ Theme",
+   "pair": "gluediag-29",
+   "labels": [
+    "entails",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "We consider some context words as positive examples and sample negatives at random from the dictionary.",
+    "We consider some words as positive examples and sample negatives at random from the dictionary."
+   ]
+  },
+  {
+   "change": "sample: Patient ⇄ Theme",
+   "pair": "gluediag-32",
+   "labels": [
+    "neutral",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "We consider all context words as positive examples and sample negatives at random from the dictionary.",
+    "We consider all words as positive examples and sample negatives at random from the dictionary."
+   ]
+  },
+  {
+   "change": "shift: Agent ⇄ Patient",
+   "pair": "gluediag-525",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "The leading car gradually shifted to the left lane.",
+    "The leading car shifted to the third gear."
+   ]
+  },
+  {
+   "change": "show: Recipient ⇄ To",
+   "pair": "gluediag-334",
+   "labels": [
+    "neutral",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "Weird that you want to show something to a stack of papers.",
+    "Weird that you want to show this video to a stack of papers."
+   ]
+  },
+  {
+   "change": "sink: Patient ⇄ Theme",
+   "pair": "gluediag-91",
+   "labels": [
+    "neutral",
+    "neutral"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "During World War II, the five remaining Greek boats were sunk by Axis aircraft during the German invasion of Greece in April 1941.",
+    "During World War II, the five remaining Greek boats were sunk by Axis aircraft during the Greek invasion of Germany in April 1941."
+   ]
+  },
+  {
+   "change": "skip: Goal ⇄ To",
+   "pair": "gluediag-329",
+   "labels": [
+    "contradicts",
+    "contradicts"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "Just watched the first 15 minutes, got bored, skipped to the magic bit, it's funnier as a GIF.",
+    "Just watched the first 30 minutes, got bored, skipped to the magic bit, it's funnier as a GIF."
+   ]
+  },
+  {
+   "change": "speak: CoAgent ⇄ With",
+   "pair": "gluediag-230",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "Tillerson cut his trip short Monday to fly home, and his spokesman said Tuesday that the secretary of state was “unaware of the reason” for his firing and had not spoken directly with Trump.",
+    "Tillerson cut his trip short Monday to go home by air, and his spokesman said Tuesday that the secretary of state was “unaware of the reason” for his firing and had not spoken directly with Trump."
+   ]
+  },
+  {
+   "change": "specify: Agent ⇄ Bearer",
+   "pair": "gluediag-431",
+   "labels": [
+    "neutral",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "This attribute group specifies prominent body parts involved in carrying out the action.",
+    "This attribute group specifies prominent limbs involved in carrying out the action."
+   ]
+  },
+  {
+   "change": "talk: Recipient ⇄ To",
+   "pair": "gluediag-113",
+   "labels": [
+    "entails",
+    "entails"
+   ],
+   "refuted": [],
+   "undecided": false,
+   "texts": [
+    "I was driving through my neighborhood a few weeks ago, and there was a lady holding a child's hand, standing on the side of the road talking to someone parked in a car.",
+    "A few weeks ago, I was driving through my neighborhood, and there was a lady holding a child's hand, standing on the side of the road talking to someone parked in a car."
+   ]
+  }
+ ],
+ "held_back": {
+  "chains": [],
+  "together": []
+ },
+ "review": {
+  "file": true,
+  "date": "2026-12-18",
+  "read": "Every sentence of the run — mining share, evaluation share and check set, 7,077 sentences — whose stated facts meet a rule's premise: 439 conclusions in 353 sentences. Each was asked of the engine with the rules of its direction alone, and each is concluded. Read beside them: what follows from a conclusion one step on, through the sentence's own rules and the background's; for a place, the preposition before its noun in the sentence; for every conclusion, the type the catalog declares for the relation; and which directions of the evaluation hold with the rule in a proof. Not read: the correspondences that are not admitted, and §5.4's rewrites.",
+  "judged": "A conclusion is right where it names the same participant by a relation that the parser itself uses for that participant with this word, fits the type the catalog declares for the relation, and nothing false follows from it. It is not held to the catalog's description of the relation: by that a bike that is ridden is no Patient, since nothing changes it — and neither are the parses that say so, from which the rules were learned.",
+  "directions": [
+   {
+    "id": "role-filler-U000005",
+    "correspondence": "add: Patient ⇄ Theme",
+    "direction": "Patient → Theme",
+    "way": "forward",
+    "rules": [
+     "(: p52_c63cbb57c0e7 (Implication (And (Member $e add) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "remove",
+    "conclusions": 18,
+    "wrong": 4,
+    "reason": "It also applies to \"the index added 11.98 points\", where the parser's `Patient` is the one that gains: the rule calls it the `Theme`, which with this verb is what is added, and no parse of the run does. The weakest of the removals: not supported there, and not shown false",
+    "comes_back_with": "a premise that tells the senses of the word apart",
+    "examples": [
+     {
+      "sentence": "The technology-laced Nasdaq Composite Index added 11.98 points, or 0.72 percent, to 1,680.42.",
+      "concludes": "(Theme sk_add_1 sk_nasdaq_composite_index_1)"
+     },
+     {
+      "sentence": "Gemstar's shares gathered up 2.6 percent, adding 14 cents to $5.49 at the close.",
+      "concludes": "(Theme sk_add_1 sk_group_1)"
+     }
+    ]
+   },
+   {
+    "id": "role-filler-U000005",
+    "correspondence": "add: Patient ⇄ Theme",
+    "direction": "Theme → Patient",
+    "way": "back",
+    "rules": [
+     "(: p52_1c697f7b151c (Implication (And (Member $e add) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "remove",
+    "conclusions": 11,
+    "wrong": 7,
+    "reason": "Learned from butter added to a mixer, the rule also applies to \"he added, …\": there what was said, a clause, becomes a `Patient`, which the catalog declares for an entity or a class",
+    "comes_back_with": "a premise that tells the senses of the word apart",
+    "examples": [
+     {
+      "sentence": "\"Your withdrawal from our country is inevitable, whether it happens today or tomorrow,\" added the voice, which signed off giving the date as \"mid-September.\"",
+      "concludes": "(Patient sk_add_1 (Member sk_withdrawal_1 inevitable))"
+     },
+     {
+      "sentence": "\"These despicable acts were committed by killers whose only faith is hate,\" Bush said, adding that the United States will find the killers.",
+      "concludes": "(Patient sk_add_1 (And (Member sk_find_1 find) (Agent sk_find_1 sk_united_states_1) (Patient sk_find_1 sk_group_2) (Future sk_find_1)))"
+     }
+    ]
+   },
+   {
+    "id": "role-filler-U000038",
+    "correspondence": "boil: In ⇄ Location",
+    "direction": "In → Location",
+    "way": "forward",
+    "rules": [
+     "(: p52_d20c16b24d9a (Implication (And (Member $e boil) (In $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 2,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000038",
+    "correspondence": "boil: In ⇄ Location",
+    "direction": "Location → In",
+    "way": "back",
+    "rules": [
+     "(: p52_2dca00e29591 (Implication (And (Member $e boil) (Location $e $p1)) (In $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "remove",
+    "conclusions": 4,
+    "wrong": 0,
+    "reason": "The step of ride's rule: a role does not say which preposition it came from. No conclusion of the run is wrong, because every sentence it applies to says \"in\"; it is removed for the reasoning, not for a sentence",
+    "comes_back_with": "nothing, since a role does not say which preposition it came from; the cure is in the parses, where the same \"in …\" phrase after one verb is `In` in one sentence and `Location` in another"
+   },
+   {
+    "id": "role-filler-U000060",
+    "correspondence": "catch: Agent ⇄ Recipient, Patient ⇄ Theme",
+    "direction": "Agent → Recipient, Patient → Theme",
+    "way": "forward",
+    "rules": [
+     "(: p52_3b78914011e8 (Implication (And (Member $e catch) (Agent $e $p1) (Patient $e $p2)) (And (Recipient $e $p1) (Theme $e $p2))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 8,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000060",
+    "correspondence": "catch: Agent ⇄ Recipient, Patient ⇄ Theme",
+    "direction": "Recipient → Agent, Theme → Patient",
+    "way": "back",
+    "rules": [
+     "(: p52_422e7119715f (Implication (And (Member $e catch) (Recipient $e $p1) (Theme $e $p2)) (And (Agent $e $p1) (Patient $e $p2))) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 40,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000061",
+    "correspondence": "catch: In ⇄ Location",
+    "direction": "In → Location",
+    "way": "forward",
+    "rules": [
+     "(: p52_2f30f3ecd6a3 (Implication (And (Member $e catch) (In $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 1,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000061",
+    "correspondence": "catch: In ⇄ Location",
+    "direction": "Location → In",
+    "way": "back",
+    "rules": [
+     "(: p52_a48da6c475fc (Implication (And (Member $e catch) (Location $e $p1)) (In $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "remove",
+    "conclusions": 6,
+    "wrong": 0,
+    "reason": "The step of ride's rule: a role does not say which preposition it came from. No conclusion of the run is wrong, because every sentence it applies to says \"in\"; it is removed for the reasoning, not for a sentence",
+    "comes_back_with": "nothing, since a role does not say which preposition it came from; the cure is in the parses, where the same \"in …\" phrase after one verb is `In` in one sentence and `Location` in another"
+   },
+   {
+    "id": "role-filler-U000130",
+    "correspondence": "drive: Patient ⇄ Theme",
+    "direction": "Patient → Theme",
+    "way": "forward",
+    "rules": [
+     "(: p52_26751b1c27e7 (Implication (And (Member $e drive) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 4,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000130",
+    "correspondence": "drive: Patient ⇄ Theme",
+    "direction": "Theme → Patient",
+    "way": "back",
+    "rules": [
+     "(: p52_c5b9374196c6 (Implication (And (Member $e drive) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 16,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000145",
+    "correspondence": "escort: Patient ⇄ Theme",
+    "direction": "Patient → Theme",
+    "way": "forward",
+    "rules": [
+     "(: p52_2ef7c79e40d4 (Implication (And (Member $e escort) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 1,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000145",
+    "correspondence": "escort: Patient ⇄ Theme",
+    "direction": "Theme → Patient",
+    "way": "back",
+    "rules": [
+     "(: p52_e1f67ef56a9e (Implication (And (Member $e escort) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 3,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000191",
+    "correspondence": "hand: PartOf ⇄ Possession",
+    "direction": "PartOf → Possession",
+    "way": "forward",
+    "rules": [
+     "(: p52_882b7934acc7 (Implication (And (Member $x hand) (PartOf $x $p1)) (Possession $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+     "(: p52_ab04531edab5 (Implication (And (GroupOf $x hand) (PartOf $x $p1)) (Possession $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 23,
+    "wrong": 0,
+    "remark": "One loose conclusion: in \"It features clasped hands …\" the hands are a design's"
+   },
+   {
+    "id": "role-filler-U000191",
+    "correspondence": "hand: PartOf ⇄ Possession",
+    "direction": "Possession → PartOf",
+    "way": "back",
+    "rules": [
+     "(: p52_2c9244aa654b (Implication (And (Member $x hand) (Possession $x $p1)) (PartOf $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+     "(: p52_98befd068ee5 (Implication (And (GroupOf $x hand) (Possession $x $p1)) (PartOf $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "remove",
+    "conclusions": 13,
+    "wrong": 2,
+    "reason": "Where the owner is several people, what they own is taken for one of them: `PartOf` is also the atom for a member of a group, so the sentence's own rule over the members applies to the hands — they hold beers and sit around a table",
+    "comes_back_with": "a premise that the owner is one individual, or a catalog that tells a member of a group from a part of a whole",
+    "examples": [
+     {
+      "sentence": "Two blokes are sitting around a table and holding beers in their hands",
+      "concludes": "(PartOf sk_group_2 sk_group_1)",
+      "then": "(Agent (sk_hold sk_group_2) sk_group_2)"
+     },
+     {
+      "sentence": "Two guys are sitting around a table and holding beers in their hands",
+      "concludes": "(PartOf sk_group_3 sk_group_1)",
+      "then": "(Agent (sk_sit sk_group_3) sk_group_3)"
+     }
+    ]
+   },
+   {
+    "id": "role-filler-U000231",
+    "correspondence": "launch: Goal ⇄ Location",
+    "direction": "Goal → Location",
+    "way": "forward",
+    "rules": [
+     "(: p52_4c6083133b54 (Implication (And (Member $e launch) (Goal $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 1,
+    "wrong": 0,
+    "remark": "A destination (\"into …\", \"onto …\") becomes the place where the event holds; with this verb the parser itself writes either for \"in / on …\""
+   },
+   {
+    "id": "role-filler-U000231",
+    "correspondence": "launch: Goal ⇄ Location",
+    "direction": "Location → Goal",
+    "way": "back",
+    "rules": [
+     "(: p52_b71c1d4d62a6 (Implication (And (Member $e launch) (Location $e $p1)) (Goal $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 1,
+    "wrong": 0,
+    "remark": "Would be wrong for a place that is no destination; the run has no such sentence with this verb"
+   },
+   {
+    "id": "role-filler-U000279",
+    "correspondence": "place: Patient ⇄ Theme",
+    "direction": "Patient → Theme",
+    "way": "forward",
+    "rules": [
+     "(: p52_16bd5bf7443d (Implication (And (Member $e place) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 3,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000279",
+    "correspondence": "place: Patient ⇄ Theme",
+    "direction": "Theme → Patient",
+    "way": "back",
+    "rules": [
+     "(: p52_4cddd5428bdb (Implication (And (Member $e place) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 11,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000288",
+    "correspondence": "pour: Goal ⇄ Location",
+    "direction": "Goal → Location",
+    "way": "forward",
+    "rules": [
+     "(: p52_6ab325408609 (Implication (And (Member $e pour) (Goal $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 30,
+    "wrong": 0,
+    "remark": "A destination (\"into …\", \"onto …\") becomes the place where the event holds; with this verb the parser itself writes either for \"in / on …\""
+   },
+   {
+    "id": "role-filler-U000288",
+    "correspondence": "pour: Goal ⇄ Location",
+    "direction": "Location → Goal",
+    "way": "back",
+    "rules": [
+     "(: p52_4c883e7352b3 (Implication (And (Member $e pour) (Location $e $p1)) (Goal $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 1,
+    "wrong": 0,
+    "remark": "Would be wrong for a place that is no destination; the run has no such sentence with this verb"
+   },
+   {
+    "id": "role-filler-U000296",
+    "correspondence": "put: Goal ⇄ Location",
+    "direction": "Goal → Location",
+    "way": "forward",
+    "rules": [
+     "(: p52_35f2c91c68d1 (Implication (And (Member $e put) (Goal $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 23,
+    "wrong": 0,
+    "remark": "A destination (\"into …\", \"onto …\") becomes the place where the event holds; with this verb the parser itself writes either for \"in / on …\""
+   },
+   {
+    "id": "role-filler-U000296",
+    "correspondence": "put: Goal ⇄ Location",
+    "direction": "Location → Goal",
+    "way": "back",
+    "rules": [
+     "(: p52_9a1b521d73ca (Implication (And (Member $e put) (Location $e $p1)) (Goal $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 1,
+    "wrong": 0,
+    "remark": "Would be wrong for a place that is no destination; the run has no such sentence with this verb"
+   },
+   {
+    "id": "role-filler-U000319",
+    "correspondence": "ride: In ⇄ Location",
+    "direction": "In → Location",
+    "way": "forward",
+    "rules": [
+     "(: p52_e8473f6a4ca7 (Implication (And (Member $e ride) (In $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 3,
+    "wrong": 0,
+    "remark": "\"In a race\" and \"in the event\" are no places; the parser itself writes `Location` for the same phrase in the paired sentence"
+   },
+   {
+    "id": "role-filler-U000319",
+    "correspondence": "ride: In ⇄ Location",
+    "direction": "Location → In",
+    "way": "back",
+    "rules": [
+     "(: p52_865a8e6f85f9 (Implication (And (Member $e ride) (Location $e $p1)) (In $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "remove",
+    "conclusions": 53,
+    "wrong": 37,
+    "reason": "`Location` is the role of an \"in\", an \"on\" and an \"at\" phrase alike, so the rule writes \"in\" where the sentence has another preposition: 36 times \"on\", once \"at\"",
+    "comes_back_with": "nothing, since a role does not say which preposition it came from; the cure is in the parses, where the same \"in …\" phrase after one verb is `In` in one sentence and `Location` in another",
+    "examples": [
+     {
+      "sentence": "A woman is riding on an elephant",
+      "concludes": "(In sk_ride_1 sk_elephant_1)"
+     },
+     {
+      "sentence": "People are riding two camels at the beach",
+      "concludes": "(In sk_ride_1 sk_beach_1)"
+     },
+     {
+      "sentence": "A man on a motorcycle is riding on a track and waving",
+      "concludes": "(In sk_ride_1 sk_track_1)"
+     },
+     {
+      "sentence": "A young man and a woman are riding bikes on the boardwalk near the ocean",
+      "concludes": "(In sk_ride_1 sk_boardwalk_1)"
+     }
+    ]
+   },
+   {
+    "id": "role-filler-U000320",
+    "correspondence": "ride: Patient ⇄ Theme",
+    "direction": "Patient → Theme",
+    "way": "forward",
+    "rules": [
+     "(: p52_9975323d11d5 (Implication (And (Member $e ride) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 7,
+    "wrong": 0,
+    "remark": "Three pairs of the evaluation share come to hold with ride's two rules, both ways: the only rules here with which a direction does"
+   },
+   {
+    "id": "role-filler-U000320",
+    "correspondence": "ride: Patient ⇄ Theme",
+    "direction": "Theme → Patient",
+    "way": "back",
+    "rules": [
+     "(: p52_a469fd26e338 (Implication (And (Member $e ride) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 138,
+    "wrong": 0,
+    "remark": "Three pairs of the evaluation share come to hold with ride's two rules, both ways: the only rules here with which a direction does"
+   },
+   {
+    "id": "role-filler-U000370",
+    "correspondence": "sprinkle: Goal ⇄ Location",
+    "direction": "Goal → Location",
+    "way": "forward",
+    "rules": [
+     "(: p52_bb37410f19ef (Implication (And (Member $e sprinkle) (Goal $e $p1)) (Location $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 2,
+    "wrong": 0,
+    "remark": "A destination (\"into …\", \"onto …\") becomes the place where the event holds; with this verb the parser itself writes either for \"in / on …\""
+   },
+   {
+    "id": "role-filler-U000370",
+    "correspondence": "sprinkle: Goal ⇄ Location",
+    "direction": "Location → Goal",
+    "way": "back",
+    "rules": [
+     "(: p52_44aa60905aed (Implication (And (Member $e sprinkle) (Location $e $p1)) (Goal $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 3,
+    "wrong": 0,
+    "remark": "Would be wrong for a place that is no destination; the run has no such sentence with this verb"
+   },
+   {
+    "id": "role-filler-U000385",
+    "correspondence": "stir_up: Patient ⇄ Theme",
+    "direction": "Patient → Theme",
+    "way": "forward",
+    "rules": [
+     "(: p52_ae838d92e5fd (Implication (And (Member $e stir_up) (Patient $e $p1)) (Theme $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 1,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000385",
+    "correspondence": "stir_up: Patient ⇄ Theme",
+    "direction": "Theme → Patient",
+    "way": "back",
+    "rules": [
+     "(: p52_cfb422805f26 (Implication (And (Member $e stir_up) (Theme $e $p1)) (Patient $e $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 2,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000400",
+    "correspondence": "tongue: PartOf ⇄ Possession",
+    "direction": "PartOf → Possession",
+    "way": "forward",
+    "rules": [
+     "(: p52_ad3dfd728cbf (Implication (And (Member $x tongue) (PartOf $x $p1)) (Possession $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+     "(: p52_c1019a4487ac (Implication (And (GroupOf $x tongue) (PartOf $x $p1)) (Possession $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "keep",
+    "conclusions": 3,
+    "wrong": 0
+   },
+   {
+    "id": "role-filler-U000400",
+    "correspondence": "tongue: PartOf ⇄ Possession",
+    "direction": "Possession → PartOf",
+    "way": "back",
+    "rules": [
+     "(: p52_edbe264e6257 (Implication (And (Member $x tongue) (Possession $x $p1)) (PartOf $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))",
+     "(: p52_c4582ec6de96 (Implication (And (GroupOf $x tongue) (Possession $x $p1)) (PartOf $x $p1)) (CTV (STV 1.0 0.99) (STV 0.0 0.001)))"
+    ],
+    "verdict": "remove",
+    "conclusions": 6,
+    "wrong": 4,
+    "reason": "As for hand: the tongues of two boys wear hats. And where the owner is one of a group, the background's transitivity of `PartOf` makes the tongue a member of that group too: it looks up at the camera",
+    "comes_back_with": "a premise that the owner is one individual, or a catalog that tells a member of a group from a part of a whole",
+    "examples": [
+     {
+      "sentence": "Two young boys are wearing hats and sticking their colored tongues out",
+      "concludes": "(PartOf sk_group_2 sk_group_1)",
+      "then": "(Agent (sk_wear sk_group_2) sk_group_2)"
+     },
+     {
+      "sentence": "Two young girls are wearing hats and sticking their colored tongues out",
+      "concludes": "(PartOf sk_group_3 sk_group_1)",
+      "then": "(Agent (sk_wear sk_group_3) sk_group_3)"
+     },
+     {
+      "sentence": "Two young boys are looking up at the camera and one is sticking out his tongue",
+      "concludes": "(PartOf sk_tongue_1 sk_boy_1)",
+      "then": "(Experiencer (sk_look sk_tongue_1) sk_tongue_1)"
+     },
+     {
+      "sentence": "Two young girl are looking up at the camera and one is sticking out his tongue",
+      "concludes": "(PartOf sk_tongue_1 sk_girl_1)",
+      "then": "(Experiencer (sk_look_up sk_tongue_1) sk_tongue_1)"
+     }
+    ]
+   }
+  ],
+  "unmatched": [],
+  "counts": {
+   "admitted": 32,
+   "keep": 25,
+   "remove": 7,
+   "not_reviewed": 0
+  },
+  "to_remove": [
+   "p52_c63cbb57c0e7",
+   "p52_1c697f7b151c",
+   "p52_2dca00e29591",
+   "p52_a48da6c475fc",
+   "p52_2c9244aa654b",
+   "p52_98befd068ee5",
+   "p52_865a8e6f85f9",
+   "p52_edbe264e6257",
+   "p52_c4582ec6de96"
+  ],
+  "holding_with_a_rule_to_remove": {
+   "sick": [],
+   "mrpc": [],
+   "gluediag": []
+  }
+ }
+}
