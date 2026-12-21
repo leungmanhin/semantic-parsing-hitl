@@ -10,6 +10,16 @@
              (§5.1: connected patterns with shared typed variables, their generalization and the two tests;
              the key dials are those of the run's lift)
 
+    mutual_information --run NAME [--views lexicalized,shape] [--bootstrap 1000] [--seed 1] [--level 0.95]
+             [--margin 0.10] [--probe-min-families 5] [--probe-min-held-out 3] [--min-target-families 3]
+             [--exclusion-expected 5] [--keep 2] [--summary-only]
+             → fusenf/runs/NAME/mutual_information/ (packs.<view>.jsonl = one record a pattern with its cuts,
+               sentence_pairs.<view>.jsonl), fusenf/runs/NAME/mutual_information.report.json, mutual_information.md
+             (§5.3: which two units stand together in one sentence more often than chance — the cuts of the
+             frequent patterns and the pairs of single atoms, scored by pmi with a family-bootstrap interval, their
+             cheap causes labelled —, and the residual probe that admits a pattern as a pack on held-out families,
+             in a plain and an echo-free reading; the miner's parameters and the key dials are those of the run)
+
     paraphrase --run NAME [--step align|engine1|classify|engine2|admit|engine3|engine4|engine5|evaluate|all]
              [--parsed FILE …] [--engine-python PY] [--workers 4] [--chunk N] [--beam 64] [--steps 400] [--min-sole-families 2]
              [--limit N]
@@ -123,6 +133,11 @@ def cmd_patterns(args) -> int:
     return 0
 
 
+def cmd_mutual_information(args) -> int:
+    from . import mutual_information as MI
+    return MI.main(args)
+
+
 def cmd_paraphrase(args) -> int:
     from . import paraphrase as PA
     return PA.main(args)
@@ -156,6 +171,22 @@ def main(argv=None) -> int:
     q.add_argument("--keep", type=int, default=12, help="sample matches kept on a candidate")
     q.add_argument("--tests", default="full", choices=("full", "sample", "none"))
     q.add_argument("--summary-only", action="store_true", help="write patterns.md again from the run's files, without mining")
+    m = sub.add_parser("mutual_information", help="§5.3: pairs that stand together more often than chance, labelled; packs admitted by the residual probe")
+    m.add_argument("--run", required=True, help="the run's folder name under fusenf/runs/ (its graphs.jsonl is read)")
+    m.add_argument("--views", default=None, help="the views, comma-separated (default lexicalized,shape)")
+    m.add_argument("--bootstrap", type=int, default=None, help="resamples of the mining families for each interval (default 1000)")
+    m.add_argument("--seed", type=int, default=None, help="the resamples' seed (default 1)")
+    m.add_argument("--level", type=float, default=None,
+                   help="the intervals' level (default 0.95); the probe's tail is tested at (1 − level) / 2")
+    m.add_argument("--margin", type=float, default=None, help="the probe's margin: the gain a pattern needs over every part (default 0.10)")
+    m.add_argument("--probe-min-families", type=int, default=None, help="a pattern the probe tests: mining families (default 5)")
+    m.add_argument("--probe-min-held-out", type=int, default=None, help="… and held-out families to be tested there (default 3)")
+    m.add_argument("--min-target-families", type=int, default=None, help="a target: mining families with the pattern (default 3)")
+    m.add_argument("--exclusion-expected", type=float, default=None,
+                   help="an exclusion candidate: families expected by chance (default 5); the scan of the pairs that never meet "
+                        "grows with the square of the units as the value gets small")
+    m.add_argument("--keep", type=int, default=None, help="sample matches kept on a record (default 2)")
+    m.add_argument("--summary-only", action="store_true", help="write mutual_information.md again from the run's files, without mining")
     r = sub.add_parser("paraphrase", help="§5.4: the labelled pairs aligned and classified by the chainer, two-way rewrites as candidates")
     r.add_argument("--run", required=True, help="the run's folder name under fusenf/runs/")
     r.add_argument("--step", default="all",
@@ -186,7 +217,8 @@ def main(argv=None) -> int:
     s.add_argument("--min-two-class-families", type=int, default=None,
                    help="admission between two classes: yes pairs of this many families (default 2)")
     args = ap.parse_args(argv)
-    return {"lift": cmd_lift, "patterns": cmd_patterns, "paraphrase": cmd_paraphrase, "role_filler": cmd_role_filler}[args.cmd](args)
+    return {"lift": cmd_lift, "patterns": cmd_patterns, "mutual_information": cmd_mutual_information, "paraphrase": cmd_paraphrase,
+            "role_filler": cmd_role_filler}[args.cmd](args)
 
 
 if __name__ == "__main__":

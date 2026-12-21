@@ -1,7 +1,7 @@
 """THE CANDIDATE RECORD shared by the five methods (§5 intro: candidates carrying different kinds of evidence,
 never certificates). One JSON object per candidate::
 
-    {"id": "freq-pattern-L000123", "method": "freq-pattern" | "generalizer" | "role-filler" | "mi" | "paraphrase" | "ae",
+    {"id": "freq-pattern-L000123", "method": "freq-pattern" | "generalizer" | "role-filler" | "mutual-information" | "paraphrase" | "ae",
      "pattern": {"atoms": [...lifted atom strings...], "level": "lexicalized" | "shape", "variables": {...}},
      "key": {the key dials the run used}, "support": {"families": n, "sentences": n, "datasets": {}, "roles": {}},
      "matches": [{"id": sentence id, "family": ..., "bindings": {variable: symbol}}, ...],

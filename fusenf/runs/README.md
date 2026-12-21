@@ -12,9 +12,10 @@ Outputs of the mining runs, one folder per run. Everything here is regenerable f
 | `paraphrase.md`, `paraphrase.report.json` | `paraphrase` | §5.4's summary and its numbers (the pairs, the engine rounds and the candidates are in `paraphrase/`, not versioned: large) |
 | `role_filler.md`, `role_filler.report.json` | `role_filler` | §5.2's summary and its numbers: the role correspondences, their tests, the evaluation with them in place of §5.4's general rewrites (the working files are in `role_filler/`, not versioned: large) |
 | `role_filler.review.json` | by hand, after `role_filler` | the manual evaluation of the rules §5.2 admitted: for the rules of a direction a verdict, keep or remove, with its reason (below) |
+| `mutual_information.md`, `mutual_information.report.json` | `mutual_information` | §5.3's summary and its numbers: which two parts of a pattern of §5.1, and which two single atoms of a sentence, stand together more often than chance puts them together, each score with the labels of its cheap causes and with the score within datasets beside it; the exclusion candidates; the residual probe on the held-out families in its two readings and the packs it admits, one of plain asserted atoms with the two rules that would define it, printed and not loaded (the records are in `mutual_information/`, not versioned: large) |
 | `patterns.md` | `patterns` | §5.1's summary: the parameters, the counts per view and size with what each column means, the held-out checks and the two tests, the tables to read |
 
-A candidate record is described in `fusenf/mine/candidates.py` and, for §5.1, in `fusenf/mine/freq_pattern.py`.
+A candidate record is described in `fusenf/mine/candidates.py` and, for §5.1, in `fusenf/mine/freq_pattern.py`; §5.3's two records, a pattern with its cuts and a pair of single atoms, in `fusenf/mine/mutual_information.py`.
 
 THE MANUAL EVALUATION OF A RUN. `role_filler` admits a rule by its own tests, on the sentences the rule was proposed from.
 Whether the rule is also right in every sentence it applies to is a reading by a person, and it comes after the mining.

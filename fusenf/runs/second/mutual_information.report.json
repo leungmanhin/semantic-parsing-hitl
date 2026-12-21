@@ -1,0 +1,660 @@
+{
+ "params": {
+  "views": [
+   "lexicalized",
+   "shape"
+  ],
+  "bootstrap": 1000,
+  "seed": 1,
+  "level": 0.95,
+  "margin": 0.1,
+  "probe_min_families": 5,
+  "probe_min_held_out": 3,
+  "min_target_families": 3,
+  "exclusion_expected": 5.0,
+  "keep": 2
+ },
+ "patterns": {
+  "min_atoms": 2,
+  "max_atoms": 5,
+  "min_families": 3,
+  "support_role": "mine",
+  "max_variables": null,
+  "exclude_heads": [],
+  "max_embeddings": 200000,
+  "derived_rule_templates": [
+   "distribution"
+  ]
+ },
+ "key": {
+  "polarity": "three",
+  "tense": "evidence",
+  "habitual": "evidence",
+  "shape": "lexicalized"
+ },
+ "corpus": {
+  "sentences": 6388,
+  "families": {
+   "evaluate": 586,
+   "mine": 760
+  },
+  "datasets": {
+   "mrpc": {
+    "mining": 477,
+    "held_out": 269
+   },
+   "sick": {
+    "mining": 283,
+    "held_out": 317
+   }
+  }
+ },
+ "null": "in the record files a pmi or an interval end of minus infinity (a pair absent from a resample, or never together) is written null",
+ "seconds": {
+  "lexicalized": {
+   "collect": 16.0,
+   "bootstrap": 0.1,
+   "cuts": 8.0,
+   "probe": 1.4,
+   "pairs": 1.4,
+   "total": 29.1
+  },
+  "shape": {
+   "collect": 100.7,
+   "bootstrap": 0.1,
+   "cuts": 42.1,
+   "probe": 3.9,
+   "pairs": 0.9,
+   "total": 157.2
+  },
+  "total": 188.8
+ },
+ "views": {
+  "lexicalized": {
+   "units": 8661,
+   "patterns": 13355,
+   "cuts": {
+    "all": 59710,
+    "scored": 59710,
+    "not_scored": 0,
+    "by_where": {
+     "one": {
+      "derived_rule": 11463,
+      "no_derived_rule": 30447
+     },
+     "apart": {
+      "derived_rule": 9750,
+      "no_derived_rule": 7709
+     },
+     "mixed": {
+      "derived_rule": 268,
+      "no_derived_rule": 73
+     }
+    },
+    "by_association": {
+     "positive": 55108,
+     "negative": 4598,
+     "none": 4
+    },
+    "finite_lo": 31653,
+    "exclusion": 2018,
+    "positive_not_within": 2487
+   },
+   "strongest": {
+    "among": 21407,
+    "100": {
+     "pmi": 7.247928,
+     "cuts": 338,
+     "one": 338,
+     "apart_derived_rule": 0,
+     "apart": 0,
+     "mixed": 0
+    },
+    "500": {
+     "pmi": 6.984893,
+     "cuts": 1301,
+     "one": 1301,
+     "apart_derived_rule": 0,
+     "apart": 0,
+     "mixed": 0
+    }
+   },
+   "probe": {
+    "plain": {
+     "funnel": {
+      "patterns": 13355,
+      "eligible": 4709,
+      "with_target": 215,
+      "testable": 182,
+      "tested": 133,
+      "admitted": 78,
+      "luck": 1.144582,
+      "combinations": 39070
+     },
+     "statuses": {
+      "admitted": 78,
+      "not confirmed": 55,
+      "no target": 4553,
+      "not eligible": 8646,
+      "not testable": 23,
+      "capped": 0
+     },
+     "sensitivity": [
+      {
+       "margin": 0.05,
+       "level": 0.9,
+       "tested": 182,
+       "admitted": 88,
+       "luck": 2.915582
+      },
+      {
+       "margin": 0.05,
+       "level": 0.95,
+       "tested": 145,
+       "admitted": 82,
+       "luck": 1.286549
+      },
+      {
+       "margin": 0.05,
+       "level": 0.99,
+       "tested": 94,
+       "admitted": 57,
+       "luck": 0.117324
+      },
+      {
+       "margin": 0.1,
+       "level": 0.9,
+       "tested": 166,
+       "admitted": 84,
+       "luck": 2.556902
+      },
+      {
+       "margin": 0.1,
+       "level": 0.95,
+       "tested": 133,
+       "admitted": 78,
+       "luck": 1.144582
+      },
+      {
+       "margin": 0.1,
+       "level": 0.99,
+       "tested": 91,
+       "admitted": 55,
+       "luck": 0.104473
+      },
+      {
+       "margin": 0.2,
+       "level": 0.9,
+       "tested": 140,
+       "admitted": 76,
+       "luck": 1.952661
+      },
+      {
+       "margin": 0.2,
+       "level": 0.95,
+       "tested": 117,
+       "admitted": 71,
+       "luck": 1.00154
+      },
+      {
+       "margin": 0.2,
+       "level": 0.99,
+       "tested": 85,
+       "admitted": 52,
+       "luck": 0.092885
+      }
+     ],
+     "admitted_by_echo": {
+      "echo": 74,
+      "mixed": 3,
+      "free": 1
+     }
+    },
+    "free": {
+     "funnel": {
+      "patterns": 13355,
+      "eligible": 4709,
+      "with_target": 71,
+      "testable": 61,
+      "tested": 27,
+      "admitted": 1,
+      "luck": 0.188493,
+      "combinations": 17372
+     },
+     "statuses": {
+      "admitted": 1,
+      "not confirmed": 26,
+      "no target": 4678,
+      "not eligible": 8646,
+      "not testable": 4,
+      "capped": 0
+     },
+     "sensitivity": [
+      {
+       "margin": 0.05,
+       "level": 0.9,
+       "tested": 61,
+       "admitted": 3,
+       "luck": 0.934453
+      },
+      {
+       "margin": 0.05,
+       "level": 0.95,
+       "tested": 31,
+       "admitted": 2,
+       "luck": 0.235046
+      },
+      {
+       "margin": 0.05,
+       "level": 0.99,
+       "tested": 6,
+       "admitted": 0,
+       "luck": 0.007335
+      },
+      {
+       "margin": 0.1,
+       "level": 0.9,
+       "tested": 55,
+       "admitted": 2,
+       "luck": 0.828544
+      },
+      {
+       "margin": 0.1,
+       "level": 0.95,
+       "tested": 27,
+       "admitted": 1,
+       "luck": 0.188493
+      },
+      {
+       "margin": 0.1,
+       "level": 0.99,
+       "tested": 5,
+       "admitted": 0,
+       "luck": 0.004852
+      },
+      {
+       "margin": 0.2,
+       "level": 0.9,
+       "tested": 43,
+       "admitted": 0,
+       "luck": 0.602783
+      },
+      {
+       "margin": 0.2,
+       "level": 0.95,
+       "tested": 25,
+       "admitted": 0,
+       "luck": 0.178691
+      },
+      {
+       "margin": 0.2,
+       "level": 0.99,
+       "tested": 5,
+       "admitted": 0,
+       "luck": 0.004852
+      }
+     ]
+    }
+   },
+   "sentence_pairs": {
+    "together": 142062,
+    "in_min_families": 5590,
+    "expected_at_least": 2240,
+    "never_together": 384,
+    "scanned": 142446,
+    "recorded": 6352,
+    "bound": 2722,
+    "loose": 2868,
+    "by_label": {
+     "bound": 2722,
+     "one_instance": 1849,
+     "derived_rule": 1517,
+     "none": 1503
+    },
+    "exclusion": 1151,
+    "exclusion_below_minus_one": 636,
+    "positive_not_within": 536,
+    "exclusion_within_below": 345,
+    "exclusion_not_below_within": 58
+   },
+   "miner": {
+    "sentences": 6388,
+    "units": 8661,
+    "frequent_units": 938,
+    "levels": [
+     {
+      "size": 2,
+      "embeddings": 78861,
+      "patterns": 9820,
+      "frequent": 2085,
+      "embeddings_kept": 60982,
+      "largest_sentence": 294,
+      "capped_sentences": []
+     },
+     {
+      "size": 3,
+      "embeddings": 129307,
+      "patterns": 29614,
+      "frequent": 3418,
+      "embeddings_kept": 71558,
+      "largest_sentence": 1822,
+      "capped_sentences": []
+     },
+     {
+      "size": 4,
+      "embeddings": 184188,
+      "patterns": 52848,
+      "frequent": 4097,
+      "embeddings_kept": 69730,
+      "largest_sentence": 4994,
+      "capped_sentences": []
+     },
+     {
+      "size": 5,
+      "embeddings": 194170,
+      "patterns": 57975,
+      "frequent": 3755,
+      "embeddings_kept": 57804,
+      "largest_sentence": 6404,
+      "capped_sentences": []
+     }
+    ]
+   },
+   "N": 760,
+   "N_held": 586
+  },
+  "shape": {
+   "units": 1947,
+   "patterns": 51387,
+   "cuts": {
+    "all": 300845,
+    "scored": 300845,
+    "not_scored": 0,
+    "by_where": {
+     "one": {
+      "derived_rule": 44758,
+      "no_derived_rule": 177330
+     },
+     "apart": {
+      "derived_rule": 34247,
+      "no_derived_rule": 40975
+     },
+     "mixed": {
+      "derived_rule": 1839,
+      "no_derived_rule": 1696
+     }
+    },
+    "by_association": {
+     "positive": 247972,
+     "negative": 52851,
+     "none": 22
+    },
+    "finite_lo": 160153,
+    "exclusion": 27918,
+    "positive_not_within": 14138
+   },
+   "strongest": {
+    "among": 111338,
+    "100": {
+     "pmi": 6.984893,
+     "cuts": 189,
+     "one": 167,
+     "apart_derived_rule": 22,
+     "apart": 0,
+     "mixed": 0
+    },
+    "500": {
+     "pmi": 6.762501,
+     "cuts": 506,
+     "one": 471,
+     "apart_derived_rule": 35,
+     "apart": 0,
+     "mixed": 0
+    }
+   },
+   "probe": {
+    "plain": {
+     "funnel": {
+      "patterns": 51387,
+      "eligible": 19677,
+      "with_target": 215,
+      "testable": 187,
+      "tested": 129,
+      "admitted": 47,
+      "luck": 0.824578,
+      "combinations": 250643
+     },
+     "statuses": {
+      "admitted": 47,
+      "not confirmed": 82,
+      "no target": 19531,
+      "not eligible": 31710,
+      "not testable": 17,
+      "capped": 0
+     },
+     "sensitivity": [
+      {
+       "margin": 0.05,
+       "level": 0.9,
+       "tested": 187,
+       "admitted": 59,
+       "luck": 3.040611
+      },
+      {
+       "margin": 0.05,
+       "level": 0.95,
+       "tested": 142,
+       "admitted": 51,
+       "luck": 0.989379
+      },
+      {
+       "margin": 0.05,
+       "level": 0.99,
+       "tested": 70,
+       "admitted": 36,
+       "luck": 0.076512
+      },
+      {
+       "margin": 0.1,
+       "level": 0.9,
+       "tested": 171,
+       "admitted": 55,
+       "luck": 2.673837
+      },
+      {
+       "margin": 0.1,
+       "level": 0.95,
+       "tested": 129,
+       "admitted": 47,
+       "luck": 0.824578
+      },
+      {
+       "margin": 0.1,
+       "level": 0.99,
+       "tested": 66,
+       "admitted": 34,
+       "luck": 0.066869
+      },
+      {
+       "margin": 0.2,
+       "level": 0.9,
+       "tested": 138,
+       "admitted": 44,
+       "luck": 2.005296
+      },
+      {
+       "margin": 0.2,
+       "level": 0.95,
+       "tested": 107,
+       "admitted": 37,
+       "luck": 0.587004
+      },
+      {
+       "margin": 0.2,
+       "level": 0.99,
+       "tested": 58,
+       "admitted": 28,
+       "luck": 0.044624
+      }
+     ],
+     "admitted_by_echo": {
+      "echo": 45,
+      "mixed": 2,
+      "free": 0
+     }
+    },
+    "free": {
+     "funnel": {
+      "patterns": 51387,
+      "eligible": 19677,
+      "with_target": 59,
+      "testable": 56,
+      "tested": 31,
+      "admitted": 0,
+      "luck": 0.203546,
+      "combinations": 132355
+     },
+     "statuses": {
+      "admitted": 0,
+      "not confirmed": 31,
+      "no target": 19645,
+      "not eligible": 31710,
+      "not testable": 1,
+      "capped": 0
+     },
+     "sensitivity": [
+      {
+       "margin": 0.05,
+       "level": 0.9,
+       "tested": 56,
+       "admitted": 1,
+       "luck": 0.774741
+      },
+      {
+       "margin": 0.05,
+       "level": 0.95,
+       "tested": 34,
+       "admitted": 1,
+       "luck": 0.257268
+      },
+      {
+       "margin": 0.05,
+       "level": 0.99,
+       "tested": 8,
+       "admitted": 0,
+       "luck": 0.003204
+      },
+      {
+       "margin": 0.1,
+       "level": 0.9,
+       "tested": 53,
+       "admitted": 0,
+       "luck": 0.703522
+      },
+      {
+       "margin": 0.1,
+       "level": 0.95,
+       "tested": 31,
+       "admitted": 0,
+       "luck": 0.203546
+      },
+      {
+       "margin": 0.1,
+       "level": 0.99,
+       "tested": 7,
+       "admitted": 0,
+       "luck": 0.00072
+      },
+      {
+       "margin": 0.2,
+       "level": 0.9,
+       "tested": 41,
+       "admitted": 0,
+       "luck": 0.519219
+      },
+      {
+       "margin": 0.2,
+       "level": 0.95,
+       "tested": 26,
+       "admitted": 0,
+       "luck": 0.16734
+      },
+      {
+       "margin": 0.2,
+       "level": 0.99,
+       "tested": 6,
+       "admitted": 0,
+       "luck": 0.00072
+      }
+     ]
+    }
+   },
+   "sentence_pairs": {
+    "together": 39496,
+    "in_min_families": 5715,
+    "expected_at_least": 3667,
+    "never_together": 493,
+    "scanned": 39989,
+    "recorded": 6731,
+    "bound": 2968,
+    "loose": 2747,
+    "by_label": {
+     "bound": 2968,
+     "one_instance": 1885,
+     "derived_rule": 1823,
+     "none": 1290
+    },
+    "exclusion": 1815,
+    "exclusion_below_minus_one": 915,
+    "positive_not_within": 345,
+    "exclusion_within_below": 365,
+    "exclusion_not_below_within": 52
+   },
+   "miner": {
+    "sentences": 6388,
+    "units": 1947,
+    "frequent_units": 464,
+    "levels": [
+     {
+      "size": 2,
+      "embeddings": 145118,
+      "patterns": 8255,
+      "frequent": 2477,
+      "embeddings_kept": 131999,
+      "largest_sentence": 622,
+      "capped_sentences": []
+     },
+     {
+      "size": 3,
+      "embeddings": 343581,
+      "patterns": 52995,
+      "frequent": 7506,
+      "embeddings_kept": 243751,
+      "largest_sentence": 5119,
+      "capped_sentences": []
+     },
+     {
+      "size": 4,
+      "embeddings": 734446,
+      "patterns": 169582,
+      "frequent": 15760,
+      "embeddings_kept": 386031,
+      "largest_sentence": 23659,
+      "capped_sentences": []
+     },
+     {
+      "size": 5,
+      "embeddings": 1336953,
+      "patterns": 363361,
+      "frequent": 25644,
+      "embeddings_kept": 537236,
+      "largest_sentence": 66265,
+      "capped_sentences": []
+     }
+    ]
+   },
+   "N": 760,
+   "N_held": 586
+  }
+ }
+}
