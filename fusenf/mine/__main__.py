@@ -42,6 +42,17 @@
              admitted on the pairs' labels, and evaluated in place of §5.4's rewrites that name no word; a manual
              evaluation of the admitted rules, fusenf/runs/NAME/role_filler.review.json, is written by hand afterwards
              and printed on the page by ``--step evaluate``: fusenf/runs/README.md)
+
+    autoencoder --run NAME [--views lexicalized,shape] [--hidden 32] [--sparsity 0.5] [--passes 10000] [--seeds 5]
+             [--cosine 0.85] [--record-floor 0.80] [--floor init|median|none] [--weight members|once] [--no-twins]
+             [--threads 4] [--workers 4] [--keep 2] [--summary-only] [--from-weights]
+             → fusenf/runs/NAME/autoencoder/ (classes.<view>.jsonl, ties.<view>.jsonl, groups.<view>.jsonl = one candidate
+               record a group, alternations.<view>.jsonl, weights/), fusenf/runs/NAME/autoencoder.report.json, autoencoder.md
+             (§5.5: the autoencoder baseline — the units of the mutual-information step, present or absent in each mining
+             family, the features with the same families one class; batch 1's tied autoencoder with more seeds and twins;
+             the classes whose encoder weights point the same way tied and grouped, the groups read as a pattern or a frame
+             and their tests looked up in the other steps' records; no rule is loaded and the engine is not asked; needs
+             numpy, torch and scipy)
 """
 from __future__ import annotations
 
@@ -148,6 +159,11 @@ def cmd_role_filler(args) -> int:
     return RF.main(args)
 
 
+def cmd_autoencoder(args) -> int:
+    from . import autoencoder as AE
+    return AE.main(args)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m fusenf.mine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -216,9 +232,37 @@ def main(argv=None) -> int:
                    help="… and of this many families for its change of relations, over every class (default 2)")
     s.add_argument("--min-two-class-families", type=int, default=None,
                    help="admission between two classes: yes pairs of this many families (default 2)")
+    e = sub.add_parser("autoencoder", help="§5.5: the autoencoder baseline: classes of features tied by their encoder weights, "
+                                           "grouped, read, and looked up in the other steps' records")
+    e.add_argument("--run", required=True, help="the run's folder name under fusenf/runs/ (its graphs.jsonl is read)")
+    e.add_argument("--views", default=None, help="the views, comma-separated (default lexicalized,shape)")
+    e.add_argument("--hidden", type=int, default=None, help="units of the hidden layer (default 32)")
+    e.add_argument("--sparsity", type=float, default=None, help="the weight of the sparsity term, 0 for none (default 0.5)")
+    e.add_argument("--passes", type=int, default=None, help="full-batch passes of one training (default 10000)")
+    e.add_argument("--seeds", type=int, default=None,
+                   help="trainings with seeds 0 to N − 1; seed 0 is the reference, the others count how often a tie is found "
+                        "again (default 5)")
+    e.add_argument("--cosine", type=float, default=None,
+                   help="two classes are tied when the cosine of their encoder weights reaches this (default 0.85)")
+    e.add_argument("--record-floor", type=float, default=None,
+                   help="every pair of classes whose cosine reaches this is recorded, tied or not (default 0.80)")
+    e.add_argument("--floor", default=None,
+                   help="the norm a class needs to enter: init (the norm a column starts with on average), median or none (default init)")
+    e.add_argument("--weight", default=None,
+                   help="a class counts for its members (the model over every feature) or once (default members)")
+    e.add_argument("--no-twins", action="store_true",
+                   help="train no sensitivity twin and no model of one dataset (the seeds only)")
+    e.add_argument("--threads", type=int, default=None, help="threads of one training (default 4); the weights can depend on it")
+    e.add_argument("--workers", type=int, default=None,
+                   help="trainings run at once, each in a process of its own; each process loads torch, about half a gigabyte "
+                        "(default 4)")
+    e.add_argument("--keep", type=int, default=None, help="sample matches kept on a pattern, at least 1 (default 2)")
+    e.add_argument("--summary-only", action="store_true", help="write autoencoder.md again from the run's files, without training")
+    e.add_argument("--from-weights", action="store_true",
+                   help="train nothing: read every model from the stored weights and compute everything else again")
     args = ap.parse_args(argv)
     return {"lift": cmd_lift, "patterns": cmd_patterns, "mutual_information": cmd_mutual_information, "paraphrase": cmd_paraphrase,
-            "role_filler": cmd_role_filler}[args.cmd](args)
+            "role_filler": cmd_role_filler, "autoencoder": cmd_autoencoder}[args.cmd](args)
 
 
 if __name__ == "__main__":

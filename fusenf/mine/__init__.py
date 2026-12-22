@@ -10,7 +10,9 @@ anti-unification and its renaming / broken-link tests), ``freq_pattern`` (the tw
 summary of a run); §5.2: ``role_filler`` (role correspondences, from the pairs §5.4 aligned); §5.3:
 ``mutual_information`` (which units stand together in one sentence more often than chance, the cheap causes labelled,
 and the packs a residual probe admits on held-out families); §5.4: ``align`` (the individuals of two sentences paired),
-``paraphrase`` (what the pairs' differences say, as rewrites).
+``paraphrase`` (what the pairs' differences say, as rewrites); §5.5: ``autoencoder`` (the autoencoder baseline: classes of
+units tied by the encoder weights of a shallow autoencoder, grouped, read by the generalizer and looked up in the other
+steps' records).
 Run from the repo root: ``python -m fusenf.mine …``."""
 from __future__ import annotations
 
